@@ -306,13 +306,6 @@ void Ui_DrawList_1_001829B0__as_Menu_DrawRingE_0_00185B40(Elem_Menu_DrawRingD_0_
 s32 Menu_CalcStatBar_0_001866B0__as_Menu_DrawStatRing_0_00186440(s32, s32, s32, s32, s32);
 G* MenuLayout_GetSub_1_00189020__as_MenuProc_DrawStatValue_0_00186990(s32);
 
-/* text_00182C10 */
-#ifdef NONMATCHING
-/* best-effort C: ui_draw_elem.c */
-#else
-INCLUDE_ASM(Ui_DrawElem_1_00182C10);
-#endif
-
 /* Ui_DrawGauge_0_00182EF0 */
 
 /* Ui_DrawGauge_0_00182EF0 */

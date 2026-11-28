@@ -427,7 +427,7 @@ segments:
       - [0x081420, c, game/ui/ui_draw]
       - [0x082860, c, game/math/matrix2]
       - [0x082990, c, game/ui/ui_global]
-      - [0x082C10, asm, text_00182C10]
+      - [0x082C10, c, game/ui/ui_draw_elem]
       - [0x082EF0, c, game/ui/ui_gauge]
       - [0x084280, asm, text_00184280]
       - [0x0848A0, c, game/ui/ui_gauge]

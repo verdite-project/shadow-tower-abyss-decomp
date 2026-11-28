@@ -3,17 +3,17 @@
   {
    "id": "game",
    "measures": {
-    "fuzzy_match_percent": 91.8286,
-    "matched_code": 732888,
-    "matched_code_percent": 91.8286,
+    "fuzzy_match_percent": 91.9198,
+    "matched_code": 733616,
+    "matched_code_percent": 91.9198,
     "matched_data": 2895878,
     "matched_data_percent": 99.9973,
-    "matched_functions": 2131,
-    "matched_functions_percent": 95.8183,
+    "matched_functions": 2132,
+    "matched_functions_percent": 95.8633,
     "total_code": 798104,
     "total_data": 2895955,
     "total_functions": 2224,
-    "total_units": 624
+    "total_units": 623
    },
    "name": "Game"
   },
@@ -47,17 +47,17 @@
   "complete_data": 896,
   "complete_data_percent": 0.0304,
   "complete_units": 15,
-  "fuzzy_match_percent": 93.2131,
-  "matched_code": 895688,
-  "matched_code_percent": 93.2131,
+  "fuzzy_match_percent": 93.2888,
+  "matched_code": 896416,
+  "matched_code_percent": 93.2888,
   "matched_data": 2949016,
   "matched_data_percent": 99.9974,
-  "matched_functions": 2998,
-  "matched_functions_percent": 96.9913,
+  "matched_functions": 2999,
+  "matched_functions_percent": 97.0236,
   "total_code": 960904,
   "total_data": 2949093,
   "total_functions": 3091,
-  "total_units": 813
+  "total_units": 812
  },
  "units": [
   {
@@ -5174,6 +5174,18 @@
   },
   {
    "category": "game",
+   "code_matched": 728,
+   "code_total": 728,
+   "complete": false,
+   "data_matched": 0,
+   "data_total": 0,
+   "functions_matched": 1,
+   "functions_total": 1,
+   "fuzzy": 100.0,
+   "name": "game/ui/ui_draw_elem"
+  },
+  {
+   "category": "game",
    "code_matched": 12796,
    "code_total": 12796,
    "complete": false,
@@ -5183,18 +5195,6 @@
    "functions_total": 24,
    "fuzzy": 100.0,
    "name": "game/ui/ui_gauge"
-  },
-  {
-   "category": "game",
-   "code_matched": 0,
-   "code_total": 0,
-   "complete": false,
-   "data_matched": 0,
-   "data_total": 0,
-   "functions_matched": 0,
-   "functions_total": 0,
-   "fuzzy": 100.0,
-   "name": "game/ui/ui_draw_elem"
   },
   {
    "category": "game",
@@ -5219,18 +5219,6 @@
    "functions_total": 0,
    "fuzzy": 100.0,
    "name": "game/ui/menu_proc_draw_weight"
-  },
-  {
-   "category": "game",
-   "code_matched": 0,
-   "code_total": 728,
-   "complete": false,
-   "data_matched": 0,
-   "data_total": 0,
-   "functions_matched": 0,
-   "functions_total": 1,
-   "fuzzy": 0.0,
-   "name": "text_00182C10"
   },
   {
    "category": "game",
