@@ -79,7 +79,6 @@ register and scheduling differences.
 | MenuProc_DrawWeight_0_00185D70 | 2 words; temp reg of the 24-byte `buf = gMenuProcDrawWeightData_001F26B0` lq/sq copy (a2 vs a0) |
 | Map_FindChunk_0_001B6190 | uses string literals "STMI"/"STEM"/"STOI" (>8 bytes padded); batch.py can't link literals |
 | DbCharProc_DrawInfo_0_00196330 | 3 words; `Item_GetTable_1_001AFC90()[a3]` index temp a0 vs a2 (same as ItemMenuProc_DrawInfo_0_0019CEF0) |
-| EnemyMgr_Update_0_001A4990 | ~50 instrs; 11-entry loops start with `addu sN,v1,zero` + pad nop |
 | Sfx_DrawBillboard_0_00168480 | 73 words; GS setup regalloc, missing pad nop after clamp |
 | Mdl_DrawMeshesB_1_0016CD80 | 29 words; hdr/q swapped (orig keeps q in reg, hdr on stack) |
 | Lightning_BuildStrip_0_00164440 | 3 words; param a2 spills to 0xDC instead of 0xD0 |

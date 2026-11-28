@@ -679,7 +679,6 @@ gTitleRodata_001FD8D0 = D_001FD8D0__grp + 0x0;
 gStrCdrom0TargetOpeningPss1_001FD870 = gStrCdrom0TargetOpeningPss1_001FD870__grp + 0x0;
 gTitleData_001F338D = D_001F338D__grp + 0x0;
 gTitleData_001F339D = D_001F339D__grp + 0x0;
-jtbl_001FD8F0 = jtbl_001FD8F0__grp + 0x0;
 pad_001FD8AD = pad_001FD8AD__grp + 0x0;
 gUiGaugeData_001F2770 = D_001F2770__grp + 0x0;
 gStrImg04d_001FCA78 = gStrImg04d_001FCA78__grp + 0x0;

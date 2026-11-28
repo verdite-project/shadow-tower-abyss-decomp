@@ -530,8 +530,8 @@ src/game/ui/title_nop.c
 src/game/data/title_nop_data.c
 src/game/data/title_rodata.c
 src/game/ui/title.c
+src/game/data/title_rodata_001FD8C8.c
 src/game/enemy/enemy_mgr_update.c
-asm/text_001A4990.s
 src/game/enemy/enemy_manager.c
 src/game/enemy/enemy_mgr_release_data.c
 src/game/data/enemy_list_rodata.c

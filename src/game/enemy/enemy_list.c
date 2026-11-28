@@ -1408,6 +1408,6 @@ s32 D_001F33A0__grp[0x100] __attribute__((aligned(16))) = { (s32)Player_LoadMode
 unsigned char gEnemyListBss_004A4570__grp[0x310] __attribute__((aligned(16)));
 /* data group (src/game/data/enemy_list_rodata_001FD960.c): gEnemyListRodata_001FD960__grp: gEnemyListRodata_001FD960@0x0, gEnemyListRodata_001FD961@0x1, gEnemyListRodata_001FD962@0x2, gEnemyListRodata_001FD963@0x3 */
 unsigned int gEnemyListRodata_001FD960__grp[0x4] __attribute__((aligned(16))) = { 0x49435453, 0x0, 0x0, 0x0 };
-/* data group (src/game/data/enemy_list_rodata.c): D_001FD8C8__grp: gEnemyListRodata_001FD8C8@0x0 */
+/* data group (src/game/data/title_rodata_001FD8C8.c): D_001FD8C8__grp: gEnemyListRodata_001FD8C8@0x0 */
 int D_001FD8C8__grp[0x2] __attribute__((aligned(8))) = { 0, 0 };
 #endif
