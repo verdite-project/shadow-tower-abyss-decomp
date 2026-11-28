@@ -775,7 +775,6 @@ src/game/ee/credits_parse_header.c
 src/game/ee/credits_cb_draw_image.c
 src/game/ee/credits_cb_draw_sprites.c
 src/game/ee/credits_cb_draw_rect.c
-asm/text_001E4460.s
 src/game/ee/credits_cb_draw_text.c
 src/game/ee/align_up_b.c
 src/game/ee/credits_eval_anim.c

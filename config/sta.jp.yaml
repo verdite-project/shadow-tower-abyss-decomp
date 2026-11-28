@@ -701,7 +701,7 @@ segments:
       - [0x0E40D0, c, game/ee/credits_parse_header]
       - [0x0E41A8, c, game/ee/credits_cb_draw_image]
       - [0x0E4318, c, game/ee/credits_cb_draw_sprites]
-      - [0x0E4460, asm, text_001E4460]
+      - [0x0E4460, c, game/ee/credits_cb_draw_rect]
       - [0x0E4518, c, game/ee/credits_cb_draw_text]
       - [0x0E48E0, c, game/ee/align_up_b]
       - [0x0E4900, c, game/ee/credits_eval_anim]
