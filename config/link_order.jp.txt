@@ -561,8 +561,6 @@ src/game/item/item_object_spawn.c
 src/game/data/pad_get_connected_bss_004AC630.c
 src/game/map/map.c
 src/game/data/pad_get_connected_bss_004B4BB0.c
-src/game/map_object/map_obj_set_sfx_matrix.c
-asm/text_001B0EB0.s
 src/game/map_object/map_object_sfx.c
 src/game/map_object/map_object_find.c
 src/game/map/map_collision.c

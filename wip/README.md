@@ -17,7 +17,6 @@ register and scheduling differences.
 | ScreenFx_DrawModelOverlay_0_00132A70 | orig moves the loop setup after the loop and branches back into it; ours keeps invariants in s-regs (frame 0x70 vs 0xA0) |
 | MapObj_GetSfxMatrix_0_001B1050 | t1/t2 swapped between the two slot pointers (inline helpers from MapObj_SetNodeFlag_0_001B16E0) |
 | MapCmd_SetSfxParamA_0_0017E5B0 | regalloc of inlined find-object temps; likely same fix as MapObj_GetSfxMatrix_0_001B1050 |
-| MapObj_SetSfxMatrix_0_001B0EB0 | regalloc in inlined `find` (orig slots t1/t2, result a3); same family as MapObj_GetSfxMatrix_0_001B1050 |
 | TitleMenu_Open_1_001A4420 | store of `a.n` lands 2 slots late; all 24 store orders tried |
 | Sfx_BuildNodeTree_0_0016A9D0 | one `addu` operand order (orig `addu v0,a0,v0`) |
 | Glow_Add_0_0015DBF0 | ~18 instrs: v70[3] store order, table-update regs, a0/a1 swap |
