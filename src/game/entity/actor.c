@@ -204,7 +204,6 @@ void Enemy_Set608_1_0013E2A0(Actor *, s8);
 Hit_Actor_ProcessHitEvents_0_00139F30* MapObj_FindCollider_0_001B1D00(Obj *, void *);
 Hit_Actor_ProcessHitEvents_0_00139F30* MapObj_GetSection_0_001B1CB0(Obj *, void *, Hit_Actor_ProcessHitEvents_0_00139F30 **);
 s32 Enemy_Get5B2m1_1_0013E8B0(s8 *);
-typedef Vec CollisionVector[1] __attribute__((aligned(16)));
 s32 Actor_CollideCapsulesB_0_00137E60(Actor *, Actor *, CollisionVector);
 s32 Enemy_Get5B1b6_1_0013E910(s8 *);
 s32 Actor_CollideCapsules_0_00137870(Actor *, Actor *, CollisionVector);

@@ -6,6 +6,7 @@
 /* Types shared across the game code (from KiskarFisk's shadow-tower-abyss). */
 typedef struct { f32 x, y, z, w; } Vec;
 typedef struct { Vec m[4]; } Mtx;
+typedef Vec CollisionVector[1] __attribute__((aligned(16)));
 
 /* One flag byte; bN is the bitfield declared after N bits. */
 typedef union {

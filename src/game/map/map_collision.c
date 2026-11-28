@@ -1,6 +1,7 @@
 #include "m2c.h"
 #include "actor.h"
 #include "common.h"
+#include "game/collision_mesh.h"
 #include "game/collision.h"
 #include "game/core.h"
 #include "game/script.h"
@@ -54,8 +55,6 @@ typedef struct { s32 **x0; u16 x4; u16 x6; } HH;
 typedef struct { u8 pad0[0x40]; HH **x40; u8 pad44[0xC]; u8 x50; u8 pad51; Flags8 x52; u8 pad53[0xD]; f32 x60; u8 pad64[0xC]; Vec x70; } E_MapColl_SphereCast_0_001B2B90;
 typedef struct { u8 pad0[0x12]; Flags8 x12; u8 pad13[0xB]; Flags8 x1E; u8 pad1F[0x21]; } T_MapColl_SphereCast_0_001B2B90;
 typedef struct { u8 pad0[0x10]; s32 *x10; u16 x14; u16 x16; u16 x18; u16 pad1A; u16 x1C; } C;
-typedef struct { s32 x0; s32 x4; s32 x8; u8 pad[0x44]; } Ent_MapColl_ClampIndex_0_001B2160;
-typedef struct { u8 pad0[0x20]; C *x20; u8 pad24[0xC]; void *x30; S *x34; E_MapColl_SphereCast_0_001B2B90 *x38; s32 x3C; } Out;
 typedef struct {
     u8 pad0[0x6E];
     u16 x6E;
@@ -79,7 +78,7 @@ void MapColl_ClampIndex_0_001B2160(void *a, s32 *b, s32 *c, s32 d, s32 e);
 s32 MapColl_RayVsObjects_0_001B2180(O_MapColl_RayVsObjects_0_001B2180 *o, H_MapColl_RayVsObjects_0_001B2180 *h, Q2 *src, void *a3, s32 flags);
 s32 MapColl_RayCast_0_001B23E0(s8 *o, s8 *out, f32 *ray, u16 idx, u8 f1, u8 f2);
 s32 MapColl_CapsuleCast_1_001B2800(s8 *o, s8 *out, Vec *ray, u16 idx, u8 f1, u8 f2);
-s32 MapColl_SphereCast_0_001B2B90(O_MapColl_SphereCast_0_001B2B90 *o, Out *out, Vec *p, u16 idx, u8 f1, u8 f2);
+s32 MapColl_SphereCast_0_001B2B90(O_MapColl_SphereCast_0_001B2B90 *o, CollMeshHit *out, Vec *p, u16 idx, u8 f1, u8 f2);
 s32 MapColl_RayCastAll_0_001B2F30(s8 *o, s8 *out, f32 *ray, u8 f1, u8 f2);
 void sceVu0CopyVector(void *, void*);
 s8* Mdl_GetFrameData_0_001715B0(s32);
@@ -96,7 +95,6 @@ void memset(void *, s32, s32);
 s32 Coll_RayVsMesh_1_0014DDE0(s32 *, s8 *, s32, f32 *, s8 *, u8, u8);
 s32 Coll_CapsuleVsMesh_1_0014E230(s8 *, s8 *, s32, Vec *, Vec *, s8 *, u8, u8);
 f32 Vec_DistSq_3_0015DF20(Vec *, Vec *);
-s32 Coll_SphereVsMesh_1_0014E680(Out *, Ent_MapColl_ClampIndex_0_001B2160 *, s32, Vec *, s8 *, u8, u8);
 void sceVu0CopyVector__as_MapColl_RayVsObjects_0_001B2180(Vec *, H_MapColl_RayVsObjects_0_001B2180 *);
 void sceVu0CopyVector__as_MapColl_RayCast_0_001B23E0(s8 *, s32 *);
 s8* Mdl_GetFrameData_0_001715B0__as_MapColl_CapsuleCast_1_001B2800(H_MapColl_CapsuleCast_1_001B2800 *);
@@ -437,7 +435,7 @@ s32 MapColl_CapsuleCast_1_001B2800(s8 *o, s8 *out, Vec *ray, u16 idx, u8 f1, u8 
 }
 
 /* MapColl_SphereCast_0_001B2B90 */
-s32 MapColl_SphereCast_0_001B2B90(O_MapColl_SphereCast_0_001B2B90 *o, Out *out, Vec *p, u16 idx, u8 f1, u8 f2) {
+s32 MapColl_SphereCast_0_001B2B90(O_MapColl_SphereCast_0_001B2B90 *o, CollMeshHit *out, Vec *p, u16 idx, u8 f1, u8 f2) {
     s8 *v;
     E_MapColl_SphereCast_0_001B2B90 *e;
     C *c;
@@ -446,9 +444,9 @@ s32 MapColl_SphereCast_0_001B2B90(O_MapColl_SphereCast_0_001B2B90 *o, Out *out, 
     s32 found;
     S *s;
     HH *h;
-    Ent_MapColl_ClampIndex_0_001B2160 *tbl;
-    Ent_MapColl_ClampIndex_0_001B2160 *ent;
-    s32 a2;
+    CollMeshOffsets *tbl;
+    s32 *ent;
+    u8 *data;
     u32 k;
     f32 r;
 
@@ -466,21 +464,21 @@ s32 MapColl_SphereCast_0_001B2B90(O_MapColl_SphereCast_0_001B2B90 *o, Out *out, 
     if (!(Vec_DistSq_3_0015DF20(p, &e->x70) <= r * r)) return 0;
     if (e->x40 == NULL || (h = *e->x40) == NULL) return 0;
     if (h->x0 == NULL || (c = (C *)*h->x0) == NULL) return 0;
-    tbl = (Ent_MapColl_ClampIndex_0_001B2160 *)((u32)c + 0x40 + c->x14 * 16 + c->x16 * 8 + c->x18 * 4);
-    a2 = *c->x10;
+    tbl = (CollMeshOffsets *)((u32)c + 0x40 + c->x14 * 16 + c->x16 * 8 + c->x18 * 4);
+    data = (u8 *)*c->x10;
     v = Mdl_GetFrameData_0_001715B0((s32)e->x40);
     if (v == NULL || c->x1C == 0) return 0;
     for (i = t->x1E.f.b3 != 0; i < h->x6; i++) {
         k = *(u8 *)(v + i * 0x140 + 0x332);
         if (k != 0xFF && k < c->x1C) {
-            ent = &tbl[k];
-            if (ent->x0 != 0 && ent->x8 != 0 &&
-                Coll_SphereVsMesh_1_0014E680(out, ent, a2, p, v + (i + 1) * 0x140 + 0xC0, f1, !(e->x60 > 1.0f)) != 0) {
-                out->x20 = c;
-                out->x3C = i;
-                out->x30 = o;
-                out->x38 = e;
-                out->x34 = s;
+            ent = tbl[k];
+            if (ent[MESH_COUNTS] != 0 && ent[MESH_BOUNDS] != 0 &&
+                Coll_SphereVsMesh_1_0014E680(out, ent, data, p, (Mtx *)(v + (i + 1) * 0x140 + 0xC0), f1, !(e->x60 > 1.0f)) != 0) {
+                out->model = c;
+                out->part = i;
+                out->object = o;
+                out->element = e;
+                out->section = s;
                 found = 1;
                 if (f2) return found;
             }

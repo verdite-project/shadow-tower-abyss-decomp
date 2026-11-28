@@ -272,7 +272,6 @@ src/game/core/resource.c
 src/game/core/node.c
 src/game/collision/collision_vs.c
 src/game/collision/coll_sphere_vs_mesh.c
-asm/text_0014E680.s
 src/game/collision/collision_sphere.c
 src/game/collision/coll_ray_vs_model.c
 src/game/collision/collision.c

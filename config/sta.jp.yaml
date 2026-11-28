@@ -309,7 +309,7 @@ segments:
       - [0x04DC00, c, game/core/resource]
       - [0x04DCD0, c, game/core/node]
       - [0x04DDE0, c, game/collision/collision_vs]
-      - [0x04E680, asm, text_0014E680]
+      - [0x04E680, c, game/collision/coll_sphere_vs_mesh]
       - [0x04EC00, c, game/collision/collision_sphere]
       - [0x04FA30, c, game/collision/coll_ray_vs_model]
       - [0x050020, c, game/collision/collision]
