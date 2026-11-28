@@ -1751,17 +1751,6 @@
 001FD99B gItemObjectRodata   # owner src/game/item/item_object.c
 001FD9B3 gItemObjectRodata   # owner src/game/item/item_object.c
 001FDA5C gMapAreaLoadRodata   # owner src/game/map/map_area_load.c
-001FDA60 gMapAreaLoadRodata   # owner src/game/map/map_area_load.c
-001FDA61 gMapAreaLoadRodata   # owner src/game/map/map_area_load.c
-001FDA62 gMapAreaLoadRodata   # owner src/game/map/map_area_load.c
-001FDA68 gMapAreaLoadRodata   # owner src/game/map/map_area_load.c
-001FDA69 gMapAreaLoadRodata   # owner src/game/map/map_area_load.c
-001FDA6A gMapAreaLoadRodata   # owner src/game/map/map_area_load.c
-001FDA6B gMapAreaLoadRodata   # owner src/game/map/map_area_load.c
-001FDA70 gMapAreaLoadRodata   # owner src/game/map/map_area_load.c
-001FDA71 gMapAreaLoadRodata   # owner src/game/map/map_area_load.c
-001FDA72 gMapAreaLoadRodata   # owner src/game/map/map_area_load.c
-001FDA73 gMapAreaLoadRodata   # owner src/game/map/map_area_load.c
 001FDE04 gAttackHandleRodata   # owner src/game/player/attack_handle.c
 001FDE58 gMcStepWriteCheckedRodata   # owner src/game/ee/mc_step_write_checked.c
 001FE6B8 gPadGetConnectedRodata   # owner src/game/ee/pad_get_connected.c

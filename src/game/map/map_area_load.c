@@ -337,28 +337,6 @@ void Map_SetupAmbient_0_001B7290(void)
 #pragma explicit_zero_data on
 /* data twins (src/game/data/sbss.c): gMapAreaLoadSbss_002022D0 */
 s32 gMapAreaLoadSbss_002022D0;
-/* data group (src/game/data/map_area_load_rodata.c): D_001FDA60__grp: gMapAreaLoadRodata_001FDA60@0x0 */
-unsigned char D_001FDA60__grp[0x1] __attribute__((aligned(16))) = { 0x53 };
-/* data group (src/game/data/map_area_load_rodata.c): D_001FDA61__grp: gMapAreaLoadRodata_001FDA61@0x0 */
-unsigned char D_001FDA61__grp[0x1] __attribute__((aligned(1))) = { 0x54 };
-/* data group (src/game/data/map_area_load_rodata.c): D_001FDA62__grp: gMapAreaLoadRodata_001FDA62@0x0 */
-unsigned char D_001FDA62__grp[0x6] __attribute__((aligned(2))) = { 0x4d, 0x49, 0, 0, 0, 0 };
-/* data group (src/game/data/map_area_load_rodata.c): D_001FDA68__grp: gMapAreaLoadRodata_001FDA68@0x0 */
-unsigned char D_001FDA68__grp[0x1] __attribute__((aligned(8))) = { 0x53 };
-/* data group (src/game/data/map_area_load_rodata.c): D_001FDA69__grp: gMapAreaLoadRodata_001FDA69@0x0 */
-unsigned char D_001FDA69__grp[0x1] __attribute__((aligned(1))) = { 0x54 };
-/* data group (src/game/data/map_area_load_rodata.c): D_001FDA6A__grp: gMapAreaLoadRodata_001FDA6A@0x0 */
-unsigned char D_001FDA6A__grp[0x1] __attribute__((aligned(2))) = { 0x45 };
-/* data group (src/game/data/map_area_load_rodata.c): D_001FDA6B__grp: gMapAreaLoadRodata_001FDA6B@0x0 */
-unsigned char D_001FDA6B__grp[0x5] __attribute__((aligned(1))) = { 0x4d, 0, 0, 0, 0 };
-/* data group (src/game/data/map_area_load_rodata.c): D_001FDA70__grp: gMapAreaLoadRodata_001FDA70@0x0 */
-unsigned char D_001FDA70__grp[0x1] __attribute__((aligned(16))) = { 0x53 };
-/* data group (src/game/data/map_area_load_rodata.c): D_001FDA71__grp: gMapAreaLoadRodata_001FDA71@0x0 */
-unsigned char D_001FDA71__grp[0x1] __attribute__((aligned(1))) = { 0x54 };
-/* data group (src/game/data/map_area_load_rodata.c): D_001FDA72__grp: gMapAreaLoadRodata_001FDA72@0x0 */
-unsigned char D_001FDA72__grp[0x1] __attribute__((aligned(2))) = { 0x4f };
-/* data group (src/game/data/map_area_load_rodata.c): D_001FDA73__grp: gMapAreaLoadRodata_001FDA73@0x0 */
-unsigned char D_001FDA73__grp[0xd] __attribute__((aligned(1))) = { 0x49, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 /* data group (src/game/data/map_area_load_rodata.c): D_001FDA5C__grp: gMapAreaLoadRodata_001FDA5C@0x0 */
 int D_001FDA5C__grp[0x1] __attribute__((aligned(4))) = { 0 };
 #endif

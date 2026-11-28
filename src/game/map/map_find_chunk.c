@@ -1,87 +1,166 @@
-/* Best-effort C for the NONMATCHING build; the matching attempt is
- * wip/Map_FindChunk_0_001B6190.c. */
-#include "include_asm.h"
-
-#ifdef NONMATCHING
-/* NEAR: literal "STMI"/"STEM"/"STOI" (gMapAreaLoadRodata_001FDA60/68/70) - batch.py cannot link literals; checked with a private batch2.py placing .data at 0x1FDA60: same size/shape, ~300 words differ in temp/s-reg allocation. extern s8 D_[] instead hoists the byte loads out of the loops. */
 #include "common.h"
-typedef struct { u32 id; s32 size; u32 kind:8; u32 off:24; u16 xC; u16 n; } Ch;
-typedef struct { s32 x0; s32 x4; s32 x8; s32 xC; } Dt;
-typedef struct {
-    u8 pad[0x28];
-    s32 x28, x2C, x30, x34, x38, x3C, x40, x44, x48, x4C, x50, x54, x58, x5C, x60, x64, x68;
-    s16 x6C, x6E, x70, x72, x74, x76, x78, x7A, x7C, x7E, x80;
-} Out;
-extern s8 gMapAreaLoadRodata_001FDA60[];
-extern s8 gMapAreaLoadRodata_001FDA68[];
-extern s8 gMapAreaLoadRodata_001FDA70[];
-#define S1 "STMI\0\0\0\0"
-#define S2 "STEM\0\0\0\0"
-#define S3 "STOI\0\0\0\0"
-#define FCC(d) ((d)[0] | ((d)[1] << 8) | ((d)[2] << 16) | ((d)[3] << 24))
-#define OFS(d) ((s32)((u8 *)(d) + 0x10 + (((d)->xC + 15) & ~15)) - base)
 
-Ch *Map_FindChunk_0_001B6190(Out *o, Ch *h, s32 base) {
-    Ch *r = NULL;
-    Ch *c;
-    Ch *s;
-    Dt *d;
+#pragma readonly_strings on
+
+typedef struct {
+    u32 id;
+    s32 size;
+    u32 flags : 8;
+    u32 childOffset : 24;
+    u16 headerSize;
+    u16 childCount;
+} MapChunk;
+
+typedef struct {
+    s32 reserved;
+    s32 size;
+    s32 count;
+    s32 headerSize;
+} MapChunkData;
+
+typedef struct {
+    u8 pad00[0x28];
+    s32 parOffset, objOffset, chrOffset, iteOffset, ltdOffset, ltpOffset, seOffset;
+    s32 unused44, sfxOffset, grpOffset, sysOffset, fogOffset, effOffset;
+    s32 omdOffset, routeOffset, scrOffset, msgOffset;
+    s16 parCount, objCount, chrCount, iteCount, ltdCount, ltpCount;
+    s16 sfxCount, seCount, fogCount, effCount, omdCount;
+} MapChunkIndex;
+
+typedef struct {
+    u8 pad00[0xBA];
+    u16 fieldBA;
+} SystemChunk;
+
+#define CHUNK_ID(a, b, c, d) ((a) | ((b) << 8) | ((c) << 16) | ((d) << 24))
+#define CHUNK_TAG(s) CHUNK_ID((s)[0], (s)[1], (s)[2], (s)[3])
+
+static inline s32 payloadOffset(MapChunkData *data, s32 base) {
+    return (s32)((u8 *)((u32)data + sizeof(*data)) + ((data->headerSize + 15) & ~15)) - base;
+}
+
+MapChunk *Map_FindChunk_0_001B6190(MapChunkIndex *index, MapChunk *root, s32 base) {
     u32 i;
     u32 j;
+    MapChunk *section;
+    MapChunk *objects = NULL;
 
-    if (h->id != 0x4D415453) return NULL;
-    for (i = 0, c = (Ch *)((u8 *)h + h->off); i < h->n; i++, c = (Ch *)((u8 *)c + c->size)) {
-        if (c->id == FCC(S1)) {
-            for (j = 0, s = (Ch *)((u8 *)c + c->off); j < c->n; j++, s = (Ch *)((u8 *)s + s->size)) {
-                d = (Dt *)(s + 1);
-                switch (s->id) {
-                case 0x61524150: o->x28 = OFS(d); o->x6C = d->x8; break;
-                case 0x614A424F: o->x2C = OFS(d); o->x6E = d->x8; break;
-                case 0x61524843: o->x30 = OFS(d); o->x70 = d->x8; break;
-                case 0x61455449: o->x34 = OFS(d); o->x72 = d->x8; break;
-                case 0x6144544C: o->x38 = OFS(d); o->x74 = d->x8; break;
-                case 0x61474F46: o->x54 = OFS(d); o->x7C = d->x8; break;
-                case 0x61464645: o->x58 = OFS(d); o->x7E = d->x8; break;
-                case 0x6150544C: o->x3C = OFS(d); o->x76 = d->x8; break;
-                case 0x615F4553: o->x40 = OFS(d); o->x7A = d->x8; break;
-                case 0x62584653: o->x48 = OFS(d); o->x78 = d->x8; break;
-                case 0x61505247: o->x4C = OFS(d); break;
-                case 0x61524353:
-                    o->x64 = OFS(d);
-                    if (d->x4 == 0) o->x64 = 0;
+    if (root->id != CHUNK_ID('S', 'T', 'A', 'M')) {
+        return NULL;
+    }
+    section = (MapChunk *)((u8 *)root + root->childOffset);
+    for (i = 0; i < root->childCount; section = (MapChunk *)((u8 *)section + section->size), i++) {
+        if (section->id == CHUNK_TAG("STMI")) {
+            MapChunk *chunk;
+
+            j = 0;
+            chunk = (MapChunk *)((u8 *)section + section->childOffset);
+            for (; j < section->childCount; j++, chunk = (MapChunk *)((u8 *)chunk + chunk->size)) {
+                MapChunkData *data = (MapChunkData *)(chunk + 1);
+
+                switch (chunk->id) {
+                case CHUNK_ID('P', 'A', 'R', 'a'):
+                    index->parOffset = payloadOffset(data, base);
+                    index->parCount = data->count;
                     break;
-                case 0x61535953:
-                    o->x50 = OFS(d);
-                    if (*(u16 *)(base + o->x50 + 0xBA) == 0) *(u16 *)(base + o->x50 + 0xBA) = 3000;
+                case CHUNK_ID('O', 'B', 'J', 'a'):
+                    index->objOffset = payloadOffset(data, base);
+                    index->objCount = data->count;
                     break;
-                case 0x54554F52:
-                    o->x60 = OFS(d);
-                    if (d->x4 == 0) o->x60 = 0;
+                case CHUNK_ID('C', 'H', 'R', 'a'):
+                    index->chrOffset = payloadOffset(data, base);
+                    index->chrCount = data->count;
+                    break;
+                case CHUNK_ID('I', 'T', 'E', 'a'):
+                    index->iteOffset = payloadOffset(data, base);
+                    index->iteCount = data->count;
+                    break;
+                case CHUNK_ID('L', 'T', 'D', 'a'):
+                    index->ltdOffset = payloadOffset(data, base);
+                    index->ltdCount = data->count;
+                    break;
+                case CHUNK_ID('F', 'O', 'G', 'a'):
+                    index->fogOffset = payloadOffset(data, base);
+                    index->fogCount = data->count;
+                    break;
+                case CHUNK_ID('E', 'F', 'F', 'a'):
+                    index->effOffset = payloadOffset(data, base);
+                    index->effCount = data->count;
+                    break;
+                case CHUNK_ID('L', 'T', 'P', 'a'):
+                    index->ltpOffset = payloadOffset(data, base);
+                    index->ltpCount = data->count;
+                    break;
+                case CHUNK_ID('S', 'E', '_', 'a'):
+                    index->seOffset = payloadOffset(data, base);
+                    index->seCount = data->count;
+                    break;
+                case CHUNK_ID('S', 'F', 'X', 'b'):
+                    index->sfxOffset = payloadOffset(data, base);
+                    index->sfxCount = data->count;
+                    break;
+                case CHUNK_ID('G', 'R', 'P', 'a'):
+                    index->grpOffset = payloadOffset(data, base);
+                    break;
+                case CHUNK_ID('S', 'C', 'R', 'a'):
+                    index->scrOffset = payloadOffset(data, base);
+                    if (data->size == 0) {
+                        index->scrOffset = 0;
+                    }
+                    break;
+                case CHUNK_ID('S', 'Y', 'S', 'a'): {
+                    SystemChunk *system;
+
+                    index->sysOffset = payloadOffset(data, base);
+                    system = (SystemChunk *)(base + index->sysOffset);
+                    if (system->fieldBA == 0) {
+                        system->fieldBA = 3000;
+                    }
+                    break;
+                }
+                case CHUNK_ID('R', 'O', 'U', 'T'):
+                    index->routeOffset = payloadOffset(data, base);
+                    if (data->size == 0) {
+                        index->routeOffset = 0;
+                    }
                     break;
                 }
             }
         }
-        if (c->id == FCC(S2)) {
-            for (j = 0, s = (Ch *)((u8 *)c + c->off); j < c->n; j++, s = (Ch *)((u8 *)s + s->size)) {
-                d = (Dt *)(s + 1);
-                switch (s->id) {
-                case 0x6147534D: o->x68 = OFS(d); break;
+        if (section->id == CHUNK_TAG("STEM")) {
+            MapChunk *chunk;
+
+            j = 0;
+            chunk = (MapChunk *)((u8 *)section + section->childOffset);
+            for (; j < section->childCount; j++, chunk = (MapChunk *)((u8 *)chunk + chunk->size)) {
+                MapChunkData *data = (MapChunkData *)(chunk + 1);
+
+                switch (chunk->id) {
+                case CHUNK_ID('M', 'S', 'G', 'a'):
+                    index->msgOffset = payloadOffset(data, base);
+                    break;
                 }
             }
         }
-        if (c->id == FCC(S3)) {
-            r = c;
-            for (j = 0, s = (Ch *)((u8 *)c + c->off); j < c->n; j++, s = (Ch *)((u8 *)s + s->size)) {
-                d = (Dt *)(s + 1);
-                switch (s->id) {
-                case 0x61444D4F: o->x5C = OFS(d); o->x80 = d->x8; break;
-                case 0x4D415453: break;
+        if (section->id == CHUNK_TAG("STOI")) {
+            MapChunk *chunk;
+
+            objects = section;
+            j = 0;
+            chunk = (MapChunk *)((u8 *)section + section->childOffset);
+            for (; j < section->childCount; j++, chunk = (MapChunk *)((u8 *)chunk + chunk->size)) {
+                MapChunkData *data = (MapChunkData *)(chunk + 1);
+
+                switch (chunk->id) {
+                case CHUNK_ID('O', 'M', 'D', 'a'):
+                    index->omdOffset = payloadOffset(data, base);
+                    index->omdCount = data->count;
+                    break;
+                case CHUNK_ID('S', 'T', 'A', 'M'):
+                    break;
                 }
             }
         }
     }
-    return r;
+    return objects;
 }
-#else
-INCLUDE_ASM(Map_FindChunk_0_001B6190);
-#endif
