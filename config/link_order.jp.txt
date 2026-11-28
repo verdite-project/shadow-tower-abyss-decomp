@@ -220,8 +220,6 @@ src/game/data/sound_emitter_rodata.c
 src/game/entity/combat.c
 src/game/enemy/enemy_ai.c
 src/game/entity/actor.c
-src/game/entity/actor_collide_capsules.c
-asm/text_00137870.s
 src/game/entity/actor_attachments.c
 src/game/entity/actors.c
 src/game/enemy/enemy_effect.c

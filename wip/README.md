@@ -67,7 +67,6 @@ register and scheduling differences.
 | Input_Update_2_0015F540 | 177 words; s-reg choice only (p/q/converted value) |
 | Mdl_DrawMeshes_1_0016C7E0 | far: 16 bytes short, ctx spill not reproduced |
 | Attack_Ricochet_0_001D31E0 | 48 words; innermost `h + n4*20` operand order, pointer table regs |
-| Actor_CollideCapsules_0_00137870 | far; orig spills outer counter i and count na, keeps inner k in s3 |
 | Mdl_ClipFrustum_0_0016BD00 | far; right size, float temp allocation off throughout |
 | MenuProc_DrawWeight_0_00185D70 | 2 words; temp reg of the 24-byte `buf = gMenuProcDrawWeightData_001F26B0` lq/sq copy (a2 vs a0) |
 | DbCharProc_DrawInfo_0_00196330 | 3 words; `Item_GetTable_1_001AFC90()[a3]` index temp a0 vs a2 (same as ItemMenuProc_DrawInfo_0_0019CEF0) |

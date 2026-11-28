@@ -265,8 +265,6 @@ segments:
       - [0x032DB0, c, game/entity/combat]
       - [0x036400, c, game/enemy/enemy_ai]
       - [0x036DB0, c, game/entity/actor]
-      - [0x037870, asm, text_00137870]
-      - [0x037E60, c, game/entity/actor]
       - [0x03AB00, c, game/entity/actor_attachments]
       - [0x03BBC0, c, game/entity/actors]
       - [0x03C0D0, c, game/enemy/enemy_effect]

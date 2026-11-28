@@ -207,7 +207,7 @@ s32 Enemy_Get5B2m1_1_0013E8B0(s8 *);
 typedef Vec CollisionVector[1] __attribute__((aligned(16)));
 s32 Actor_CollideCapsulesB_0_00137E60(Actor *, Actor *, CollisionVector);
 s32 Enemy_Get5B1b6_1_0013E910(s8 *);
-s32 Actor_CollideCapsules_0_00137870(s8 *, s8 *, f32 *);
+s32 Actor_CollideCapsules_0_00137870(Actor *, Actor *, CollisionVector);
 void Enemy_Set5B4b0_1_0013E6A0(s8 *, s32);
 void Enemy_Set5B4b1_1_0013E670(Actor *, s32);
 u32 Enemy_Get5B2b6w2_1_0013E750(Actor *);
@@ -423,18 +423,133 @@ void Actor_OffsetColliders_1_00137730(Actor *a, Vec *m) {
     }
 }
 
-/* text_00137870 */
-#ifdef NONMATCHING
-/* The default build uses actor_collide_capsules.c. */
-#else
-INCLUDE_ASM(Actor_CollideCapsules_0_00137870);
-#endif
-
 void Player_GetHeadPos_0_001C93A0(Vec *);
 void Player_SetPosition_0_001C9320(Vec *);
 void Player_GetPosB_0_001C9490(Vec *);
 void Player_GetPos_1_001C9410(Vec *);
 static inline f32 u2f(u32 x) { return x; }
+
+s32 Actor_CollideCapsules_0_00137870(Actor *a, Actor *b, CollisionVector out) {
+    Vec *aEnd[4];
+    Vec *bEnd[4];
+    Vec *aStart[4];
+    Vec *bStart[4];
+    f32 value;
+    f32 penetration;
+    Vec segment;
+    Vec separation;
+    Vec samplePosition;
+    Vec contact;
+    Vec offset;
+    Vec lower;
+    Vec upper;
+    u8 countB;
+    u8 countA;
+    f32 length;
+    u8 j;
+    f32 radiusSquared;
+    u32 sampleCount;
+    f32 radius;
+    u8 i;
+    u32 sample;
+
+    countA = Enemy_Get81_1_0013FC00(a);
+    countB = Enemy_Get81_1_0013FC00(b);
+    for (i = 0; i < countA; i++) {
+        Enemy_GetCollider_0_0013FB90(a, i, aEnd, aStart);
+        sceVu0SubVector(&segment, aEnd[0], aStart[0]);
+        length = sqrtf(sceVu0InnerProduct(&segment, &segment));
+        if (!(length <= 0.9f * aEnd[0]->w)) {
+            sampleCount = (u32)(length / (0.9f * aEnd[0]->w)) + 1;
+            if (sampleCount > 6) {
+                sampleCount = 6;
+            }
+            for (j = 0; j < countB; j++) {
+                Enemy_GetCollider_0_0013FB90(b, j, bEnd, bStart);
+                value = aEnd[0]->w + bEnd[0]->w;
+                radius = value;
+                for (sample = 0; sample < sampleCount; sample = (u8)(sample + 1)) {
+                    radiusSquared = radius * radius;
+                    value = u2f(sample) / u2f(sampleCount);
+                    sceVu0ScaleVector(&samplePosition, &segment, value);
+                    sceVu0AddVector(&samplePosition, &samplePosition, aStart[0]);
+                    sceVu0SubVector(&separation, bEnd[0], &samplePosition);
+                    separation.y = 0.0f;
+                    if (sceVu0InnerProduct(&separation, &separation) - radiusSquared <= 0.0f) {
+                        Player_GetPosB_0_001C9490(&lower);
+                        Player_GetPos_1_001C9410(&upper);
+                        if (samplePosition.y < lower.y) {
+                            if (samplePosition.y < lower.y - radius) {
+                                continue;
+                            }
+                            sceVu0CopyVector(&contact, &lower);
+                        } else if (!(samplePosition.y <= upper.y)) {
+                            if (!(samplePosition.y <= upper.y + radius)) {
+                                continue;
+                            }
+                            sceVu0CopyVector(&contact, &upper);
+                        } else {
+                            sceVu0CopyVector(&contact, &lower);
+                            contact.y = samplePosition.y;
+                        }
+                        sceVu0SubVector(&separation, &contact, &samplePosition);
+                        penetration = sqrtf(sceVu0InnerProduct(&separation, &separation));
+                        penetration = radius - penetration;
+                        if (!(penetration <= 0.0f)) {
+                            sceVu0ScaleVector(&offset, &segment, value);
+                            sceVu0SubVector(out, aEnd[0], &contact);
+                            sceVu0Normalize(out, out);
+                            sceVu0ScaleVector(out, out, 1.0f + penetration);
+                            sceVu0AddVector(out, out, &offset);
+                            out->w = 0.0f;
+                            return 1;
+                        }
+                    }
+                }
+            }
+        } else {
+            Vec shortSeparation;
+            Vec shortContact;
+            Vec shortLower;
+            Vec shortUpper;
+
+            for (j = 0; j < countB; j++) {
+                Enemy_GetCollider_0_0013FB90(b, j, bEnd, bStart);
+                radius = aEnd[0]->w + bEnd[0]->w;
+                sceVu0SubVector(&shortSeparation, bEnd[0], aEnd[0]);
+                shortSeparation.y = 0.0f;
+                if (sceVu0InnerProduct(&shortSeparation, &shortSeparation) - radius * radius <= 0.0f) {
+                    Player_GetPosB_0_001C9490(&shortLower);
+                    Player_GetPos_1_001C9410(&shortUpper);
+                    if (aEnd[0]->y < shortLower.y) {
+                        if (aEnd[0]->y < shortLower.y - radius) {
+                            continue;
+                        }
+                        sceVu0CopyVector(&shortContact, &shortLower);
+                    } else if (!(aEnd[0]->y <= shortUpper.y)) {
+                        if (!(aEnd[0]->y <= shortUpper.y + radius)) {
+                            continue;
+                        }
+                        sceVu0CopyVector(&shortContact, &shortUpper);
+                    } else {
+                        sceVu0CopyVector(&shortContact, &shortLower);
+                        shortContact.y = aEnd[0]->y;
+                    }
+                    sceVu0SubVector(&shortSeparation, &shortContact, aEnd[0]);
+                    radius = radius - sqrtf(sceVu0InnerProduct(&shortSeparation, &shortSeparation));
+                    if (!(radius <= 0.0f)) {
+                        sceVu0SubVector(out, aEnd[0], &shortContact);
+                        sceVu0Normalize(out, out);
+                        sceVu0ScaleVector(out, out, 1.0f + radius);
+                        out->w = 0.0f;
+                        return 1;
+                    }
+                }
+            }
+        }
+    }
+    return 0;
+}
 
 s32 Actor_CollideCapsulesB_0_00137E60(Actor *a, Actor *b, CollisionVector out) {
     Vec *aEnd[4];
@@ -1232,7 +1347,7 @@ void Actor_ResolveActorCollisionB_1_0013A190(s8 *arg0) {
 /* Actor_ResolveActorCollision_0_0013A2C0 */
 
 void Actor_ResolveActorCollision_0_0013A2C0(s8 *arg0) {
-    f32 vec[4] __attribute__((aligned(16)));
+    CollisionVector vec;
     s32 it;
     s8 *o;
     s8 *other;
@@ -1245,17 +1360,17 @@ void Actor_ResolveActorCollision_0_0013A2C0(s8 *arg0) {
             do {
                 if (other != arg0 && !(Enemy_Get5B2m1_1_0013E8B0(other) & 0xFF)) {
                     if (Ent_IsNull0_1_0013EE30(other)) {
-                        if (Actor_CollideCapsules_0_00137870(arg0, other, vec)) {
+                        if (Actor_CollideCapsules_0_00137870((Actor *)arg0, (Actor *)other, vec)) {
                             Enemy_Set5B4b0_1_0013E6A0(arg0, 1);
-                            if (vec[1] > 0.0f) {
-                                vec[1] = 0.0f;
+                            if (vec[0].y > 0.0f) {
+                                vec[0].y = 0.0f;
                             }
                             sceVu0AddVector(o + 0x40, o + 0x40, vec);
                             Actor_OffsetColliders_1_00137730(arg0, vec);
                         }
                     } else if (Actor_PushApart_0_00138460(arg0, other, vec)) {
-                        if (vec[1] > 0.0f) {
-                            vec[1] = 0.0f;
+                        if (vec[0].y > 0.0f) {
+                            vec[0].y = 0.0f;
                         }
                         sceVu0AddVector(o + 0x40, o + 0x40, vec);
                         Actor_OffsetColliders_1_00137730(arg0, vec);
