@@ -3,17 +3,17 @@
   {
    "id": "game",
    "measures": {
-    "fuzzy_match_percent": 93.4149,
-    "matched_code": 745548,
-    "matched_code_percent": 93.4149,
-    "matched_data": 2895874,
+    "fuzzy_match_percent": 93.7041,
+    "matched_code": 747856,
+    "matched_code_percent": 93.7041,
+    "matched_data": 2895870,
     "matched_data_percent": 99.9973,
-    "matched_functions": 2143,
-    "matched_functions_percent": 96.3579,
+    "matched_functions": 2144,
+    "matched_functions_percent": 96.4029,
     "total_code": 798104,
-    "total_data": 2895951,
+    "total_data": 2895947,
     "total_functions": 2224,
-    "total_units": 609
+    "total_units": 608
    },
    "name": "Game"
   },
@@ -47,17 +47,17 @@
   "complete_data": 896,
   "complete_data_percent": 0.0304,
   "complete_units": 15,
-  "fuzzy_match_percent": 94.5306,
-  "matched_code": 908348,
-  "matched_code_percent": 94.5306,
-  "matched_data": 2949012,
+  "fuzzy_match_percent": 94.7708,
+  "matched_code": 910656,
+  "matched_code_percent": 94.7708,
+  "matched_data": 2949008,
   "matched_data_percent": 99.9974,
-  "matched_functions": 3010,
-  "matched_functions_percent": 97.3795,
+  "matched_functions": 3011,
+  "matched_functions_percent": 97.4118,
   "total_code": 960904,
-  "total_data": 2949089,
+  "total_data": 2949085,
   "total_functions": 3091,
-  "total_units": 798
+  "total_units": 797
  },
  "units": [
   {
@@ -7385,36 +7385,24 @@
    "code_matched": 0,
    "code_total": 0,
    "complete": false,
-   "data_matched": 0,
-   "data_total": 0,
-   "functions_matched": 0,
-   "functions_total": 0,
-   "fuzzy": 100.0,
-   "name": "game/ee/mc_step_write_checked"
-  },
-  {
-   "category": "game",
-   "code_matched": 0,
-   "code_total": 2308,
-   "complete": false,
-   "data_matched": 0,
-   "data_total": 0,
-   "functions_matched": 0,
-   "functions_total": 1,
-   "fuzzy": 0.0,
-   "name": "text_001D4170"
-  },
-  {
-   "category": "game",
-   "code_matched": 0,
-   "code_total": 0,
-   "complete": false,
-   "data_matched": 424,
-   "data_total": 424,
+   "data_matched": 8,
+   "data_total": 8,
    "functions_matched": 0,
    "functions_total": 0,
    "fuzzy": 100.0,
    "name": "game/data/mc_step_get_dir_rodata"
+  },
+  {
+   "category": "game",
+   "code_matched": 2308,
+   "code_total": 2308,
+   "complete": false,
+   "data_matched": 412,
+   "data_total": 412,
+   "functions_matched": 1,
+   "functions_total": 1,
+   "fuzzy": 100.0,
+   "name": "game/ee/mc_step_write_checked"
   },
   {
    "category": "game",

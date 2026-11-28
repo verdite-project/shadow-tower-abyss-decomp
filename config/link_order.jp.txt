@@ -614,9 +614,8 @@ src/game/ee/mc_get_info_status.c
 src/game/ee/mc_set_error_status.c
 src/game/ee/mc_step_check.c
 src/game/ee/mc_step_get_dir.c
-src/game/ee/mc_step_write_checked.c
-asm/text_001D4170.s
 src/game/data/mc_step_get_dir_rodata.c
+src/game/ee/mc_step_write_checked.c
 src/game/ee/mc_step_read_checked.c
 src/game/ee/mc_step_write.c
 src/game/ee/mc_step_copy_file.c

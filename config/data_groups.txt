@@ -81,7 +81,6 @@ gMcSetErrorStatusBss_004B6450 = gMcStepReadBss_004B63B4__grp + 0x9c;
 gMcDirBuf_004B68C0 = gMcDirBuf_004B68C0__grp + 0x0;
 gMcStepWriteCheckedBss_004B68D0 = gMcDirBuf_004B68C0__grp + 0x10;
 gMcStepWriteCheckedRodata_001FDE58 = D_001FDE58__grp + 0x0;
-jtbl_001FDE60 = jtbl_001FDE60__grp + 0x0;
 gPadGetConnectedRodata_001FE6B8 = D_001FE6B8__grp + 0x0;
 gFxProcData_001F1EA0 = gFxProcData_001F1EA0__grp + 0x0;
 gFxProcData_001F1EA4 = gFxProcData_001F1EA0__grp + 0x4;
