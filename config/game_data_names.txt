@@ -319,13 +319,6 @@
 001FAB59 gSoundStartRodata   # owner src/game/sound/sound_start.c
 001FAB5A gSoundStartRodata   # owner src/game/sound/sound_start.c
 001FAB5B gSoundStartRodata   # owner src/game/sound/sound_start.c
-001FAB60 gSoundStartRodata   # owner src/game/sound/sound_start.c
-001FAB61 gSoundStartRodata   # owner src/game/sound/sound_start.c
-001FAB62 gSoundStartRodata   # owner src/game/sound/sound_start.c
-001FAB63 gSoundStartRodata   # owner src/game/sound/sound_start.c
-001FAB68 gSoundStartRodata   # owner src/game/sound/sound_start.c
-001FAB69 gSoundStartRodata   # owner src/game/sound/sound_start.c
-001FAB6A gSoundStartRodata   # owner src/game/sound/sound_start.c
 001FABB8 gSoundEmitterRodata   # owner src/game/sound/sound_emitter.c
 001FABC0 gSoundEmitterRodata   # owner src/game/sound/sound_emitter.c
 001FABD0 gCombatRodata   # owner src/game/entity/combat.c
@@ -1752,11 +1745,6 @@
 001F3074 gHudDrawData   # owner src/game/ui/hud_draw.c
 001F338D gTitleData   # owner src/game/ui/title.c
 001F339D gTitleData   # owner src/game/ui/title.c
-001FAB6B gGameMainRodata   # owner src/game/core/game_main.c
-001FAB70 gGameMainRodata   # owner src/game/core/game_main.c
-001FAB71 gGameMainRodata   # owner src/game/core/game_main.c
-001FAB72 gGameMainRodata   # owner src/game/core/game_main.c
-001FAB73 gGameMainRodata   # owner src/game/core/game_main.c
 001FB8C8 gTextureHashRodata   # owner src/game/gfx/texture_hash.c
 001FD82C gStorageDrawRodata   # owner src/game/ui/storage_draw.c
 001FD8C8 gEnemyListRodata   # owner src/game/enemy/enemy_list.c

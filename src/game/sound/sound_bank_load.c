@@ -1,5 +1,4 @@
 #include "common.h"
-#include "include_asm.h"
 #include "m2c.h"
 #include "actor.h"
 #include "game/data.h"
@@ -177,12 +176,99 @@ s32 Snd_Init_2_0012DF90(void) {
     return 0;
 }
 
-/* text */
-#ifdef NONMATCHING
-/* best-effort C: snd_load_bank.c */
-#else
-INCLUDE_ASM(Snd_LoadBank_1_0012E3C0);
-#endif
+#pragma push
+#pragma readonly_strings on
+
+typedef struct {
+    s32 id;
+    s32 size;
+    u32 flags : 8;
+    u32 childOffset : 24;
+    u16 headerSize;
+    u16 childCount;
+} SoundBankChunk;
+
+typedef struct {
+    s32 reserved;
+    s32 size;
+    u8 pad[4];
+    s32 headerSize;
+} SoundBankData;
+
+typedef struct {
+    s32 active;
+    s32 bank;
+    s16 param2;
+    s16 param4;
+    s32 param6;
+    s32 param7;
+} SoundBankParams;
+
+typedef struct {
+    u8 pad[0x10];
+    SoundBankChunk **chunks;
+} SoundBankSource;
+
+typedef struct {
+    s32 unused;
+    SoundBankSource **source;
+} SoundBankRequest;
+
+extern u8 D_0022EC16[];
+extern SoundBankParams D_0022EC28 __attribute__((aligned(4)));
+void Se_RegisterBank_0_001DA7D0(s32);
+s32 Se_RegisterSfx_0_001DA840(s32, s16, s16, s16, s16, s32);
+
+#define BANK_TAG(s) ((s)[0] | ((s)[1] << 8) | ((s)[2] << 16) | ((s)[3] << 24))
+
+void Snd_LoadBank_1_0012E3C0(SoundBankRequest *request) {
+    SoundBankData *data;
+    SoundBankChunk *root;
+    u32 i;
+    u32 j;
+    SoundBankChunk *section;
+    SoundBankParams params;
+
+    if (request == NULL) return;
+    root = *(*request->source)->chunks;
+    if (root->id != BANK_TAG("STAM")) return;
+    section = (SoundBankChunk *)((u8 *)root + root->childOffset);
+    for (i = 0; i < root->childCount; i++) {
+        if (section->id == BANK_TAG("STMI")) {
+            SoundBankChunk *chunk;
+            s32 result;
+            chunk = (SoundBankChunk *)((u8 *)section + section->childOffset);
+            for (j = 0; j < section->childCount; j++) {
+                data = (SoundBankData *)(chunk + 1);
+                if (chunk->id == BANK_TAG("SEEa")) {
+                    if (data->size != 0) {
+                        u8 *payload;
+                        payload = (u8 *)((u32)data + 0x10) + ((data->headerSize + 15) & ~15);
+                        params.active = 1;
+                        params.bank = *(u16 *)payload;
+                        params.param2 = *(s16 *)(payload + 2);
+                        params.param4 = *(s16 *)(payload + 4);
+                        params.param6 = (s8)payload[6];
+                        params.param7 = (s8)payload[7];
+                        Se_RegisterBank_0_001DA7D0(gSoundBankLoadBss_0022EC3C[0]);
+                        result = Se_RegisterSfx_0_001DA840(params.bank, params.param2, params.param4,
+                                                          params.param6, params.param7, params.active);
+                        if (result < 0) return;
+                        gSoundBankLoadBss_0022EC3C[0] = result;
+                        D_0022EC16[0] = 1;
+                        D_0022EC28 = params;
+                    }
+                    return;
+                }
+                chunk = (SoundBankChunk *)((u8 *)chunk + chunk->size);
+            }
+        }
+        section = (SoundBankChunk *)((u8 *)section + section->size);
+    }
+}
+
+#undef BANK_TAG
+#pragma pop
 
 /* SndBank_RegisterSet_0_0012E640 */
 extern M2C_UNK gSoundBankLoadBss_0022F040__as_SndBank_RegisterSet_0_0012E640[];

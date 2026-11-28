@@ -86,7 +86,6 @@ register and scheduling differences.
 | Attack_SpawnHitEffect_1_001D2CB0 | 45 words; i/mask a0/a2 swap in loop 1, two addu orders, byte-load order at end |
 | Inventory_Sort_0_0019FD00 | 61 words; case 1 s16 truncation late, case 6 regalloc |
 | Pool_Init_2_00128A60 | round Y/Z near-miss (agent's best attempt; see comments in file) |
-| Snd_LoadBank_1_0012E3C0 | round Y/Z near-miss (agent's best attempt; see comments in file) |
 | SndBank_UploadIndexed_0_0012E810 | round Y/Z near-miss (agent's best attempt; see comments in file) |
 | Combat_UpdateProjectile_0_001395A0 | round Y/Z near-miss (agent's best attempt; see comments in file) |
 | Enemy_UpdatePartStat_0_0013F0C0 | round Y/Z near-miss (agent's best attempt; see comments in file) |

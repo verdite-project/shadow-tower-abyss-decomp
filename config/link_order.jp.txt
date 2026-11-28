@@ -206,9 +206,7 @@ src/game/data/game_main_rodata.c
 src/game/data/sound_bss.c
 src/game/sound/sound_start.c
 src/game/sound/sound_bank_load.c
-src/game/sound/snd_load_bank.c
 src/game/data/sound_emitter_bss.c
-asm/text.s
 src/game/sound/sound_bank_step.c
 src/game/sound/snd_bank_iop_transfer_b.c
 asm/text_0012F0F0.s
