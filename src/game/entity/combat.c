@@ -1,4 +1,4 @@
-#include "common.h"
+#include "game/enemy.h"
 #include "m2c.h"
 typedef struct { u8 pad[0x6B0]; u16 x6B0; u16 x6B2; } O_Combat_CalcDamage_1_00132DB0;
 typedef struct { u8 pad[0x5B7]; u8 b0:1; u8 b1:1; u8 b2:1; u8 b3:1; u8 b4:1; u8 b5:1; } A;
@@ -52,7 +52,6 @@ void Enemy_SelectMotion_0_0013C420(O_Combat_CalcDamage_1_00132DB0 *, u8, u8, s32
 void Enemy_Set5B1b5_1_0013E920(O_Combat_CalcDamage_1_00132DB0 *, u8);
 void Enemy_Set5B3b7_1_0013E6D0(O_Combat_CalcDamage_1_00132DB0 *, u8);
 f32 Enemy_Get6BC_1_0013FCB0(s8 *);
-void Enemy_GetScreenSize_0_0013FEB0(s8 *, f32 *, f32 *);
 Vec* Enemy_PtrVec660_1_00140340(s8 *);
 Vec* Enemy_GetPositionPtr_2_00140460(void *);
 void sceVu0SubVector(void *, void *, void *);
@@ -333,7 +332,7 @@ f32 Combat_CalcHitAngle_0_00133D00(s8 *a, f32 *o1, f32 *o2, f32 *o3) {
     t = Enemy_Get6BC_1_0013FCB0(a);
     sx = 0.0f;
     sy = 0.0f;
-    Enemy_GetScreenSize_0_0013FEB0(a, &sx, &sy);
+    Enemy_GetScreenSize_0_0013FEB0((Actor *)a, &sx, &sy);
     sceVu0SubVector(&d1, (Vec *)(a + 0x680), Enemy_PtrVec660_1_00140340(a));
     p = Enemy_GetPositionPtr_2_00140460(a);
     sceVu0SubVector(&d2, p, Enemy_PtrVec660_1_00140340(a));

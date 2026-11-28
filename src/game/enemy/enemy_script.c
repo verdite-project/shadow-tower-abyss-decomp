@@ -5,10 +5,6 @@
 #include "game/player.h"
 #include "game/save.h"
 #include "game/ui.h"
-typedef struct { u8 pad[0x22]; u16 x22; u16 x24; u8 pad2[0x54-0x26]; } Ent;
-typedef struct { u8 pad[0x13C]; Ent *ents; } Tbl;
-typedef struct { Tbl *tbl; } Hdr;
-typedef struct { u8 pad[0x4A8]; Hdr *x4A8; u16 x4AC; u8 p4AE[0xF3]; Flags8 f5A1; } O_Enemy_GetScreenSize_0_0013FEB0;
 typedef struct { char pad[0x198]; f32 *v; } B_Enemy_GetDistSqToPlayer_1_001402A0;
 typedef struct { char pad[0x518]; B_Enemy_GetDistSqToPlayer_1_001402A0 *b; } Obj_Enemy_GetDistSqToPlayer_1_001402A0;
 typedef struct { char pad[0x24]; f32 yaw; } C_Enemy_GetScreenSize_0_0013FEB0;
@@ -417,7 +413,6 @@ extern S_EnemyCmd_SetMode_1_00145290 *gEnemyScriptSbss_00201FA8__as_EnemyCmd_Set
 extern S_EnemyCmd_PlaySe_1_001453A0 *gEnemyScriptSbss_00201FA8__as_EnemyCmd_PlaySe_1_001453A0;
 extern s8 *gEnemyScriptSbss_00201FA8__as_EnemyCmd_GetModelPos_0_00145410;
 extern S_EnemyCmd_ResetVectors_1_00145610 *gEnemyScriptSbss_00201FA8__as_EnemyCmd_ResetVectors_1_00145610;
-void Enemy_GetScreenSize_0_0013FEB0(O_Enemy_GetScreenSize_0_0013FEB0 *o, f32 *a1, f32 *a2);
 s32 Enemy_Ptr700_1_0013FF90(s32 arg0);
 s32 Enemy_Ptr6F0_1_0013FFA0(s32 arg0);
 s32 Enemy_Ptr6E0_1_0013FFB0(s32 arg0);
@@ -798,33 +793,6 @@ void sceVu0CopyVector__as_Enemy_GetScreenSize_0_0013FEB0_(f32 *v0, f32 *v1);
 s32 Enemy_GetMotionId_0_0013ED20__as_Enemy_GetScreenSize_0_0013FEB0_(s8 *);
 #define Ent_GetTypeByte_1_0013E220 Ent_GetTypeByte_1_0013E220__as_Enemy_GetScreenSize_0_0013FEB0_
 s32 Ent_GetTypeByte_1_0013E220__as_Enemy_GetScreenSize_0_0013FEB0_(Obj_EnemyScr_BroadcastQuery_0_00141380 *);
-
-/* Enemy_GetScreenSize_0_0013FEB0 */
-
-/* Enemy_GetScreenSize_0_0013FEB0 */
-/* Enemy_GetScreenSize_0_0013FEB0 */
-static inline f32 u2f_Enemy_GetScreenSize_0_0013FEB0(u32 x) { return x; }
-
-void Enemy_GetScreenSize_0_0013FEB0(O_Enemy_GetScreenSize_0_0013FEB0 *o, f32 *a1, f32 *a2) {
-    f32 x;
-    f32 y;
-    Hdr *pp;
-    u16 idx;
-    Ent *q;
-
-    y = x = 4000.0f;
-    if (!o->f5A1.f.b3) {
-        idx = o->x4AC;
-        pp = o->x4A8;
-        q = pp ? &pp->tbl->ents[idx] : NULL;
-        if (q) {
-            x = u2f_Enemy_GetScreenSize_0_0013FEB0(q->x22);
-            y = u2f_Enemy_GetScreenSize_0_0013FEB0(q->x24);
-        }
-    }
-    if (a1) *a1 = x;
-    if (a2) *a2 = y;
-}
 
 /* Enemy_Ptr700_1_0013FF90 */
 s32 Enemy_Ptr700_1_0013FF90(s32 arg0) {

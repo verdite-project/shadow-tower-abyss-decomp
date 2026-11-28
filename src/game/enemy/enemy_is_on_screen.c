@@ -1,66 +1,93 @@
-/* Best-effort C for the NONMATCHING build; the matching attempt is
- * wip/Enemy_IsOnScreen_0_0013FCC0.c. */
-#include "include_asm.h"
+#include "game/enemy.h"
 
-#ifdef NONMATCHING
-// NEAR: 76 of 123 words (built 121). Fixed: u8 return, gete(Hd*, u16) inline gives the andi+ternary shape, q = q < p ? p : q.
-// Still differs: retail keeps sw/sh (size pair) in two 4-byte stack slots 0x6C/0x68 (sp-direct, initial zero stores kept,
-// sh load reused across the && branch) -> non-volatile address-taken scalars; here they go to f21/f22 (extra float saves).
-// f32 sz[2] + dead pointer keeps memory but CSEs &sz[1] into s0; volatile reloads sh. Unknown what took their address.
-#include "m2c.h"
-#include "actor.h"
-typedef struct { u8 pad[0x22]; u16 w22; u16 w24; } Ent;
-typedef struct { u8 pad[0x13C]; u8 *tbl; } Tb;
-typedef struct { Tb *t; } Hd;
-typedef struct { u8 pad[0x198]; Vec *p198; } S518;
+typedef struct {
+    u8 pad00[0x22];
+    u16 width;
+    u16 height;
+    u8 pad26[0x54 - 0x26];
+} ScreenSizeEntry;
+
+typedef struct {
+    u8 pad00[0x13C];
+    ScreenSizeEntry *entries;
+} ScreenSizeTable;
+
+typedef struct {
+    ScreenSizeTable *table;
+} ScreenSizeHeader;
+
+typedef struct {
+    u8 pad00[0x198];
+    Vec *position;
+} PositionState;
+
 void sceVu0CopyVector(Vec *, void *);
 void sceVu0SubVector(Vec *, Vec *, Vec *);
 f32 sceVu0InnerProduct(Vec *, Vec *);
 f32 sqrtf(f32);
-static inline f32 u2f(u32 x) { return x; }
-static inline Ent *gete(Hd *h, u16 i) {
-    return h ? (Ent *)(h->t->tbl + i * 0x54) : 0;
-}
-u8 Enemy_IsOnScreen_0_0013FCC0(Actor *o, f32 *out) {
-    u8 r = 0;
-    Vec v;
-    f32 sw;
-    f32 sh;
-    f32 a = 4000.0f, b = 4000.0f;
-    f32 len, ay;
-    Ent *e;
 
-    sw = 0; sh = 0;
-    if (!o->flags5A1.f.b3) {
-        Hd *h = (Hd *)o->unk4A8;
-        e = gete(h, o->unk4AC);
-        if (e) {
-            a = u2f(e->w22);
-            b = u2f(e->w24);
+static inline f32 unsignedToFloat(u32 value) {
+    return value;
+}
+
+static inline ScreenSizeEntry *getScreenSizeEntry(ScreenSizeHeader *header, u16 index) {
+    return header ? &header->table->entries[index] : NULL;
+}
+
+static inline void getScreenSize(Actor *actor, f32 *outWidth, f32 *outHeight) {
+    f32 width = 4000.0f;
+    f32 height = 4000.0f;
+
+    if (!actor->flags5A1.f.b3) {
+        ScreenSizeEntry *entry = getScreenSizeEntry((ScreenSizeHeader *)actor->unk4A8, actor->unk4AC);
+        if (entry) {
+            width = unsignedToFloat(entry->width);
+            height = unsignedToFloat(entry->height);
         }
     }
-    sw = a; sh = b;
-    sceVu0CopyVector(&v, &o->pad60C[0x54]);
-    sceVu0SubVector(&v, ((S518 *)o->unk518)->p198, &v);
-    ay = v.y;
-    if (ay < 0.0f) ay = -ay;
-    v.y = 0;
-    len = sqrtf(sceVu0InnerProduct(&v, &v));
-    if (out) {
-        out[0] = len;
-        out[1] = ay;
-        out[2] = sw;
-        out[3] = sh;
+    if (outWidth) {
+        *outWidth = width;
     }
-    if (ay < sh && len < sw) r = 1;
-    {
-        f32 p = ay / sh;
-        f32 q = len / sw;
-        q = q < p ? p : q;
-        o->unk6BC = q;
+    if (outHeight) {
+        *outHeight = height;
     }
-    return r;
 }
-#else
-INCLUDE_ASM(Enemy_IsOnScreen_0_0013FCC0);
-#endif
+
+u8 Enemy_IsOnScreen_0_0013FCC0(Actor *actor, f32 *out) {
+    u8 visible = 0;
+    Vec offset;
+    f32 width = 0.0f;
+    f32 height = 0.0f;
+    f32 horizontal, vertical;
+    f32 heightRatio, widthRatio;
+
+    getScreenSize(actor, &width, &height);
+    sceVu0CopyVector(&offset, &actor->pad60C[0x54]);
+    sceVu0SubVector(&offset, ((PositionState *)actor->unk518)->position, &offset);
+    vertical = offset.y;
+    if (vertical < 0.0f) {
+        vertical = -vertical;
+    }
+    offset.y = 0.0f;
+    horizontal = sqrtf(sceVu0InnerProduct(&offset, &offset));
+    if (out) {
+        out[0] = horizontal;
+        out[1] = vertical;
+        out[2] = width;
+        out[3] = height;
+    }
+    if (vertical < height && horizontal < width) {
+        visible = 1;
+    }
+    heightRatio = vertical / height;
+    widthRatio = horizontal / width;
+    if (widthRatio < heightRatio) {
+        widthRatio = heightRatio;
+    }
+    actor->unk6BC = widthRatio;
+    return visible;
+}
+
+void Enemy_GetScreenSize_0_0013FEB0(Actor *actor, f32 *outWidth, f32 *outHeight) {
+    getScreenSize(actor, outWidth, outHeight);
+}

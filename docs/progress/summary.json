@@ -3,17 +3,17 @@
   {
    "id": "game",
    "measures": {
-    "fuzzy_match_percent": 93.1783,
-    "matched_code": 743660,
-    "matched_code_percent": 93.1783,
+    "fuzzy_match_percent": 93.24,
+    "matched_code": 744152,
+    "matched_code_percent": 93.24,
     "matched_data": 2895874,
     "matched_data_percent": 99.9973,
-    "matched_functions": 2141,
-    "matched_functions_percent": 96.268,
+    "matched_functions": 2142,
+    "matched_functions_percent": 96.313,
     "total_code": 798104,
     "total_data": 2895951,
     "total_functions": 2224,
-    "total_units": 611
+    "total_units": 610
    },
    "name": "Game"
   },
@@ -47,17 +47,17 @@
   "complete_data": 896,
   "complete_data_percent": 0.0304,
   "complete_units": 15,
-  "fuzzy_match_percent": 94.3341,
-  "matched_code": 906460,
-  "matched_code_percent": 94.3341,
+  "fuzzy_match_percent": 94.3853,
+  "matched_code": 906952,
+  "matched_code_percent": 94.3853,
   "matched_data": 2949012,
   "matched_data_percent": 99.9974,
-  "matched_functions": 3008,
-  "matched_functions_percent": 97.3148,
+  "matched_functions": 3009,
+  "matched_functions_percent": 97.3471,
   "total_code": 960904,
   "total_data": 2949089,
   "total_functions": 3091,
-  "total_units": 800
+  "total_units": 799
  },
  "units": [
   {
@@ -2834,37 +2834,25 @@
   },
   {
    "category": "game",
-   "code_matched": 0,
-   "code_total": 0,
+   "code_matched": 716,
+   "code_total": 716,
    "complete": false,
    "data_matched": 0,
    "data_total": 0,
-   "functions_matched": 0,
-   "functions_total": 0,
+   "functions_matched": 2,
+   "functions_total": 2,
    "fuzzy": 100.0,
    "name": "game/enemy/enemy_is_on_screen"
   },
   {
    "category": "game",
-   "code_matched": 0,
-   "code_total": 492,
+   "code_matched": 21512,
+   "code_total": 21512,
    "complete": false,
    "data_matched": 0,
    "data_total": 0,
-   "functions_matched": 0,
-   "functions_total": 1,
-   "fuzzy": 0.0,
-   "name": "text_0013FCC0"
-  },
-  {
-   "category": "game",
-   "code_matched": 21736,
-   "code_total": 21736,
-   "complete": false,
-   "data_matched": 0,
-   "data_total": 0,
-   "functions_matched": 140,
-   "functions_total": 140,
+   "functions_matched": 139,
+   "functions_total": 139,
    "fuzzy": 100.0,
    "name": "game/enemy/enemy_script"
   },

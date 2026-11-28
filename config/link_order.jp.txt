@@ -236,7 +236,6 @@ src/game/enemy/enemy_hp.c
 src/game/math/vector_yaw.c
 src/game/enemy/enemy_6bc.c
 src/game/enemy/enemy_is_on_screen.c
-asm/text_0013FCC0.s
 src/game/enemy/enemy_script.c
 src/game/player/player_flag.c
 src/game/gfx/gfx_reset.c
