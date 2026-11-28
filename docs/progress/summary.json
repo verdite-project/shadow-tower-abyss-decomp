@@ -3,17 +3,17 @@
   {
    "id": "game",
    "measures": {
-    "fuzzy_match_percent": 93.7041,
-    "matched_code": 747856,
-    "matched_code_percent": 93.7041,
+    "fuzzy_match_percent": 93.7697,
+    "matched_code": 748380,
+    "matched_code_percent": 93.7697,
     "matched_data": 2895870,
     "matched_data_percent": 99.9973,
-    "matched_functions": 2144,
-    "matched_functions_percent": 96.4029,
+    "matched_functions": 2145,
+    "matched_functions_percent": 96.4478,
     "total_code": 798104,
     "total_data": 2895947,
     "total_functions": 2224,
-    "total_units": 608
+    "total_units": 606
    },
    "name": "Game"
   },
@@ -47,17 +47,17 @@
   "complete_data": 896,
   "complete_data_percent": 0.0304,
   "complete_units": 15,
-  "fuzzy_match_percent": 94.7708,
-  "matched_code": 910656,
-  "matched_code_percent": 94.7708,
+  "fuzzy_match_percent": 94.8253,
+  "matched_code": 911180,
+  "matched_code_percent": 94.8253,
   "matched_data": 2949008,
   "matched_data_percent": 99.9974,
-  "matched_functions": 3011,
-  "matched_functions_percent": 97.4118,
+  "matched_functions": 3012,
+  "matched_functions_percent": 97.4442,
   "total_code": 960904,
   "total_data": 2949085,
   "total_functions": 3091,
-  "total_units": 797
+  "total_units": 795
  },
  "units": [
   {
@@ -3374,13 +3374,13 @@
   },
   {
    "category": "game",
-   "code_matched": 6492,
-   "code_total": 6492,
+   "code_matched": 7016,
+   "code_total": 7016,
    "complete": false,
    "data_matched": 0,
    "data_total": 0,
-   "functions_matched": 27,
-   "functions_total": 27,
+   "functions_matched": 28,
+   "functions_total": 28,
    "fuzzy": 100.0,
    "name": "game/gfx/gs_packet"
   },
@@ -3399,18 +3399,6 @@
   {
    "category": "game",
    "code_matched": 0,
-   "code_total": 0,
-   "complete": false,
-   "data_matched": 0,
-   "data_total": 0,
-   "functions_matched": 0,
-   "functions_total": 0,
-   "fuzzy": 100.0,
-   "name": "game/gfx/gfx_build_view_matrices"
-  },
-  {
-   "category": "game",
-   "code_matched": 0,
    "code_total": 272,
    "complete": false,
    "data_matched": 0,
@@ -3419,18 +3407,6 @@
    "functions_total": 1,
    "fuzzy": 0.0,
    "name": "text_001544C0"
-  },
-  {
-   "category": "game",
-   "code_matched": 0,
-   "code_total": 524,
-   "complete": false,
-   "data_matched": 0,
-   "data_total": 0,
-   "functions_matched": 0,
-   "functions_total": 1,
-   "fuzzy": 0.0,
-   "name": "text_00155090"
   },
   {
    "category": "game",

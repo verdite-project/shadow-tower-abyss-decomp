@@ -23,15 +23,27 @@ extern volatile u64 gGsPacketBss_002F1420[];
 extern G_GsPkt_DrawFadeRect_0_00153B50 gGameMainBss_002F1940;
 extern s32 gGsPacketSdata_00201C5C;
 extern f32 gGfxBuildViewMatricesSbss_00201F58, gGfxBuildViewMatricesSbss_00201F5C, gGfxBuildViewMatricesSbss_00201F60, gGfxBuildViewMatricesSbss_00201F64, gGfxBuildViewMatricesSbss_00201F68, gGfxBuildViewMatricesSbss_00201F6C, gGfxBuildViewMatricesSbss_00201F70, gGfxBuildViewMatricesSbss_00201F74;
-extern f32 gGsPacketBss_002F1600[4][4];
-extern f32 gGsPacketBss_002F1640[4][4];
+extern Mtx gGsPacketBss_002F1600;
+extern Mtx gGsPacketBss_002F1640;
+extern Mtx gGameMainBss_002F1900;
+extern Mtx gGameMainBss_002F1680;
+extern Mtx gGameMainBss_002F1740;
+extern Mtx gMatrixFromData_001F2170;
+extern Mtx gMdlDrawWithOverlayBss_002F15C0;
+extern Vec gGfxBuildViewMatricesBss_004B4BD0;
+extern s32 gGfxBuildViewMatricesSbss_002022C0;
+f32 sqrtf(f32);
+void sceVu0CopyMatrix(Mtx *, Mtx *);
+void sceVu0MulMatrix(Mtx *, Mtx *, Mtx *);
+void sceVu0ScaleVector(Vec *, Vec *, f32);
 extern s32 gGsPacketBss_002F19AC[];
 extern f32 gGsPacketSbss_00201F30, gGsPacketSbss_00201F34;
 extern s32 gGsPacketSdata_00201C64, gGsPacketSdata_00201C68, gGsPacketSdata_00201C6C, gGsPacketSdata_00201C70, gGsPacketSdata_00201C74, gGsPacketSdata_00201C78;
 extern s32 gGsPacketBss_002F1120[], gGsPacketBss_002F1124[], gGsPacketBss_002F1128[], gGsPacketBss_002F112C[];
 extern s32 gGsPacketBss_002F1130[], gGsPacketBss_002F1134[], gGsPacketBss_002F1138[], gGsPacketBss_002F113C[];
 extern u64 gGsPacketBss_002F1140[], gGsPacketBss_002F1148[], gGsPacketBss_002F1150[], gGsPacketBss_002F1158[];
-extern u8 gGameMainBss_002F1840[], gSoundEmitterBss_002F16C0[];
+extern u8 gGameMainBss_002F1840[];
+extern Mtx gSoundEmitterBss_002F16C0;
 extern u32 gGsPacketBss_002F19A8[];
 #ifndef NONMATCHING
 extern volatile u64 gGsPacketBss_002F14E0[];
@@ -66,7 +78,7 @@ void GsPkt_SetReg_3_001543E0(u32 a, u64 b);
 s32 GsPkt_Alloc_3_00154A80(s32 arg0);
 void GsPkt_SetBaseTex_0_00154B00(s32 arg0);
 void sceVu0CopyVector(f32 *, f32 *);
-void sceVu0ApplyMatrix(f32 *, f32 (*)[4], f32 *);
+void sceVu0ApplyMatrix(f32 *, Mtx *, f32 *);
 void FlushCache(s32);
 void Dma_SprCopy_1_001789E0(u32, u32, s32);
 void Gfx_BuildViewMatrices_0_00155090(void);
@@ -240,9 +252,9 @@ s32 Gfx_SphereInFrustum_1_00153FA0(f32 *s) {
     w = &v[3];
     *w = 1.0f;
     if (gGsPacketSbss_00201F28 != 0) {
-        sceVu0ApplyMatrix(v, gGsPacketBss_002F1600, v);
+        sceVu0ApplyMatrix(v, &gGsPacketBss_002F1600, v);
     } else {
-        sceVu0ApplyMatrix(v, gGsPacketBss_002F1640, v);
+        sceVu0ApplyMatrix(v, &gGsPacketBss_002F1640, v);
     }
     p0 = v[0] * gGfxBuildViewMatricesSbss_00201F70 + *w * gGfxBuildViewMatricesSbss_00201F74;
     p1 = v[0] * -gGfxBuildViewMatricesSbss_00201F70 + *w * gGfxBuildViewMatricesSbss_00201F74;
@@ -592,7 +604,7 @@ void Gfx_KickFrame_1_00154B70(void) {
     p[0] = t.q;
     t.q = 0;
     t.w[0] = 0x30000004;
-    t.w[1] = (u32)gSoundEmitterBss_002F16C0;
+    t.w[1] = (u32)&gSoundEmitterBss_002F16C0;
     t.w[3] = 0x6C040010;
     p[1] = t.q;
     if (!Game_IsNotFlag19A790_0_0012C0E0()) gGsPacketSbss_00201F30 += 0.02f;
@@ -632,12 +644,53 @@ void Gfx_KickFrame_1_00154B70(void) {
     Fx_ResetSpriteCount_0_00164320();
 }
 
-/* text_00155090 */
-#ifdef NONMATCHING
-/* best-effort C: gfx_build_view_matrices.c */
-#else
-INCLUDE_ASM(Gfx_BuildViewMatrices_0_00155090);
-#endif
+static inline void setFrustumPlane(f32 extent, f32 projection, f32 *depth, f32 *axis) {
+    f32 inverseLength;
+
+    *depth = extent / projection;
+    inverseLength = 1.0f / sqrtf(1.0f + *depth * *depth);
+    *axis = inverseLength;
+    *depth *= inverseLength;
+}
+
+static inline void removeProjectionScaleAndOffset(Mtx *projection) {
+    projection->m[0].x = 1.0f;
+    projection->m[1].y = 1.0f;
+    projection->m[2].x = 0.0f;
+    projection->m[2].y = 0.0f;
+}
+
+void Gfx_BuildViewMatrices_0_00155090(void) {
+    Mtx projection;
+    Mtx clipProjection;
+    Mtx view;
+    Mtx alternateView;
+    Mtx translation;
+
+    sceVu0CopyMatrix(&projection, &gGameMainBss_002F1900);
+    setFrustumPlane(320.0f, projection.m[0].x, &gGfxBuildViewMatricesSbss_00201F74, &gGfxBuildViewMatricesSbss_00201F70);
+    setFrustumPlane(224.0f, projection.m[1].y, &gGfxBuildViewMatricesSbss_00201F6C, &gGfxBuildViewMatricesSbss_00201F68);
+    setFrustumPlane(2000.0f, projection.m[0].x, &gGfxBuildViewMatricesSbss_00201F64, &gGfxBuildViewMatricesSbss_00201F60);
+    setFrustumPlane(2000.0f, projection.m[1].y, &gGfxBuildViewMatricesSbss_00201F5C, &gGfxBuildViewMatricesSbss_00201F58);
+
+    sceVu0CopyMatrix(&view, &gSoundEmitterBss_002F16C0);
+    sceVu0CopyMatrix(&alternateView, &gGameMainBss_002F1680);
+    if (gGfxBuildViewMatricesSbss_002022C0 == -1) {
+        sceVu0CopyMatrix(&translation, &gMatrixFromData_001F2170);
+        sceVu0ScaleVector(&translation.m[3], &gGfxBuildViewMatricesBss_004B4BD0, 1.0f);
+        translation.m[3].w = 1.0f;
+        sceVu0MulMatrix(&view, &view, &translation);
+        sceVu0MulMatrix(&alternateView, &alternateView, &translation);
+        gGfxBuildViewMatricesSbss_002022C0 = 0;
+    }
+    sceVu0CopyMatrix(&gMdlDrawWithOverlayBss_002F15C0, &view);
+    sceVu0CopyMatrix(&clipProjection, &gGameMainBss_002F1900);
+    removeProjectionScaleAndOffset(&clipProjection);
+    sceVu0MulMatrix(&gGsPacketBss_002F1640, &clipProjection, &view);
+    sceVu0CopyMatrix(&clipProjection, &gGameMainBss_002F1740);
+    removeProjectionScaleAndOffset(&clipProjection);
+    sceVu0MulMatrix(&gGsPacketBss_002F1600, &clipProjection, &alternateView);
+}
 
 /* Gfx_WaitDraw_1_001552A0 */
 
@@ -715,8 +768,8 @@ u32 gGsPacketBss_002F19A0[0x1];
 u32 gGsPacketBss_002F19A8[0x1];
 s32 gGsPacketBss_002F19AC[0x1];
 /* data twins (src/game/data/gs_packet_bss.c): gGsPacketBss_002F1600, gGsPacketBss_002F1640 */
-f32 gGsPacketBss_002F1600[4][4];
-f32 gGsPacketBss_002F1640[4][4];
+Mtx gGsPacketBss_002F1600;
+Mtx gGsPacketBss_002F1640;
 /* data group (src/game/data/gs_packet_bss.c): gGsPacketBss_002F1120__grp: gGsPacketBss_002F1120@0x0, gGsPacketBss_002F1124@0x4, gGsPacketBss_002F1128@0x8, gGsPacketBss_002F112C@0xc */
 unsigned char gGsPacketBss_002F1120__grp[0x10] __attribute__((aligned(16)));
 /* data group (src/game/data/gs_packet_bss.c): gGsPacketBss_002F1130__grp: gGsPacketBss_002F1130@0x0, gGsPacketBss_002F1134@0x4, gGsPacketBss_002F1138@0x8, gGsPacketBss_002F113C@0xc */
@@ -735,4 +788,19 @@ unsigned char D_002F13D0__grp[0x20] __attribute__((aligned(16)));
 unsigned char D_002F1400__grp[0x10] __attribute__((aligned(16)));
 /* data group (src/game/data/gs_packet_bss.c): D_002F14F0__grp: gGsPacketBss_002F14F0@0x0 */
 unsigned char D_002F14F0__grp[0x10] __attribute__((aligned(16)));
+#endif
+
+#ifdef NONMATCHING
+/* data twins (src/game/data/sbss.c): gGfxBuildViewMatricesSbss_00201F58, gGfxBuildViewMatricesSbss_00201F5C, gGfxBuildViewMatricesSbss_00201F60, gGfxBuildViewMatricesSbss_00201F64, gGfxBuildViewMatricesSbss_00201F68, gGfxBuildViewMatricesSbss_00201F6C, gGfxBuildViewMatricesSbss_00201F70, gGfxBuildViewMatricesSbss_00201F74, gGfxBuildViewMatricesSbss_002022C0 */
+f32 gGfxBuildViewMatricesSbss_00201F58;
+f32 gGfxBuildViewMatricesSbss_00201F5C;
+f32 gGfxBuildViewMatricesSbss_00201F60;
+f32 gGfxBuildViewMatricesSbss_00201F64;
+f32 gGfxBuildViewMatricesSbss_00201F68;
+f32 gGfxBuildViewMatricesSbss_00201F6C;
+f32 gGfxBuildViewMatricesSbss_00201F70;
+f32 gGfxBuildViewMatricesSbss_00201F74;
+s32 gGfxBuildViewMatricesSbss_002022C0;
+/* data twins (src/game/data/pad_get_connected_bss_004B4BB0.c): gGfxBuildViewMatricesBss_004B4BD0 */
+Vec gGfxBuildViewMatricesBss_004B4BD0;
 #endif

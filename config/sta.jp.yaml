@@ -321,8 +321,6 @@ segments:
       - [0x053770, c, game/gfx/gs_packet]
       - [0x0544C0, asm, text_001544C0]
       - [0x0545D0, c, game/gfx/gs_packet]
-      - [0x055090, asm, text_00155090]
-      - [0x0552A0, c, game/gfx/gs_packet]
       - [0x055460, c, game/gfx/gfx_upload]
       - [0x055900, c, game/gfx/gs_packet_end]
       - [0x055AC0, c, game/gfx/draw]
