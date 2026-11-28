@@ -407,9 +407,6 @@ src/game/core/dma.c
 src/game/core/lz_stream.c
 src/game/data/texture_bss.c
 src/game/core/lz_decompress.c
-src/game/core/bits.c
-src/game/core/lz_decompress_b.c
-asm/text_001797E0.s
 src/game/script/map_command.c
 src/game/script/map_command_item.c
 src/game/script/map_command_name.c

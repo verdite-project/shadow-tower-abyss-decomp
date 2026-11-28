@@ -3,17 +3,17 @@
   {
    "id": "game",
    "measures": {
-    "fuzzy_match_percent": 92.9934,
-    "matched_code": 742184,
-    "matched_code_percent": 92.9934,
+    "fuzzy_match_percent": 93.1783,
+    "matched_code": 743660,
+    "matched_code_percent": 93.1783,
     "matched_data": 2895874,
     "matched_data_percent": 99.9973,
-    "matched_functions": 2140,
-    "matched_functions_percent": 96.223,
+    "matched_functions": 2141,
+    "matched_functions_percent": 96.268,
     "total_code": 798104,
     "total_data": 2895951,
     "total_functions": 2224,
-    "total_units": 614
+    "total_units": 611
    },
    "name": "Game"
   },
@@ -47,17 +47,17 @@
   "complete_data": 896,
   "complete_data_percent": 0.0304,
   "complete_units": 15,
-  "fuzzy_match_percent": 94.1805,
-  "matched_code": 904984,
-  "matched_code_percent": 94.1805,
+  "fuzzy_match_percent": 94.3341,
+  "matched_code": 906460,
+  "matched_code_percent": 94.3341,
   "matched_data": 2949012,
   "matched_data_percent": 99.9974,
-  "matched_functions": 3007,
-  "matched_functions_percent": 97.2824,
+  "matched_functions": 3008,
+  "matched_functions_percent": 97.3148,
   "total_code": 960904,
   "total_data": 2949089,
   "total_functions": 3091,
-  "total_units": 803
+  "total_units": 800
  },
  "units": [
   {
@@ -4886,51 +4886,15 @@
   },
   {
    "category": "game",
-   "code_matched": 1752,
-   "code_total": 1752,
+   "code_matched": 3412,
+   "code_total": 3412,
    "complete": false,
    "data_matched": 2048,
    "data_total": 2048,
-   "functions_matched": 1,
-   "functions_total": 1,
+   "functions_matched": 3,
+   "functions_total": 3,
    "fuzzy": 100.0,
    "name": "game/core/lz_decompress"
-  },
-  {
-   "category": "game",
-   "code_matched": 184,
-   "code_total": 184,
-   "complete": false,
-   "data_matched": 0,
-   "data_total": 0,
-   "functions_matched": 1,
-   "functions_total": 1,
-   "fuzzy": 100.0,
-   "name": "game/core/bits"
-  },
-  {
-   "category": "game",
-   "code_matched": 0,
-   "code_total": 0,
-   "complete": false,
-   "data_matched": 0,
-   "data_total": 0,
-   "functions_matched": 0,
-   "functions_total": 0,
-   "fuzzy": 100.0,
-   "name": "game/core/lz_decompress_b"
-  },
-  {
-   "category": "game",
-   "code_matched": 0,
-   "code_total": 1476,
-   "complete": false,
-   "data_matched": 0,
-   "data_total": 0,
-   "functions_matched": 0,
-   "functions_total": 1,
-   "fuzzy": 0.0,
-   "name": "text_001797E0"
   },
   {
    "category": "game",

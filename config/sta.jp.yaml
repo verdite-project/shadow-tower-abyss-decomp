@@ -413,8 +413,6 @@ segments:
       - [0x078DB0, c, game/core/dma]
       - [0x078DD0, c, game/core/lz_stream]
       - [0x079040, c, game/core/lz_decompress]
-      - [0x079720, c, game/core/bits]
-      - [0x0797E0, asm, text_001797E0]
       - [0x079DB0, c, game/script/map_command]
       - [0x07ECD0, c, game/script/map_command_item]
       - [0x07ED20, c, game/script/map_command_name]

@@ -749,8 +749,8 @@
 0020201C gTimerInitSbss   # owner src/game/core/timer_init.c
 00202020 gTimerTicksSbss   # owner src/game/core/timer_ticks.c
 00202024 gTimerInitSbss   # owner src/game/core/timer_init.c
-00202028 gLzDecompressBSbss   # owner src/game/core/lz_decompress_b.c
-0020202C gLzDecompressBSbss   # owner src/game/core/lz_decompress_b.c
+00202028 gLzDecompressBSbss   # owner src/game/core/lz_decompress.c
+0020202C gLzDecompressBSbss   # owner src/game/core/lz_decompress.c
 00202030 gDoorSbss   # owner src/game/map_object/door.c
 00202034 gMapCommandSbss   # owner src/game/script/map_command.c
 00202038 gMapCommandSbss   # owner src/game/script/map_command.c

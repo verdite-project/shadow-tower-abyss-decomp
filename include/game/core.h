@@ -22,7 +22,6 @@ extern f32 D_00222A40[];
 extern Flags8 D_00222A52[];
 extern s32 gSoundBankLoadBss_00222B84[];
 
-u32 Bits_Read_2_00179720(u32 **pp, s32 n);
 void Cd_Init_2_0015B040(s32, s32);
 void Dma_SprClear_1_00178C00(s32, u32);
 void Dma_SprInit_1_00178D20(void);
