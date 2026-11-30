@@ -593,8 +593,8 @@ src/game/player/attack_play.c
 src/game/player/attack_trigger_sfx_event.c
 src/game/player/attack_trace.c
 src/game/player/attack_spawn_hit_effect.c
-src/game/player/attack_ricochet.c
 asm/text_001D2CB0.s
+src/game/player/attack_ricochet.c
 src/game/player/attack_handle.c
 src/game/data/attack_handle_rodata.c
 src/game/ee/mc_step_get_info.c

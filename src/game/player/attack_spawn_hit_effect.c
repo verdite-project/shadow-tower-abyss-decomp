@@ -1,6 +1,5 @@
 /* Best-effort C for the NONMATCHING build; the matching attempt is
- * wip/Attack_SpawnHitEffect_1_001D2CB0.c.
- * The retail assembly of Attack_SpawnHitEffect_1_001D2CB0 also holds Attack_Ricochet_0_001D31E0. */
+ * wip/Attack_SpawnHitEffect_1_001D2CB0.c. */
 #include "include_asm.h"
 
 #ifdef NONMATCHING
