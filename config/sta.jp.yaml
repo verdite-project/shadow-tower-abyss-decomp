@@ -469,8 +469,6 @@ segments:
       - [0x099190, c, game/player/equip_draw]
       - [0x09A790, c, game/ui/hud_draw]
       - [0x09C6D0, c, game/ui/item_menu_draw]
-      - [0x09CEF0, asm, text_0019CEF0]
-      - [0x09D290, c, game/ui/item_menu_draw]
       - [0x09DF80, c, game/ui/item_menu_reset]
       - [0x09DF90, c, game/ui/status]
       - [0x09E2F0, c, game/ui/pause_menu_open]

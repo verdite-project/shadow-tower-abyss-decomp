@@ -24,7 +24,7 @@ gTaskCallbackBss_004BAC20 0x10   # one V4, [0] (task_callback.c, task_find.c)
 gStatsBss_004B5EF0 0x3F0  # 7 stat blocks of 0x90, [0]..[6] (stats.c)
 gOptionRodata_001FCF30 self   # a string in option.c's label table
 gLightBss_0030A3A0 0x10   # a Vec: [0], sceVu0ScaleVector / CopyVector (light.c)
-gItemMenuProcDrawInfoBss_004A3150 self   # the 0x100 sprintf buffer (item_menu_proc_draw_info.c)
+gItemMenuProcDrawInfoBss_004A3150 self   # the 0x100 sprintf buffer (item_menu_draw.c)
 gMcDirBuf_004B68C0 0x40   # one sceMcTblGetDir entry, sceMcGetDir(.., 1, ..) (mc_step_*.c)
 gPlayerBss_004B4CD0 0x10   # a Vec, sceVu0InterVector (player.c)
 gWeatherState_002F19B0 0x710  # memset(&.., 0, 0x710) (screen_fx_update.c)

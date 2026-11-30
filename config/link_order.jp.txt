@@ -482,8 +482,6 @@ src/game/player/equip_draw.c
 src/game/ui/hud_draw.c
 src/game/data/item_menu_draw_rodata.c
 src/game/ui/item_menu_draw.c
-src/game/ui/item_menu_proc_draw_info.c
-asm/text_0019CEF0.s
 src/game/ui/item_menu_reset.c
 src/game/ui/status.c
 src/game/ui/pause_menu_open.c
