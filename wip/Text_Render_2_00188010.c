@@ -1,3 +1,21 @@
+/* NEAR: 32 of 520 words differ, same length (was 165 of 522 with two extra words).
+ * New in round 2: declaration order `f32 tw, u0, dv, th, v0, du;` of the glyph-block
+ * floats (best of all 720 orders) fixes the length and the pad nop after the
+ * `x +=` if/else. What still differs is the float register colouring in the
+ * glyph block and the schedule that follows from it:
+ *   retail: 22.0f f2, 0.5f f3, u0 f8, v0 f7, th f6, tw f5, du f4, dv f2;
+ *   mul order v0*th, tw*du, th*dv, u0*tw (h[1], h[2], h[3], h[0]).
+ *   ours: 22.0f f3, 0.5f f2, and dv/tw share a register, which forces th*dv first.
+ * Writing the h[] stores in order 0,3,2,1 gets 22.0f/0.5f/dv right (30 words) but
+ * stores out of order, so the 0.5f/22.0f creation order is the key.
+ * Tried (no better than 27 aligned diffs): all decl orders, with Vec v before/after;
+ * every subset of u0/v0/du/dv/th/tw as locals vs. inline expressions in every
+ * order (1957 builds); statement order of the u0/du/v0/dv/th/e/tw assignments
+ * (1260); h[] expressions through s16/f32/s32 temps in any order (copy-propagated);
+ * mul operand orders and `-0.5f + x` forms; th/tw as int locals; dv or du as a
+ * reuse of the function-level `f`; the `gTextRenderSdata / 22.0f * ...` width
+ * term as a static inline (4 forms); a `half = 0.5f` local (propagated); a
+ * ternary for the `x +=` (adds a join nop). */
 #include "common.h"
 typedef union { u32 w; struct { u8 r, g, b, a; } c; } Col;
 typedef struct { u8 m:3; u8 b3:1; u8 b4:1; } BF;
@@ -95,7 +113,7 @@ s32 Text_Render_2_00188010(T *t, Col col) {
             if (r == 0) r = Font_FindGlyph_2_00188910(gFontLoadSbss_002020C8, 0xFF1F);
             if (r != 0) {
                 Vec v = {0};
-                f32 tw, th, u0, v0, du, dv;
+                f32 tw, u0, dv, th, v0, du;
                 v.x = t->x0 + x;
                 v.y = t->x4 + y;
                 v.z = t->x0 + x + (gTextRenderSdata_00201CEC / 22.0f) * (t->x24 * mu(r->x12, t->x20));
