@@ -361,7 +361,7 @@ src/game/effect/sfx_system.c
 src/game/model/model_layer.c
 src/game/model/mdl_clip_frustum.c
 src/game/model/mdl_draw_with_overlay.c
-asm/text_0016BD00.s
+asm/text_0016C350.s
 src/game/model/mdl_draw_meshes.c
 src/game/model/model_draw.c
 src/game/model/mdl_emit_strip_d.c
