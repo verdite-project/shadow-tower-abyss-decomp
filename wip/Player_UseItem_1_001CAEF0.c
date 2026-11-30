@@ -1,7 +1,14 @@
-// NEAR: 173 of 676 positional (built 678, retail 676; prev 183). Everything up to case 2's second loop aligns except reg names
-// (e = &base[id] wants addu s4,s5(id*0x90),s0 order; f26/e s-regs swapped). Length +2 = two nops: retail fills the
-// 'if (ee->x0A == 1)' / '== 2' bne delay slots with 'addiu sN,ee,0x3C' (mx); here the block starts with lbu *mx which
-// clobbers the x0A reg, so no fill. Loop2 counter j wants an s-reg (s4), x0A a1, k v1. Changes: i <= 6 (slti at), pa ptr.
+// NEAR: 32 of 676 words differ, same length (was 173 with 678 words).
+// What changed in case 2's second loop: its counter is the reused i (a fresh j was coloured first and took v1),
+// the element pointer is e instead of the first loop's ee, the quotient v is a function-scope variable shared by
+// both arms (its second range then takes the low register, as retail's s3), mx/pa stay block locals, i <= 6.
+// The arms' first statement (mx = &e->x3C) now fills the bne delay slots, which gives retail's length.
+// Still differs, registers only:
+// (1) entry: retail keeps id*0x90 in s5 and &e->x26 in s3 (here s3 and s5), and adds it as addu s4,s5,s0
+//     (e = (E *)(off + (s32)base) gives that operand order, but an off local is propagated away and stays s3);
+// (2) second loop: mx and the pl + k*4 temporary are swapped (arm 1: retail mx s3, temp s6; arm 2: mx s5, temp s7).
+//     Retail colours mx and pa before that temporary; block locals, function-scope ones and reusing ty/cnt
+//     all colour it first. Declaration order has no effect on either point.
 #include "common.h"
 typedef struct {
     u8 pad[0xA];
@@ -82,6 +89,7 @@ s16 Player_UseItem_1_001CAEF0(s16 id) {
     E *e;
     E *ee;
     s32 i;
+    s32 v;
     s32 j;
     s32 k;
     Flags8 *f27;
@@ -165,23 +173,25 @@ s16 Player_UseItem_1_001CAEF0(s16 id) {
             Msg_ShowById_1_0018B0E0(200);
             return 1;
         }
-        for (j = 0; j < 7; j++) {
-            k = pl->x80[j];
+        for (i = 0; i <= 6; i++) {
+            k = pl->x80[i];
             if (k == -1) continue;
-            if (j == 1 && two(&base[k])) continue;
-            ee = &base[k];
-            if (ee->x0A == 1) {
-                u8 *mx = &ee->x3C;
-                s32 v = *mx * 50;
-                u8 *pa = &pl->inv[k].a0;
+            if (i == 1 && two(&base[k])) continue;
+            e = &base[k];
+            if (e->x0A == 1) {
+                u8 *mx; u8 *pa;
+                mx = &e->x3C;
+                v = *mx * 50;
+                pa = &pl->inv[k].a0;
                 pl->inv[k].a0 += (u8)(v / 100);
                 if (v % 100) (*pa)++;
                 if (*mx < *pa) *pa = *mx;
                 pl->inv[k].a1 = 0;
-            } else if (ee->x0A == 2) {
-                u8 *mx = &ee->x3C;
-                s32 v = *mx * 50;
-                u8 *pa = &pl->inv[k].a0;
+            } else if (e->x0A == 2) {
+                u8 *mx; u8 *pa;
+                mx = &e->x3C;
+                v = *mx * 50;
+                pa = &pl->inv[k].a0;
                 pl->inv[k].a0 += (u8)(v / 100);
                 if (v % 100) (*pa)++;
                 if (*mx < *pa) *pa = *mx;

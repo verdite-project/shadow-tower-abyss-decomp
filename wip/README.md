@@ -87,7 +87,7 @@ register and scheduling differences.
 | MapObj_GetCount_0_001B17E0 | round Y/Z near-miss (agent's best attempt; see comments in file) |
 | Map_UpdateEnemySpawns_0_001B43A0 | round Y/Z near-miss (agent's best attempt; see comments in file) |
 | MapObj_UpdateAll_0_001BAB70 | round Y/Z near-miss (agent's best attempt; see comments in file) |
-| Player_UseItem_1_001CAEF0 | round Y/Z near-miss (agent's best attempt; see comments in file) |
+| Player_UseItem_1_001CAEF0 | 32 words, same length, registers only: id*0x90 / &e->x26 in s3/s5 at entry, mx and the pl+k*4 temp swapped in the second refill loop |
 | Player_CalcAttack_1_001CEBF0 | round Y/Z near-miss (agent's best attempt; see comments in file) |
 | Attack_TriggerSfxEvent_0_001D21E0 | round Y/Z near-miss (agent's best attempt; see comments in file) |
 | Attack_TestActor_0_001D2890 | round Y/Z near-miss (agent's best attempt; see comments in file) |
