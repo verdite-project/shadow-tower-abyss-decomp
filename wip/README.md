@@ -56,7 +56,6 @@ register and scheduling differences.
 | Map_LoadArea_1_001B51F0 | 56 words; prologue moves a2 to s3, saved regs for n/cur/&PP(n) rotated |
 | Enemy_UpdateMotion_1_0013CBC0 | code identical when Enemy_SetMotion_2_0013C360 is a `static` definition earlier in the same file (MWCC then knows a0/t0 survive the call); needs file regrouping |
 | Mdl_DrawMeshesC_1_0016D380 | 126 words; `flag & 1` kept in s5 from prologue, spills differ |
-| DbItemProc_DrawInfo_0_001973F0 | 169 words; saved-reg order only (orig sel=s4,n=s3,k=s2,id=s1,o=s0) |
 | Player_FireWeapon_0_001C0020 | 1 word; `addu a1,a0,s2` operand order |
 | Mdl_DrawMeshes_1_0016C7E0 | far: 16 bytes short, ctx spill not reproduced |
 | Attack_Ricochet_0_001D31E0 | 48 words; innermost `h + n4*20` operand order, pointer table regs |

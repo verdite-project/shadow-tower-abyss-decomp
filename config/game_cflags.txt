@@ -19,3 +19,4 @@ src/game/item/item_stat_block.c -O4,p mwcc=mwcps2-3.0b38-030307
 src/game/ui/shop_menu.c -O4,p mwcc=mwcps2-3.0b38-030307
 src/game/ui/ui_draw.c -O4,p mwcc=mwcps2-3.0b38-030307
 src/game/ui/item_menu_draw.c -O4,p prime=tools/mwcc_prime/dp_compare.c
+src/game/ui/databook_item_draw.c -O4,p prime=tools/mwcc_prime/dp_compare.c

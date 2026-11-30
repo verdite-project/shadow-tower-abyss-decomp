@@ -462,8 +462,6 @@ segments:
       - [0x096930, c, game/ui/databook_char_update_wrap]
       - [0x096C50, c, game/ui/databook_char_list]
       - [0x096F90, c, game/ui/databook_item_draw]
-      - [0x0973F0, asm, text_001973F0]
-      - [0x0979C0, c, game/ui/databook_item_draw]
       - [0x097DD0, c, game/ui/databook_item_reset]
       - [0x099170, c, game/player/equip_reset]
       - [0x099190, c, game/player/equip_draw]
