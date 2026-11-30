@@ -209,7 +209,7 @@
 001F26D0 gUiGaugeData   # owner src/game/ui/ui_gauge.c
 001F26F0 gUiGaugeData   # owner src/game/ui/ui_gauge.c
 001F2700 gUiGaugeData   # owner src/game/ui/ui_gauge.c
-001F2720 gMenuProcDrawItemStatsData   # owner src/game/ui/menu_proc_draw_item_stats.c
+001F2720 gMenuProcDrawItemStatsData   # owner src/game/ui/ui_gauge.c
 001F2770 gUiGaugeData   # owner src/game/ui/ui_gauge.c
 001F2790 gUiDrawElemData   # owner src/game/ui/ui_draw_elem.c
 001F27B0 gMenuData   # owner src/game/ui/menu.c
@@ -360,8 +360,8 @@
 001FCA48 gUiGaugeRodata   # owner src/game/ui/ui_gauge.c
 001FCA80 gUiGaugeRodata   # owner src/game/ui/ui_gauge.c
 001FCA88 gUiGaugeRodata   # owner src/game/ui/ui_gauge.c
-001FCA90 gMenuProcDrawItemStatsRodata   # owner src/game/ui/menu_proc_draw_item_stats.c
-001FCAA0 gMenuProcDrawItemStatsRodata   # owner src/game/ui/menu_proc_draw_item_stats.c
+001FCA90 gMenuProcDrawItemStatsRodata   # owner src/game/ui/ui_gauge.c
+001FCAA0 gMenuProcDrawItemStatsRodata   # owner src/game/ui/ui_gauge.c
 001FCB80 gUiGaugeRodata   # owner src/game/ui/ui_gauge.c
 001FCB88 gUiGaugeRodata   # owner src/game/ui/ui_gauge.c
 001FCB90 gUiGaugeRodata   # owner src/game/ui/ui_gauge.c

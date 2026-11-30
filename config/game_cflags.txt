@@ -9,7 +9,7 @@ src/game/map_object/map_object_find.c -O4
 src/game/player/player_level_up.c -O4
 
 # mwccps2 3.0b38: switch range checks use addi (see tools/compile_c.sh)
-src/game/ui/ui_gauge.c -O4,p mwcc=mwcps2-3.0b38-030307
+src/game/ui/ui_gauge.c -O4,p mwcc=mwcps2-3.0b38-030307 prime=tools/mwcc_prime/dp_compare.c
 src/game/ui/save_menu_slot.c -O4,p mwcc=mwcps2-3.0b38-030307
 src/game/ui/load_menu.c -O4,p mwcc=mwcps2-3.0b38-030307
 src/game/ui/hud_draw.c -O4,p mwcc=mwcps2-3.0b38-030307
