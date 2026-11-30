@@ -19,7 +19,7 @@ register and scheduling differences.
 | TitleMenu_Open_1_001A4420 | store of `a.n` lands 2 slots late; all 24 store orders tried |
 | Sfx_BuildNodeTree_0_0016A9D0 | one `addu` operand order (orig `addu v0,a0,v0`) |
 | Glow_Add_0_0015DBF0 | ~18 instrs: v70[3] store order, table-update regs, a0/a1 swap |
-| Enemy_UpdateTimers_0_0013D8A0 | else-branch: `negu` scheduled before the `andi`/`sw` of `*q` (Actor accessor block) |
+| Enemy_UpdateTimers_0_0013D8A0 | else-branch: `negu` scheduled before the `andi`/`sw` of `*q` (order follows last use of m; see file) |
 | ItemObj_Free_1_001AF4A0 | case-1 list remove: orig reloads count each pass and puts the shift loop's setup after the function |
 | Sfx_AimMatrix_0_00167310 | `b` delay slot left empty (orig fills with next `lwc1 f21`); `move s0,a0` before null check |
 | Mdl_RunMotionEvents_0_001717A0 | 4 words, regs only: orig tbl=a1 and keeps q+0x40 in a2 |
@@ -31,7 +31,7 @@ register and scheduling differences.
 | PlayerProc_Attack_0_001C55A0 | arg copies land one temp reg higher in orig (a2→t5, a1→t6, a3→t4, t0→t3, t1→t2) |
 | Dma_SprCopy_1_001789E0 | tail copy: orig keeps dead pointer updates `a1/a0 += a2<<4` that MWCC removes (pragmas didn't help) |
 | Ui_BeginSprites_1_00181420 | orig uses the loop induction pointer as the final `sq` dest; ours copies it (`move t2,v0`) |
-| Quat_Slerp_2_0015DFA0 | quaternion slerp; saved regs only: orig `out` in s6, ours s0 (permuter candidate) |
+| Quat_Slerp_2_0015DFA0 | 2 words: saved regs fixed with real double fabs/compare; first dot product w-term loads (a->w/b->w) swapped |
 | Mdl_EmitStripD_0_0016DC70 | GIF packet; saved regs rotated (orig gives p and &q.w[1]/[3] the high s-regs) (permuter candidate) |
 | Actor_BuildLookMatrix_0_00136DB0 | inlined axis-angle rotation (as Mtx_AxisAngle_2_0015EBB0 times a vector): float scheduling/regs only |
 | MapCmd_GetSfxParamB_0_0017EAF0 | adapted MapCmd_SetSfxParamB_0_0017E940 inlines; shape identical, temp regs only (slot pointer v1 vs a2) |
