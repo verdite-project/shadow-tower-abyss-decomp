@@ -12,14 +12,13 @@ register and scheduling differences.
 
 | Function | What still differs |
 |---|---|
-| GsPkt_Flush_1_001544C0 | register choice only (orig p=a0, c=a1, div/n=v1). volatile globals give the reloads |
 | MapObj_FindCollider_0_001B1D00 | one `addu` operand order (orig `addu a2,a1,a0`) |
 | ScreenFx_DrawModelOverlay_0_00132A70 | orig moves the loop setup after the loop and branches back into it; ours keeps invariants in s-regs (frame 0x70 vs 0xA0) |
 | MapObj_GetSfxMatrix_0_001B1050 | t1/t2 swapped between the two slot pointers (inline helpers from MapObj_SetNodeFlag_0_001B16E0) |
 | MapCmd_SetSfxParamA_0_0017E5B0 | regalloc of inlined find-object temps; likely same fix as MapObj_GetSfxMatrix_0_001B1050 |
 | TitleMenu_Open_1_001A4420 | store of `a.n` lands 2 slots late; all 24 store orders tried |
 | Sfx_BuildNodeTree_0_0016A9D0 | one `addu` operand order (orig `addu v0,a0,v0`) |
-| Enemy_UpdateTimers_0_0013D8A0 | else-branch: `negu` scheduled before the `andi`/`sw` of `*q` (Actor accessor block) |
+| Enemy_UpdateTimers_0_0013D8A0 | else-branch: `negu` scheduled before the `andi`/`sw` of `*q` (order follows last use of m; see file) |
 | ItemObj_Free_1_001AF4A0 | case-1 list remove: orig reloads count each pass and puts the shift loop's setup after the function |
 | Sfx_AimMatrix_0_00167310 | `b` delay slot left empty (orig fills with next `lwc1 f21`); `move s0,a0` before null check |
 | Mdl_RunMotionEvents_0_001717A0 | 4 words, regs only: orig tbl=a1 and keeps q+0x40 in a2 |
@@ -30,11 +29,10 @@ register and scheduling differences.
 | PlayerProc_Attack_0_001C55A0 | arg copies land one temp reg higher in orig (a2→t5, a1→t6, a3→t4, t0→t3, t1→t2) |
 | Dma_SprCopy_1_001789E0 | tail copy: orig keeps dead pointer updates `a1/a0 += a2<<4` that MWCC removes (pragmas didn't help) |
 | Ui_BeginSprites_1_00181420 | orig uses the loop induction pointer as the final `sq` dest; ours copies it (`move t2,v0`) |
-| Mdl_EmitStripD_0_0016DC70 | GIF packet; saved regs rotated (orig gives p and &q.w[1]/[3] the high s-regs) (permuter candidate) |
 | Actor_BuildLookMatrix_0_00136DB0 | inlined axis-angle rotation (as Mtx_AxisAngle_2_0015EBB0 times a vector): float scheduling/regs only |
 | MapCmd_GetSfxParamB_0_0017EAF0 | adapted MapCmd_SetSfxParamB_0_0017E940 inlines; shape identical, temp regs only (slot pointer v1 vs a2) |
 | Mdl_EmitPolys_1_0016EF70 | right size/branches, loop regalloc differs (orig spills a0, i in t9); far (155 words) |
-| Vram_AllocBlock_1_00176FB0 | 159 words; saved-reg swap (orig: sign-extended idx/return in s2, raw param s1) shifts all temps |
+| Vram_AllocBlock_1_00176FB0 | built 237 vs 241; retail copies the raw param to s1 in the first `bne` delay slot and keeps a0 free until then; temps and two un-CSE'd recomputations differ (see file) |
 | Tex_Lookup_1_00177BB0 | 88 words; free-list unlink/insert regalloc (idx in a3 vs v1, idx*48 reused) |
 | Actor_ResolveGround_0_0013A720 | 2 words; `addu` operand order in `p->x2C + p->x18->xB5*0x140 + 0x234` |
 | Enemy_ScatterPart_0_001A8700 | 45 words; saved-reg assignment / setup scheduling |
@@ -50,16 +48,13 @@ register and scheduling differences.
 | Enemy_BreakPart_0_0013F210 | 16 words; v0/v1 swap in the two clamps of the `flag` branch |
 | Coll_CapsuleVsMesh_1_0014E230 | 65 words, stack offsets only: orig spills pointer params o1/o2 to 16-aligned slots (frame 0x2A0) |
 | MenuProc_DrawHpMp_1_00185740 | 40 words; orig reloads `o->x38` after `o->x38 += 4.0f` |
-| Map_LoadArea_1_001B51F0 | 56 words; prologue moves a2 to s3, saved regs for n/cur/&PP(n) rotated |
 | Enemy_UpdateMotion_1_0013CBC0 | code identical when Enemy_SetMotion_2_0013C360 is a `static` definition earlier in the same file (MWCC then knows a0/t0 survive the call); needs file regrouping |
 | Mdl_DrawMeshesC_1_0016D380 | 126 words; `flag & 1` kept in s5 from prologue, spills differ |
 | Player_FireWeapon_0_001C0020 | 1 word; `addu a1,a0,s2` operand order |
 | Mdl_DrawMeshes_1_0016C7E0 | far: 16 bytes short, ctx spill not reproduced |
-| Attack_Ricochet_0_001D31E0 | 48 words; innermost `h + n4*20` operand order, pointer table regs |
 | Mdl_ClipFrustum_0_0016BD00 | far; right size, float temp allocation off throughout |
 | Mdl_DrawMeshesB_1_0016CD80 | 29 words; hdr/q swapped (orig keeps q in reg, hdr on stack) |
 | Lightning_BuildStrip_0_00164440 | 3 words; param a2 spills to 0xDC instead of 0xD0 |
-| Attack_SpawnHitEffect_1_001D2CB0 | 45 words; i/mask a0/a2 swap in loop 1, two addu orders, byte-load order at end |
 | Pool_Init_2_00128A60 | round Y/Z near-miss (agent's best attempt; see comments in file) |
 | SndBank_UploadIndexed_0_0012E810 | round Y/Z near-miss (agent's best attempt; see comments in file) |
 | Combat_UpdateProjectile_0_001395A0 | round Y/Z near-miss (agent's best attempt; see comments in file) |
@@ -77,7 +72,6 @@ register and scheduling differences.
 | Dma_SprClear_1_00178C00 | round Y/Z near-miss (agent's best attempt; see comments in file) |
 | MapCmd_PlaySeOnObject_0_0017BAC0 | round Y/Z near-miss (agent's best attempt; see comments in file) |
 | MapCmd_ResetObjects_0_0017C930 | round Y/Z near-miss (agent's best attempt; see comments in file) |
-| Text_Render_2_00188010 | round Y/Z near-miss (agent's best attempt; see comments in file) |
 | Text_MeasureWidth_2_001889E0 | round Y/Z near-miss (agent's best attempt; see comments in file) |
 | Shop_Update_0_001A1C80 | round Y/Z near-miss (agent's best attempt; see comments in file) |
 | Enemy_Draw_1_001A5DE0 | round Y/Z near-miss (agent's best attempt; see comments in file) |
@@ -88,7 +82,6 @@ register and scheduling differences.
 | MapObj_UpdateAll_0_001BAB70 | round Y/Z near-miss (agent's best attempt; see comments in file) |
 | Player_UseItem_1_001CAEF0 | 32 words, same length, registers only: id*0x90 / &e->x26 in s3/s5 at entry, mx and the pl+k*4 temp swapped in the second refill loop |
 | Player_CalcAttack_1_001CEBF0 | round Y/Z near-miss (agent's best attempt; see comments in file) |
-| Attack_TriggerSfxEvent_0_001D21E0 | round Y/Z near-miss (agent's best attempt; see comments in file) |
 | Attack_TestActor_0_001D2890 | round Y/Z near-miss (agent's best attempt; see comments in file) |
 | Attack_GetHitMask_0_001D2A80 | round Y/Z near-miss (agent's best attempt; see comments in file) |
 | Mc_StepGetInfo_3_001D3BF0 | round Y/Z near-miss (agent's best attempt; see comments in file) |

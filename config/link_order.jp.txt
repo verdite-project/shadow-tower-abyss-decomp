@@ -280,8 +280,6 @@ src/game/collision/collision_test.c
 src/game/core/pool_chunk.c
 src/game/gfx/gs_packet_begin.c
 src/game/gfx/gs_packet.c
-src/game/gfx/gs_pkt_flush.c
-asm/text_001544C0.s
 src/game/gfx/gfx_upload.c
 src/game/data/gs_packet_bss.c
 src/game/gfx/gs_packet_end.c
@@ -362,7 +360,6 @@ src/game/model/mdl_draw_meshes.c
 asm/text_0016BD00.s
 src/game/model/model_draw.c
 src/game/model/mdl_emit_strip_d.c
-asm/text_0016DC70.s
 src/game/model/model_emit.c
 src/game/gfx/texture_load.c
 src/game/gfx/tex_load_animated.c
@@ -419,8 +416,6 @@ src/game/gfx/color.c
 src/game/ui/text_param.c
 src/game/ui/menu_draw.c
 src/game/ui/font_load.c
-src/game/ui/text_render.c
-asm/text_00188010.s
 src/game/ui/font_find.c
 src/game/ui/text_parse.c
 src/game/ui/menu_draw_wrap.c
@@ -531,7 +526,6 @@ src/game/map_object/map_object_find.c
 src/game/map/map_collision.c
 src/game/map/map_area.c
 src/game/map/map_load_area.c
-asm/text_001B51F0.s
 src/game/map/map_free.c
 src/game/data/map_area_load_rodata.c
 src/game/map/map_find_chunk.c
@@ -579,11 +573,9 @@ src/game/item/item_stat_block.c
 src/game/player/player_data.c
 src/game/player/attack_play.c
 src/game/player/attack_trigger_sfx_event.c
-asm/text_001D21E0.s
 src/game/player/attack_trace.c
 src/game/player/attack_spawn_hit_effect.c
 src/game/player/attack_ricochet.c
-asm/text_001D2CB0.s
 src/game/player/attack_handle.c
 src/game/data/attack_handle_rodata.c
 src/game/ee/mc_step_get_info.c

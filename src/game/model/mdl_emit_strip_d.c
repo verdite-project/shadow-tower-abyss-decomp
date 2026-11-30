@@ -1,10 +1,3 @@
-/* Best-effort C for the NONMATCHING build; the matching attempt is
- * wip/Mdl_EmitStripD_0_0016DC70.c. */
-#include "include_asm.h"
-
-#ifdef NONMATCHING
-/* NEAR: 27 of 151 words differ (was 36). Remaining diff is pure saved-reg allocation: target s4=p, s3=&q.w[1] (CSE temp), s2=idx then &q.w[3], s1=a0 then e, s0=b. Here o/bb/idx are void*-param copies; the CSE'd &q.w[1]/&q.w[3] temps still get lower s-regs than o/bb. Explicit u32 *w1/*w3 pointer locals add 3 instructions. */
-// ---
 #include "m2c.h"
 typedef union { u128 q; u64 d[2]; u32 w[4]; } Q;
 typedef struct { u8 b0:1; u8 b1:1; u8 b2:1; u8 b3:1; u8 b4:1; u8 b5:1; u8 b6:1; u8 b7:1; } B8;
@@ -19,12 +12,14 @@ extern f32 gMatrixFromData_001F2110[];
 Q *GsPkt_Alloc_3_00154A80(s32);
 void GsPkt_Commit_1_00154A70(void);
 void sceVu0CopyVector(f32 *, f32 *);
-void Mdl_EmitStripD_0_0016DC70(void *a0, s32 a1, void *b, s32 idx0, C c0) {
-    s32 idx = idx0;
-    s8 *e;
+
+/* q.w[1] and q.w[3] are written through pointer locals taken at their first
+ * use; that is what gives retail its saved-register order (p, w1, w3). */
+void Mdl_EmitStripD_0_0016DC70(Obj *o, s32 a1, Base *bb, s32 idx, C c0) {
     Q *p;
-    Obj *o = a0;
-    Base *bb = b;
+    u32 *w1;
+    u32 *w3;
+    s8 *e;
     C c;
     Q q;
     Q q2;
@@ -34,21 +29,23 @@ void Mdl_EmitStripD_0_0016DC70(void *a0, s32 a1, void *b, s32 idx0, C c0) {
     p = GsPkt_Alloc_3_00154A80(((o->e & 7) != 0) + 5);
     q.q = 0;
     q.w[0] = 0x30000004;
-    q.w[1] = (s32)&bb->arr[idx] + bb->off;
-    q.w[3] = 0x6C040018;
+    w1 = &q.w[1];
+    *w1 = (s32)&bb->arr[idx] + bb->off;
+    w3 = &q.w[3];
+    *w3 = 0x6C040018;
     p[0].q = q.q;
     p++;
     if (o->e & 7) {
         n = o->e & 7;
         q.w[0] = ((n >> 2) + 1) | 0x30000000;
-        q.w[1] = (s32)((s8 *)&bb->arr[o->i5] + 0x250) + bb->off;
-        q.w[3] = (((n >> 2) + 1) << 16) | 0x6C000038;
+        *w1 = (s32)((s8 *)&bb->arr[o->i5] + 0x250) + bb->off;
+        *w3 = (((n >> 2) + 1) << 16) | 0x6C000038;
         p[0].q = q.q;
         p++;
     }
     q.q = 0;
     q.w[0] = 0x10000001;
-    q.w[3] = 0x6C010028;
+    *w3 = 0x6C010028;
     c = c0;
     m = c.s.m;
     x = m & 3;
@@ -66,18 +63,15 @@ void Mdl_EmitStripD_0_0016DC70(void *a0, s32 a1, void *b, s32 idx0, C c0) {
     sceVu0CopyVector((f32 *)e, gMatrixFromData_001F2110);
     q.q = 0;
     q.w[0] = 0x30000001;
-    q.w[1] = (s32)e + bb->off;
-    q.w[3] = 0x6C010029;
+    *w1 = (s32)e + bb->off;
+    *w3 = 0x6C010029;
     p[2].q = q.q;
     q.q = 0;
     q.w[0] = 0x10000000;
-    q.w[3] = gMdlEmitStripDSbss_00201F54 | 0x15000000;
+    *w3 = gMdlEmitStripDSbss_00201F54 | 0x15000000;
     p[3].q = q.q;
     GsPkt_Commit_1_00154A70();
 }
-#else
-INCLUDE_ASM(Mdl_EmitStripD_0_0016DC70);
-#endif
 
 #ifdef NONMATCHING
 #pragma explicit_zero_data on
