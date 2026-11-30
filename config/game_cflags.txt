@@ -1,15 +1,19 @@
 # CodeWarrior flags for game units that the retail build did not compile with
 # the default -O4,p. One unit per line: <source path> <flags>.
 # Without ",p" (optimize for speed) branch targets are not padded to 8 bytes.
-# "mwcc=<tools/cc directory>" picks another CodeWarrior build; "prime=<source>"
-# compiles that source first in the same compiler run (see tools/compile_c.sh).
+# "mwcc=<tools/cc directory>" picks another CodeWarrior build.
+# "prime=<unit source>": the unit is compiled in the same compiler run after
+# that unit (and after that unit's own primer), for the compiler state retail
+# shows it inherited. Name the nearest unit before it in link order that
+# leaves the state, as tools/mwcc_state.py lists it; that unit has to be C in
+# both builds (see tools/compile_c.sh).
 src/game/enemy/enemy_flag.c -O4
 src/game/script/map_command_item.c -O4
 src/game/map_object/map_object_find.c -O4
 src/game/player/player_level_up.c -O4
 
 # mwccps2 3.0b38: switch range checks use addi (see tools/compile_c.sh)
-src/game/ui/ui_gauge.c -O4,p mwcc=mwcps2-3.0b38-030307 prime=tools/mwcc_prime/dp_compare.c
+src/game/ui/ui_gauge.c -O4,p mwcc=mwcps2-3.0b38-030307 prime=src/game/math/quat_slerp.c
 src/game/ui/save_menu_slot.c -O4,p mwcc=mwcps2-3.0b38-030307
 src/game/ui/load_menu.c -O4,p mwcc=mwcps2-3.0b38-030307
 src/game/ui/hud_draw.c -O4,p mwcc=mwcps2-3.0b38-030307
@@ -18,7 +22,11 @@ src/game/player/player_stats.c -O4,p mwcc=mwcps2-3.0b38-030307
 src/game/item/item_stat_block.c -O4,p mwcc=mwcps2-3.0b38-030307
 src/game/ui/shop_menu.c -O4,p mwcc=mwcps2-3.0b38-030307
 src/game/ui/ui_draw.c -O4,p mwcc=mwcps2-3.0b38-030307
+
+# compiled after the unit before them that generates a two-argument
+# soft-double helper call (tools/mwcc_state.py): Glow_OffsetAll's division,
+# Quat_Slerp's compare (ui_gauge.c above also follows quat_slerp.c)
 src/game/math/quat_slerp.c -O4,p prime=src/game/gfx/glow.c
-src/game/ui/item_menu_draw.c -O4,p prime=tools/mwcc_prime/dp_compare.c
-src/game/ui/databook_item_draw.c -O4,p prime=tools/mwcc_prime/dp_compare.c
-src/game/ui/databook_char_update_wrap.c -O4,p prime=tools/mwcc_prime/dp_compare.c
+src/game/ui/item_menu_draw.c -O4,p prime=src/game/math/quat_slerp.c
+src/game/ui/databook_item_draw.c -O4,p prime=src/game/math/quat_slerp.c
+src/game/ui/databook_char_update_wrap.c -O4,p prime=src/game/math/quat_slerp.c

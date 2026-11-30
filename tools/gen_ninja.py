@@ -478,6 +478,26 @@ def include_asm_text(srcs: list[str], objs: list[str]) -> list[str]:
     return out
 
 
+_PRIME = {}     # unit source -> its "prime=" source (config/game_cflags.txt)
+
+
+def primers(src: str) -> str:
+    """The sources tools/compile_c.sh compiles ahead of a unit in the same
+    CodeWarrior run ("prime=" in config/game_cflags.txt, followed through the
+    primers' own), as dependencies: " a.c b.c", or ""."""
+    prime = _PRIME
+    if not prime:
+        for line in (ROOT / "config/game_cflags.txt").read_text().splitlines():
+            p = line.split()
+            if p and not p[0].startswith("#"):
+                prime[p[0]] = next((f[6:] for f in p[1:] if f.startswith("prime=")), None)
+    out = []
+    while prime.get(src) and prime[src] not in out:
+        src = prime[src]
+        out.append(src)
+    return "".join(" " + s for s in out)
+
+
 def data_twin_sources() -> tuple[list[str], list[str]]:
     """The game units with NONMATCHING data twins and the data units whose
     definitions they twin (tools/split_data.py)."""
@@ -578,14 +598,15 @@ def main() -> None:
              "  description = TARGET $out\n")
     # no depfiles: every C unit depends on every header, so a header edit rebuilds them
     hdrs = " ".join(sorted(str(h.relative_to(ROOT)) for h in (ROOT / "include").rglob("*.h")))
-    # and on the sources compile_c.sh compiles ahead of a unit ("prime=" in game_cflags.txt)
-    hdrs += "".join(" " + str(c.relative_to(ROOT)) for c in sorted((ROOT / "tools/mwcc_prime").glob("*.c")))
     for s, o in zip(srcs, objs):
         # src/ holds C and hand-written asm (assembled per origin by
         # compile_c.sh); asm/ is splat's output
         rule = "cc" if s.startswith("src/") else "as"
-        # a change to how units are compiled rebuilds them
-        dep = " | include/macro.inc" if rule == "as" else " | tools/compile_c.sh tools/mwfix.py config/game_cflags.txt " + hdrs
+        # a change to how units are compiled rebuilds them, and so does a
+        # change to a source compiled ahead of the unit in its run
+        dep = " | include/macro.inc"
+        if rule == "cc":
+            dep = " | tools/compile_c.sh tools/mwfix.py config/game_cflags.txt " + hdrs + primers(s)
         n.append(f"build {o}: {rule} {s}" + dep)
     for s in c_units:
         # the .s is rewritten only when its content changes (restat), so the
@@ -643,7 +664,8 @@ def main() -> None:
     for s in other:
         o = f"build/twins/{s}.o"
         twin_objs.append(o)
-        n.append(f"build {o}: cc_other {s} | tools/compile_c.sh tools/mwfix.py config/game_cflags.txt " + hdrs)
+        n.append(f"build {o}: cc_other {s} | tools/compile_c.sh tools/mwfix.py config/game_cflags.txt " + hdrs
+                 + primers(s))
     mine = [obj_for(s) for s in (owners if NONMATCHING else units)]
     n.append("rule check_twins\n"
              "  command = .venv/bin/python tools/check_data_twins.py --stamp $out\n"
@@ -669,7 +691,7 @@ def main() -> None:
         for s in all_srcs:
             if s.startswith("src/") and s.endswith(".c"):
                 n.append(f"build {match_obj(s)}: cc_matching {s} | tools/compile_c.sh tools/mwfix.py "
-                         f"config/game_cflags.txt " + hdrs)
+                         f"config/game_cflags.txt " + hdrs + primers(s))
     all_objs = [match_obj(s) for s in all_srcs] + [f"build/target/{stem(s)}.o" for s in c_units] \
         + [objdiff_base(s) for s in c_units if is_mwcc(s)]
     n.append("rule report\n"

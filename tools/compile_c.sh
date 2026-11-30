@@ -30,11 +30,19 @@
 # overrides the CodeWarrior build (a directory under tools/cc/) for every
 # unit, GAME_CFLAGS the flags.
 #
-# mwccps2 carries state from one source file to the next of a run, and the
-# retail build compiled many files per run (tools/mwcc_prime/dp_compare.c has
-# the details). A unit whose code shows that state is marked
-# "prime=<source>" in config/game_cflags.txt: <source> is compiled first, in
-# the same run, and its object left unused.
+# mwccps2 carries state from one source file to the next of a run (the
+# argument registers of the soft-double helper calls it generated:
+# tools/mwcc_state.py has the details and reads them off the retail code),
+# and the retail build compiled many files per run, in link order (0x15D5A0
+# to 0x19D290 at least; the shop menu at 0x1DD700 was a run of its own). A
+# unit whose code shows that state is marked "prime=<unit source>" in
+# config/game_cflags.txt, naming the nearest unit before it in link order
+# that leaves the state: that source is compiled first, in the same run, and
+# its object dropped. A primer that has a "prime=" of its own is compiled
+# after that one in turn, so it generates what it does in its own build. One
+# run is one compiler: the unit's CodeWarrior build and flags apply to its
+# primers too (the state they leave does not depend on either).
+# MWCC_PRIME=<source> overrides the unit's "prime=" (empty: none).
 set -eu
 [ $# -eq 2 ] || { echo "usage: $0 <src.c|src.s> <out.o>" >&2; exit 2; }
 SRC="$1"; OUT="$2"
@@ -88,20 +96,40 @@ case "${SRC}" in
             [ -n "${MWCC:-}" ] || MWCC_DIR="${ROOT}/tools/cc/${B}"
             UNIT_CFLAGS="$(echo "${UNIT_CFLAGS}" | sed 's/ *mwcc=[^ ]*//')" ;;
         esac
-        # a "prime=<source>" token: that source is compiled first, in the same run
-        PRIME=""
-        case " ${UNIT_CFLAGS} " in *" prime="*)
-            PRIME="${UNIT_CFLAGS##*prime=}"; PRIME="${ROOT}/${PRIME%% *}"
-            UNIT_CFLAGS="$(echo "${UNIT_CFLAGS}" | sed 's/ *prime=[^ ]*//')" ;;
-        esac
-        if [ -n "${PRIME}" ]; then
+        # "prime=<source>" tokens: the sources compiled before the unit in its
+        # run, the earliest first (a primer's own primer comes before it)
+        prime_of() {
+            awk -v s="$1" '$1 == s { for (i = 2; i <= NF; i++) if ($i ~ /^prime=/) print substr($i, 7) }' \
+                "${ROOT}/config/game_cflags.txt"
+        }
+        UNIT_CFLAGS="$(echo "${UNIT_CFLAGS}" | sed 's/ *prime=[^ ]*//; s/^ *//')"
+        PRIMES=""
+        P="${MWCC_PRIME-$(prime_of "${SRC#"${ROOT}"/}")}"
+        while [ -n "${P}" ]; do
+            case " ${PRIMES} " in *" ${P} "*)
+                echo "compile_c.sh: ${SRC}: prime= of ${P} goes in a circle" >&2; exit 1 ;;
+            esac
+            PRIMES="${P} ${PRIMES}"
+            P="$(prime_of "${P}")"
+        done
+        if [ -n "${PRIMES}" ]; then
             # several sources in one run: -o names a directory and each source
-            # gets an object there under its own name; the unit's is kept
+            # gets an object there under its own name; only the unit's is kept
             PDIR="${OUT}.prime.d"
-            mkdir -p "${PDIR}"
+            rm -rf "${PDIR}"; mkdir -p "${PDIR}"
+            PSRCS=""; NAMES=" $(basename "${SRC%.c}") "
+            for P in ${PRIMES}; do
+                case "${P}" in /*) ;; *) P="${ROOT}/${P}" ;; esac
+                [ -f "${P}" ] || { echo "compile_c.sh: ${SRC}: no primer ${P}" >&2; exit 1; }
+                case "${NAMES}" in *" $(basename "${P%.c}") "*)
+                    echo "compile_c.sh: ${SRC}: primer ${P} has the name of another source of the run" >&2; exit 1 ;;
+                esac
+                NAMES="${NAMES}$(basename "${P%.c}") "; PSRCS="${PSRCS} ${P}"
+            done
             MWCIncludes="${ROOT}/include" "${WIBO}" "${MWCC_DIR}/mwccps2.exe" -c -nostdinc \
-                ${GAME_CFLAGS:-${UNIT_CFLAGS:--O4,p}} ${CDEFS:-} ${INCS} -o "${PDIR}/" "${PRIME}" "${SRC}"
+                ${GAME_CFLAGS:-${UNIT_CFLAGS:--O4,p}} ${CDEFS:-} ${INCS} -o "${PDIR}/" ${PSRCS} "${SRC}"
             mv -f "${PDIR}/$(basename "${SRC%.c}").o" "${OUT}"
+            rm -rf "${PDIR}"
         else
             MWCIncludes="${ROOT}/include" "${WIBO}" "${MWCC_DIR}/mwccps2.exe" -c -nostdinc \
                 ${GAME_CFLAGS:-${UNIT_CFLAGS:--O4,p}} ${CDEFS:-} ${INCS} -o "${OUT}" "${SRC}"

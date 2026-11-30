@@ -931,7 +931,7 @@ void MenuProc_DrawItemStats_0_00184280(O_Item_GetDurability_0_001848A0 *o, s32 a
             e = &Item_GetTable_1_001AFC90()[id];
             *(u32 *)&c3 = 0x80808080;
             /* float to double: an fptodp call generated with stale argument
-             * registers (tools/mwcc_prime/dp_compare.c, config/game_cflags.txt_MenuProc_DrawItemStats_0_00184280) */
+             * registers (tools/mwcc_state.py, config/game_cflags.txt) */
             sprintf(gUiGaugeBss_0048CE40, gMenuProcDrawItemStatsRodata_001FCAA0, e->weight / 10.0f);
             txt_MenuProc_DrawItemStats_0_00184280(gUiGaugeBss_0048CE40, o->x38, o->x3C, &c3, &t3);
         }
@@ -1497,8 +1497,8 @@ void MenuProc_DrawWeight_0_00185D70(O_Item_GetDurability_0_001848A0 *o, s32 a1, 
             col.w = 0x80808080;
         }
         /* float to double: fptodp calls generated with stale argument registers
-         * (tools/mwcc_prime/dp_compare.c, config/game_cflags.txt_MenuProc_DrawWeight_0_00185D70); here that reaches
-         * back to the function's entry, where a0 and a1 stay unused */
+         * (tools/mwcc_state.py, config/game_cflags.txt); here that reaches back
+         * to the function's entry, where a0 and a1 stay unused */
         sprintf(gUiGaugeBss_0048CE40, gMenuProcDrawItemStatsRodata_001FCAA0, (u16)a3->max / 10.0f);
         txt_MenuProc_DrawWeight_0_00185D70(gUiGaugeBss_0048CE40, col, o, 2, 0.8f);
         break;

@@ -12,12 +12,13 @@ inside one of the three ee-gcc modules (0x1D3A90-0x1D7EC0, 0x1DC328-0x1DC900,
 0x1E1E08-0x1E5E80) is
 compiled with ee-gcc 2.96 -O2 -G 8 -fno-strict-aliasing, anything else with
 mwccps2 3.0b52 -O4,p. MWCC and GAME_CFLAGS override CodeWarrior as for
-compile_c.sh. MWCC_PRIME=<source> compiles that source first in the same
-mwccps2 run, as a unit's "prime=<source>" in config/game_cflags.txt does (see
-tools/mwcc_prime/dp_compare.c); try it on a function that converts a float to
-double and keeps temporaries out of a0/a1. Words that carry a relocation are
-compared on their opcode bits only. -k keeps going after the first difference
-of each function.
+compile_c.sh. MWCC_PRIME=<unit source> compiles that source first in the same
+mwccps2 run (and before it the sources its own "prime=" names), as a unit's
+"prime=<source>" in config/game_cflags.txt does; try it, with the unit
+tools/mwcc_state.py names, on a function that converts a float to double and
+keeps temporaries out of a0/a1. Words that carry a relocation are compared on
+their opcode bits only. -k keeps going after the first difference of each
+function.
 """
 import os
 import re
@@ -118,16 +119,25 @@ def compile_c(src: Path, ee: bool, out: Path) -> None:
         build = next((f[5:] for f in unit if f.startswith("mwcc=")), "mwcps2-3.0b52-030722")
         mw = cc / os.environ.get("MWCC", build) / "mwccps2.exe"
         prime = os.environ.get("MWCC_PRIME", next((f[6:] for f in unit if f.startswith("prime=")), ""))
-        flags = [f for f in unit if not f.startswith(("mwcc=", "prime="))]
+        flags = [f for f in unit if not f.startswith(("mwcc=", "prime="))] or ["-O4,p"]
         flags = os.environ["GAME_CFLAGS"].split() if "GAME_CFLAGS" in os.environ else flags
         env = {**os.environ, "MWCIncludes": str(ROOT / "include")}
-        if prime:
-            # the source compiled before this one in the same CodeWarrior run (see
-            # tools/compile_c.sh): several sources, one object each in a directory
+        # the sources compiled before this one in the same CodeWarrior run (see
+        # tools/compile_c.sh), the earliest first: a primer's own primer comes before it
+        primes = []
+        while prime:
+            if prime in primes:
+                sys.exit(f"prime= of {prime} goes in a circle")
+            primes.insert(0, prime)
+            prime = next((f[6:] for f in unit_cflags(ROOT / prime).split() if f.startswith("prime=")), "")
+        if primes:
+            # several sources, one object each in a directory
+            if src.stem in [Path(q).stem for q in primes]:
+                sys.exit(f"{src.name} has the name of one of its primers")
             d = out.parent / "primed"
             d.mkdir(exist_ok=True)
             run([str(cc / "wibo"), str(mw), "-c", "-nostdinc", *flags, *incs, "-o", f"{d}/",
-                 str(ROOT / prime), str(src)], env=env)
+                 *(str(ROOT / q) for q in primes), str(src)], env=env)
             (d / (src.stem + ".o")).replace(out)
             return
         run([str(cc / "wibo"), str(mw), "-c", "-nostdinc", *flags, *incs, "-o", str(out), str(src)], env=env)

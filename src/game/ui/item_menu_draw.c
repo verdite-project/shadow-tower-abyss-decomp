@@ -387,9 +387,9 @@ void ItemMenuProc_DrawInfo_0_0019CEF0(s8 *a0, s32 a1, u32 a2, s32 a3) {
             e = &Item_GetTable_1_001AFC90()[a3];
             *(u32 *)&col2 = 0x80808080;
             /* the float goes to sprintf as a double: an fptodp call that mwccps2
-             * generates with the argument registers of its last soft-double helper
-             * (see tools/mwcc_prime/dp_compare.c and this unit's line in
-             * config/game_cflags.txt) */
+             * generates with the argument registers of the soft-double helpers
+             * before it in the run, here Quat_Slerp's compare (see
+             * tools/mwcc_state.py and this unit's line in config/game_cflags.txt) */
             sprintf(gItemMenuProcDrawInfoBss_004A3150, gStr31f_001FD5C8, e->weight / 10.0f);
             Text_Draw_2_001875C0(*(f32 *)(a0 + 0x38), *(f32 *)(a0 + 0x3C), 0.9f, gItemMenuProcDrawInfoBss_004A3150, 0, col2);
         }

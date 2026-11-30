@@ -175,7 +175,7 @@ void DbCharProc_DrawInfo_0_00196330(O_DbCharProc_DrawInfo_0_00196330 *o, s32 a1,
                 e = Item_GetTable_1_001AFC90() + a3;
                 col.w = 0x80808080;
                 /* float to double: an fptodp call generated with stale argument
-                 * registers (tools/mwcc_prime/dp_compare.c, config/game_cflags.txt) */
+                 * registers (tools/mwcc_state.py, config/game_cflags.txt) */
                 sprintf(buf, gStr31f_001FD350, e->weight / 10.0f);
                 Text_Draw_2_001875C0(o->x38 - 20.0f, o->x3C - 4.0f, 0.9f, buf, 2, col.w);
             } else {

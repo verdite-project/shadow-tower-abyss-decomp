@@ -282,7 +282,7 @@ void DbItemProc_DrawInfo_0_001973F0(s8 *o, s32 sel, u32 id, s32 n) {
                 e = Item_GetTable_1_001AFC90() + n;
                 col.w = 0x80808080;
                 /* float to double: an fptodp call generated with stale argument
-                 * registers (tools/mwcc_prime/dp_compare.c, config/game_cflags.txt) */
+                 * registers (tools/mwcc_state.py, config/game_cflags.txt) */
                 sprintf(buf, gStr31f_001FD380, e->weight / 10.0f);
                 Text_Draw_2_001875C0(*(f32 *)(o + 0x38) - 20.0f, *(f32 *)(o + 0x3C) - 4.0f, 0.9f, buf, 2, col.w);
             } else {
