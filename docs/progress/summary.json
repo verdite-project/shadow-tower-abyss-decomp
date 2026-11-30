@@ -3,17 +3,17 @@
   {
    "id": "game",
    "measures": {
-    "fuzzy_match_percent": 94.4498,
-    "matched_code": 753808,
-    "matched_code_percent": 94.4498,
+    "fuzzy_match_percent": 97.5988,
+    "matched_code": 778940,
+    "matched_code_percent": 97.5988,
     "matched_data": 2895870,
     "matched_data_percent": 99.9973,
-    "matched_functions": 2150,
-    "matched_functions_percent": 96.6727,
+    "matched_functions": 2175,
+    "matched_functions_percent": 97.7968,
     "total_code": 798104,
     "total_data": 2895947,
     "total_functions": 2224,
-    "total_units": 601
+    "total_units": 570
    },
    "name": "Game"
   },
@@ -40,24 +40,24 @@
    "name": "SDK and runtime libraries"
   }
  ],
- "generated": "2026-11-29",
+ "generated": "2026-11-30",
  "measures": {
   "complete_code": 7028,
   "complete_code_percent": 0.7314,
   "complete_data": 896,
   "complete_data_percent": 0.0304,
   "complete_units": 15,
-  "fuzzy_match_percent": 95.3902,
-  "matched_code": 916608,
-  "matched_code_percent": 95.3902,
+  "fuzzy_match_percent": 98.0056,
+  "matched_code": 941740,
+  "matched_code_percent": 98.0056,
   "matched_data": 2949008,
   "matched_data_percent": 99.9974,
-  "matched_functions": 3017,
-  "matched_functions_percent": 97.606,
+  "matched_functions": 3042,
+  "matched_functions_percent": 98.4148,
   "total_code": 960904,
   "total_data": 2949085,
   "total_functions": 3091,
-  "total_units": 790
+  "total_units": 759
  },
  "units": [
   {
@@ -2510,27 +2510,15 @@
   },
   {
    "category": "game",
-   "code_matched": 0,
-   "code_total": 0,
-   "complete": false,
-   "data_matched": 0,
-   "data_total": 0,
-   "functions_matched": 0,
-   "functions_total": 0,
-   "fuzzy": 100.0,
-   "name": "game/sound/snd_bank_iop_transfer_b"
-  },
-  {
-   "category": "game",
-   "code_matched": 0,
+   "code_matched": 680,
    "code_total": 680,
    "complete": false,
    "data_matched": 0,
    "data_total": 0,
-   "functions_matched": 0,
+   "functions_matched": 1,
    "functions_total": 1,
-   "fuzzy": 0.0,
-   "name": "text_0012F0F0"
+   "fuzzy": 100.0,
+   "name": "game/sound/snd_bank_iop_transfer_b"
   },
   {
    "category": "game",
@@ -3374,39 +3362,15 @@
   },
   {
    "category": "game",
-   "code_matched": 7016,
-   "code_total": 7016,
+   "code_matched": 7288,
+   "code_total": 7288,
    "complete": false,
    "data_matched": 0,
    "data_total": 0,
-   "functions_matched": 28,
-   "functions_total": 28,
+   "functions_matched": 29,
+   "functions_total": 29,
    "fuzzy": 100.0,
    "name": "game/gfx/gs_packet"
-  },
-  {
-   "category": "game",
-   "code_matched": 0,
-   "code_total": 0,
-   "complete": false,
-   "data_matched": 0,
-   "data_total": 0,
-   "functions_matched": 0,
-   "functions_total": 0,
-   "fuzzy": 100.0,
-   "name": "game/gfx/gs_pkt_flush"
-  },
-  {
-   "category": "game",
-   "code_matched": 0,
-   "code_total": 272,
-   "complete": false,
-   "data_matched": 0,
-   "data_total": 0,
-   "functions_matched": 0,
-   "functions_total": 1,
-   "fuzzy": 0.0,
-   "name": "text_001544C0"
   },
   {
    "category": "game",
@@ -3482,13 +3446,13 @@
   },
   {
    "category": "game",
-   "code_matched": 7868,
-   "code_total": 7868,
+   "code_matched": 9680,
+   "code_total": 9680,
    "complete": false,
    "data_matched": 48,
    "data_total": 48,
-   "functions_matched": 21,
-   "functions_total": 21,
+   "functions_matched": 22,
+   "functions_total": 22,
    "fuzzy": 100.0,
    "name": "game/gfx/screen_fx"
   },
@@ -3503,30 +3467,6 @@
    "functions_total": 0,
    "fuzzy": 100.0,
    "name": "game/data/screen_fx_flash_data_001F2060"
-  },
-  {
-   "category": "game",
-   "code_matched": 0,
-   "code_total": 0,
-   "complete": false,
-   "data_matched": 0,
-   "data_total": 0,
-   "functions_matched": 0,
-   "functions_total": 0,
-   "fuzzy": 100.0,
-   "name": "game/gfx/weather_draw"
-  },
-  {
-   "category": "game",
-   "code_matched": 0,
-   "code_total": 1812,
-   "complete": false,
-   "data_matched": 0,
-   "data_total": 0,
-   "functions_matched": 0,
-   "functions_total": 1,
-   "fuzzy": 0.0,
-   "name": "text_00157630"
   },
   {
    "category": "game",
@@ -3710,27 +3650,15 @@
   },
   {
    "category": "game",
-   "code_matched": 0,
-   "code_total": 0,
-   "complete": false,
-   "data_matched": 0,
-   "data_total": 0,
-   "functions_matched": 0,
-   "functions_total": 0,
-   "fuzzy": 100.0,
-   "name": "game/gfx/glow_add"
-  },
-  {
-   "category": "game",
-   "code_matched": 0,
+   "code_matched": 416,
    "code_total": 416,
    "complete": false,
    "data_matched": 0,
    "data_total": 0,
-   "functions_matched": 0,
+   "functions_matched": 1,
    "functions_total": 1,
-   "fuzzy": 0.0,
-   "name": "text_0015DBF0"
+   "fuzzy": 100.0,
+   "name": "game/gfx/glow_add"
   },
   {
    "category": "game",
@@ -3830,27 +3758,15 @@
   },
   {
    "category": "game",
-   "code_matched": 0,
-   "code_total": 0,
-   "complete": false,
-   "data_matched": 0,
-   "data_total": 0,
-   "functions_matched": 0,
-   "functions_total": 0,
-   "fuzzy": 100.0,
-   "name": "game/math/quat_slerp"
-  },
-  {
-   "category": "game",
-   "code_matched": 0,
+   "code_matched": 468,
    "code_total": 468,
    "complete": false,
    "data_matched": 0,
    "data_total": 0,
-   "functions_matched": 0,
+   "functions_matched": 1,
    "functions_total": 1,
-   "fuzzy": 0.0,
-   "name": "text_0015DFA0"
+   "fuzzy": 100.0,
+   "name": "game/math/quat_slerp"
   },
   {
    "category": "game",
@@ -4082,27 +3998,15 @@
   },
   {
    "category": "game",
-   "code_matched": 0,
-   "code_total": 0,
-   "complete": false,
-   "data_matched": 0,
-   "data_total": 0,
-   "functions_matched": 0,
-   "functions_total": 0,
-   "fuzzy": 100.0,
-   "name": "game/effect/fx_hash_key"
-  },
-  {
-   "category": "game",
-   "code_matched": 0,
+   "code_matched": 324,
    "code_total": 324,
    "complete": false,
    "data_matched": 0,
    "data_total": 0,
-   "functions_matched": 0,
+   "functions_matched": 1,
    "functions_total": 1,
-   "fuzzy": 0.0,
-   "name": "text_00164A60"
+   "fuzzy": 100.0,
+   "name": "game/effect/fx_hash_key"
   },
   {
    "category": "game",
@@ -4166,27 +4070,15 @@
   },
   {
    "category": "game",
-   "code_matched": 0,
-   "code_total": 0,
-   "complete": false,
-   "data_matched": 0,
-   "data_total": 0,
-   "functions_matched": 0,
-   "functions_total": 0,
-   "fuzzy": 100.0,
-   "name": "game/script/script_op_arith"
-  },
-  {
-   "category": "game",
-   "code_matched": 0,
+   "code_matched": 952,
    "code_total": 952,
    "complete": false,
    "data_matched": 0,
    "data_total": 0,
-   "functions_matched": 0,
+   "functions_matched": 1,
    "functions_total": 1,
-   "fuzzy": 0.0,
-   "name": "text_00165A30"
+   "fuzzy": 100.0,
+   "name": "game/script/script_op_arith"
   },
   {
    "category": "game",
@@ -4202,27 +4094,15 @@
   },
   {
    "category": "game",
-   "code_matched": 0,
-   "code_total": 0,
-   "complete": false,
-   "data_matched": 0,
-   "data_total": 0,
-   "functions_matched": 0,
-   "functions_total": 0,
-   "fuzzy": 100.0,
-   "name": "game/script/script_find_label"
-  },
-  {
-   "category": "game",
-   "code_matched": 0,
+   "code_matched": 664,
    "code_total": 664,
    "complete": false,
    "data_matched": 0,
    "data_total": 0,
-   "functions_matched": 0,
+   "functions_matched": 1,
    "functions_total": 1,
-   "fuzzy": 0.0,
-   "name": "text_00166970"
+   "fuzzy": 100.0,
+   "name": "game/script/script_find_label"
   },
   {
    "category": "game",
@@ -4286,27 +4166,15 @@
   },
   {
    "category": "game",
-   "code_matched": 0,
-   "code_total": 0,
-   "complete": false,
-   "data_matched": 0,
-   "data_total": 0,
-   "functions_matched": 0,
-   "functions_total": 0,
-   "fuzzy": 100.0,
-   "name": "game/effect/sfx_draw_billboard"
-  },
-  {
-   "category": "game",
-   "code_matched": 0,
+   "code_matched": 1472,
    "code_total": 1472,
    "complete": false,
    "data_matched": 0,
    "data_total": 0,
-   "functions_matched": 0,
+   "functions_matched": 1,
    "functions_total": 1,
-   "fuzzy": 0.0,
-   "name": "text_00168480"
+   "fuzzy": 100.0,
+   "name": "game/effect/sfx_draw_billboard"
   },
   {
    "category": "game",
@@ -4358,13 +4226,13 @@
   },
   {
    "category": "game",
-   "code_matched": 0,
-   "code_total": 0,
+   "code_matched": 1608,
+   "code_total": 1608,
    "complete": false,
    "data_matched": 0,
    "data_total": 0,
-   "functions_matched": 0,
-   "functions_total": 0,
+   "functions_matched": 1,
+   "functions_total": 1,
    "fuzzy": 100.0,
    "name": "game/model/mdl_clip_frustum"
   },
@@ -4383,26 +4251,26 @@
   {
    "category": "game",
    "code_matched": 0,
-   "code_total": 0,
+   "code_total": 1160,
    "complete": false,
    "data_matched": 0,
    "data_total": 0,
    "functions_matched": 0,
-   "functions_total": 0,
-   "fuzzy": 100.0,
-   "name": "game/model/mdl_draw_meshes"
+   "functions_total": 1,
+   "fuzzy": 0.0,
+   "name": "text_0016C350"
   },
   {
    "category": "game",
-   "code_matched": 0,
-   "code_total": 4208,
+   "code_matched": 1440,
+   "code_total": 1440,
    "complete": false,
    "data_matched": 0,
    "data_total": 0,
-   "functions_matched": 0,
-   "functions_total": 3,
-   "fuzzy": 0.0,
-   "name": "text_0016BD00"
+   "functions_matched": 1,
+   "functions_total": 1,
+   "fuzzy": 100.0,
+   "name": "game/model/mdl_draw_meshes"
   },
   {
    "category": "game",
@@ -4418,27 +4286,15 @@
   },
   {
    "category": "game",
-   "code_matched": 0,
-   "code_total": 0,
-   "complete": false,
-   "data_matched": 0,
-   "data_total": 0,
-   "functions_matched": 0,
-   "functions_total": 0,
-   "fuzzy": 100.0,
-   "name": "game/model/mdl_emit_strip_d"
-  },
-  {
-   "category": "game",
-   "code_matched": 0,
+   "code_matched": 604,
    "code_total": 604,
    "complete": false,
    "data_matched": 0,
    "data_total": 0,
-   "functions_matched": 0,
+   "functions_matched": 1,
    "functions_total": 1,
-   "fuzzy": 0.0,
-   "name": "text_0016DC70"
+   "fuzzy": 100.0,
+   "name": "game/model/mdl_emit_strip_d"
   },
   {
    "category": "game",
@@ -4994,63 +4850,15 @@
   },
   {
    "category": "game",
-   "code_matched": 12796,
-   "code_total": 12796,
+   "code_matched": 16092,
+   "code_total": 16092,
    "complete": false,
    "data_matched": 304,
    "data_total": 304,
-   "functions_matched": 24,
-   "functions_total": 24,
+   "functions_matched": 26,
+   "functions_total": 26,
    "fuzzy": 100.0,
    "name": "game/ui/ui_gauge"
-  },
-  {
-   "category": "game",
-   "code_matched": 0,
-   "code_total": 0,
-   "complete": false,
-   "data_matched": 0,
-   "data_total": 0,
-   "functions_matched": 0,
-   "functions_total": 0,
-   "fuzzy": 100.0,
-   "name": "game/ui/menu_proc_draw_item_stats"
-  },
-  {
-   "category": "game",
-   "code_matched": 0,
-   "code_total": 0,
-   "complete": false,
-   "data_matched": 0,
-   "data_total": 0,
-   "functions_matched": 0,
-   "functions_total": 0,
-   "fuzzy": 100.0,
-   "name": "game/ui/menu_proc_draw_weight"
-  },
-  {
-   "category": "game",
-   "code_matched": 0,
-   "code_total": 1560,
-   "complete": false,
-   "data_matched": 0,
-   "data_total": 0,
-   "functions_matched": 0,
-   "functions_total": 1,
-   "fuzzy": 0.0,
-   "name": "text_00184280"
-  },
-  {
-   "category": "game",
-   "code_matched": 0,
-   "code_total": 1736,
-   "complete": false,
-   "data_matched": 0,
-   "data_total": 0,
-   "functions_matched": 0,
-   "functions_total": 1,
-   "fuzzy": 0.0,
-   "name": "text_00185D70"
   },
   {
    "category": "game",
@@ -5150,39 +4958,15 @@
   },
   {
    "category": "game",
-   "code_matched": 224,
-   "code_total": 224,
+   "code_matched": 2304,
+   "code_total": 2304,
    "complete": false,
    "data_matched": 0,
    "data_total": 0,
-   "functions_matched": 1,
-   "functions_total": 1,
+   "functions_matched": 2,
+   "functions_total": 2,
    "fuzzy": 100.0,
    "name": "game/ui/font_load"
-  },
-  {
-   "category": "game",
-   "code_matched": 0,
-   "code_total": 0,
-   "complete": false,
-   "data_matched": 0,
-   "data_total": 0,
-   "functions_matched": 0,
-   "functions_total": 0,
-   "fuzzy": 100.0,
-   "name": "game/ui/text_render"
-  },
-  {
-   "category": "game",
-   "code_matched": 0,
-   "code_total": 2080,
-   "complete": false,
-   "data_matched": 0,
-   "data_total": 0,
-   "functions_matched": 0,
-   "functions_total": 1,
-   "fuzzy": 0.0,
-   "name": "text_00188010"
   },
   {
    "category": "game",
@@ -5618,39 +5402,15 @@
   },
   {
    "category": "game",
-   "code_matched": 784,
-   "code_total": 784,
+   "code_matched": 2308,
+   "code_total": 2308,
    "complete": false,
    "data_matched": 0,
    "data_total": 0,
-   "functions_matched": 2,
-   "functions_total": 2,
+   "functions_matched": 3,
+   "functions_total": 3,
    "fuzzy": 100.0,
    "name": "game/ui/databook_char_update_wrap"
-  },
-  {
-   "category": "game",
-   "code_matched": 0,
-   "code_total": 0,
-   "complete": false,
-   "data_matched": 0,
-   "data_total": 0,
-   "functions_matched": 0,
-   "functions_total": 0,
-   "fuzzy": 100.0,
-   "name": "game/ui/db_char_proc_draw_info"
-  },
-  {
-   "category": "game",
-   "code_matched": 0,
-   "code_total": 1524,
-   "complete": false,
-   "data_matched": 0,
-   "data_total": 0,
-   "functions_matched": 0,
-   "functions_total": 1,
-   "fuzzy": 0.0,
-   "name": "text_00196330"
   },
   {
    "category": "game",
@@ -5666,39 +5426,15 @@
   },
   {
    "category": "game",
-   "code_matched": 2132,
-   "code_total": 2132,
+   "code_matched": 3620,
+   "code_total": 3620,
    "complete": false,
    "data_matched": 0,
    "data_total": 0,
-   "functions_matched": 4,
-   "functions_total": 4,
+   "functions_matched": 5,
+   "functions_total": 5,
    "fuzzy": 100.0,
    "name": "game/ui/databook_item_draw"
-  },
-  {
-   "category": "game",
-   "code_matched": 0,
-   "code_total": 0,
-   "complete": false,
-   "data_matched": 0,
-   "data_total": 0,
-   "functions_matched": 0,
-   "functions_total": 0,
-   "fuzzy": 100.0,
-   "name": "game/ui/db_item_proc_draw_info"
-  },
-  {
-   "category": "game",
-   "code_matched": 0,
-   "code_total": 1488,
-   "complete": false,
-   "data_matched": 0,
-   "data_total": 0,
-   "functions_matched": 0,
-   "functions_total": 1,
-   "fuzzy": 0.0,
-   "name": "text_001973F0"
   },
   {
    "category": "game",
@@ -5786,39 +5522,15 @@
   },
   {
    "category": "game",
-   "code_matched": 5324,
-   "code_total": 5324,
+   "code_matched": 6240,
+   "code_total": 6240,
    "complete": false,
    "data_matched": 64,
    "data_total": 64,
-   "functions_matched": 12,
-   "functions_total": 12,
+   "functions_matched": 13,
+   "functions_total": 13,
    "fuzzy": 100.0,
    "name": "game/ui/item_menu_draw"
-  },
-  {
-   "category": "game",
-   "code_matched": 0,
-   "code_total": 0,
-   "complete": false,
-   "data_matched": 0,
-   "data_total": 0,
-   "functions_matched": 0,
-   "functions_total": 0,
-   "fuzzy": 100.0,
-   "name": "game/ui/item_menu_proc_draw_info"
-  },
-  {
-   "category": "game",
-   "code_matched": 0,
-   "code_total": 916,
-   "complete": false,
-   "data_matched": 0,
-   "data_total": 0,
-   "functions_matched": 0,
-   "functions_total": 1,
-   "fuzzy": 0.0,
-   "name": "text_0019CEF0"
   },
   {
    "category": "game",
@@ -6566,27 +6278,15 @@
   },
   {
    "category": "game",
-   "code_matched": 0,
-   "code_total": 0,
-   "complete": false,
-   "data_matched": 0,
-   "data_total": 0,
-   "functions_matched": 0,
-   "functions_total": 0,
-   "fuzzy": 100.0,
-   "name": "game/map/map_load_area"
-  },
-  {
-   "category": "game",
-   "code_matched": 0,
+   "code_matched": 1096,
    "code_total": 1096,
    "complete": false,
    "data_matched": 0,
    "data_total": 0,
-   "functions_matched": 0,
+   "functions_matched": 1,
    "functions_total": 1,
-   "fuzzy": 0.0,
-   "name": "text_001B51F0"
+   "fuzzy": 100.0,
+   "name": "game/map/map_load_area"
   },
   {
    "category": "game",
@@ -7142,27 +6842,15 @@
   },
   {
    "category": "game",
-   "code_matched": 0,
-   "code_total": 0,
-   "complete": false,
-   "data_matched": 0,
-   "data_total": 0,
-   "functions_matched": 0,
-   "functions_total": 0,
-   "fuzzy": 100.0,
-   "name": "game/player/attack_trigger_sfx_event"
-  },
-  {
-   "category": "game",
-   "code_matched": 0,
+   "code_matched": 252,
    "code_total": 252,
    "complete": false,
    "data_matched": 0,
    "data_total": 0,
-   "functions_matched": 0,
+   "functions_matched": 1,
    "functions_total": 1,
-   "fuzzy": 0.0,
-   "name": "text_001D21E0"
+   "fuzzy": 100.0,
+   "name": "game/player/attack_trigger_sfx_event"
   },
   {
    "category": "game",
@@ -7178,39 +6866,27 @@
   },
   {
    "category": "game",
-   "code_matched": 0,
-   "code_total": 0,
+   "code_matched": 1320,
+   "code_total": 1320,
    "complete": false,
    "data_matched": 0,
    "data_total": 0,
-   "functions_matched": 0,
-   "functions_total": 0,
+   "functions_matched": 1,
+   "functions_total": 1,
    "fuzzy": 100.0,
    "name": "game/player/attack_spawn_hit_effect"
   },
   {
    "category": "game",
-   "code_matched": 0,
-   "code_total": 0,
+   "code_matched": 1572,
+   "code_total": 1572,
    "complete": false,
    "data_matched": 0,
    "data_total": 0,
-   "functions_matched": 0,
-   "functions_total": 0,
+   "functions_matched": 1,
+   "functions_total": 1,
    "fuzzy": 100.0,
    "name": "game/player/attack_ricochet"
-  },
-  {
-   "category": "game",
-   "code_matched": 0,
-   "code_total": 2892,
-   "complete": false,
-   "data_matched": 0,
-   "data_total": 0,
-   "functions_matched": 0,
-   "functions_total": 2,
-   "fuzzy": 0.0,
-   "name": "text_001D2CB0"
   },
   {
    "category": "game",
@@ -7934,39 +7610,15 @@
   },
   {
    "category": "game",
-   "code_matched": 3068,
-   "code_total": 3068,
+   "code_matched": 3360,
+   "code_total": 3360,
    "complete": false,
    "data_matched": 8240,
    "data_total": 8240,
-   "functions_matched": 17,
-   "functions_total": 17,
+   "functions_matched": 18,
+   "functions_total": 18,
    "fuzzy": 100.0,
    "name": "game/sound/sound_driver_call"
-  },
-  {
-   "category": "game",
-   "code_matched": 0,
-   "code_total": 0,
-   "complete": false,
-   "data_matched": 0,
-   "data_total": 0,
-   "functions_matched": 0,
-   "functions_total": 0,
-   "fuzzy": 100.0,
-   "name": "game/sound/snd_drv_rpc_server_func"
-  },
-  {
-   "category": "game",
-   "code_matched": 0,
-   "code_total": 292,
-   "complete": false,
-   "data_matched": 0,
-   "data_total": 0,
-   "functions_matched": 0,
-   "functions_total": 1,
-   "fuzzy": 0.0,
-   "name": "text_001D8AB0"
   },
   {
    "category": "game",
@@ -8042,27 +7694,15 @@
   },
   {
    "category": "game",
-   "code_matched": 0,
-   "code_total": 0,
-   "complete": false,
-   "data_matched": 0,
-   "data_total": 0,
-   "functions_matched": 0,
-   "functions_total": 0,
-   "fuzzy": 100.0,
-   "name": "game/sound/se_update_status"
-  },
-  {
-   "category": "game",
-   "code_matched": 0,
+   "code_matched": 528,
    "code_total": 528,
    "complete": false,
    "data_matched": 0,
    "data_total": 0,
-   "functions_matched": 0,
+   "functions_matched": 1,
    "functions_total": 1,
-   "fuzzy": 0.0,
-   "name": "text_001D9FC0"
+   "fuzzy": 100.0,
+   "name": "game/sound/se_update_status"
   },
   {
    "category": "game",
@@ -8786,27 +8426,15 @@
   },
   {
    "category": "game",
-   "code_matched": 0,
-   "code_total": 0,
-   "complete": false,
-   "data_matched": 0,
-   "data_total": 0,
-   "functions_matched": 0,
-   "functions_total": 0,
-   "fuzzy": 100.0,
-   "name": "game/ee/gs_text_set_vertex"
-  },
-  {
-   "category": "game",
-   "code_matched": 0,
+   "code_matched": 56,
    "code_total": 56,
    "complete": false,
    "data_matched": 0,
    "data_total": 0,
-   "functions_matched": 0,
+   "functions_matched": 1,
    "functions_total": 1,
-   "fuzzy": 0.0,
-   "name": "text_001E3758"
+   "fuzzy": 100.0,
+   "name": "game/ee/gs_text_set_vertex"
   },
   {
    "category": "game",
