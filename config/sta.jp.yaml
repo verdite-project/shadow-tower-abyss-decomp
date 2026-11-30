@@ -341,7 +341,7 @@ segments:
       - [0x05CD30, c, game/gfx/fog]
       - [0x05D580, c, game/ui/text_colour]
       - [0x05D5A0, c, game/gfx/glow]
-      - [0x05DBF0, asm, text_0015DBF0]
+      - [0x05DBF0, c, game/gfx/glow_add]
       - [0x05DD90, c, game/gfx/glow_init]
       - [0x05DEB0, asm, text_0015DEB0]
       - [0x05DF90, c, game/math/lerpf]

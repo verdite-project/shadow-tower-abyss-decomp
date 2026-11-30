@@ -309,7 +309,6 @@ src/game/gfx/fog.c
 src/game/ui/text_colour.c
 src/game/gfx/glow.c
 src/game/gfx/glow_add.c
-asm/text_0015DBF0.s
 src/game/data/point_light_bss.c
 src/game/gfx/glow_init.c
 src/game/math/vec_dist_sq_xz.c
