@@ -35,7 +35,7 @@ register and scheduling differences.
 | Actor_BuildLookMatrix_0_00136DB0 | inlined axis-angle rotation (as Mtx_AxisAngle_2_0015EBB0 times a vector): float scheduling/regs only |
 | MapCmd_GetSfxParamB_0_0017EAF0 | adapted MapCmd_SetSfxParamB_0_0017E940 inlines; shape identical, temp regs only (slot pointer v1 vs a2) |
 | Mdl_EmitPolys_1_0016EF70 | right size/branches, loop regalloc differs (orig spills a0, i in t9); far (155 words) |
-| Vram_AllocBlock_1_00176FB0 | 159 words; saved-reg swap (orig: sign-extended idx/return in s2, raw param s1) shifts all temps |
+| Vram_AllocBlock_1_00176FB0 | built 237 vs 241; retail copies the raw param to s1 in the first `bne` delay slot and keeps a0 free until then; temps and two un-CSE'd recomputations differ (see file) |
 | Tex_Lookup_1_00177BB0 | 88 words; free-list unlink/insert regalloc (idx in a3 vs v1, idx*48 reused) |
 | Actor_ResolveGround_0_0013A720 | 2 words; `addu` operand order in `p->x2C + p->x18->xB5*0x140 + 0x234` |
 | Enemy_ScatterPart_0_001A8700 | 45 words; saved-reg assignment / setup scheduling |
@@ -64,7 +64,7 @@ register and scheduling differences.
 | Mdl_DrawMeshesB_1_0016CD80 | 29 words; hdr/q swapped (orig keeps q in reg, hdr on stack) |
 | Lightning_BuildStrip_0_00164440 | 3 words; param a2 spills to 0xDC instead of 0xD0 |
 | MenuProc_DrawItemStats_0_00184280 | 3 words; `id*9` temp a0 vs a2 in case 0x261 (same pattern as ItemMenuProc_DrawInfo_0_0019CEF0/00196330) |
-| Attack_SpawnHitEffect_1_001D2CB0 | 45 words; i/mask a0/a2 swap in loop 1, two addu orders, byte-load order at end |
+| Attack_SpawnHitEffect_1_001D2CB0 | 1 word: last `res = rand < f->f0` of the mode==2 loop, retail keeps `bc1t .+2 ... b exit`, ours threads `bc1t exit` (see file) |
 | Pool_Init_2_00128A60 | round Y/Z near-miss (agent's best attempt; see comments in file) |
 | SndBank_UploadIndexed_0_0012E810 | round Y/Z near-miss (agent's best attempt; see comments in file) |
 | Combat_UpdateProjectile_0_001395A0 | round Y/Z near-miss (agent's best attempt; see comments in file) |
