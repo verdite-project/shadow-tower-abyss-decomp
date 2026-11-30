@@ -52,7 +52,6 @@ register and scheduling differences.
 | ItemMenuProc_DrawInfo_0_0019CEF0 | 3 words; `a3*9` temp a0 vs a2 in case 400 |
 | Coll_CapsuleVsMesh_1_0014E230 | 65 words, stack offsets only: orig spills pointer params o1/o2 to 16-aligned slots (frame 0x2A0) |
 | MenuProc_DrawHpMp_1_00185740 | 40 words; orig reloads `o->x38` after `o->x38 += 4.0f` |
-| Map_LoadArea_1_001B51F0 | 56 words; prologue moves a2 to s3, saved regs for n/cur/&PP(n) rotated |
 | Enemy_UpdateMotion_1_0013CBC0 | code identical when Enemy_SetMotion_2_0013C360 is a `static` definition earlier in the same file (MWCC then knows a0/t0 survive the call); needs file regrouping |
 | Mdl_DrawMeshesC_1_0016D380 | 126 words; `flag & 1` kept in s5 from prologue, spills differ |
 | DbItemProc_DrawInfo_0_001973F0 | 169 words; saved-reg order only (orig sel=s4,n=s3,k=s2,id=s1,o=s0) |

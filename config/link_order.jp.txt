@@ -544,7 +544,6 @@ src/game/map_object/map_object_find.c
 src/game/map/map_collision.c
 src/game/map/map_area.c
 src/game/map/map_load_area.c
-asm/text_001B51F0.s
 src/game/map/map_free.c
 src/game/data/map_area_load_rodata.c
 src/game/map/map_find_chunk.c

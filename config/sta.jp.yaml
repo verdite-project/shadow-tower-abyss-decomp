@@ -510,7 +510,7 @@ segments:
       - [0x0B19A0, c, game/map_object/map_object_find]
       - [0x0B1A20, c, game/map/map_collision]
       - [0x0B3240, c, game/map/map_area]
-      - [0x0B51F0, asm, text_001B51F0]
+      - [0x0B51F0, c, game/map/map_load_area]
       - [0x0B5640, c, game/map/map_free]
       - [0x0B6190, c, game/map/map_find_chunk]
       - [0x0B6800, c, game/map/map_area_load]
