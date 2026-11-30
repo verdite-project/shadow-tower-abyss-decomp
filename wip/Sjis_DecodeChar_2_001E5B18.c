@@ -1,5 +1,18 @@
-/* NEAR: 71 of 82 instructions match. ee-gcc copies the input pointer before
- * testing for NUL and uses that copy for the final single-byte case. */
+/* NEAR: 71 of 82 instructions match (11 words). ee-gcc copies the input pointer before
+ * testing for NUL and uses that copy for the final single-byte case.
+ * More exactly: retail keeps two pointers, the parameter (a1: NUL test, first-byte
+ * load and the final `else` single-byte case) and a cursor copy (a2 = a1, made in
+ * the delay slot of the `c < 0x81` branch) used by every other case and bumped in
+ * place for the two-byte cases. Ours has one pseudo (entry copy at the top, all
+ * cases on a2).
+ * Tried in round 2 (none beat this file): a separate cursor `p = s` at the top or
+ * after the NUL test with the final case on `s` or `p` (192 combos of param type
+ * u8/s8/char/void *, c type, NUL-test form, `p++` vs `*++p`: best 11, most 21);
+ * `u8 *t = s` saved for the final case; a GNU range switch (gcc builds a
+ * balanced tree, 89); 2-byte decode / whole chain in static inlines (74-76);
+ * the single-byte case as a `goto single` block at the end (54-59); else-if
+ * chain, nested ifs, inverted last test (54-56); u64/s64 parameter, `register`,
+ * volatile copy. gcc's cse/gcse fold the copy into the parameter every time. */
 #include "common.h"
 extern const u16 gSjisTable81_001FE998[31][0xBD];
 extern const u16 gSjisTableE0_001F3AE0[11][0xBD];
