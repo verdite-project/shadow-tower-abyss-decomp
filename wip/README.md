@@ -44,15 +44,12 @@ register and scheduling differences.
 | Menu_LoadLayout_0_00189740 | 57 words; unrolled 2nd loop wants `p+0x10` in t1 |
 | Enemy_UpdateMovement_1_00134960 | 2 words; masked `Enemy_PickNearestWaypointToward_1_001435D0` result in a0 vs a2 |
 | GsPkt_ResetFrame_1_00153770 | 6 words; t1/t2 swap in last 3 GS pushes |
-| Script_OpArith_1_00165A30 | 5 words; orig has empty then-branch `bnez isf -> load; b join` |
 | Enemy_BreakPart_0_0013F210 | 16 words; v0/v1 swap in the two clamps of the `flag` branch |
 | Coll_CapsuleVsMesh_1_0014E230 | 65 words, stack offsets only: orig spills pointer params o1/o2 to 16-aligned slots (frame 0x2A0) |
 | MenuProc_DrawHpMp_1_00185740 | 40 words; orig reloads `o->x38` after `o->x38 += 4.0f` |
 | Enemy_UpdateMotion_1_0013CBC0 | code identical when Enemy_SetMotion_2_0013C360 is a `static` definition earlier in the same file (MWCC then knows a0/t0 survive the call); needs file regrouping |
 | Mdl_DrawMeshesC_1_0016D380 | 126 words; `flag & 1` kept in s5 from prologue, spills differ |
 | Player_FireWeapon_0_001C0020 | 1 word; `addu a1,a0,s2` operand order |
-| Mdl_DrawMeshes_1_0016C7E0 | far: 16 bytes short, ctx spill not reproduced |
-| Mdl_ClipFrustum_0_0016BD00 | far; right size, float temp allocation off throughout |
 | Mdl_DrawMeshesB_1_0016CD80 | 29 words; hdr/q swapped (orig keeps q in reg, hdr on stack) |
 | Lightning_BuildStrip_0_00164440 | 3 words; param a2 spills to 0xDC instead of 0xD0 |
 | Pool_Init_2_00128A60 | round Y/Z near-miss (agent's best attempt; see comments in file) |
@@ -63,15 +60,14 @@ register and scheduling differences.
 | Weather_RespawnParticle_0_00157FE0 | round Y/Z near-miss (agent's best attempt; see comments in file) |
 | PointLight_Init_0_0015C8D0 | round Y/Z near-miss (agent's best attempt; see comments in file) |
 | Quat_ToMatrix_2_0015E180 | round Y/Z near-miss (agent's best attempt; see comments in file) |
-| Fx_HashKey_1_00164A60 | round Y/Z near-miss (agent's best attempt; see comments in file) |
 | Script_FetchOperand_2_00165940 | round Y/Z near-miss (agent's best attempt; see comments in file) |
-| Script_FindLabel_1_00166970 | round Y/Z near-miss (agent's best attempt; see comments in file) |
 | Sfx_DrawMesh_0_00167C90 | round Y/Z near-miss (agent's best attempt; see comments in file) |
 | Sfx_LoadSystemStam_1_0016AE30 | round Y/Z near-miss (agent's best attempt; see comments in file) |
 | Mdl_SetLayerForMesh_0_0016B360 | round Y/Z near-miss (agent's best attempt; see comments in file) |
 | Dma_SprClear_1_00178C00 | round Y/Z near-miss (agent's best attempt; see comments in file) |
 | MapCmd_PlaySeOnObject_0_0017BAC0 | round Y/Z near-miss (agent's best attempt; see comments in file) |
 | MapCmd_ResetObjects_0_0017C930 | round Y/Z near-miss (agent's best attempt; see comments in file) |
+| Sjis_DecodeChar_2_001E5B18 | 11 of 82 words (ee-gcc): retail keeps the param (a1) for the NUL test and final case and a cursor copy (a2) for the rest; gcc folds them |
 | Text_MeasureWidth_2_001889E0 | round Y/Z near-miss (agent's best attempt; see comments in file) |
 | Shop_Update_0_001A1C80 | round Y/Z near-miss (agent's best attempt; see comments in file) |
 | Enemy_Draw_1_001A5DE0 | round Y/Z near-miss (agent's best attempt; see comments in file) |
@@ -89,11 +85,9 @@ register and scheduling differences.
 | Task_Init_1_001E03C0 | round 2 near-miss: 8 words: li constants scheduled between the two lw of the loop-2 preheader |
 | GsText_FindGlyph_1_001E3058 | round 2 near-miss: ee-gcc, 5 words: lo+hi in a2 instead of v0, one slt in v1 |
 | Credits_EvalRect_1_001E4A18 | round 2 near-miss: ee-gcc, 4 words: first two float loads have f3/f0 swapped |
-| SndDrv_RpcServerFunc_1_001D8AB0 | round 2 near-miss: ~2 insns: missing addu a1,v1,$zero before the unrolled copy, plus a nop |
 | ShopProc_DrawItemStats_0_001DE2D0 | round 3 near-miss: 6 words: lw a2 (Col stack arg) vs lwc1 f12 order before Text_Draw_2_001875C0, 3 sites |
 | Se_TransferBank_0_001DB020 | round 3 near-miss: 5 words: register swap in case 0's gSeBss_004BAA28 update |
 | Mc_StepReadChecked_3_001D4A78 | round 3 near-miss: ee-gcc, ~24 lines after alignment: case 1 fail path, case 14 scheduling |
 | ShopProc_DrawItemInfo_0_001DDA20 | round 3 near-miss: 3 words: 1 handwritten addi at the switch range check (asm-only), 2 lwc1/lw order |
-| Se_UpdateStatus_0_001D9FC0 | round 3 near-miss: 15 words: temp register numbers in the 8x32 loop |
 | Gs_DrawSpriteDirect_0_001E52D0 | round 3 near-miss: ee-gcc, 6 words: D2_QWC/D2_MADR constants in v0/v1 swapped |
 | Credits_BindCallbacks_1_001E4080 | ee-gcc, 2 words: the text store and the draw store sit on the wrong sides of the colorOffset load (see the file) |

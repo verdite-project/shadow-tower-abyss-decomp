@@ -16,7 +16,7 @@
    pad_is_analog, pad_port_open, pad_request_analog, pad_request_digital,
    pad_set_act_buffer, pad_set_enabled, pad_set_repeat, pad_set_rumble,
    pad_set_rumble_large, sound_driver_call, stats, text_001D4170.s,
-   text_001D7350.s, text_001D8AB0.s */
+   text_001D7350.s */
 
 #ifndef NONMATCHING /* the NONMATCHING build defines these in their owners */
 int gSoundDriverCallBss_004B7EB0[0x10];

@@ -1,5 +1,4 @@
 #include "common.h"
-#include "include_asm.h"
 #include "game/core.h"
 #include "game/sound.h"
 typedef ThreadParam TP;
@@ -329,12 +328,36 @@ out:
     return buf[0];
 }
 
-/* text_001D8AB0 */
-#ifdef NONMATCHING
-/* best-effort C: snd_drv_rpc_server_func.c */
-#else
-INCLUDE_ASM(SndDrv_RpcServerFunc_1_001D8AB0);
-#endif
+/* SndDrv_RpcServerFunc_1_001D8AB0 */
+/* SIF RPC server entry. The top four bits of fno pick a handler from the
+ * table SndDrv_SetCallback_1_001D8320 fills; its reply is copied into the
+ * reply buffer, whose first word is cleared first. The buffer is volatile:
+ * that is what keeps its address out of the copy loop's registers. */
+typedef void *(*SndDrvRpcHandler)(u32 fno, void *data, s32 size, s32 *replySize);
+extern volatile s32 gSoundDriverCallBss_004B7740[];
+
+static inline void SndDrv_CopyBytes(void *dst, void *src, s32 size) {
+    s32 i;
+
+    for (i = 0; i < size; i++) {
+        ((s8 *)dst)[i] = ((s8 *)src)[i];
+    }
+}
+
+void *SndDrv_RpcServerFunc_1_001D8AB0(s32 fno, void *data, s32 size)
+{
+    u32 handler = ((u32)fno & 0xF0000000) >> 28;
+    s32 replySize;
+    void *reply;
+
+    gSoundDriverCallBss_004B7740[0] = 0;
+    if (handler != 0 && gSoundDriverCallBss_004B7EB0[handler] != 0) {
+        replySize = 0;
+        reply = ((SndDrvRpcHandler)gSoundDriverCallBss_004B7EB0[handler])((u32)fno & 0x0FFFFFFF, data, size, &replySize);
+        SndDrv_CopyBytes((void *)gSoundDriverCallBss_004B7740, reply, replySize);
+    }
+    return (void *)gSoundDriverCallBss_004B7740;
+}
 
 /* SndDrv_RpcServerThread_1_001D8BE0 */
 

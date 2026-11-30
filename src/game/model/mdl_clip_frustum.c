@@ -1,9 +1,8 @@
-/* Best-effort C for the NONMATCHING build; the matching attempt is
- * wip/Mdl_ClipFrustum_0_0016BD00.c. The retail assembly of Mdl_ClipFrustum_0_0016BD00
- * also holds Mdl_DrawWithOverlay_0_0016C350 and Mdl_DrawMeshes_1_0016C7E0. */
-#include "include_asm.h"
-
-#ifdef NONMATCHING
+/* Clips the segment from a sphere centre (o, radius o->w) along -u (length u->w),
+ * taken to view space, against the near/far planes and four side planes (pl).
+ * Writes the kept parameter range to fr->t0/t1; returns -1 when the segment is
+ * outside, 2 when it was clipped, 0 when untouched. Then-branches clip p, else-
+ * branches q, each with its own scale (s / s2); side planes 3-4 use e1/e2. */
 #include "common.h"
 typedef struct { f32 t0; f32 t1; f32 n; f32 f; } Fr;
 extern Flags8 D_00222A50[];
@@ -11,16 +10,15 @@ extern Mtx gMdlDrawWithOverlayBss_002F15C0;
 void sceVu0CopyVector(Vec *, Vec *);
 void sceVu0ApplyMatrix(Vec *, void *, Vec *);
 
-s8 Mdl_ClipFrustum_0_0016BD00(u8 *m, Vec *o, Vec *u, f32 *pl, Fr *fr) {
+s32 Mdl_ClipFrustum_0_0016BD00(u8 *m, Vec *o, Vec *u, f32 *pl, Fr *fr) {
     Vec p;
+    Vec q;
     u8 c;
     f32 len;
     f32 r;
     f32 t0;
     f32 t1;
-    f32 qx;
-    f32 qy;
-    f32 qz;
+    f32 f;
     f32 a;
     f32 b;
     f32 k;
@@ -28,6 +26,13 @@ s8 Mdl_ClipFrustum_0_0016BD00(u8 *m, Vec *o, Vec *u, f32 *pl, Fr *fr) {
     f32 d;
     f32 d1;
     f32 d2;
+    f32 s2;
+    f32 e1;
+    f32 e2;
+    f32 pa;
+    f32 pb;
+    f32 pc;
+    f32 pd;
 
     t1 = 1.0f;
     len = u->w;
@@ -39,136 +44,138 @@ s8 Mdl_ClipFrustum_0_0016BD00(u8 *m, Vec *o, Vec *u, f32 *pl, Fr *fr) {
     p.w = 1.0f;
     sceVu0ApplyMatrix(&p, m, &p);
     sceVu0ApplyMatrix(&p, &gMdlDrawWithOverlayBss_002F15C0, &p);
-    qy = p.y + -u->y * len;
-    qz = p.z + -u->z * len;
-    qx = p.x + -u->x * len;
+    q.x = p.x + -u->x * len;
+    q.y = p.y + -u->y * len;
+    q.z = p.z + -u->z * len;
     p.z = -p.z;
-    qz = -qz;
+    q.z = -q.z;
+    f = fr->f;
     k = fr->n - r;
     a = -p.z;
-    b = -qz;
+    b = -q.z;
     if (a <= k) {
         if (b <= k) return -1;
         c = 1;
-        s = (k + p.z) / (qz - p.z);
+        s = (k + p.z) / (q.z - p.z);
+        p.x = p.x - s * (q.x - p.x);
+        p.y = p.y - s * (q.y - p.y);
+        p.z = -k;
         d = -t1 * s;
-        p.x = p.x - s * (qx - p.x);
         t0 += d;
         t1 -= d;
-        p.y = p.y - s * (qy - p.y);
-        p.z = -k;
     } else if (b <= k) {
         c = 1;
-        s = (k + p.z) / (qz - p.z);
-        t1 = -t1 * s;
-        qz = -k;
-        qx = p.x - s * (qx - p.x);
-        qy = p.y - s * (qy - p.y);
+        s2 = (k + p.z) / (q.z - p.z);
+        q.x = p.x - s2 * (q.x - p.x);
+        q.y = p.y - s2 * (q.y - p.y);
+        q.z = -k;
+        t1 = -t1 * s2;
     }
-    k = fr->f + r;
+    k = f + r;
     if (!(a < k)) {
         if (!(b < k)) return -1;
         c = 1;
-        s = (k + p.z) / (qz - p.z);
+        s = (k + p.z) / (q.z - p.z);
+        p.x = p.x - s * (q.x - p.x);
+        p.y = p.y - s * (q.y - p.y);
+        p.z = -k;
         d = -t1 * s;
-        p.x = p.x - s * (qx - p.x);
         t0 += d;
         t1 -= d;
-        p.y = p.y - s * (qy - p.y);
-        p.z = -k;
     } else if (!(b < k)) {
         c = 1;
-        s = (k + p.z) / (qz - p.z);
-        t1 = -t1 * s;
-        qx = p.x - s * (qx - p.x);
-        qy = p.y - s * (qy - p.y);
-        qz = -k;
+        s2 = (k + p.z) / (q.z - p.z);
+        t1 = -t1 * s2;
+        q.x = p.x - s2 * (q.x - p.x);
+        q.y = p.y - s2 * (q.y - p.y);
+        q.z = -k;
     }
     k = -r;
-    d1 = pl[0] * p.x - pl[1] * p.z;
-    d2 = pl[0] * qx - pl[1] * qz;
+    pa = pl[0];
+    pb = pl[1];
+    d1 = pa * p.x - pb * p.z;
+    d2 = pa * q.x - pb * q.z;
     if (d1 <= k) {
         if (d2 <= k) return -1;
         c = 1;
         s = (k - d1) / (d2 - d1);
-        p.x = p.x + s * (qx - p.x);
+        p.x = p.x + s * (q.x - p.x);
         d = t1 * s;
         t0 += d;
         t1 -= d;
-        p.y = p.y + s * (qy - p.y);
-        p.z = p.z + s * (qz - p.z);
+        p.y = p.y + s * (q.y - p.y);
+        p.z = p.z + s * (q.z - p.z);
     } else if (d2 <= k) {
         c = 1;
-        s = (k - d1) / (d2 - d1);
-        qx = p.x + s * (qx - p.x);
-        qy = p.y + s * (qy - p.y);
-        qz = p.z + s * (qz - p.z);
-        t1 = t1 * s;
+        s2 = (k - d1) / (d2 - d1);
+        q.x = p.x + s2 * (q.x - p.x);
+        q.y = p.y + s2 * (q.y - p.y);
+        q.z = p.z + s2 * (q.z - p.z);
+        t1 = t1 * s2;
     }
-    d1 = -pl[0] * p.x - pl[1] * p.z;
-    d2 = -pl[0] * qx - pl[1] * qz;
+    d1 = -pa * p.x - pb * p.z;
+    d2 = -pa * q.x - pb * q.z;
     if (d1 <= k) {
         if (d2 <= k) return -1;
         c = 1;
         s = (k - d1) / (d2 - d1);
-        p.x = p.x + s * (qx - p.x);
+        p.x = p.x + s * (q.x - p.x);
         d = t1 * s;
         t0 += d;
         t1 -= d;
-        p.y = p.y + s * (qy - p.y);
-        p.z = p.z + s * (qz - p.z);
+        p.y = p.y + s * (q.y - p.y);
+        p.z = p.z + s * (q.z - p.z);
     } else if (d2 <= k) {
         c = 1;
-        s = (k - d1) / (d2 - d1);
-        qx = p.x + s * (qx - p.x);
-        qy = p.y + s * (qy - p.y);
-        qz = p.z + s * (qz - p.z);
-        t1 = t1 * s;
+        s2 = (k - d1) / (d2 - d1);
+        q.x = p.x + s2 * (q.x - p.x);
+        q.y = p.y + s2 * (q.y - p.y);
+        q.z = p.z + s2 * (q.z - p.z);
+        t1 = t1 * s2;
     }
-    d1 = -pl[2] * p.y - pl[3] * p.z;
-    d2 = -pl[2] * qy - pl[3] * qz;
-    if (d1 <= k) {
-        if (d2 <= k) return -1;
+    pc = pl[2];
+    pd = pl[3];
+    e1 = -pc * p.y - pd * p.z;
+    e2 = -pc * q.y - pd * q.z;
+    if (e1 <= k) {
+        if (e2 <= k) return -1;
         c = 1;
-        s = (k - d1) / (d2 - d1);
-        p.x = p.x + s * (qx - p.x);
+        s = (k - e1) / (e2 - e1);
+        p.x = p.x + s * (q.x - p.x);
         d = t1 * s;
         t0 += d;
         t1 -= d;
-        p.y = p.y + s * (qy - p.y);
-        p.z = p.z + s * (qz - p.z);
-    } else if (d2 <= k) {
+        p.y = p.y + s * (q.y - p.y);
+        p.z = p.z + s * (q.z - p.z);
+    } else if (e2 <= k) {
         c = 1;
-        s = (k - d1) / (d2 - d1);
-        qx = p.x + s * (qx - p.x);
-        qy = p.y + s * (qy - p.y);
-        qz = p.z + s * (qz - p.z);
-        t1 = t1 * s;
+        s2 = (k - e1) / (e2 - e1);
+        q.x = p.x + s2 * (q.x - p.x);
+        q.y = p.y + s2 * (q.y - p.y);
+        q.z = p.z + s2 * (q.z - p.z);
+        t1 = t1 * s2;
     }
-    d1 = pl[2] * p.y - pl[3] * p.z;
-    d2 = pl[2] * qy - pl[3] * qz;
-    if (d1 <= k) {
-        if (d2 <= k) return -1;
+    e1 = pc * p.y - pd * p.z;
+    e2 = pc * q.y - pd * q.z;
+    if (e1 <= k) {
+        if (e2 <= k) return -1;
         c = 1;
-        s = (k - d1) / (d2 - d1);
-        p.x = p.x + s * (qx - p.x);
+        s = (k - e1) / (e2 - e1);
+        p.x = p.x + s * (q.x - p.x);
         d = t1 * s;
         t0 += d;
+        p.y = p.y + s * (q.y - p.y);
         t1 -= d;
-        p.y = p.y + s * (qy - p.y);
-        p.z = p.z + s * (qz - p.z);
-    } else if (d2 <= k) {
+        p.z = p.z + s * (q.z - p.z);
+    } else if (e2 <= k) {
         c = 1;
-        s = (k - d1) / (d2 - d1);
-        qx = p.x + s * (qx - p.x);
-        qy = p.y + s * (qy - p.y);
-        qz = p.z + s * (qz - p.z);
-        t1 = t1 * s;
+        s2 = (k - e1) / (e2 - e1);
+        q.x = p.x + s2 * (q.x - p.x);
+        q.y = p.y + s2 * (q.y - p.y);
+        q.z = p.z + s2 * (q.z - p.z);
+        t1 = t1 * s2;
     }
     fr->t0 = t0;
     fr->t1 = t1;
-    return c ? 2 : 0;
+    return c == 0 ? 0 : 2;
 }
-#else
-INCLUDE_ASM(Mdl_ClipFrustum_0_0016BD00);
-#endif

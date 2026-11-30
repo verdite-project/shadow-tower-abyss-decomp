@@ -333,17 +333,14 @@ src/game/effect/fx.c
 src/game/data/vibration_bss.c
 src/game/effect/lightning.c
 src/game/effect/fx_hash_key.c
-asm/text_00164A60.s
 src/game/effect/lightning_init.c
 src/game/script/script_command.c
 src/game/script/script.c
 src/game/data/vibration_bss_0033F540.c
 src/game/data/screen_fx_flash_data_001F2340.c
 src/game/script/script_op_arith.c
-asm/text_00165A30.s
 src/game/script/script_op.c
 src/game/script/script_find_label.c
-asm/text_00166970.s
 src/game/script/script_event.c
 src/game/data/sfx_all_rodata.c
 src/game/effect/sfx.c
@@ -356,8 +353,8 @@ src/game/effect/sfx_system.c
 src/game/model/model_layer.c
 src/game/model/mdl_clip_frustum.c
 src/game/model/mdl_draw_with_overlay.c
+asm/text_0016C350.s
 src/game/model/mdl_draw_meshes.c
-asm/text_0016BD00.s
 src/game/model/model_draw.c
 src/game/model/mdl_emit_strip_d.c
 src/game/model/model_emit.c
@@ -637,8 +634,6 @@ src/game/ee/pad_is_analog.c
 src/game/ee/pad_get_connected.c
 src/game/data/sound_driver_call_rodata.c
 src/game/sound/sound_driver_call.c
-src/game/sound/snd_drv_rpc_server_func.c
-asm/text_001D8AB0.s
 src/game/sound/stream.c
 src/game/sound/sound_driver_flush.c
 src/game/sound/bgm.c
@@ -646,7 +641,6 @@ src/game/data/bgm_bss.c
 src/game/sound/se_flush.c
 src/game/data/bgm_bss_004BA0E0.c
 src/game/sound/se_update_status.c
-asm/text_001D9FC0.s
 src/game/sound/se.c
 src/game/sound/se_dma.c
 asm/text_001DC328.s
@@ -708,7 +702,6 @@ src/game/ee/gs_text_find_glyph.c
 src/game/ee/gs_text_emit_glyph.c
 src/game/ee/gs_text_wait_dma.c
 src/game/ee/gs_text_set_vertex.c
-asm/text_001E3758.s
 src/game/ee/gs_text_emit_quad.c
 src/game/ee/gs_text_emit_tag.c
 src/game/ee/credits_init_text.c

@@ -1,18 +1,20 @@
 #include "game/script.h"
-/* Best-effort C for the NONMATCHING build; the matching attempt is
- * wip/Script_OpArith_1_00165A30.c. */
-#include "include_asm.h"
-
-#ifdef NONMATCHING
-/* NEAR 5 of 238 words (unchanged). Retail: empty then-branch `bnez isf -> lw s2,0xCC(f bits); b join (delay = join lw)`, store `sw s2` merged at join. Tried ~60 variants: self-assign then, if(isf) acc=f, ternary, r-temp, inline early-return helpers, union acc/f, isf u8/u32/s8, b38. if(!isf){if(acc&&acc){}} gets the exact branch shape but with nop delay + pad nop (240 words). */
 #include "m2c.h"
+
+/* A script value: type 6 is a float, everything else is used as an int. */
 typedef struct { s32 type; union { s32 i; f32 f; } v; } Val;
 typedef struct { u8 pad[8]; u32 *pc; } Ctx;
+
+enum { VAL_FLOAT = 6, OP_NONE = 0xFF, TOKEN_OPERATOR = 4, TOKEN_END = 0xFF };
+
 void Script_FetchOperand_2_00165940(void *, Ctx *, u32 *, Val *);
 void Script_LoadLocal_1_00165400(Val *, s32, s32);
 void Script_StoreLocal_0_00165260(void *, Val *, Ctx *, s32, s32);
 void Script_StoreGlobal_0_00165340(void *, Val *, s32, s32);
 
+/* Evaluate `dst = operand (op operand)*` left to right, without precedence.
+ * The destination's type picks int or float arithmetic for the whole
+ * expression; the destination word's low byte says where the result goes. */
 void Script_OpArith_1_00165A30(void *o, Ctx *s) {
     f32 f;
     Val a;
@@ -28,7 +30,7 @@ void Script_OpArith_1_00165A30(void *o, Ctx *s) {
     u32 *p;
     u32 k;
 
-    op = 0xFF;
+    op = OP_NONE;
     cont = 1;
     s->pc++;
     w = s->pc[0];
@@ -37,14 +39,15 @@ void Script_OpArith_1_00165A30(void *o, Ctx *s) {
     Script_FetchOperand_2_00165940(o, s, s->pc, &a);
     done = 0;
     s->pc += 2;
-    isf = a.type == 6;
+    isf = a.type == VAL_FLOAT;
     do {
         if (done == 0) {
+            /* an operand: apply the pending operator */
             Script_FetchOperand_2_00165940(o, s, s->pc, &b);
             s->pc += 2;
             if (!isf) {
                 switch (op) {
-                case 0xFF: acc = b.v.i; break;
+                case OP_NONE: acc = b.v.i; break;
                 case 0: acc += b.v.i; break;
                 case 1: acc -= b.v.i; break;
                 case 2: acc *= b.v.i; break;
@@ -57,23 +60,24 @@ void Script_OpArith_1_00165A30(void *o, Ctx *s) {
                 }
             } else {
                 switch (op) {
-                case 0xFF: f = b.v.f; break;
+                case OP_NONE: f = b.v.f; break;
                 case 0: f += b.v.f; break;
                 case 1: f -= b.v.f; break;
                 case 2: f *= b.v.f; break;
                 case 3: f /= b.v.f; break;
                 }
             }
-            op = 0xFF;
+            op = OP_NONE;
         } else {
+            /* an operator, or the end of the expression */
             p = s->pc;
             c = *p;
             switch (c & 0xFF) {
-            case 0xFF:
+            case TOKEN_END:
                 s->pc = p + 1;
                 cont = 0;
                 break;
-            case 4:
+            case TOKEN_OPERATOR:
                 op = c >> 8;
                 s->pc = p + 1;
                 break;
@@ -81,7 +85,8 @@ void Script_OpArith_1_00165A30(void *o, Ctx *s) {
         }
         done = !done;
     } while (cont);
-    if (!isf) { a.v.i = acc; } else { a.v.i = *(s32 *)&f; }
+    /* `isf == 0`, not `!isf`: retail keeps the int arm as an empty block */
+    a.v.i = (isf == 0) ? acc : *(s32 *)&f;
     k = (w & ~0xFF) >> 8;
     switch (w & 0xFF) {
     case 1: Script_LoadLocal_1_00165400(&a, k, x); break;
@@ -89,6 +94,3 @@ void Script_OpArith_1_00165A30(void *o, Ctx *s) {
     case 3: Script_StoreGlobal_0_00165340(o, &a, k, x); break;
     }
 }
-#else
-INCLUDE_ASM(Script_OpArith_1_00165A30);
-#endif

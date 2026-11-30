@@ -1,22 +1,25 @@
-/* Best-effort C for the NONMATCHING build; the matching attempt is
- * wip/Script_FindLabel_1_00166970.c. */
-#include "include_asm.h"
+#include "common.h"
 
-#ifdef NONMATCHING
-/* NEAR 16 of 166 (was 47): switch moved into a static inline skip() (gives the retail join block  top), s32 n, last loop reuses j. Left: key (t8) and xc (t6) swapped; j-counter/ptr-IV regs swapped (v1/a3) in the 0xFFFF0000 search loop. Decl perms (720) and loop forms don't move them. */
-#include "m2c.h"
-typedef struct { u16 key; u16 off; } Ent;
+/* One most-recently-used label: its id and its offset in words. */
+typedef struct { u16 key; u16 off; } LabelCacheEntry;
 typedef struct {
     u8 pad[8];
-    u32 **x8;
-    s32 xC;
+    u32 **code;             /* the loaded script file */
+    s32 base;               /* offset of this script in it */
     u8 pad10[0x214 - 0x10];
-    Ent cache[32];
-} S;
+    LabelCacheEntry cache[32];
+} ScriptLabels;
 
-static inline u32 *skip(u32 *p, u32 hi, s32 lo) {
+enum {
+    OP_LABEL = 0x190,
+    LABEL_END = 0x7FFE,
+    LABEL_CACHE_SIZE = 32
+};
+
+/* Step over one command word and its operands. */
+static inline u32 *skipCommand(u32 *p, u32 op, s32 arg) {
     p++;
-    switch (hi) {
+    switch (op) {
     case 0x190:
     case 0x191:
     case 0x194:
@@ -24,80 +27,80 @@ static inline u32 *skip(u32 *p, u32 hi, s32 lo) {
     case 0x197:
         break;
     case 0x192:
-        p += (lo >> 8) * 5 + 1;
+        p += (arg >> 8) * 5 + 1;
         break;
     case 0x196:
-        p += lo;
+        p += arg;
         break;
     case 0x19D:
-        p += lo + 1;
+        p += arg + 1;
         break;
     default:
-        p += lo * 2;
+        p += arg * 2;
         break;
     }
     return p;
 }
 
-s32 Script_FindLabel_1_00166970(S *a0, u16 key) {
+/* Put the label at the front of the cache and return its address. Both
+ * exits of the search go through here: retail's registers at the second
+ * one are those of an inlined helper, not of code written out twice. */
+static inline s32 cacheFront(ScriptLabels *s, u16 key, s32 off) {
+    s->cache[0].key = key;
+    s->cache[0].off = (u32)off >> 2;
+    return s->base + off;
+}
+
+/* The offset of label `key` in the script file, or -1. A script either
+ * starts with a table (0xFFFF, count; then one id/offset word per label)
+ * or is scanned for its OP_LABEL commands. */
+s32 Script_FindLabel_1_00166970(ScriptLabels *s, u16 key) {
     u32 *p;
     u16 i;
-    u16 j;
-    s32 xc;
-    u32 *base;
     u32 w;
-    s32 n;
+    u16 n;
     u32 off;
-    s32 lo;
-    u32 hi;
+    s32 arg;
+    u32 op;
 
-    for (i = 0; i < 32; i++) {
-        if (a0->cache[i].key == key) {
-            off = a0->cache[i].off << 2;
+    for (i = 0; i < LABEL_CACHE_SIZE; i++) {
+        if (s->cache[i].key == key) {
+            off = s->cache[i].off << 2;
             for (; i > 0; i--) {
-                a0->cache[i] = a0->cache[i - 1];
+                s->cache[i] = s->cache[i - 1];
             }
-            a0->cache[0].key = key;
-            a0->cache[0].off = off >> 2;
-            return a0->xC + off;
+            return cacheFront(s, key, off);
         }
     }
-    base = *a0->x8;
-    xc = a0->xC;
-    p = (u32 *)((u8 *)base + xc);
+    p = (u32 *)((u8 *)*s->code + s->base);
     w = *p;
     if ((w & 0xFFFF0000) == 0xFFFF0000) {
         n = w & 0xFFFF;
         p++;
-        for (j = 0; j < n; j++) {
-            if (key == (p[j] >> 16)) {
-                p += n + *(u16 *)&p[j];
+        for (i = 0; i < n; i++) {
+            if (key == (p[i] >> 16)) {
+                p += n + *(u16 *)&p[i];
                 break;
             }
         }
-        if (j == n) return -1;
+        if (i == n) return -1;
     } else {
         for (;;) {
             w = *p;
-            lo = w & 0xFFFF;
-            hi = (w & 0xFFFF0000) >> 16;
-            if (hi == 0x190) {
-                if (lo == key) break;
-                if (lo == 0x7FFE) return -1;
+            arg = w & 0xFFFF;
+            op = (w & 0xFFFF0000) >> 16;
+            if (op == OP_LABEL) {
+                if (arg == key) break;
+                if (arg == LABEL_END) return -1;
             }
-            p = skip(p, hi, lo);
+            p = skipCommand(p, op, arg);
         }
     }
-    off = (u8 *)p - (u8 *)base - xc;
-    for (j = 31; j > 0; j--) {
-        if (a0->cache[j - 1].key) {
-            a0->cache[j] = a0->cache[j - 1];
+    off = (u8 *)p - (u8 *)*s->code - s->base;
+    for (i = LABEL_CACHE_SIZE - 1; i > 0; i--) {
+        if (s->cache[i - 1].key) {
+            s->cache[i] = s->cache[i - 1];
         }
     }
-    a0->cache[0].key = key;
-    a0->cache[0].off = off >> 2;
-    return a0->xC + off;
+    return cacheFront(s, key, off);
 }
-#else
-INCLUDE_ASM(Script_FindLabel_1_00166970);
-#endif

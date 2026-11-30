@@ -2,7 +2,7 @@
 
 /* bss_004B9EF0: the game's .bss from 0x004B9EF0, defined from the top down
    (CodeWarrior writes uninitialised objects in reverse order). */
-/* used by: bgm, sound_driver_call, sound_driver_flush, text_001D9FC0.s */
+/* used by: bgm, se_update_status, sound_driver_call, sound_driver_flush */
 
 #ifndef NONMATCHING /* the NONMATCHING build defines these in their owners */
 u8 gBgmBss_004BA000[0x40];
