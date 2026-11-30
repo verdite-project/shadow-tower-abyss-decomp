@@ -595,7 +595,6 @@ src/game/item/item_stat_block.c
 src/game/player/player_data.c
 src/game/player/attack_play.c
 src/game/player/attack_trigger_sfx_event.c
-asm/text_001D21E0.s
 src/game/player/attack_trace.c
 src/game/player/attack_spawn_hit_effect.c
 src/game/player/attack_ricochet.c

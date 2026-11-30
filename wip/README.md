@@ -98,7 +98,6 @@ register and scheduling differences.
 | MapObj_UpdateAll_0_001BAB70 | round Y/Z near-miss (agent's best attempt; see comments in file) |
 | Player_UseItem_1_001CAEF0 | round Y/Z near-miss (agent's best attempt; see comments in file) |
 | Player_CalcAttack_1_001CEBF0 | round Y/Z near-miss (agent's best attempt; see comments in file) |
-| Attack_TriggerSfxEvent_0_001D21E0 | round Y/Z near-miss (agent's best attempt; see comments in file) |
 | Attack_TestActor_0_001D2890 | round Y/Z near-miss (agent's best attempt; see comments in file) |
 | Attack_GetHitMask_0_001D2A80 | round Y/Z near-miss (agent's best attempt; see comments in file) |
 | Mc_StepGetInfo_3_001D3BF0 | round Y/Z near-miss (agent's best attempt; see comments in file) |

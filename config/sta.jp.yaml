@@ -552,7 +552,7 @@ segments:
       - [0x0D1240, c, game/item/item_stat_block]
       - [0x0D1E10, c, game/player/player_data]
       - [0x0D1E80, c, game/player/attack_play]
-      - [0x0D21E0, asm, text_001D21E0]
+      - [0x0D21E0, c, game/player/attack_trigger_sfx_event]
       - [0x0D22E0, c, game/player/attack_trace]
       - [0x0D2CB0, asm, text_001D2CB0]
       - [0x0D3810, c, game/player/attack_handle]
