@@ -212,8 +212,9 @@ Game functions are matched smallest first.
 - Mdl_AnimateCur_0_00171AF0, Mdl_AnimateSel_0_00171B30, Mdl_AnimateWrap_0_00171B70: wrappers of Mdl_Animate_2_00171BB0
   computing o+0x40 + n*(o->h6*0x140+0x200); evaluation order differs.- Player_PlayLevelUpSe_0_001C9FB0: `if (on) f(0x140, 0x7F) else f(0x13C, 0x7F)`; retail puts
   the epilogue's `ld $ra` in the branch delay slot, no form tried does.
-- GsText_SetVertex_0_001E3758 (ee-gcc): SOLVED, the vertex fields are arrays (pos[4], uv[2])
-  stored through packet->vertices[index] at each use, so each store gets its own address sum.
+- GsText_SetVertex_0_001E3758 (ee-gcc): SOLVED, the vertex is two float arrays (pos[4], uv[2])
+  indexed through packet->vertices[index] at every use, which keeps the duplicate address
+  arithmetic; the 8-byte alignment places the color; found by reading the `-da` RTL dumps.
 - FxProc_StopLight_0_0014A860: `i = (s32)o->fb0; if (i != -1) f(i, o->f68)`; retail keeps
   i in $a1 and o in $a0, CodeWarrior swaps them in every form tried.
 - GsPkt_AllocDirect_1_001543A0, GsPkt_Alloc_3_00154A80: lazy init of a gp-less pointer then += n*16; $v0/$v1
@@ -291,6 +292,9 @@ Game functions are matched smallest first.
 - Credits_BindCallbacks_1_001E4080 (ee-gcc, round 5): 2 of 19 words; the text and draw stores sit
   on the wrong sides of the colorOffset load. ~60,000 store orders tried; the scheduler dumps
   show why the retail order loses the registers in every source tried (wip/).
-- Sjis_DecodeChar_2_001E5B18 (ee-gcc, round 5): 11 of 82 words; retail keeps the parameter (a1)
-  for the NUL test and the final single-byte case and a cursor copy (a2) for the rest, gcc's
-  cse/gcse fold the copy into the parameter in every form tried (wip/).
+- Sjis_DecodeChar_2_001E5B18 (ee-gcc, round 5): SOLVED pending a decision. Retail keeps the
+  parameter (a1) for the NUL test and the final single-byte case and a cursor copy (a2) for the
+  rest, which is the first cse pass's output: the plain source (`p = s` after the NUL test,
+  every case on p) matches with `-fno-gcse -fno-rerun-cse-after-loop` for this one object; with
+  the module's usual options gcse and the second cse pass fold the copy (11 of 82 words, 550
+  source forms). Whether per-unit ee-gcc options are accepted is open.

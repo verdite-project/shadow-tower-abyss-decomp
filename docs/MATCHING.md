@@ -386,7 +386,9 @@ MWCC globals, branches and loops:
 
 ee-gcc 2.96:
 - **Explain store-order near-misses** with `-da -fsched-verbose=6` and the .sched/.sched2/.lreg dumps instead of permuting (Credits_BindCallbacks_1_001E4080).
-- **Separate address sums for stores into one element**: declare the fields as arrays (`f32 pos[4], uv[2]`) and store through `packet->vertices[index]` at each use. gcc keeps a constant array index in the variable part of the address (`index * 32 + 4`, `+ 16`, `+ 20`), so each store gets its own sum, which combine and reload then leave apart (GsText_SetVertex_0_001E3758).
+- **Read the RTL dumps to find the pass that differs**: `-da` writes one dump per pass (.rtl, .cse, .gcse, .loop, .cse2, .combine, .lreg, .greg, .sched, .sched2, ...); compare what each pass does with what the retail code implies and see where they part, instead of permuting sources (GsText_SetVertex_0_001E3758, Sjis_DecodeChar_2_001E5B18).
+- **Duplicate address arithmetic for stores into one element**: an array member indexed at every use. Declare the fields as arrays (`f32 pos[4], uv[2]`) and store through `packet->vertices[index]` each time: gcc keeps the constant array index in the variable part of the address (`index * 32 + 4`, `+ 16`, `+ 20`) and a struct field as a constant on top, so cse sees separate sums; combine then splits `p + (off + 4)` into `(off + p) + 4`, and reload's cse turns the second `off + p` into a register copy. The struct's 8-byte alignment keeps the last field at `(p + off + 16) + 8` (GsText_SetVertex_0_001E3758).
+- **A register copy with both ends live that gcc always folds** (retail keeps the parameter in a1 for some cases and a cursor copy in a2 for the rest) is what cse's first pass alone leaves; gcse's copy propagation and the second cse pass fold it in every source form (550 tried). Sjis_DecodeChar_2_001E5B18 matches as the plain source only with `-fno-gcse -fno-rerun-cse-after-loop` for that one object; whether per-unit ee-gcc options are accepted is still open.
 
 ### Data-only units (src/game/data/, tools/data_to_c.py)
 
