@@ -1,3 +1,12 @@
+// NEAR: 3 of 93 words differ. Else branch: retail `andi v0,c; sw; negu v0,m(v1)`, ours schedules
+// `negu` first. The scheduler looks register-pressure driven: `negu` goes first whenever it is
+// m's last use while `andi` is not c's last use (c is a call argument). Evidence: reassigning
+// `n = c - 1` (m live into the call, a3) fixes the order but puts m in a3 (retail v1, a3 = old n);
+// calling with only (a0) fixes the order in both branches but reallocates c/n (28 differ).
+// Tried 2026-11-29 without progress: typeperm over n/c/m/mx and the callee's param types (6144
+// combos), goto/early-return/inverted-if CFGs, a shared `dec()` inline, m computed before the if,
+// `0 - m`, `m = -m`, `c -= m = c - 1`, volatile store, call args (a0,c) / (a0,c,q) / (a0,0,q,n).
+// The real callee takes only `o`, so the extra args are an artefact (they pin c/q/n to a1-a3).
 #include "actor.h"
 typedef struct { u8 v:4; } BF4;
 typedef struct { u8 pad[0x16C]; s32 x16C; } Sub;
