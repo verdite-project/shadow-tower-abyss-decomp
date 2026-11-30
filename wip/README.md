@@ -66,7 +66,6 @@ register and scheduling differences.
 | Combat_UpdateProjectile_0_001395A0 | round Y/Z near-miss (agent's best attempt; see comments in file) |
 | Enemy_UpdatePartStat_0_0013F0C0 | round Y/Z near-miss (agent's best attempt; see comments in file) |
 | Pool_FreeChunk_0_001531A0 | round Y/Z near-miss (agent's best attempt; see comments in file) |
-| Weather_Draw_0_00157630 | round Y/Z near-miss (agent's best attempt; see comments in file) |
 | Weather_RespawnParticle_0_00157FE0 | round Y/Z near-miss (agent's best attempt; see comments in file) |
 | PointLight_Init_0_0015C8D0 | round Y/Z near-miss (agent's best attempt; see comments in file) |
 | Quat_ToMatrix_2_0015E180 | round Y/Z near-miss (agent's best attempt; see comments in file) |

@@ -326,8 +326,6 @@ segments:
       - [0x055AC0, c, game/gfx/draw]
       - [0x056AF0, c, game/gfx/screen_fx_flash]
       - [0x057320, c, game/gfx/screen_fx]
-      - [0x057630, asm, text_00157630]
-      - [0x057D50, c, game/gfx/screen_fx]
       - [0x059970, c, game/gfx/screen_fx_update]
       - [0x059D10, c, game/core/file_hash]
       - [0x059DD0, c, game/core/archive]

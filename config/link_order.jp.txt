@@ -290,8 +290,6 @@ src/game/gfx/draw.c
 src/game/gfx/screen_fx_flash.c
 src/game/gfx/screen_fx.c
 src/game/data/screen_fx_flash_data_001F2060.c
-src/game/gfx/weather_draw.c
-asm/text_00157630.s
 src/game/gfx/screen_fx_update.c
 src/game/core/file_hash.c
 src/game/core/archive.c

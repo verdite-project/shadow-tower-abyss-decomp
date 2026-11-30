@@ -2,7 +2,7 @@
 
 /* bss_002F1A60: the game's .bss from 0x002F1A60, defined from the top down
    (CodeWarrior writes uninitialised objects in reverse order). */
-/* used by: cd, file, screen_fx, screen_fx_update, text_00157630.s */
+/* used by: cd, file, screen_fx, screen_fx_update */
 
 #ifndef NONMATCHING /* the NONMATCHING build defines these in their owners */
 u8 gFileBss_002F20C0[0x4];

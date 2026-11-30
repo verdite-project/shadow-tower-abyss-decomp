@@ -1151,9 +1151,9 @@
 002F1AC0 gScreenFxBss   # owner src/game/gfx/screen_fx.c
 002F1AD0 gScreenFxBss   # owner src/game/gfx/screen_fx.c
 002F1AE0 gScreenFxBss   # owner src/game/gfx/screen_fx.c
-002F1AE4 gWeatherDrawBss   # owner src/game/gfx/weather_draw.c
-002F1AE8 gWeatherDrawBss   # owner src/game/gfx/weather_draw.c
-002F1AEC gWeatherDrawBss   # owner src/game/gfx/weather_draw.c
+002F1AE4 gWeatherDrawBss   # owner src/game/gfx/screen_fx.c
+002F1AE8 gWeatherDrawBss   # owner src/game/gfx/screen_fx.c
+002F1AEC gWeatherDrawBss   # owner src/game/gfx/screen_fx.c
 002F2070 gScreenFxBss   # owner src/game/gfx/screen_fx.c
 002F2078 gScreenFxBss   # owner src/game/gfx/screen_fx.c
 002F2080 gScreenFxBss   # owner src/game/gfx/screen_fx.c
@@ -1763,10 +1763,10 @@
 002F1400 gGsPacketBss   # owner src/game/gfx/gs_packet.c
 002F14F0 gGsPacketBss   # owner src/game/gfx/gs_packet.c
 002F1A9C gScreenFxBss   # owner src/game/gfx/screen_fx.c
-002F1AF0 gWeatherDrawBss   # owner src/game/gfx/weather_draw.c
-002F1C50 gWeatherDrawBss   # owner src/game/gfx/weather_draw.c
-002F1DB0 gWeatherDrawBss   # owner src/game/gfx/weather_draw.c
-002F1F10 gWeatherDrawBss   # owner src/game/gfx/weather_draw.c
+002F1AF0 gWeatherDrawBss   # owner src/game/gfx/screen_fx.c
+002F1C50 gWeatherDrawBss   # owner src/game/gfx/screen_fx.c
+002F1DB0 gWeatherDrawBss   # owner src/game/gfx/screen_fx.c
+002F1F10 gWeatherDrawBss   # owner src/game/gfx/screen_fx.c
 0030C440 gPointLightBss   # owner src/game/gfx/point_light.c
 0030C470 gPointLightBss   # owner src/game/gfx/point_light.c
 0030C4A0 gPointLightBss   # owner src/game/gfx/point_light.c
