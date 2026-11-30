@@ -661,8 +661,6 @@ src/game/ee/pad_is_analog.c
 src/game/ee/pad_get_connected.c
 src/game/data/sound_driver_call_rodata.c
 src/game/sound/sound_driver_call.c
-src/game/sound/snd_drv_rpc_server_func.c
-asm/text_001D8AB0.s
 src/game/sound/stream.c
 src/game/sound/sound_driver_flush.c
 src/game/sound/bgm.c

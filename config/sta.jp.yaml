@@ -613,8 +613,6 @@ segments:
       - [0x0D7E38, c, game/ee/pad_is_analog]
       - [0x0D7E90, c, game/ee/pad_get_connected]
       - [0x0D7EC0, c, game/sound/sound_driver_call]
-      - [0x0D8AB0, asm, text_001D8AB0]
-      - [0x0D8BE0, c, game/sound/sound_driver_call]
       - [0x0D8C50, c, game/sound/stream]
       - [0x0D8E70, c, game/sound/sound_driver_flush]
       - [0x0D8FA0, c, game/sound/bgm]
