@@ -19,14 +19,12 @@ register and scheduling differences.
 | MapCmd_SetSfxParamA_0_0017E5B0 | regalloc of inlined find-object temps; likely same fix as MapObj_GetSfxMatrix_0_001B1050 |
 | TitleMenu_Open_1_001A4420 | store of `a.n` lands 2 slots late; all 24 store orders tried |
 | Sfx_BuildNodeTree_0_0016A9D0 | one `addu` operand order (orig `addu v0,a0,v0`) |
-| Glow_Add_0_0015DBF0 | ~18 instrs: v70[3] store order, table-update regs, a0/a1 swap |
 | Enemy_UpdateTimers_0_0013D8A0 | else-branch: `negu` scheduled before the `andi`/`sw` of `*q` (Actor accessor block) |
 | ItemObj_Free_1_001AF4A0 | case-1 list remove: orig reloads count each pass and puts the shift loop's setup after the function |
 | Sfx_AimMatrix_0_00167310 | `b` delay slot left empty (orig fills with next `lwc1 f21`); `move s0,a0` before null check |
 | Mdl_RunMotionEvents_0_001717A0 | 4 words, regs only: orig tbl=a1 and keeps q+0x40 in a2 |
 | FxProc_RandomJitter_0_0014C890 | &v should be s1 below the loop pointers; multiply operand order |
 | Proj_Update_0_00147E90 | last flag: orig writes `c = 0` in a branch delay slot; ours gets an else branch or `sltu` |
-| SndBank_IopTransferB_0_0012F0F0 | arg setup of the `Se_SetBankSlot_0_001DAC70` call in state 1: orig loads `ch` first and `off` before `addr[arg1]` |
 | Proj_FindTarget_0_00146C70 | 4 words, regs only: loaded entry `e` (`lw 0x4B4(s0)`) lands in a1, orig a3 |
 | FxProc_TrackEnemyBone_0_0014BC90 | final float block: orig computes `2.0f * 0.05f` at runtime; MWCC folds it to 0.1f in every form tried |
 | PlayerProc_Attack_0_001C55A0 | arg copies land one temp reg higher in orig (a2→t5, a1→t6, a3→t4, t0→t3, t1→t2) |
@@ -59,7 +57,6 @@ register and scheduling differences.
 | Mdl_DrawMeshes_1_0016C7E0 | far: 16 bytes short, ctx spill not reproduced |
 | Attack_Ricochet_0_001D31E0 | 48 words; innermost `h + n4*20` operand order, pointer table regs |
 | Mdl_ClipFrustum_0_0016BD00 | far; right size, float temp allocation off throughout |
-| Sfx_DrawBillboard_0_00168480 | 73 words; GS setup regalloc, missing pad nop after clamp |
 | Mdl_DrawMeshesB_1_0016CD80 | 29 words; hdr/q swapped (orig keeps q in reg, hdr on stack) |
 | Lightning_BuildStrip_0_00164440 | 3 words; param a2 spills to 0xDC instead of 0xD0 |
 | Attack_SpawnHitEffect_1_001D2CB0 | 45 words; i/mask a0/a2 swap in loop 1, two addu orders, byte-load order at end |
@@ -68,7 +65,6 @@ register and scheduling differences.
 | Combat_UpdateProjectile_0_001395A0 | round Y/Z near-miss (agent's best attempt; see comments in file) |
 | Enemy_UpdatePartStat_0_0013F0C0 | round Y/Z near-miss (agent's best attempt; see comments in file) |
 | Pool_FreeChunk_0_001531A0 | round Y/Z near-miss (agent's best attempt; see comments in file) |
-| Weather_Draw_0_00157630 | round Y/Z near-miss (agent's best attempt; see comments in file) |
 | Weather_RespawnParticle_0_00157FE0 | round Y/Z near-miss (agent's best attempt; see comments in file) |
 | PointLight_Init_0_0015C8D0 | round Y/Z near-miss (agent's best attempt; see comments in file) |
 | Quat_ToMatrix_2_0015E180 | round Y/Z near-miss (agent's best attempt; see comments in file) |
@@ -90,7 +86,7 @@ register and scheduling differences.
 | MapObj_GetCount_0_001B17E0 | round Y/Z near-miss (agent's best attempt; see comments in file) |
 | Map_UpdateEnemySpawns_0_001B43A0 | round Y/Z near-miss (agent's best attempt; see comments in file) |
 | MapObj_UpdateAll_0_001BAB70 | round Y/Z near-miss (agent's best attempt; see comments in file) |
-| Player_UseItem_1_001CAEF0 | round Y/Z near-miss (agent's best attempt; see comments in file) |
+| Player_UseItem_1_001CAEF0 | 32 words, same length, registers only: id*0x90 / &e->x26 in s3/s5 at entry, mx and the pl+k*4 temp swapped in the second refill loop |
 | Player_CalcAttack_1_001CEBF0 | round Y/Z near-miss (agent's best attempt; see comments in file) |
 | Attack_TriggerSfxEvent_0_001D21E0 | round Y/Z near-miss (agent's best attempt; see comments in file) |
 | Attack_TestActor_0_001D2890 | round Y/Z near-miss (agent's best attempt; see comments in file) |
@@ -107,3 +103,4 @@ register and scheduling differences.
 | ShopProc_DrawItemInfo_0_001DDA20 | round 3 near-miss: 3 words: 1 handwritten addi at the switch range check (asm-only), 2 lwc1/lw order |
 | Se_UpdateStatus_0_001D9FC0 | round 3 near-miss: 15 words: temp register numbers in the 8x32 loop |
 | Gs_DrawSpriteDirect_0_001E52D0 | round 3 near-miss: ee-gcc, 6 words: D2_QWC/D2_MADR constants in v0/v1 swapped |
+| Credits_BindCallbacks_1_001E4080 | ee-gcc, 2 words: the text store and the draw store sit on the wrong sides of the colorOffset load (see the file) |

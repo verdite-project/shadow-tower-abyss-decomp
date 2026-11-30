@@ -209,7 +209,6 @@ src/game/sound/sound_bank_load.c
 src/game/data/sound_emitter_bss.c
 src/game/sound/sound_bank_step.c
 src/game/sound/snd_bank_iop_transfer_b.c
-asm/text_0012F0F0.s
 src/game/sound/sound_emitter.c
 src/game/data/sound_emitter_bss_002704D0.c
 src/game/gfx/screen_fx_draw.c
@@ -291,8 +290,6 @@ src/game/gfx/draw.c
 src/game/gfx/screen_fx_flash.c
 src/game/gfx/screen_fx.c
 src/game/data/screen_fx_flash_data_001F2060.c
-src/game/gfx/weather_draw.c
-asm/text_00157630.s
 src/game/gfx/screen_fx_update.c
 src/game/core/file_hash.c
 src/game/core/archive.c
@@ -309,7 +306,6 @@ src/game/gfx/fog.c
 src/game/ui/text_colour.c
 src/game/gfx/glow.c
 src/game/gfx/glow_add.c
-asm/text_0015DBF0.s
 src/game/data/point_light_bss.c
 src/game/gfx/glow_init.c
 src/game/math/vec_dist_sq_xz.c
@@ -356,7 +352,6 @@ src/game/effect/sfx.c
 src/game/effect/sfx_sort_by_depth.c
 src/game/effect/sfx_draw.c
 src/game/effect/sfx_draw_billboard.c
-asm/text_00168480.s
 src/game/effect/sfx_all.c
 src/game/effect/sfx_create.c
 src/game/effect/sfx_system.c

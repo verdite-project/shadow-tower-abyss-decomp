@@ -1,14 +1,3 @@
-/* Best-effort C for the NONMATCHING build; the matching attempt is
- * wip/Glow_Add_0_0015DBF0.c. */
-#include "include_asm.h"
-
-#ifdef NONMATCHING
-/* NEAR Glow_Add_0_0015DBF0: 19 of 104 words differ (was 28). Same length.
- * Fixed: list push written as a struct { u16 n; u16 l[0x40]; } array at gGlowInitBss_0030D588 (l = D_0030D58A),
- * which fixes which base address is built first.
- * Still differs: the list base ends in v1 (retail v0), so the bitfield temp is v0 instead of v1,
- * and sll a0,a0,1 / ddiu -0xFD are scheduled differently around div.s. Tried: perm of the 6
- * statements (v70/v80[3], x54, x58, bitfield group, push), inline push/setf helpers, b38. */
 #include "m2c.h"
 typedef struct {
     f32 p[2][2][4];
@@ -22,10 +11,9 @@ void sceVu0CopyVector(f32 *, f32 *);
 void memset(void *, s32, s32);
 extern s32 gGlowInitBss_0030D184[];
 extern s32 D_0030D188[];
-typedef struct { u16 n; u16 l[0x40]; } LL;
-extern LL gGlowInitBss_0030D588[];
-#define L_ gGlowInitBss_0030D588
-extern u16 D_0030D58A[];
+/* one list of glow indices per kind */
+typedef struct { u16 n; u16 l[0x40]; } GlowList;
+extern GlowList gGlowInitBss_0030D588[];
 extern Obj gTextColourBss_0030D9A0[];
 
 s32 Glow_Add_0_0015DBF0(s32 kind, f32 *a, f32 *b, f32 r, f32 h) {
@@ -34,9 +22,6 @@ s32 Glow_Add_0_0015DBF0(s32 kind, f32 *a, f32 *b, f32 r, f32 h) {
     Obj *o;
     s32 i;
     s32 idx;
-    u16 *cnt;
-    u16 *lst;
-    s32 off;
     s32 n;
 
     idx = D_0030D188[--gGlowInitBss_0030D184[0]];
@@ -51,8 +36,9 @@ s32 Glow_Add_0_0015DBF0(s32 kind, f32 *a, f32 *b, f32 r, f32 h) {
     o->x50.w = 0;
     o->x50.f.b0 = 1;
     o->x50.f.k = kind;
-    n = L_[kind].n++;
-    L_[kind].l[n] = idx;
+    n = gGlowInitBss_0030D588[kind].n++;
+    /* gGlowInitBss_0030D588[kind].l[n], summed slot offset first */
+    *(u16 *)(n * 2 + ((s32)gGlowInitBss_0030D588[0].l + kind * (s32)sizeof(GlowList))) = idx;
     for (i = 0; i < 2; i++) {
         sceVu0CopyVector(o->p[i][0], v80);
         sceVu0CopyVector(o->p[i][1], v70);
@@ -60,9 +46,6 @@ s32 Glow_Add_0_0015DBF0(s32 kind, f32 *a, f32 *b, f32 r, f32 h) {
     sceVu0CopyVector(o->c, v80);
     return idx;
 }
-#else
-INCLUDE_ASM(Glow_Add_0_0015DBF0);
-#endif
 
 #ifdef NONMATCHING
 #pragma explicit_zero_data on
