@@ -319,7 +319,6 @@ src/game/math/vec_dist_b.c
 asm/text_0015DEB0.s
 src/game/math/lerpf.c
 src/game/math/quat_slerp.c
-asm/text_0015DFA0.s
 src/game/math/quat.c
 src/game/math/matrix_lerp.c
 src/game/core/random_next.c

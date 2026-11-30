@@ -32,7 +32,6 @@ register and scheduling differences.
 | PlayerProc_Attack_0_001C55A0 | arg copies land one temp reg higher in orig (a2→t5, a1→t6, a3→t4, t0→t3, t1→t2) |
 | Dma_SprCopy_1_001789E0 | tail copy: orig keeps dead pointer updates `a1/a0 += a2<<4` that MWCC removes (pragmas didn't help) |
 | Ui_BeginSprites_1_00181420 | orig uses the loop induction pointer as the final `sq` dest; ours copies it (`move t2,v0`) |
-| Quat_Slerp_2_0015DFA0 | quaternion slerp; saved regs only: orig `out` in s6, ours s0 (permuter candidate) |
 | Mdl_EmitStripD_0_0016DC70 | GIF packet; saved regs rotated (orig gives p and &q.w[1]/[3] the high s-regs) (permuter candidate) |
 | Actor_BuildLookMatrix_0_00136DB0 | inlined axis-angle rotation (as Mtx_AxisAngle_2_0015EBB0 times a vector): float scheduling/regs only |
 | MapCmd_GetSfxParamB_0_0017EAF0 | adapted MapCmd_SetSfxParamB_0_0017E940 inlines; shape identical, temp regs only (slot pointer v1 vs a2) |

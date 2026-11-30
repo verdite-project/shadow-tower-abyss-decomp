@@ -345,7 +345,7 @@ segments:
       - [0x05DD90, c, game/gfx/glow_init]
       - [0x05DEB0, asm, text_0015DEB0]
       - [0x05DF90, c, game/math/lerpf]
-      - [0x05DFA0, asm, text_0015DFA0]
+      - [0x05DFA0, c, game/math/quat_slerp]
       - [0x05E180, c, game/math/quat]
       - [0x05E690, c, game/math/matrix_lerp]
       - [0x05ED20, c, game/core/random_next]
