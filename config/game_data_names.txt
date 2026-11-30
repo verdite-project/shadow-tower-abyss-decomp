@@ -204,8 +204,8 @@
 001F2630 gUiGaugeData   # owner src/game/ui/ui_gauge.c
 001F2650 gUiGaugeData   # owner src/game/ui/ui_gauge.c
 001F2670 gUiGaugeData   # owner src/game/ui/ui_gauge.c
-001F2690 gMenuProcDrawWeightData   # owner src/game/ui/menu_proc_draw_weight.c
-001F26B0 gMenuProcDrawWeightData   # owner src/game/ui/menu_proc_draw_weight.c
+001F2690 gMenuProcDrawWeightData   # owner src/game/ui/ui_gauge.c
+001F26B0 gMenuProcDrawWeightData   # owner src/game/ui/ui_gauge.c
 001F26D0 gUiGaugeData   # owner src/game/ui/ui_gauge.c
 001F26F0 gUiGaugeData   # owner src/game/ui/ui_gauge.c
 001F2700 gUiGaugeData   # owner src/game/ui/ui_gauge.c
@@ -352,8 +352,8 @@
 001FB911 gTextureHashRodata   # owner src/game/gfx/texture_hash.c
 001FB912 gTextureHashRodata   # owner src/game/gfx/texture_hash.c
 001FB980 gFontDrawRodata   # owner src/game/ui/font_draw.c
-001FC988 gMenuProcDrawWeightRodata   # owner src/game/ui/menu_proc_draw_weight.c
-001FC998 gMenuProcDrawWeightRodata   # owner src/game/ui/menu_proc_draw_weight.c
+001FC988 gMenuProcDrawWeightRodata   # owner src/game/ui/ui_gauge.c
+001FC998 gMenuProcDrawWeightRodata   # owner src/game/ui/ui_gauge.c
 001FC9C0 gUiGaugeRodata   # owner src/game/ui/ui_gauge.c
 001FC9D8 gUiGaugeRodata   # owner src/game/ui/ui_gauge.c
 001FCA30 gUiGaugeRodata   # owner src/game/ui/ui_gauge.c
@@ -768,8 +768,8 @@
 00202068 gFontDrawSbss   # owner src/game/ui/font_draw.c
 0020206C gUiDrawSbss   # owner src/game/ui/ui_draw.c
 00202070 gUiGlobalSbss   # owner src/game/ui/ui_global.c
-00202074 gMenuProcDrawWeightSbss   # owner src/game/ui/menu_proc_draw_weight.c
-00202078 gMenuProcDrawWeightSbss   # owner src/game/ui/menu_proc_draw_weight.c
+00202074 gMenuProcDrawWeightSbss   # owner src/game/ui/ui_gauge.c
+00202078 gMenuProcDrawWeightSbss   # owner src/game/ui/ui_gauge.c
 0020207C gUiGaugeSbss   # owner src/game/ui/ui_gauge.c
 00202080 gUiGaugeSbss   # owner src/game/ui/ui_gauge.c
 00202084 gUiGaugeSbss   # owner src/game/ui/ui_gauge.c

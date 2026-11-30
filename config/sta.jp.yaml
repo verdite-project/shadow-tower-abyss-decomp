@@ -423,8 +423,6 @@ segments:
       - [0x082990, c, game/ui/ui_global]
       - [0x082C10, c, game/ui/ui_draw_elem]
       - [0x082EF0, c, game/ui/ui_gauge]
-      - [0x085D70, asm, text_00185D70]
-      - [0x086440, c, game/ui/ui_gauge]
       - [0x086E70, c, game/ui/menu_fade]
       - [0x087130, c, game/item/item_stat]
       - [0x087460, c, game/math/vector2]

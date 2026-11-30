@@ -416,8 +416,6 @@ src/game/data/ui_gauge_rodata.c
 src/game/data/ui_anim_bss.c
 src/game/ui/ui_draw_elem.c
 src/game/ui/ui_gauge.c
-src/game/ui/menu_proc_draw_weight.c
-asm/text_00185D70.s
 src/game/ui/menu_fade.c
 src/game/item/item_stat.c
 src/game/math/vector2.c
