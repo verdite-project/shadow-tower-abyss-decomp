@@ -256,7 +256,7 @@ segments:
       - [0x02D650, c, game/sound/sound_start]
       - [0x02DF90, c, game/sound/sound_bank_load]
       - [0x02ED60, c, game/sound/sound_bank_step]
-      - [0x02F0F0, asm, text_0012F0F0]
+      - [0x02F0F0, c, game/sound/snd_bank_iop_transfer_b]
       - [0x02F3A0, c, game/sound/sound_emitter]
       - [0x031970, c, game/gfx/screen_fx_draw]
       - [0x0329D0, c, game/gfx/screen_fx_begin]

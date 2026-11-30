@@ -209,7 +209,6 @@ src/game/sound/sound_bank_load.c
 src/game/data/sound_emitter_bss.c
 src/game/sound/sound_bank_step.c
 src/game/sound/snd_bank_iop_transfer_b.c
-asm/text_0012F0F0.s
 src/game/sound/sound_emitter.c
 src/game/data/sound_emitter_bss_002704D0.c
 src/game/gfx/screen_fx_draw.c

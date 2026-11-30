@@ -25,7 +25,6 @@ register and scheduling differences.
 | Mdl_RunMotionEvents_0_001717A0 | 4 words, regs only: orig tbl=a1 and keeps q+0x40 in a2 |
 | FxProc_RandomJitter_0_0014C890 | &v should be s1 below the loop pointers; multiply operand order |
 | Proj_Update_0_00147E90 | last flag: orig writes `c = 0` in a branch delay slot; ours gets an else branch or `sltu` |
-| SndBank_IopTransferB_0_0012F0F0 | arg setup of the `Se_SetBankSlot_0_001DAC70` call in state 1: orig loads `ch` first and `off` before `addr[arg1]` |
 | Proj_FindTarget_0_00146C70 | 4 words, regs only: loaded entry `e` (`lw 0x4B4(s0)`) lands in a1, orig a3 |
 | FxProc_TrackEnemyBone_0_0014BC90 | final float block: orig computes `2.0f * 0.05f` at runtime; MWCC folds it to 0.1f in every form tried |
 | PlayerProc_Attack_0_001C55A0 | arg copies land one temp reg higher in orig (a2→t5, a1→t6, a3→t4, t0→t3, t1→t2) |
