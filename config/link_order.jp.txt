@@ -738,7 +738,6 @@ src/game/ee/vec4i_set.c
 src/game/ee/gs_draw_sprite_direct.c
 src/game/ee/gs_upload_tim.c
 src/game/ee/sjis_decode_char.c
-asm/text_001E5B18.s
 src/game/ee/sjis_to_wide.c
 src/game/ee/sjis_length.c
 src/game/ee/sjis_is_lead.c

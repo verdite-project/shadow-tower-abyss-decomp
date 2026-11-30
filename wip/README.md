@@ -16,6 +16,5 @@ register and scheduling differences.
 | Dma_SprCopy_1_001789E0 | tail copy: orig keeps dead pointer updates `a1/a0 += a2<<4` that MWCC removes (pragmas didn't help) |
 | Vram_AllocBlock_1_00176FB0 | built 237 vs 241; retail copies the raw param to s1 in the first `bne` delay slot and keeps a0 free until then; temps and two un-CSE'd recomputations differ (see file) |
 | Dma_SprClear_1_00178C00 | round Y/Z near-miss (agent's best attempt; see comments in file) |
-| Sjis_DecodeChar_2_001E5B18 | 11 of 82 words (ee-gcc): retail keeps the param (a1) for the NUL test and final case and a cursor copy (a2) for the rest; gcc folds them |
 | Player_UseItem_1_001CAEF0 | 32 words, same length, registers only: id*0x90 / &e->x26 in s3/s5 at entry, mx and the pl+k*4 temp swapped in the second refill loop |
 | Credits_BindCallbacks_1_001E4080 | ee-gcc, 2 words: the text store and the draw store sit on the wrong sides of the colorOffset load (see the file) |

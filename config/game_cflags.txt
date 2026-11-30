@@ -30,3 +30,11 @@ src/game/math/quat_slerp.c -O4,p prime=src/game/gfx/glow.c
 src/game/ui/item_menu_draw.c -O4,p prime=src/game/math/quat_slerp.c
 src/game/ui/databook_item_draw.c -O4,p prime=src/game/math/quat_slerp.c
 src/game/ui/databook_char_update_wrap.c -O4,p prime=src/game/math/quat_slerp.c
+
+# ee-gcc units (src/game/ee/): options added to the modules' -O2 -G 8
+# -fno-strict-aliasing. Sjis_DecodeChar keeps `p = s` as a register copy and
+# reads the last case through s, which is cse's first pass alone: gcse's copy
+# propagation and the second cse pass both fold the copy. Its three siblings
+# (sjis_to_wide, sjis_length, sjis_is_lead) compile the same either way; the
+# units before them (gs_upload_tim, ...) need both passes.
+src/game/ee/sjis_decode_char.c -fno-gcse -fno-rerun-cse-after-loop

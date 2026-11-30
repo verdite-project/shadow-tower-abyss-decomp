@@ -12,13 +12,14 @@ inside one of the three ee-gcc modules (0x1D3A90-0x1D7EC0, 0x1DC328-0x1DC900,
 0x1E1E08-0x1E5E80) is
 compiled with ee-gcc 2.96 -O2 -G 8 -fno-strict-aliasing, anything else with
 mwccps2 3.0b52 -O4,p. MWCC and GAME_CFLAGS override CodeWarrior as for
-compile_c.sh. MWCC_PRIME=<unit source> compiles that source first in the same
-mwccps2 run (and before it the sources its own "prime=" names), as a unit's
-"prime=<source>" in config/game_cflags.txt does; try it, with the unit
-tools/mwcc_state.py names, on a function that converts a float to double and
-keeps temporaries out of a0/a1. Words that carry a relocation are compared on
-their opcode bits only. -k keeps going after the first difference of each
-function.
+compile_c.sh; EE_CFLAGS adds ee-gcc options (default: the unit's line in
+config/game_cflags.txt, none for a wip file). MWCC_PRIME=<unit source>
+compiles that source first in the same mwccps2 run (and before it the sources
+its own "prime=" names), as a unit's "prime=<source>" in config/game_cflags.txt
+does; try it, with the unit tools/mwcc_state.py names, on a function that
+converts a float to double and keeps temporaries out of a0/a1. Words that
+carry a relocation are compared on their opcode bits only. -k keeps going
+after the first difference of each function.
 """
 import os
 import re
@@ -93,14 +94,15 @@ def cmd_asm(addr: int) -> None:
         print(f"    /* {k:08X} {w:08X} */  {dis(w, k)}")
 
 
-def unit_cflags(src: Path) -> str:
-    """CodeWarrior flags for a game unit: config/game_cflags.txt, else -O4,p."""
+def unit_cflags(src: Path, default: str = "-O4,p") -> str:
+    """Flags for a game unit: config/game_cflags.txt, else the default
+    (CodeWarrior's -O4,p; an ee-gcc unit's line adds options)."""
     rel = str(src.resolve().relative_to(ROOT)) if src.resolve().is_relative_to(ROOT) else str(src)
     for line in (ROOT / "config/game_cflags.txt").read_text().splitlines():
         path, _, flags = line.partition(" ")
         if path == rel and not path.startswith("#"):
             return flags.strip()
-    return "-O4,p"
+    return default
 
 
 def compile_c(src: Path, ee: bool, out: Path) -> None:
@@ -110,7 +112,8 @@ def compile_c(src: Path, ee: bool, out: Path) -> None:
         d = cc / "ee-gcc2.96"
         s = out.with_suffix(".s")
         run([str(ROOT / "tools/period_env.sh"), str(d / "bin/gcc"), "-B", f"{d}/gcc-lib/ee/2.96-ee-001003-1/",
-             "-S", "-O2", "-G", "8", "-fno-strict-aliasing", "-mips3", "-EL", "-nostdinc", *incs,
+             "-S", "-O2", "-G", "8", "-fno-strict-aliasing",
+             *os.environ.get("EE_CFLAGS", unit_cflags(src, "")).split(), "-mips3", "-EL", "-nostdinc", *incs,
              "-o", str(s), str(src)])
         run([str(ROOT / "tools/period_env.sh"), str(d / "bin/as"), "-EL", "-mcpu=5900", "-mabi=eabi",
              "-G", "8", "-o", str(out), str(s)])

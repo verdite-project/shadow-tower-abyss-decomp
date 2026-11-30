@@ -13,7 +13,8 @@
 #                              functions match under 2.9, 168 under 2.96)
 #   src/game/ee/*              the game's three ee-gcc modules (0x1D3A90-0x1D7EC0,
 #                              0x1DC328-0x1DC900, 0x1E1E08-0x1E5E80): ee-gcc 2.96 -O2 -G 8
-#                              -fno-strict-aliasing, SCE ee-as 2.10
+#                              -fno-strict-aliasing, SCE ee-as 2.10; a unit's line in
+#                              config/game_cflags.txt adds options
 #   everything else (the game) Metrowerks CodeWarrior mwccps2 3.0 beta -O4,p,
 #                              run under wibo
 #
@@ -74,6 +75,11 @@ case "${SRC}" in
         GCC="${CC9}/ee-gcc -B ${CC9}/gcc-lib/ee/2.9-ee-991111-01/"; FLAGS="-G 0" ;;
     src/game/ee/*.c)
         GCC="${CC96}/bin/gcc -B ${CC96}/gcc-lib/ee/2.96-ee-001003-1/"; FLAGS="-G 8 -fno-strict-aliasing"
+        # config/game_cflags.txt: further ee-gcc options of a unit whose object
+        # was not built with the modules' usual ones (EE_CFLAGS overrides)
+        UNIT_CFLAGS="$(awk -v s="${SRC#"${ROOT}"/}" '$1 == s { $1 = ""; print substr($0, 2) }' \
+            "${ROOT}/config/game_cflags.txt")"
+        FLAGS="${FLAGS} ${EE_CFLAGS-${UNIT_CFLAGS}}"
         INCS="${INCS} -I${ROOT}/src/game" ;;
     *.s)
         exec "${ROOT}/tools/period_env.sh" "${AS_SDK}" -EL -mcpu=5900 -mabi=eabi -G 8 -Iinclude -o "${OUT}" "${SRC}" ;;

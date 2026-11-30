@@ -699,7 +699,7 @@ segments:
       - [0x0E52B8, c, game/ee/vec4i_set]
       - [0x0E52D0, c, game/ee/gs_draw_sprite_direct]
       - [0x0E54E8, c, game/ee/gs_upload_tim]
-      - [0x0E5B18, asm, text_001E5B18]
+      - [0x0E5B18, c, game/ee/sjis_decode_char]
       - [0x0E5C60, c, game/ee/sjis_to_wide]
       - [0x0E5D78, c, game/ee/sjis_length]
       - [0x0E5E40, c, game/ee/sjis_is_lead]
