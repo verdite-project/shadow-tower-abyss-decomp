@@ -1,9 +1,9 @@
 #include "common.h"
 
 /* data_001F2340: the game's data at 0x001F2340..., one object per label. */
-/* used by: door, map_collision, map_command, matrix_compose, menu, message,
-   pad, player, player_se, script_op, text_0015F540.s, text_0015FC60.s,
-   text_00171BB0.s, text_00174230.s */
+/* used by: door, input_init, input_update, map_collision, map_command,
+   matrix_compose, mdl_create_instance, menu, message, pad, player,
+   player_se, script_op, text_00171BB0.s */
 #pragma explicit_zero_data on
 
 extern u8 gDoorSbss_00202030[];

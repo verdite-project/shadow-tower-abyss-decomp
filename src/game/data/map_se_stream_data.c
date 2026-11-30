@@ -2,7 +2,7 @@
 
 /* data_001F3A50: the game's data at 0x001F3A50..., one object per label. */
 /* used by: credits_interp_color, credits_interp_rect, gfx_upload, shop_menu,
-   text_001E54E8.s */
+   text_001E5B18.s */
 #pragma explicit_zero_data on
 
 extern u8 gGfxUploadRodata_001FE994[];

@@ -4,8 +4,7 @@
    (CodeWarrior writes uninitialised objects in reverse order). */
 /* used by: databook_char_draw, databook_char_list,
    databook_char_update_wrap, databook_item_draw, databook_item_reset,
-   load_menu, load_menu_card, load_menu_draw, text_00196330.s,
-   text_001973F0.s */
+   load_menu, load_menu_card, load_menu_draw */
 
 #ifndef NONMATCHING /* the NONMATCHING build defines these in their owners */
 f32 gDatabookItemResetBss_004A18B8[0x2];

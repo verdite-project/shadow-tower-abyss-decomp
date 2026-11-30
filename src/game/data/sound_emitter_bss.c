@@ -2,8 +2,8 @@
 
 /* bss_0022F040: the game's .bss from 0x0022F040, defined from the top down
    (CodeWarrior writes uninitialised objects in reverse order). */
-/* used by: sound, sound_bank_load, sound_bank_step, sound_emitter,
-   sound_start, text_0012F0F0.s */
+/* used by: snd_bank_iop_transfer_b, sound, sound_bank_load, sound_bank_step,
+   sound_emitter, sound_start */
 
 #ifndef NONMATCHING /* the NONMATCHING build defines these in their owners */
 u8 gSoundBankLoadBss_0022F090[0x40000];

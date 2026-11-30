@@ -10,13 +10,13 @@
    mc_start_write, mc_start_write_checked, mc_step_chdir, mc_step_check,
    mc_step_copy_file, mc_step_find_file, mc_step_format, mc_step_get_dir,
    mc_step_get_info, mc_step_mkdir, mc_step_read, mc_step_read_checked,
-   mc_step_write, mc_update, pad_clear_repeat, pad_get_buttons,
-   pad_get_connected, pad_get_mode, pad_get_record, pad_get_stick_lx,
-   pad_get_stick_ly, pad_get_stick_r, pad_get_trigger, pad_init,
-   pad_is_analog, pad_port_open, pad_request_analog, pad_request_digital,
-   pad_set_act_buffer, pad_set_enabled, pad_set_repeat, pad_set_rumble,
-   pad_set_rumble_large, sound_driver_call, stats, text_001D4170.s,
-   text_001D7350.s */
+   mc_step_write, mc_step_write_checked, mc_update, pad_clear_repeat,
+   pad_get_buttons, pad_get_connected, pad_get_mode, pad_get_record,
+   pad_get_stick_lx, pad_get_stick_ly, pad_get_stick_r, pad_get_trigger,
+   pad_init, pad_is_analog, pad_port_open, pad_request_analog,
+   pad_request_digital, pad_set_act_buffer, pad_set_enabled, pad_set_repeat,
+   pad_set_rumble, pad_set_rumble_large, pad_update_all, sound_driver_call,
+   stats */
 
 #ifndef NONMATCHING /* the NONMATCHING build defines these in their owners */
 int gSoundDriverCallBss_004B7EB0[0x10];

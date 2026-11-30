@@ -2,7 +2,7 @@
 
 /* bss_0048D170: the game's .bss from 0x0048D170, defined from the top down
    (CodeWarrior writes uninitialised objects in reverse order). */
-/* used by: font_load, menu, menu_draw, text_00188010.s, ui_gauge */
+/* used by: font_load, menu, menu_draw, ui_gauge */
 
 #ifndef NONMATCHING /* the NONMATCHING build defines these in their owners */
 s32 gMenuBss_00497B60[0x8];

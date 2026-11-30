@@ -1,6 +1,7 @@
 #include "common.h"
 
 /* data_001F3200: the game's data at 0x001F3200..., one object per label. */
+/* used by: notify, shop_draw */
 #pragma explicit_zero_data on
 
 #ifndef NONMATCHING /* the NONMATCHING build defines these in their owners */

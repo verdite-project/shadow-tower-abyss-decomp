@@ -2,7 +2,7 @@
 
 /* bss_0033F540: the game's .bss from 0x0033F540, defined from the top down
    (CodeWarrior writes uninitialised objects in reverse order). */
-/* used by: script_op, sfx, sfx_all, sfx_system, text_00169F40.s */
+/* used by: script_op, sfx, sfx_all, sfx_create, sfx_system */
 
 #ifndef NONMATCHING /* the NONMATCHING build defines these in their owners */
 u8 gSfxSystemBss_003407E0[0xec130];

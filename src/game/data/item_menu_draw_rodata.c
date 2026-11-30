@@ -1,7 +1,7 @@
 #include "common.h"
 
 /* rodata_001FD5B0: the game's data at 0x001FD5B0..., one object per label. */
-/* used by: item_menu_draw, text_0019CEF0.s */
+/* used by: item_menu_draw */
 #pragma explicit_zero_data on
 
 #ifndef NONMATCHING /* the NONMATCHING build defines these in their owners */

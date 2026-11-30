@@ -3,7 +3,7 @@
 /* bss_0042D7E0: the game's .bss from 0x0042D7E0, defined from the top down
    (CodeWarrior writes uninitialised objects in reverse order). */
 /* used by: dma, fx_spawn, model_emit, model_load, sfx_all, sfx_system,
-   text_00176FB0.s, text_001777C0.s, text_001789E0.s, texture, texture_anim,
+   tex_resident, text_00176FB0.s, text_001789E0.s, texture, texture_anim,
    texture_hash, vram_init */
 
 #ifndef NONMATCHING /* the NONMATCHING build defines these in their owners */

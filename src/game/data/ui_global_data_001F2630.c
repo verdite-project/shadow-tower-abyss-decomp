@@ -1,6 +1,7 @@
 #include "common.h"
 
 /* data_001F2630: the game's data at 0x001F2630..., one object per label. */
+/* used by: ui_gauge */
 #pragma explicit_zero_data on
 
 extern u8 gMenuProcDrawWeightRodata_001FC988[];

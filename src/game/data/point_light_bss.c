@@ -2,8 +2,8 @@
 
 /* bss_0030C440: the game's .bss from 0x0030C440, defined from the top down
    (CodeWarrior writes uninitialised objects in reverse order). */
-/* used by: enemy_list, fog, glow, glow_init, item_object, map_area,
-   map_object_draw, player, point_light, text_0015DBF0.s */
+/* used by: enemy_list, fog, glow, glow_add, glow_init, item_object,
+   map_area, map_object_draw, player, point_light */
 
 #ifndef NONMATCHING /* the NONMATCHING build defines these in their owners */
 u8 gGlowInitBss_0030D588[0x208] __attribute__((aligned(8))); /* also D_0030D58A, D_0030D60A, D_0030D68C, D_0030D70E */

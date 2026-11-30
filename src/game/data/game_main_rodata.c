@@ -1,7 +1,7 @@
 #include "common.h"
 
 /* rodata_001FAB40: the game's data at 0x001FAB40..., one object per label. */
-/* used by: game_main, sound_start, text.s */
+/* used by: game_main, sound_start */
 #pragma explicit_zero_data on
 
 #ifndef NONMATCHING /* the NONMATCHING build defines these in their owners */

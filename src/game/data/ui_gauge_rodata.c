@@ -1,7 +1,7 @@
 #include "common.h"
 
 /* rodata_001FB980: the game's data at 0x001FB980..., one object per label. */
-/* used by: font_draw, text_00184280.s, text_00185D70.s, ui_gauge */
+/* used by: font_draw, ui_gauge */
 #pragma explicit_zero_data on
 
 #ifndef NONMATCHING /* the NONMATCHING build defines these in their owners */

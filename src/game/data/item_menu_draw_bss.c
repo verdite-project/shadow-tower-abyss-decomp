@@ -2,8 +2,7 @@
 
 /* bss_004A1A4C: the game's .bss from 0x004A1A4C, defined from the top down
    (CodeWarrior writes uninitialised objects in reverse order). */
-/* used by: equip_draw, equip_reset, hud_draw, item_menu_draw,
-   text_0019CEF0.s */
+/* used by: equip_draw, equip_reset, hud_draw, item_menu_draw */
 
 #ifndef NONMATCHING /* the NONMATCHING build defines these in their owners */
 u8 gItemMenuDrawBss_004A32AC[0x4];

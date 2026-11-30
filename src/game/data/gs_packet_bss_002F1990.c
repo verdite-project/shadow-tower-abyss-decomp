@@ -3,7 +3,7 @@
 /* bss_002F1990: the game's .bss from 0x002F1990, defined from the top down
    (CodeWarrior writes uninitialised objects in reverse order). */
 /* used by: gfx_upload, gs_packet, gs_packet_end, screen_fx,
-   screen_fx_update, text_001544C0.s, text_00157630.s */
+   screen_fx_update */
 
 #ifndef NONMATCHING /* the NONMATCHING build defines these in their owners */
 s16 gScreenFxBss_002F1A48[0x4];

@@ -2,8 +2,7 @@
 
 /* bss_00486900: the game's .bss from 0x00486900, defined from the top down
    (CodeWarrior writes uninitialised objects in reverse order). */
-/* used by: font_draw, text_00184280.s, text_00185D70.s, ui_anim, ui_draw,
-   ui_gauge */
+/* used by: font_draw, ui_anim, ui_draw, ui_gauge */
 
 #ifndef NONMATCHING /* the NONMATCHING build defines these in their owners */
 void *gUiGaugeBss_0048D110[0xc];

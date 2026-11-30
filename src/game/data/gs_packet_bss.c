@@ -3,8 +3,8 @@
 /* bss_002F1120: the game's .bss from 0x002F1120, defined from the top down
    (CodeWarrior writes uninitialised objects in reverse order). */
 /* used by: draw, game_main, gfx_upload, gs_packet, gs_packet_end,
-   hud_warning, lightning, model_layer, player, screen_fx, sound_emitter,
-   text_001544C0.s, text_00155090.s, text_0016BD00.s */
+   hud_warning, lightning, mdl_clip_frustum, model_layer, player, screen_fx,
+   sound_emitter, text_0016C350.s */
 
 #ifndef NONMATCHING /* the NONMATCHING build defines these in their owners */
 s32 gGameMainBss_002F194C[0x1];

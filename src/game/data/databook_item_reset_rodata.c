@@ -1,8 +1,8 @@
 #include "common.h"
 
 /* rodata_001FD288: the game's data at 0x001FD288..., one object per label. */
-/* used by: databook, databook_char_list, databook_item_reset, hud_draw,
-   text_00196330.s, text_001973F0.s */
+/* used by: databook, databook_char_list, databook_char_update_wrap,
+   databook_item_draw, databook_item_reset, hud_draw */
 #pragma explicit_zero_data on
 
 #ifndef NONMATCHING /* the NONMATCHING build defines these in their owners */

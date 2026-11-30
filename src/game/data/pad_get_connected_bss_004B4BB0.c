@@ -2,8 +2,8 @@
 
 /* bss_004B4BB0: the game's .bss from 0x004B4BB0, defined from the top down
    (CodeWarrior writes uninitialised objects in reverse order). */
-/* used by: hud_marker, map, map_area, player, text_00155090.s,
-   text_001B51F0.s, text_001BBCC0.s */
+/* used by: gs_packet, hud_draw_compass, hud_marker, map, map_area,
+   map_load_area, player */
 
 #ifndef NONMATCHING /* the NONMATCHING build defines these in their owners */
 u8 gPlayerBss_004B4D10[0x10a0];

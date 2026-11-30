@@ -2,9 +2,9 @@
 
 /* bss_003139E0: the game's .bss from 0x003139E0, defined from the top down
    (CodeWarrior writes uninitialised objects in reverse order). */
-/* used by: fx, lightning, map_collision, map_command, menu, message,
-   noise_eval, noise_fbm, pad, player, player_se, text_0015F540.s,
-   text_0015FC60.s, vibration */
+/* used by: fx, input_init, input_update, lightning, map_collision,
+   map_command, menu, message, noise_eval, noise_fbm, pad, player, player_se,
+   vibration */
 
 #ifndef NONMATCHING /* the NONMATCHING build defines these in their owners */
 u8 gVibrationBss_003174F0[0x27010];

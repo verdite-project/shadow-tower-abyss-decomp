@@ -6,7 +6,7 @@
    credits_cb_draw_text, credits_load, credits_run, credits_set_speed,
    credits_setup, credits_step, glow_fx, map_se_load, map_se_stream,
    save_system_start, save_system_step, save_system_update, se, se_dma,
-   se_flush, shop_menu, task_callback, task_step, text_001E02C0.s */
+   se_flush, shop_menu, task_callback, task_find, task_step */
 
 #ifndef NONMATCHING /* the NONMATCHING build defines these in their owners */
 s32 gSaveSystemStepBss_004BC39C[0x1];

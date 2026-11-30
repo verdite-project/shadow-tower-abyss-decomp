@@ -1,6 +1,7 @@
 #include "common.h"
 
 /* data_001F2A90: the game's data at 0x001F2A90..., one object per label. */
+/* used by: option */
 #pragma explicit_zero_data on
 
 #ifndef NONMATCHING /* the NONMATCHING build defines these in their owners */

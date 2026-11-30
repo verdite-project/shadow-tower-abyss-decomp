@@ -2,8 +2,8 @@
 
 /* bss_004A4390: the game's .bss from 0x004A4390, defined from the top down
    (CodeWarrior writes uninitialised objects in reverse order). */
-/* used by: enemy_list, enemy_manager, enemy_model, text_001A4990.s,
-   text_001A51E0.s, text_001A7D90.s, title */
+/* used by: enemy_data_alloc, enemy_list, enemy_manager,
+   enemy_mgr_release_data, enemy_mgr_update, enemy_model, title */
 
 #ifndef NONMATCHING /* the NONMATCHING build defines these in their owners */
 s32 gEnemyListBss_004A4878[0x2];
