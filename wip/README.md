@@ -64,7 +64,6 @@ register and scheduling differences.
 | Mdl_DrawMeshesB_1_0016CD80 | 29 words; hdr/q swapped (orig keeps q in reg, hdr on stack) |
 | Lightning_BuildStrip_0_00164440 | 3 words; param a2 spills to 0xDC instead of 0xD0 |
 | MenuProc_DrawItemStats_0_00184280 | 3 words; `id*9` temp a0 vs a2 in case 0x261 (same pattern as ItemMenuProc_DrawInfo_0_0019CEF0/00196330) |
-| Attack_SpawnHitEffect_1_001D2CB0 | 1 word: last `res = rand < f->f0` of the mode==2 loop, retail keeps `bc1t .+2 ... b exit`, ours threads `bc1t exit` (see file) |
 | Pool_Init_2_00128A60 | round Y/Z near-miss (agent's best attempt; see comments in file) |
 | SndBank_UploadIndexed_0_0012E810 | round Y/Z near-miss (agent's best attempt; see comments in file) |
 | Combat_UpdateProjectile_0_001395A0 | round Y/Z near-miss (agent's best attempt; see comments in file) |

@@ -552,7 +552,7 @@ segments:
       - [0x0D1E80, c, game/player/attack_play]
       - [0x0D21E0, c, game/player/attack_trigger_sfx_event]
       - [0x0D22E0, c, game/player/attack_trace]
-      - [0x0D2CB0, asm, text_001D2CB0]
+      - [0x0D2CB0, c, game/player/attack_spawn_hit_effect]
       - [0x0D31E0, c, game/player/attack_ricochet]
       - [0x0D3810, c, game/player/attack_handle]
       - [0x0D3BF0, c, game/ee/mc_step_get_info]
