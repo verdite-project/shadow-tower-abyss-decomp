@@ -347,7 +347,6 @@ src/game/script/script.c
 src/game/data/vibration_bss_0033F540.c
 src/game/data/screen_fx_flash_data_001F2340.c
 src/game/script/script_op_arith.c
-asm/text_00165A30.s
 src/game/script/script_op.c
 src/game/script/script_find_label.c
 asm/text_00166970.s

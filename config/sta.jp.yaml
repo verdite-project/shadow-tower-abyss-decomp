@@ -367,7 +367,7 @@ segments:
       - [0x064BB0, c, game/effect/lightning_init]
       - [0x064CC0, c, game/script/script_command]
       - [0x064F10, c, game/script/script]
-      - [0x065A30, asm, text_00165A30]
+      - [0x065A30, c, game/script/script_op_arith]
       - [0x065DF0, c, game/script/script_op]
       - [0x066970, asm, text_00166970]
       - [0x066C10, c, game/script/script_event]

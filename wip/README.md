@@ -49,7 +49,6 @@ register and scheduling differences.
 | Menu_LoadLayout_0_00189740 | 57 words; unrolled 2nd loop wants `p+0x10` in t1 |
 | Enemy_UpdateMovement_1_00134960 | 2 words; masked `Enemy_PickNearestWaypointToward_1_001435D0` result in a0 vs a2 |
 | GsPkt_ResetFrame_1_00153770 | 6 words; t1/t2 swap in last 3 GS pushes |
-| Script_OpArith_1_00165A30 | 5 words; orig has empty then-branch `bnez isf -> load; b join` |
 | Enemy_BreakPart_0_0013F210 | 16 words; v0/v1 swap in the two clamps of the `flag` branch |
 | ItemMenuProc_DrawInfo_0_0019CEF0 | 3 words; `a3*9` temp a0 vs a2 in case 400 |
 | Coll_CapsuleVsMesh_1_0014E230 | 65 words, stack offsets only: orig spills pointer params o1/o2 to 16-aligned slots (frame 0x2A0) |
