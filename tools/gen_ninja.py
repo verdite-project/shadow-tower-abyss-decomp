@@ -578,6 +578,8 @@ def main() -> None:
              "  description = TARGET $out\n")
     # no depfiles: every C unit depends on every header, so a header edit rebuilds them
     hdrs = " ".join(sorted(str(h.relative_to(ROOT)) for h in (ROOT / "include").rglob("*.h")))
+    # and on the sources compile_c.sh compiles ahead of a unit ("prime=" in game_cflags.txt)
+    hdrs += "".join(" " + str(c.relative_to(ROOT)) for c in sorted((ROOT / "tools/mwcc_prime").glob("*.c")))
     for s, o in zip(srcs, objs):
         # src/ holds C and hand-written asm (assembled per origin by
         # compile_c.sh); asm/ is splat's output

@@ -1,6 +1,8 @@
 # CodeWarrior flags for game units that the retail build did not compile with
 # the default -O4,p. One unit per line: <source path> <flags>.
 # Without ",p" (optimize for speed) branch targets are not padded to 8 bytes.
+# "mwcc=<tools/cc directory>" picks another CodeWarrior build; "prime=<source>"
+# compiles that source first in the same compiler run (see tools/compile_c.sh).
 src/game/enemy/enemy_flag.c -O4
 src/game/script/map_command_item.c -O4
 src/game/map_object/map_object_find.c -O4

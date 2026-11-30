@@ -29,6 +29,12 @@
 # marked "mwcc=mwcps2-3.0b38-030307" in config/game_cflags.txt. MWCC
 # overrides the CodeWarrior build (a directory under tools/cc/) for every
 # unit, GAME_CFLAGS the flags.
+#
+# mwccps2 carries state from one source file to the next of a run, and the
+# retail build compiled many files per run (tools/mwcc_prime/dp_compare.c has
+# the details). A unit whose code shows that state is marked
+# "prime=<source>" in config/game_cflags.txt: <source> is compiled first, in
+# the same run, and its object left unused.
 set -eu
 [ $# -eq 2 ] || { echo "usage: $0 <src.c|src.s> <out.o>" >&2; exit 2; }
 SRC="$1"; OUT="$2"
@@ -82,9 +88,25 @@ case "${SRC}" in
             [ -n "${MWCC:-}" ] || MWCC_DIR="${ROOT}/tools/cc/${B}"
             UNIT_CFLAGS="$(echo "${UNIT_CFLAGS}" | sed 's/ *mwcc=[^ ]*//')" ;;
         esac
+        # a "prime=<source>" token: that source is compiled first, in the same run
+        PRIME=""
+        case " ${UNIT_CFLAGS} " in *" prime="*)
+            PRIME="${UNIT_CFLAGS##*prime=}"; PRIME="${ROOT}/${PRIME%% *}"
+            UNIT_CFLAGS="$(echo "${UNIT_CFLAGS}" | sed 's/ *prime=[^ ]*//')" ;;
+        esac
+        if [ -n "${PRIME}" ]; then
+            # several sources in one run: -o names a directory and each source
+            # gets an object there under its own name; the unit's is kept
+            PDIR="${OUT}.prime.d"
+            mkdir -p "${PDIR}"
+            MWCIncludes="${ROOT}/include" "${WIBO}" "${MWCC_DIR}/mwccps2.exe" -c -nostdinc \
+                ${GAME_CFLAGS:-${UNIT_CFLAGS:--O4,p}} ${CDEFS:-} ${INCS} -o "${PDIR}/" "${PRIME}" "${SRC}"
+            mv -f "${PDIR}/$(basename "${SRC%.c}").o" "${OUT}"
+        else
+            MWCIncludes="${ROOT}/include" "${WIBO}" "${MWCC_DIR}/mwccps2.exe" -c -nostdinc \
+                ${GAME_CFLAGS:-${UNIT_CFLAGS:--O4,p}} ${CDEFS:-} ${INCS} -o "${OUT}" "${SRC}"
+        fi
         # tools/mwfix.py retypes the .mwcats section, which ld 2.10 cannot read
-        MWCIncludes="${ROOT}/include" "${WIBO}" "${MWCC_DIR}/mwccps2.exe" -c -nostdinc \
-            ${GAME_CFLAGS:-${UNIT_CFLAGS:--O4,p}} ${CDEFS:-} ${INCS} -o "${OUT}" "${SRC}"
         python3 "${ROOT}/tools/mwfix.py" "${OUT}"
         # INCLUDE_ASM markers (include/include_asm.h): split the unit's .text
         if grep -q '^[[:space:]]*INCLUDE_ASM(' "${SRC}"; then
