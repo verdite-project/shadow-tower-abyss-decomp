@@ -84,7 +84,6 @@ register and scheduling differences.
 | MapCmd_ResetObjects_0_0017C930 | round Y/Z near-miss (agent's best attempt; see comments in file) |
 | Text_Render_2_00188010 | 32 of 520 words: float regalloc in the glyph block (22.0f/0.5f swapped, dv shares tw's reg) and the mul schedule that follows |
 | Sjis_DecodeChar_2_001E5B18 | 11 of 82 words (ee-gcc): retail keeps the param (a1) for the NUL test and final case and a cursor copy (a2) for the rest; gcc folds them |
-| GsText_SetVertex_0_001E3758 | ee-gcc: retail computes the element address 3 times (+ a copy); gcc 2.96 CSEs it into one `addu` |
 | Text_MeasureWidth_2_001889E0 | round Y/Z near-miss (agent's best attempt; see comments in file) |
 | Shop_Update_0_001A1C80 | round Y/Z near-miss (agent's best attempt; see comments in file) |
 | Enemy_Draw_1_001A5DE0 | round Y/Z near-miss (agent's best attempt; see comments in file) |

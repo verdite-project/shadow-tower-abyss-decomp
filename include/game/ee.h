@@ -88,11 +88,13 @@ typedef struct {
 typedef struct { s32 v[4]; } GsTextColor;
 
 /* GsText_EmitGlyph constructs one packet per glyph. Each vertex occupies two
- * 16-byte vectors. The renderer stores the packed color at byte 0x18. */
+ * 16-byte vectors: the position, then the texture coordinates and the packed
+ * color. GsText_SetVertex needs the two float arrays: ee-gcc keeps a constant
+ * array index in the variable part of the address, so each store gets its own
+ * address sum, which combine and reload then leave apart. */
 typedef struct {
-    f32 x, y;
-    u8 pad08[8];
-    f32 u, v;
+    f32 pos[4];
+    f32 uv[2];
     s32 color;
     u8 pad1C[4];
 } __attribute__((aligned(8))) GsTextVertex;

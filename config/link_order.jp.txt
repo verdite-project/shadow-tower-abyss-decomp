@@ -726,7 +726,6 @@ src/game/ee/gs_text_find_glyph.c
 src/game/ee/gs_text_emit_glyph.c
 src/game/ee/gs_text_wait_dma.c
 src/game/ee/gs_text_set_vertex.c
-asm/text_001E3758.s
 src/game/ee/gs_text_emit_quad.c
 src/game/ee/gs_text_emit_tag.c
 src/game/ee/credits_init_text.c

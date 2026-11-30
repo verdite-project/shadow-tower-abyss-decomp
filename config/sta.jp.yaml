@@ -677,7 +677,7 @@ segments:
       - [0x0E3058, c, game/ee/gs_text_find_glyph]
       - [0x0E3178, c, game/ee/gs_text_emit_glyph]
       - [0x0E3688, c, game/ee/gs_text_wait_dma]
-      - [0x0E3758, asm, text_001E3758]
+      - [0x0E3758, c, game/ee/gs_text_set_vertex]
       - [0x0E3790, c, game/ee/gs_text_emit_quad]
       - [0x0E39F8, c, game/ee/gs_text_emit_tag]
       - [0x0E3AF8, c, game/ee/credits_init_text]
