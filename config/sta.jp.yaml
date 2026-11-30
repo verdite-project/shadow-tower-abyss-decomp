@@ -380,6 +380,7 @@ segments:
       - [0x06A9D0, c, game/effect/sfx_system]
       - [0x06B280, c, game/model/model_layer]
       - [0x06BD00, asm, text_0016BD00]
+      - [0x06C7E0, c, game/model/mdl_draw_meshes]
       - [0x06CD80, c, game/model/model_draw]
       - [0x06DC70, asm, text_0016DC70]
       - [0x06DED0, c, game/model/model_emit]

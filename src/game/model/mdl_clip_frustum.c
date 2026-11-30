@@ -1,6 +1,6 @@
 /* Best-effort C for the NONMATCHING build; the matching attempt is
  * wip/Mdl_ClipFrustum_0_0016BD00.c. The retail assembly of Mdl_ClipFrustum_0_0016BD00
- * also holds Mdl_DrawWithOverlay_0_0016C350 and Mdl_DrawMeshes_1_0016C7E0. */
+ * also holds Mdl_DrawWithOverlay_0_0016C350. */
 #include "include_asm.h"
 
 #ifdef NONMATCHING
