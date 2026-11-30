@@ -82,7 +82,6 @@ register and scheduling differences.
 | Dma_SprClear_1_00178C00 | round Y/Z near-miss (agent's best attempt; see comments in file) |
 | MapCmd_PlaySeOnObject_0_0017BAC0 | round Y/Z near-miss (agent's best attempt; see comments in file) |
 | MapCmd_ResetObjects_0_0017C930 | round Y/Z near-miss (agent's best attempt; see comments in file) |
-| Text_Render_2_00188010 | round Y/Z near-miss (agent's best attempt; see comments in file) |
 | Text_MeasureWidth_2_001889E0 | round Y/Z near-miss (agent's best attempt; see comments in file) |
 | Shop_Update_0_001A1C80 | round Y/Z near-miss (agent's best attempt; see comments in file) |
 | Enemy_Draw_1_001A5DE0 | round Y/Z near-miss (agent's best attempt; see comments in file) |

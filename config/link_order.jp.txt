@@ -426,8 +426,6 @@ src/game/gfx/color.c
 src/game/ui/text_param.c
 src/game/ui/menu_draw.c
 src/game/ui/font_load.c
-src/game/ui/text_render.c
-asm/text_00188010.s
 src/game/ui/font_find.c
 src/game/ui/text_parse.c
 src/game/ui/menu_draw_wrap.c
