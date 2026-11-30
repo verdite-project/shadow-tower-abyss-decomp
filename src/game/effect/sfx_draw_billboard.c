@@ -1,14 +1,5 @@
-/* Best-effort C for the NONMATCHING build; the matching attempt is
- * wip/Sfx_DrawBillboard_0_00168480.c. */
-#include "include_asm.h"
-
-#ifdef NONMATCHING
-/* NEAR: 67 of 368 words differ (was 75). Change: a1 -= a0 moved into the then-block.
-   Remaining: (1) retail does sub.s f0,f20,f21 (fresh temp) in the bc1f delay slot of if (0.0f < f) and the else (g = 1.0f) gets its own lui + pad nop;
-   (2) if (fl) f = 200.0f: retail has no pad nop before the swc1 at the skip target, and the following tag constant setup is scheduled differently
-   (a ternary fixes the following schedule but adds b + extra mtc1, 370 words). */
 #include "actor.h"
-typedef union { u128 q; u64 d[2]; u32 w[4]; } Q;
+typedef union { u128 q; u64 d[2]; u32 w[4]; f32 f[4]; } Q;
 typedef struct {
     u32 t:3; u32 b3:1; u32 A:2; u32 B:2; u32 C:2; u32 D:2; u32 fix:8; u32 b20:1; u32 r:11;
     u8 e0:5; u8 e5:1; u8 e6:1; u8 e7:1;
@@ -121,12 +112,7 @@ void Sfx_DrawBillboard_0_00168480(E *e, Sub *sub, M *m, S *s) {
             }
             f = (Vec_Distance_3_00146940(ap, &t) - lo) / (hi - lo);
             if (1.0f < f) f = 1.0f;
-            if (0.0f < f) {
-                a1 -= a0;
-                g = 1.0f - (a0 + f * a1);
-            } else {
-                g = 1.0f;
-            }
+if (0.0f < f) { f = a0 + f * (a1 - a0); g = 1.0f - f; } else { g = 1.0f; }
             if (g < 0.05f) g = 0.05f;
             *pa = e->x17C * (bp->x4C * e->x210->x8C);
             *pa = mu(*pa, g);
@@ -140,11 +126,11 @@ void Sfx_DrawBillboard_0_00168480(E *e, Sub *sub, M *m, S *s) {
             tag.w[0] = 0x10000001;
             tag.w[3] = 0x6C018000;
             q[0] = tag;
-            tag.w[0] = 0;
-            tag.w[1] = 0;
             f = 0.0f;
-            if (fl) f = 200.0f;
-            *(f32 *)&tag.w[2] = f;
+            tag.f[0] = f;
+            tag.f[1] = f;
+            f = fl ? 200.0f : f;
+            tag.f[2] = f;
             tag.w[3] = 0;
             q[1] = tag;
             tag.q = 0;
@@ -170,9 +156,8 @@ void Sfx_DrawBillboard_0_00168480(E *e, Sub *sub, M *m, S *s) {
     }
     Gfx_ResetBlendState_0_00145790();
 }
-#else
-INCLUDE_ASM(Sfx_DrawBillboard_0_00168480);
-#endif
+
+
 
 #ifdef NONMATCHING
 #pragma explicit_zero_data on

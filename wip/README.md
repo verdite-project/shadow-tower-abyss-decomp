@@ -58,7 +58,6 @@ register and scheduling differences.
 | Mdl_DrawMeshes_1_0016C7E0 | far: 16 bytes short, ctx spill not reproduced |
 | Attack_Ricochet_0_001D31E0 | 48 words; innermost `h + n4*20` operand order, pointer table regs |
 | Mdl_ClipFrustum_0_0016BD00 | far; right size, float temp allocation off throughout |
-| Sfx_DrawBillboard_0_00168480 | 73 words; GS setup regalloc, missing pad nop after clamp |
 | Mdl_DrawMeshesB_1_0016CD80 | 29 words; hdr/q swapped (orig keeps q in reg, hdr on stack) |
 | Lightning_BuildStrip_0_00164440 | 3 words; param a2 spills to 0xDC instead of 0xD0 |
 | Attack_SpawnHitEffect_1_001D2CB0 | 45 words; i/mask a0/a2 swap in loop 1, two addu orders, byte-load order at end |

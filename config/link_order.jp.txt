@@ -355,7 +355,6 @@ src/game/effect/sfx.c
 src/game/effect/sfx_sort_by_depth.c
 src/game/effect/sfx_draw.c
 src/game/effect/sfx_draw_billboard.c
-asm/text_00168480.s
 src/game/effect/sfx_all.c
 src/game/effect/sfx_create.c
 src/game/effect/sfx_system.c

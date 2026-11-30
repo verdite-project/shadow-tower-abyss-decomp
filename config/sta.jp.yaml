@@ -374,7 +374,7 @@ segments:
       - [0x067030, c, game/effect/sfx]
       - [0x0679E0, c, game/effect/sfx_sort_by_depth]
       - [0x067C90, c, game/effect/sfx_draw]
-      - [0x068480, asm, text_00168480]
+      - [0x068480, c, game/effect/sfx_draw_billboard]
       - [0x068A40, c, game/effect/sfx_all]
       - [0x069F40, c, game/effect/sfx_create]
       - [0x06A9D0, c, game/effect/sfx_system]
