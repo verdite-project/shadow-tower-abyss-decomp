@@ -387,12 +387,35 @@ void GsPkt_EndAD_3_00154420(void) {
     *(Q_GsPkt_ResetFrame_1_00153770 *)(gGsPacketBss_002F1998[0] + 0x10) = b;
 }
 
-/* text_001544C0 */
-#ifdef NONMATCHING
-/* best-effort C: gs_pkt_flush.c */
-#else
-INCLUDE_ASM(GsPkt_Flush_1_001544C0);
-#endif
+/* GsPkt_Flush_1_001544C0 */
+typedef union Q_GsPkt_Flush_1_001544C0 { u128 q; struct { u32 a; u32 b; union Q_GsPkt_Flush_1_001544C0 *p; u32 d; } s; u64 d[2]; u32 w[4]; } Q_GsPkt_Flush_1_001544C0;
+
+void GsPkt_Flush_1_001544C0(void) {
+    s32 n;
+    Q_GsPkt_Flush_1_001544C0 tag;
+    Q_GsPkt_Flush_1_001544C0 save;
+    s8 *c;
+
+    n = (gGameMainBss_002F1940.x54 - gGameMainBss_002F1940.x58) / 16 - 2;
+    c = (s8 *)gGameMainBss_002F1940.cur;
+    save.q = *(u128 *)(c + 0x10);
+    tag.q = 0;
+    tag.s.a = (n + 1) | 0x20000000;
+    tag.s.b = save.s.d;
+    tag.w[3] = (n + 1) | 0x51000000;
+    *(Q_GsPkt_Flush_1_001544C0 *)gGameMainBss_002F1940.x58 = tag;
+    tag.q = 0;
+    tag.d[0] = (u64)(u32)n | (0x8000 | ((u64)0x10000000 << 32));
+    tag.d[1] = 0xE;
+    *(Q_GsPkt_Flush_1_001544C0 *)(gGameMainBss_002F1940.x58 + 0x10) = tag;
+    tag = *save.s.p;
+    tag.s.b = gGameMainBss_002F1940.x50 & 0x0FFFFFFF;
+    *save.s.p = tag;
+    save.s.p = (Q_GsPkt_Flush_1_001544C0 *)gGameMainBss_002F1940.x50;
+    *(u128 *)(c + 0x10) = save.q;
+    gGameMainBss_002F1940.x58 = 0;
+    gGameMainBss_002F1940.x50 = gGameMainBss_002F1940.x54;
+}
 
 /* GsPkt_BeginAD_3_001545D0 */
 

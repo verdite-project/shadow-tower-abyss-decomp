@@ -281,8 +281,6 @@ src/game/collision/collision_test.c
 src/game/core/pool_chunk.c
 src/game/gfx/gs_packet_begin.c
 src/game/gfx/gs_packet.c
-src/game/gfx/gs_pkt_flush.c
-asm/text_001544C0.s
 src/game/gfx/gfx_upload.c
 src/game/data/gs_packet_bss.c
 src/game/gfx/gs_packet_end.c

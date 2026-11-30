@@ -319,8 +319,6 @@ segments:
       - [0x0531A0, c, game/core/pool_chunk]
       - [0x053740, c, game/gfx/gs_packet_begin]
       - [0x053770, c, game/gfx/gs_packet]
-      - [0x0544C0, asm, text_001544C0]
-      - [0x0545D0, c, game/gfx/gs_packet]
       - [0x055460, c, game/gfx/gfx_upload]
       - [0x055900, c, game/gfx/gs_packet_end]
       - [0x055AC0, c, game/gfx/draw]

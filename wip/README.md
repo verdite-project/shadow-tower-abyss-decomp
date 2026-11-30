@@ -12,7 +12,6 @@ register and scheduling differences.
 
 | Function | What still differs |
 |---|---|
-| GsPkt_Flush_1_001544C0 | register choice only (orig p=a0, c=a1, div/n=v1). volatile globals give the reloads |
 | MapObj_FindCollider_0_001B1D00 | one `addu` operand order (orig `addu a2,a1,a0`) |
 | ScreenFx_DrawModelOverlay_0_00132A70 | orig moves the loop setup after the loop and branches back into it; ours keeps invariants in s-regs (frame 0x70 vs 0xA0) |
 | MapObj_GetSfxMatrix_0_001B1050 | t1/t2 swapped between the two slot pointers (inline helpers from MapObj_SetNodeFlag_0_001B16E0) |
