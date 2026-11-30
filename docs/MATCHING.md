@@ -343,6 +343,51 @@ Tools:
 - **ee-gcc: a `T **p = &G.f` local vs `*(&G.f)`** gives different
   allocation (Credits_Load_1_001E3B48).
 
+### More tricks (round 5: near-miss pass, 25 of 30 matched)
+
+mwccps2 compiler state (config/game_cflags.txt `prime=`, tools/mwcc_state.py):
+- **mwccps2 leaks state from one source to the next within a compiler run.** It keeps one set of "integer argument registers of a runtime helper call" that only grows: clean -> {a0} -> {a0,a1}. A helper with two integer-register arguments (dpadd, dpdiv, the double compares such as `_dpfgt`, `__muldi3`, `__divdi3`) adds a0 and a1; a one-argument helper (litodp, dptofp, dptoli, ...) adds a0. A later helper that takes a float register (an implicit fptodp for a `%f` argument, `__fixunssfdi`) is generated with the stale set as its arguments: temporaries skip a0/a1 up to the conversion, and a parameter in a0/a1 stays live that long (which can also reorder float loads). Retail compiled glow.c .. item_menu_draw.c (0x15D5A0-0x19D290) in one run, so Quat_Slerp_2_0015DFA0, MenuProc_DrawItemStats_0_00184280, MenuProc_DrawWeight_0_00185D70, DbCharProc_DrawInfo_0_00196330, DbItemProc_DrawInfo_0_001973F0 and ItemMenuProc_DrawInfo_0_0019CEF0 match only in the state the units before them left.
+- **`prime=<unit source>`** on a unit's line in config/game_cflags.txt compiles the unit in one mwccps2 run after that source (and after the source's own primer). Name the nearest real unit before it in link order that leaves the state, as `tools/mwcc_state.py` reports it (glow.c for quat_slerp.c, quat_slerp.c for the menu units); never a synthetic source. The primer has to be C in both builds. `MWCC_PRIME=src/game/<unit>.c tools/match.py diff wip/X.c` tries a wip file in that state.
+- **`tools/mwcc_state.py`** lists the helper calls that can show the state, what the retail code before each one shows, and the unit each inherits it from, and checks the `prime=` lines. `--sweep` compiles every CodeWarrior unit clean, after an {a0} setter and after an {a0,a1} setter and lists the units whose code changes: the five primed units, and shop_menu.c, which builds as clean.
+- **Write conversions implicitly.** An explicit `fptodp()` call (the m2c form) neither leaves nor shows the state. `u16field / 10.0f` already gives the unsigned conversion pattern.
+- **m2c's double helpers** (`fptodp`, `__gtdf2`, `fabs` on a u64): write real `double` C (`fabs()` of the float, compare with a double constant). It also changes the saved-register order (Quat_Slerp_2_0015DFA0). The compare at 0x1001E0 is `_dpfgt`, the name mwccps2 generates.
+
+MWCC register colouring (inferred; it predicted three functions):
+- **Temporaries are coloured in reverse creation order**, each taking the lowest free of v0, v1, a0-a3, t0-t9. Creation order: (1) user locals in declaration order (the first declared gets the highest register), (2) strength-reduction pointers, (3) CSE temporaries (shared addresses and loads, the int promotion of a u16, `(s32)` of a u32), (4) the second and later live ranges of a reused variable, (5) hoisted loop invariants by first use. So a counter coloured below the row pointers is a reused variable (Se_UpdateStatus_0_001D9FC0), and a "local" coloured below a parameter's masked copy is not a variable at all: write the expression at each use (Script_FindLabel_1_00166970).
+- **Saved registers**: params, then locals in declaration order, then CSE temporaries (numbered by their second occurrence), handed out from s0 upward to the most recently created first, so params end highest. Short-lived variables (few interferences) are set aside and get the highest register.
+- **Operands are created right to left**: in `n * 2 + (s32)base` base is created last and gets the lowest register (Glow_Add_0_0015DBF0). Conversions at store statements are created last (f0/f1). A value loaded early but coloured late: write the whole expression as one early statement (`du = tw * (r->x8 - u0) - 0.5f;`, Text_Render_2_00188010).
+- **One live range per local**: a local reused in two disjoint places is a late temporary for its second range and rotates the saved registers; split it (Map_LoadArea_1_001B51F0). `c -= n` splits c into live ranges, the later ones coloured first; a use after the join merges them.
+- **`&local.field` temporaries that need a high s-reg**: an explicit pointer local assigned right before its first use, not at the top (Mdl_EmitStripD_0_0016DC70).
+- **Two reused variables in the wrong order**: route one through an inline helper parameter of the other signedness (`s32 off` parameter, `(u32)off >> 2` inside; Script_FindLabel_1_00166970).
+- **Xor/or result in the wrong operand's register**: update one variable in two statements (`h = rot; h ^= w;`), ideally inside an inline taking `h` by value (Fx_HashKey_1_00164A60).
+- **A skipped register means something is live in it**, even invisibly. In a void function v0 counts as live at the exit, so it is unusable until every path reaches a call (Enemy_UpdateTimers_0_0013D8A0).
+- **Float colouring follows variable structure, not declaration order**: split reused float locals (s/s2, d1/d2 against e1/e2) and use a `Vec` struct local instead of three f32 locals (Mdl_ClipFrustum_0_0016BD00). The float colouring decides the float schedule (anti-dependencies), so fix it first; swapping `mul.s` operands in C changed nothing (Text_Render_2_00188010).
+
+MWCC scheduling and statement order:
+- **Independent instructions are ordered by last use**; whether a value stays live (as a call argument, say) can decide the order. Check callee prototypes: extra fake arguments pin registers.
+- **Accumulate in place to keep a statement order**: a multi-assigned variable (`x = a; x <<= 4; x += b;`, or `p = base; p = f(p, idx);`) is not forward-substituted, so its order survives; single-assignment locals, inline params and out-params are folded back (Attack_Ricochet_0_001D31E0).
+- **Ternary store vs if-clamp**: `G.x = c ? A : B;` stores in both arms and merges late; loads held back behind a clamp's store mean the ternary form (SndBank_IopTransferB_0_0012F0F0).
+- **`f = 0.0f; ... f = c ? K : f;`** stays `beqz; load K; join` only when 0.0f is not a propagatable constant (store f into fields first; Sfx_DrawBillboard_0_00168480).
+- **`r = a || b;` as a value followed by break/return/goto**: the outer compiler-generated branch is retargeted through the following `b`, which puts the whole function in a conservative delay-slot mode (fall-through slots left nop, a dead duplicate after a copied slot instruction). Function-wide unfilled delay slots are the symptom (Attack_SpawnHitEffect_1_001D2CB0).
+- **Inline s32 parameters** force byte/short loads before the caller's stores.
+- **`-O4,p` pad nops** are 8-byte alignment of branch targets; one instruction earlier moves them.
+
+MWCC globals, branches and loops:
+- **A struct pointer loaded from a table and used several times**, with the wrong address registers: re-read it through a `static inline` accessor at every use instead of keeping a local (Attack_TriggerSfxEvent_0_001D21E0).
+- **Adjacent word globals** stuck on register choice, or needing volatile for their reloads, may be fields of one struct global a matched sibling already uses (GsPkt_Flush_1_001544C0). A global hoisted out of a loop that retail reloads: make it a field of the struct the loop reads (Weather_Draw_0_00157630).
+- **`addu rd,rs,$zero` after lui/addiu, the address rebuilt at each use**: the global is volatile (SndDrv_RpcServerFunc_1_001D8AB0).
+- **A coefficient loaded once across later branches** was read into a local in the source (Mdl_ClipFrustum_0_0016BD00).
+- **A redundant same-type cast changes strength reduction**: the original pointer had another type.
+- **`bnez c,L; nop; b join` with an empty arm**: `(c == 0) ? a : b`; `!c ?` gives one `beqz` (Script_OpArith_1_00165A30).
+- **`andi a0,s0,0xFF; movn v0(0),v1(2),a0`**: an s32 function returning `c == 0 ? 0 : 2` from a u8 (Mdl_ClipFrustum_0_0016BD00).
+- **`i < sizeof(...)`** gives an unsigned bound (`sltiu`, 8x unroll plus remainder) on an s32 counter.
+- **Two IVs for one product**: a second counter stepped with the first gives a second induction variable initialised as a copy (`daddu t4,t5,zero`) (Weather_Draw_0_00157630).
+- **A sibling of a matched function**: start from the sibling's C and types, even if the old wip is far off (Mdl_DrawMeshes_1_0016C7E0 from Mdl_DrawMeshesB_1_0016CD80).
+
+ee-gcc 2.96:
+- **Explain store-order near-misses** with `-da -fsched-verbose=6` and the .sched/.sched2/.lreg dumps instead of permuting (Credits_BindCallbacks_1_001E4080).
+- **Separate address sums for stores into one element**: declare the fields as arrays (`f32 pos[4], uv[2]`) and store through `packet->vertices[index]` at each use. gcc keeps a constant array index in the variable part of the address (`index * 32 + 4`, `+ 16`, `+ 20`), so each store gets its own sum, which combine and reload then leave apart (GsText_SetVertex_0_001E3758).
+
 ### Data-only units (src/game/data/, tools/data_to_c.py)
 
 How CodeWarrior lays out data, which is what lets one C unit reproduce a
