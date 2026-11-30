@@ -363,7 +363,7 @@ segments:
       - [0x063A10, c, game/effect/fx_random_in_sphere]
       - [0x063C40, c, game/effect/fx]
       - [0x0643B0, c, game/effect/lightning]
-      - [0x064A60, asm, text_00164A60]
+      - [0x064A60, c, game/effect/fx_hash_key]
       - [0x064BB0, c, game/effect/lightning_init]
       - [0x064CC0, c, game/script/script_command]
       - [0x064F10, c, game/script/script]

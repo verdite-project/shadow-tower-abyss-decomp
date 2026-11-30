@@ -340,7 +340,6 @@ src/game/effect/fx.c
 src/game/data/vibration_bss.c
 src/game/effect/lightning.c
 src/game/effect/fx_hash_key.c
-asm/text_00164A60.s
 src/game/effect/lightning_init.c
 src/game/script/script_command.c
 src/game/script/script.c
