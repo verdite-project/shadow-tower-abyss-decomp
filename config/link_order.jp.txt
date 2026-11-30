@@ -667,7 +667,6 @@ src/game/data/bgm_bss.c
 src/game/sound/se_flush.c
 src/game/data/bgm_bss_004BA0E0.c
 src/game/sound/se_update_status.c
-asm/text_001D9FC0.s
 src/game/sound/se.c
 src/game/sound/se_dma.c
 asm/text_001DC328.s

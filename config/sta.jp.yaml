@@ -617,7 +617,7 @@ segments:
       - [0x0D8E70, c, game/sound/sound_driver_flush]
       - [0x0D8FA0, c, game/sound/bgm]
       - [0x0D9E30, c, game/sound/se_flush]
-      - [0x0D9FC0, asm, text_001D9FC0]
+      - [0x0D9FC0, c, game/sound/se_update_status]
       - [0x0DA1D0, c, game/sound/se]
       - [0x0DB510, c, game/sound/se_dma]
       - [0x0DC328, asm, text_001DC328]
