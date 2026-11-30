@@ -468,8 +468,6 @@ src/game/data/databook_rodata.c
 src/game/ui/databook.c
 src/game/ui/databook_char_draw.c
 src/game/ui/databook_char_update_wrap.c
-src/game/ui/db_char_proc_draw_info.c
-asm/text_00196330.s
 src/game/ui/databook_char_list.c
 src/game/ui/databook_item_draw.c
 src/game/ui/databook_item_reset.c

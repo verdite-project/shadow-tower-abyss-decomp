@@ -258,7 +258,7 @@
 001F2E60 gDatabookData   # owner src/game/ui/databook.c
 001F2E80 gDatabookCharUpdateWrapData   # owner src/game/ui/databook_char_update_wrap.c
 001F2EC0 gDatabookCharUpdateWrapData   # owner src/game/ui/databook_char_update_wrap.c
-001F2EE0 gDbCharProcDrawInfoData   # owner src/game/ui/db_char_proc_draw_info.c
+001F2EE0 gDbCharProcDrawInfoData   # owner src/game/ui/databook_char_update_wrap.c
 001F2F00 gDatabookItemResetData   # owner src/game/ui/databook_item_reset.c
 001F2F40 gDatabookItemResetData   # owner src/game/ui/databook_item_reset.c
 001F2F60 gDbItemProcDrawInfoData   # owner src/game/ui/databook_item_draw.c
@@ -434,8 +434,8 @@
 001FD2E0 gDatabookRodata   # owner src/game/ui/databook.c
 001FD2F0 gDatabookRodata   # owner src/game/ui/databook.c
 001FD310 gDatabookRodata   # owner src/game/ui/databook.c
-001FD328 gDbCharProcDrawInfoRodata   # owner src/game/ui/db_char_proc_draw_info.c
-001FD348 gDbCharProcDrawInfoRodata   # owner src/game/ui/db_char_proc_draw_info.c
+001FD328 gDbCharProcDrawInfoRodata   # owner src/game/ui/databook_char_update_wrap.c
+001FD348 gDbCharProcDrawInfoRodata   # owner src/game/ui/databook_char_update_wrap.c
 001FD358 gDatabookCharListRodata   # owner src/game/ui/databook_char_list.c
 001FD368 gDbItemProcDrawInfoRodata   # owner src/game/ui/databook_item_draw.c
 001FD370 gDbItemProcDrawInfoRodata   # owner src/game/ui/databook_item_draw.c
@@ -832,7 +832,7 @@
 0020217C gDatabookSbss   # owner src/game/ui/databook.c
 00202180 gDatabookSbss   # owner src/game/ui/databook.c
 00202184 gDatabookCharUpdateWrapSbss   # owner src/game/ui/databook_char_update_wrap.c
-00202188 gDbCharProcDrawInfoSbss   # owner src/game/ui/db_char_proc_draw_info.c
+00202188 gDbCharProcDrawInfoSbss   # owner src/game/ui/databook_char_update_wrap.c
 0020218C gDatabookCharUpdateWrapSbss   # owner src/game/ui/databook_char_update_wrap.c
 00202190 gDatabookItemResetSbss   # owner src/game/ui/databook_item_reset.c
 00202194 gDatabookItemDrawSbss   # owner src/game/ui/databook_item_draw.c
@@ -1401,11 +1401,11 @@
 004A1198 gLoadMenuBss   # owner src/game/ui/load_menu.c
 004A119C gLoadMenuBss   # owner src/game/ui/load_menu.c
 004A11A0 gDatabookCharUpdateWrapBss   # owner src/game/ui/databook_char_update_wrap.c
-004A13A0 gDbCharProcDrawInfoBss   # owner src/game/ui/db_char_proc_draw_info.c
-004A13B4 gDbCharProcDrawInfoBss   # owner src/game/ui/db_char_proc_draw_info.c
-004A13CC gDbCharProcDrawInfoBss   # owner src/game/ui/db_char_proc_draw_info.c
-004A13D0 gDbCharProcDrawInfoBss   # owner src/game/ui/db_char_proc_draw_info.c
-004A13DC gDbCharProcDrawInfoBss   # owner src/game/ui/db_char_proc_draw_info.c
+004A13A0 gDbCharProcDrawInfoBss   # owner src/game/ui/databook_char_update_wrap.c
+004A13B4 gDbCharProcDrawInfoBss   # owner src/game/ui/databook_char_update_wrap.c
+004A13CC gDbCharProcDrawInfoBss   # owner src/game/ui/databook_char_update_wrap.c
+004A13D0 gDbCharProcDrawInfoBss   # owner src/game/ui/databook_char_update_wrap.c
+004A13DC gDbCharProcDrawInfoBss   # owner src/game/ui/databook_char_update_wrap.c
 004A13E0 gDatabookCharUpdateWrapBss   # owner src/game/ui/databook_char_update_wrap.c
 004A13F0 gDbItemProcDrawInfoBss   # owner src/game/ui/databook_item_draw.c
 004A1404 gDbItemProcDrawInfoBss   # owner src/game/ui/databook_item_draw.c
