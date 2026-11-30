@@ -723,7 +723,6 @@ ignored_00460040 = 0x00460040; // ignore:True
 ignored_00474E49 = 0x00474E49; // ignore:True
 
 // game function names (config/game_func_names.txt, tools/apply_names.py)
-Mdl_ClipFrustum_0_0016BD00 = 0x0016BD00; // type:func
 EnemyMgr_ReleaseData_0_001A51E0 = 0x001A51E0; // type:func size:0x160
 Vu0_CopyQword_3_001DC328 = 0x001DC328; // type:func
 Vu0_CopyQwordB_3_001DC338 = 0x001DC338; // type:func
@@ -751,5 +750,4 @@ Vector_Scale4_5_001DC870 = 0x001DC870; // type:func
 Vector_Cross_5_001DC888 = 0x001DC888; // type:func
 Vector_ApplyMatrix_3_001DC8A0 = 0x001DC8A0; // type:func
 GsText_EmitGlyph_1_001E3178 = 0x001E3178; // type:func
-GsText_SetVertex_0_001E3758 = 0x001E3758; // type:func
 Game_EndPad_0_001EDE60 = 0x001EDE60; // type:func
