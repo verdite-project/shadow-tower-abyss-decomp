@@ -79,7 +79,6 @@ register and scheduling differences.
 | Quat_ToMatrix_2_0015E180 | round Y/Z near-miss (agent's best attempt; see comments in file) |
 | Fx_HashKey_1_00164A60 | round Y/Z near-miss (agent's best attempt; see comments in file) |
 | Script_FetchOperand_2_00165940 | round Y/Z near-miss (agent's best attempt; see comments in file) |
-| Script_FindLabel_1_00166970 | round Y/Z near-miss (agent's best attempt; see comments in file) |
 | Sfx_DrawMesh_0_00167C90 | round Y/Z near-miss (agent's best attempt; see comments in file) |
 | Sfx_LoadSystemStam_1_0016AE30 | round Y/Z near-miss (agent's best attempt; see comments in file) |
 | Mdl_SetLayerForMesh_0_0016B360 | round Y/Z near-miss (agent's best attempt; see comments in file) |

@@ -349,7 +349,6 @@ src/game/data/screen_fx_flash_data_001F2340.c
 src/game/script/script_op_arith.c
 src/game/script/script_op.c
 src/game/script/script_find_label.c
-asm/text_00166970.s
 src/game/script/script_event.c
 src/game/data/sfx_all_rodata.c
 src/game/effect/sfx.c

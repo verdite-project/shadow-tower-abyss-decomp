@@ -369,7 +369,7 @@ segments:
       - [0x064F10, c, game/script/script]
       - [0x065A30, c, game/script/script_op_arith]
       - [0x065DF0, c, game/script/script_op]
-      - [0x066970, asm, text_00166970]
+      - [0x066970, c, game/script/script_find_label]
       - [0x066C10, c, game/script/script_event]
       - [0x067030, c, game/effect/sfx]
       - [0x0679E0, c, game/effect/sfx_sort_by_depth]
