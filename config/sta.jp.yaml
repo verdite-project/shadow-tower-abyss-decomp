@@ -379,7 +379,7 @@ segments:
       - [0x06B280, c, game/model/model_layer]
       - [0x06BD00, asm, text_0016BD00]
       - [0x06CD80, c, game/model/model_draw]
-      - [0x06DC70, asm, text_0016DC70]
+      - [0x06DC70, c, game/model/mdl_emit_strip_d]
       - [0x06DED0, c, game/model/model_emit]
       - [0x06F950, c, game/gfx/texture_load]
       - [0x06FB80, c, game/gfx/tex_load_animated]

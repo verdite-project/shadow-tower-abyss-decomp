@@ -366,7 +366,6 @@ src/game/model/mdl_draw_meshes.c
 asm/text_0016BD00.s
 src/game/model/model_draw.c
 src/game/model/mdl_emit_strip_d.c
-asm/text_0016DC70.s
 src/game/model/model_emit.c
 src/game/gfx/texture_load.c
 src/game/gfx/tex_load_animated.c
