@@ -1,52 +1,21 @@
-/* libm.a member ef_pow.o (STA: not in kfiv-decomp; newlib's ef_pow.c, built
-   for the R5900 FPU like the rest of this libm) */
 #include <math.h>
 #include <math_private.h>
 
-/* Float<->word access, the public-domain fdlibm idiom (netlib's fdlibm,
-   math_private.h), defined in this member. */
-
-/* STA: macros: this game's libm emits no .rodata for these constants (the
-   code loads them as immediates) */
-#define GET_FLOAT_WORD(i, d)        \
-    do {                            \
-        ieee_float_shape_type gf_u; \
-        gf_u.value = (d);           \
-        (i) = gf_u.word;            \
-    } while (0)
-#define SET_FLOAT_WORD(d, i)        \
-    do {                            \
-        ieee_float_shape_type sf_u; \
-        sf_u.word = (i);            \
-        (d) = sf_u.value;           \
-    } while (0)
-
-static const float bp[] = { 1.0, 1.5 }, dp_h[] = { 0.0, 5.84960938e-01 }, /* 0x3f15c000 */
-        dp_l[] = { 0.0, 1.56322085e-06 }, /* 0x35d1cfdc */
-        zero = 0.0, one = 1.0, two = 2.0, two24 = 16777216.0, /* 0x4b800000 */
-        huge = 1.0e30, tiny = 1.0e-30,
+static const float bp[] = { 1.0, 1.5 }, dp_h[] = { 0.0, 5.84960938e-01 },
+                   dp_l[] = { 0.0, 1.56322085e-06 }, zero = 0.0, one = 1.0, two = 2.0,
+                   two24 = 16777216.0, huge = 1.0e30, tiny = 1.0e-30,
                    /* poly coefs for (3/2)*(log(x)-2s-2/3*s**3 */
-        L1 = 6.0000002384e-01, /* 0x3f19999a */
-        L2 = 4.2857143283e-01, /* 0x3edb6db7 */
-        L3 = 3.3333334327e-01, /* 0x3eaaaaab */
-        L4 = 2.7272811532e-01, /* 0x3e8ba305 */
-        L5 = 2.3066075146e-01, /* 0x3e6c3255 */
-        L6 = 2.0697501302e-01, /* 0x3e53f142 */
-        P1 = 1.6666667163e-01, /* 0x3e2aaaab */
-        P2 = -2.7777778450e-03, /* 0xbb360b61 */
-        P3 = 6.6137559770e-05, /* 0x388ab355 */
-        P4 = -1.6533901999e-06, /* 0xb5ddea0e */
-        P5 = 4.1381369442e-08, /* 0x3331bb4c */
-        lg2 = 6.9314718246e-01, /* 0x3f317218 */
-        lg2_h = 6.93145752e-01, /* 0x3f317200 */
-        lg2_l = 1.42860654e-06, /* 0x35bfbe8c */
-        ovt = 4.2995665694e-08, /* -(128-log2(ovfl+.5ulp)) */
-        cp = 9.6179670095e-01, /* 0x3f76384f =2/(3ln2) */
-        cp_h = 9.6179199219e-01, /* 0x3f763800 =head of cp */
-        cp_l = 4.7017383622e-06, /* 0x369dc3a0 =tail of cp_h */
-        ivln2 = 1.4426950216e+00, /* 0x3fb8aa3b =1/ln2 */
-        ivln2_h = 1.4426879883e+00, /* 0x3fb8aa00 =16b 1/ln2*/
-        ivln2_l = 7.0526075433e-06; /* 0x36eca570 =1/ln2 tail*/
+        L1 = 6.0000002384e-01, L2 = 4.2857143283e-01, L3 = 3.3333334327e-01, L4 = 2.7272811532e-01,
+                   L5 = 2.3066075146e-01, L6 = 2.0697501302e-01, P1 = 1.6666667163e-01,
+                   P2 = -2.7777778450e-03, P3 = 6.6137559770e-05, P4 = -1.6533901999e-06,
+                   P5 = 4.1381369442e-08, lg2 = 6.9314718246e-01, lg2_h = 6.93145752e-01,
+                   lg2_l = 1.42860654e-06, ovt = 4.2995665694e-08, /* -(128-log2(ovfl+.5ulp)) */
+        cp = 9.6179670095e-01, /* =2/(3ln2) */
+        cp_h = 9.6179199219e-01, /* =head of cp */
+        cp_l = 4.7017383622e-06, /* =tail of cp_h */
+        ivln2 = 1.4426950216e+00, /* =1/ln2 */
+        ivln2_h = 1.4426879883e+00, /* =16b 1/ln2 */
+        ivln2_l = 7.0526075433e-06; /* =1/ln2 tail */
 
 float __ieee754_powf(float x, float y) {
     float z, ax, z_h, z_l, p_h, p_l;
@@ -126,7 +95,7 @@ float __ieee754_powf(float x, float y) {
         }
         /* now |1-x| is tiny <= 2**-20, suffice to compute
            log(x) by x-x^2/2+x^3/3-x^4/4 */
-        t = x - one; /* t has 20 trailing zeros (STA: x, not ax, in this newlib) */
+        t = x - one;
         w = (t * t) * ((float)0.5 - t * ((float)0.333333333333 - t * (float)0.25));
         u = ivln2_h * t; /* ivln2_h has 16 sig. bits */
         v = t * ivln2_l - w * ivln2;
@@ -201,8 +170,6 @@ float __ieee754_powf(float x, float y) {
     z = p_l + p_h;
     GET_FLOAT_WORD(j, z);
     i = j & 0x7fffffff;
-    /* STA: newlib's FLT_UWORD_EXP_MAX/MIN for floats with no infinities or
-       denormals: 0x43010000 (129) and 0x42fc0000 (126) */
     if (j > 0) {
         if (i > 0x43010000) {
             return s * huge * huge; /* overflow */

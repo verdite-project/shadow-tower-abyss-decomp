@@ -1,10 +1,9 @@
-/* libkernl.a(deci2.o) */
 #include <libkernl_internal.h>
 
 /* the work area sceDeci2Open hands the kernel, through its uncached alias.
    Each call hands the kernel a block of four argument words, addresses
    included. */
-static char deci2Buffer[36]; /* derived name */
+static char deci2Buffer[36];
 
 int sceDeci2Open(unsigned short protocol, void *opt, void *handler) {
     int args[4];

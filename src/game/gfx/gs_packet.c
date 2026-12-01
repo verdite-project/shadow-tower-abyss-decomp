@@ -78,7 +78,6 @@ extern s8 gs_packet_bss_002F1160[0x10];
 
 void Dma_SprCopy(u32, u32, u32);
 void Gfx_BuildViewMatrices(void);
-void sceGsSwapDBuff(s8 *, s32);
 
 /* .bss */
 /* .bss */

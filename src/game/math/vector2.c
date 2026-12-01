@@ -1,3 +1,4 @@
+#include "types.h"
 #include "sdk/math.h"
 
 f32 Vec2_Angle(f32 *a, f32 *b) {

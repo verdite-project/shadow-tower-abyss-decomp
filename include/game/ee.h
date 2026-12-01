@@ -236,7 +236,7 @@ s32 Mc_StepCopyFile(void);
 s32 Mc_StepFindFile(void);
 s32 Mc_StepFormat(void);
 s32 Mc_StepGetDir(void);
-s32 Mc_StepGetInfo(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, u32 st);
+s32 Mc_StepGetInfo(s32 a0, s32 a1, s32 *type, s32 *free, s32 *format, u32 st);
 s32 Mc_StepMkdir(void);
 s32 Mc_StepReadChecked(void);
 s32 Mc_StepRead(void);

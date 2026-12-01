@@ -1,39 +1,31 @@
-/* libkernl.a(tty.o) */
 #include <eekernel.h>
 #include <libkernl_internal.h>
 
 /* the receive queue: a 16-byte header (the ring's size, the bytes queued,
    the read and write pointers) and the ring */
-typedef struct { /* field names derived */
+typedef struct {
     int size;
     int count;
     char *rp;
     char *wp;
     char buf[256];
-} TtyQueue; /* derived name */
+} TtyQueue;
 
-/* the tty socket record sceTtyInit hands DECI2 for sceTtyHandler.  The four
-   header words are volatile: the handler writes them from interrupt level
-   while sceTtyWrite and sceTtyInit poll them.  The buffer and queue pointers
-   below them are plain.  The names are ours. */
-typedef struct { /* field names derived */
-    volatile int s; /* 0x00 the DECI2 socket */
-    volatile int wlen; /* 0x04 bytes left to send */
-    volatile int rlen; /* 0x08 bytes received into rbuf */
-    volatile int busy; /* 0x0C set while a send is outstanding */
-    char *wbuf; /* 0x10 */
-    char *rbuf; /* 0x14 */
-    TtyQueue *q; /* 0x18 the receive queue */
-} TtyRec; /* derived name */
+typedef struct {
+    volatile int s; /* the DECI2 socket */
+    volatile int wlen; /* bytes left to send */
+    volatile int rlen; /* bytes received into rbuf */
+    volatile int busy; /* set while a send is outstanding */
+    char *wbuf;
+    char *rbuf;
+    TtyQueue *q; /* the receive queue */
+} TtyRec;
 
-/* tty.o's .bss, in link order: the receive queue QueueInit sets up (a
-   16-byte header and a 256-byte ring), the DECI2 socket record, then the send
-   and receive packets (320 bytes each, 64-aligned for the DECI2 transfer). */
-static TtyQueue tty_queue; /* derived name */
-static TtyRec tty_rec; /* derived name */
+static TtyQueue tty_queue;
+static TtyRec tty_rec;
 
-static char tty_sbuf[320] __attribute__((aligned(64))); /* derived name */
-static char tty_rbuf[320] __attribute__((aligned(64))); /* derived name */
+static char tty_sbuf[320] __attribute__((aligned(64)));
+static char tty_rbuf[320] __attribute__((aligned(64)));
 
 void *QueueInit(int size) {
     tty_queue.size = size;

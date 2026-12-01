@@ -28,7 +28,9 @@
 # overrides the CodeWarrior build (a directory under tools/cc/) for every
 # unit, GAME_CFLAGS the flags.
 #
-# "-str readonly" (literals in .rodata, as retail has them) goes to every
+# "-relax_pointers" (CodeWarrior's relaxed pointer type rules: the game hands
+# its own vector and string types to the SDK's prototypes) and
+# "-str readonly" (literals in .rodata, as retail has them) go to every
 # CodeWarrior unit.
 #
 # mwccps2 carries state from one source file to the next of a run (the
@@ -55,7 +57,12 @@ MWCC_DIR="${ROOT}/tools/cc/${MWCC:-mwcps2-3.0b52-030722}"
 WIBO="${ROOT}/tools/cc/wibo"
 
 INCS="-I${ROOT}/include"
-for d in "${ROOT}"/src/sce/*/; do [ -d "$d" ] && INCS="${INCS} -I${d%/}"; done
+# a library unit: the SDK's public headers (<libgraph.h> and so on) and its
+# own library's private ones
+case "${SRC#"${ROOT}"/}" in src/sce/*)
+    LIB="${SRC#"${ROOT}"/}"; LIB="${LIB#src/sce/}"; LIB="${LIB%%/*}"
+    INCS="${INCS} -I${ROOT}/include/sdk -I${ROOT}/src/sce/${LIB}" ;;
+esac
 
 # Game code is matched from plain C: inline asm would only re-type the retail
 # instructions, so it is refused, except VU0 code (and a few
@@ -130,12 +137,12 @@ case "${SRC}" in
                 NAMES="${NAMES}$(basename "${P%.c}") "; PSRCS="${PSRCS} ${P}"
             done
             MWCIncludes="${ROOT}/include" "${WIBO}" "${MWCC_DIR}/mwccps2.exe" -c -nostdinc \
-                ${GAME_CFLAGS:-${UNIT_CFLAGS:--O4,p}} -str readonly ${INCS} -o "${PDIR}/" ${PSRCS} "${SRC}"
+                ${GAME_CFLAGS:-${UNIT_CFLAGS:--O4,p}} -relax_pointers -relax_pointers -str readonly ${INCS} -o "${PDIR}/" ${PSRCS} "${SRC}"
             mv -f "${PDIR}/$(basename "${SRC%.c}").o" "${OUT}"
             rm -rf "${PDIR}"
         else
             MWCIncludes="${ROOT}/include" "${WIBO}" "${MWCC_DIR}/mwccps2.exe" -c -nostdinc \
-                ${GAME_CFLAGS:-${UNIT_CFLAGS:--O4,p}} -str readonly ${INCS} -o "${OUT}" "${SRC}"
+                ${GAME_CFLAGS:-${UNIT_CFLAGS:--O4,p}} -relax_pointers -relax_pointers -str readonly ${INCS} -o "${OUT}" "${SRC}"
         fi
         # tools/mwfix.py retypes the .mwcats section, which ld 2.10 cannot read
         python3 "${ROOT}/tools/mwfix.py" "${OUT}"

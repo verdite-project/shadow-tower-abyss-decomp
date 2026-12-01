@@ -2,6 +2,8 @@
 #include "game/sound.h"
 #include "sdk/string.h"
 #include "sdk/eekernel.h"
+#include "sdk/sifdev.h"
+#include "sdk/sifrpc.h"
 
 typedef struct {
     s8 x0;
@@ -176,10 +178,6 @@ typedef struct {
 } View_Se_UploadBank;
 
 void Se_CalcVoiceParam(s32 *x, s32 *y, s32 k, s32 a, s32 lim);
-s32 sceSifFreeSysMemory(s32);
-s32 sceSifAllocIopHeap(u32);
-s32 sceSifDmaStat(u32 id);
-u32 sceSifSetDma(void *, s32);
 
 /* .bss from 0x004BA300, defined from the top down (CodeWarrior writes
    uninitialised objects in reverse order) */

@@ -1,10 +1,9 @@
-/* libgraph.a member graph008.o */
 #include <eekernel.h>
 #include <stdio.h>
 #include <libgraph.h>
 #include <eeregs.h>
 
-int sceGsPutDrawEnv(void *pkt) {
+int sceGsPutDrawEnv(sceGifTag *giftag) {
     unsigned int count;
     int qwc;
 
@@ -15,12 +14,12 @@ int sceGsPutDrawEnv(void *pkt) {
             return -1;
         }
     }
-    qwc = *(long long *)pkt & 0x7FFF;
+    qwc = giftag->NLOOP;
     *D2_QWC = qwc + 1;
-    if (((unsigned int)pkt & 0x70000000) == 0x70000000) {
-        *D2_MADR = ((unsigned int)pkt & 0xFFFFFFF) | 0x80000000;
+    if (((unsigned int)giftag & 0x70000000) == 0x70000000) {
+        *D2_MADR = ((unsigned int)giftag & 0xFFFFFFF) | 0x80000000;
     } else {
-        *D2_MADR = (unsigned int)pkt & 0xFFFFFFF;
+        *D2_MADR = (unsigned int)giftag & 0xFFFFFFF;
     }
     *D2_CHCR = 0x101;
     return 0;

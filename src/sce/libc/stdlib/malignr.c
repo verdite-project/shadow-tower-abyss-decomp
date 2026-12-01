@@ -1,11 +1,6 @@
-/* libc.a member malignr.o (STA: not in kfiv-decomp): newlib's mallocr.c
- * built with DEFINE_MEMALIGN.  unsigned long and long are 64-bit here, which
- * is where the __umoddi3 call and the 64-bit remainder size come from. */
+#include <stdlib.h>
 #include <reent.h>
 #include <libc_internal.h>
-
-void __malloc_lock(Reent *ptr);
-void _free_r(Reent *ptr, void *p);
 
 #define SIZE_SZ (sizeof(INTERNAL_SIZE_T))
 #define MALLOC_ALIGNMENT 16
@@ -27,7 +22,7 @@ void _free_r(Reent *ptr, void *p);
 #define long_sub_size_t(x, y) \
     (sizeof(long) > sizeof(INTERNAL_SIZE_T) && x < y ? -(long)(y - x) : (long)(x - y))
 
-void *_memalign_r(Reent *reent_ptr, unsigned int alignment, unsigned int bytes) {
+void *_memalign_r(struct _reent *reent_ptr, unsigned int alignment, unsigned int bytes) {
     INTERNAL_SIZE_T nb; /* padded  request size */
     char *m; /* memory returned by malloc call */
     mchunkptr p; /* corresponding chunk */

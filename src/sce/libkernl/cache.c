@@ -1,4 +1,3 @@
-/* libkernl.a member cache.o */
 #include <libkernl_internal.h>
 #include <eekernel.h>
 

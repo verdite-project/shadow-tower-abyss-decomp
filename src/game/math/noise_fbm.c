@@ -1,13 +1,11 @@
 #include "sdk/math.h"
 #include "game/math.h"
+#include "sdk/stdlib.h"
 
 typedef union {
     u8 raw[0x1820];
     f32 a[1][3];
 } U_gNoiseFbmBss_00315200;
-
-void srand(s32);
-s32 rand(void);
 
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 /* .bss */

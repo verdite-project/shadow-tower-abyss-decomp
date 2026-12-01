@@ -1,8 +1,6 @@
 #include "game/ee.h"
 #include "sdk/libmc.h"
 
-s32 sceMcGetDir(s32, s32, s32, s32, s32, s32);
-
 s32 Mc_StepGetDir(void) {
     McState *t = &mc_state_004B63B8;
     s32 r;

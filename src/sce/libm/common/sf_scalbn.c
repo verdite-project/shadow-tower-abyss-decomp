@@ -1,28 +1,8 @@
-/* libm.a member sf_scalbn.o */
 #include <math_private.h>
 #include <math.h>
 
-/* Float<->word access, the public-domain fdlibm idiom (netlib's fdlibm,
-   math_private.h), defined in this member. */
-
-#define GET_FLOAT_WORD(i, d)        \
-    do {                            \
-        ieee_float_shape_type gf_u; \
-        gf_u.value = (d);           \
-        (i) = gf_u.word;            \
-    } while (0)
-#define SET_FLOAT_WORD(d, i)        \
-    do {                            \
-        ieee_float_shape_type sf_u; \
-        sf_u.word = (i);            \
-        (d) = sf_u.value;           \
-    } while (0)
-
-/* STA: this game's newlib scalbnf, built for the R5900 FPU (no denormals:
-   a word below 0x00800000 is a zero; no infinities: every exponent is
-   finite).  The constants are immediates, not a table. */
 #define huge ((float)1.0e+30)
-#define tiny 0x1.4484bep-100f /* 0x0DA2425F */
+#define tiny 0x1.4484bep-100f
 
 float scalbnf(float x, int n) {
     int ix, k;

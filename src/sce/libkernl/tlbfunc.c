@@ -1,23 +1,8 @@
-/* libkernl.a(tlbfunc.o): SDK 2.5's TLB and exception handler hooks and
- * InitTLBFunctions, which _InitSys calls last (STA: not in kfiv-decomp; the
- * member and function names are derived, after the kernel calls they
- * install).  Copy, kCopy, GetEntryAddress and setup are kfiv-decomp's
- * intr.c's. */
 #include <eekernel.h>
 #include <eeregs.h>
 #include <libkernl_internal.h>
 
-/* the hand-written TLB refill and exception trap code (tlbtrap.s), which
-   follows this member; the syscall table and the handlers point into it */
-extern char _kTLBTrap[];
-
-/* The member's .data: the kernel-mode TLB handler InitTLBFunctions copies to
-   0x80075000 (0x330 B of R5900 code and its tables, linked at that address,
-   so the words carry no relocation), the TLB refill function and exception
-   handler table the trap code calls through, the entry InitTLBFunctions reads
-   back, and the syscall table it installs: {number, handler} pairs, the first
-   three given, the other five looked up with GetEntryAddress. */
-static unsigned int tlb_handler[204] /* derived name */ = {
+static unsigned int tlb_handler[204] = {
     0x3C028007,
     0x0000282D,
     0x24435300,
@@ -225,13 +210,13 @@ static unsigned int tlb_handler[204] /* derived name */ = {
 };
 
 /* read by the hand-written trap code (tlbtrap.s) */
-void *_kTLBRefillFunc = 0; /* derived name */
-void *_kExceptionHandler[16] = { 0 }; /* derived name */
-int _kEntry3 = 0; /* derived name: GetEntryAddress(3), read by the exec wrappers */
+void *_kTLBRefillFunc = 0;
+void *_kExceptionHandler[16] = { 0 };
+int _kEntry3 = 0;
 
 int kCopy(int *dst, int *src, unsigned int n);
 
-static int tlb_syscalls[16] /* derived name */ = {
+static int tlb_syscalls[16] = {
     90,
     (int)kCopy,
     91,
@@ -252,24 +237,24 @@ static int tlb_syscalls[16] /* derived name */ = {
 
 /* the 32 MB TLB layout InitTLB32MB loads: the kernel entries (wired), the
    default and extended mappings, as {PageMask, EntryHi, EntryLo0, EntryLo1} */
-typedef struct { /* field names derived */
+typedef struct {
     int pagemask;
     int hi;
     int lo0;
     int lo1;
-} TlbEntry; /* derived name */
+} TlbEntry;
 
-typedef struct { /* field names derived */
-    int nKernel; /* 0x00 */
-    int nDefault; /* 0x04 */
-    int nExtended; /* 0x08 */
-    int wired; /* 0x0C, set by InitTLB32MB */
-    TlbEntry *kernel; /* 0x10 */
-    TlbEntry *def; /* 0x14 */
-    TlbEntry *ext; /* 0x18 */
-} TlbTable; /* derived name */
+typedef struct {
+    int nKernel;
+    int nDefault;
+    int nExtended;
+    int wired; /* set by InitTLB32MB */
+    TlbEntry *kernel;
+    TlbEntry *def;
+    TlbEntry *ext;
+} TlbTable;
 
-static TlbEntry tlb_kernel[13] /* derived name */ = {
+static TlbEntry tlb_kernel[13] = {
     { 0x00000000, 0x70000000, 0x80000007, 0x00000007 },
     { 0x00006000, 0xFFFF8000, 0x00001E1F, 0x00001F1F },
     { 0x00000000, 0x10000000, 0x00400017, 0x00400053 },
@@ -285,7 +270,7 @@ static TlbEntry tlb_kernel[13] /* derived name */ = {
     { 0x01FFE000, 0x1E000000, 0x00780017, 0x007C0017 },
 };
 
-static TlbEntry tlb_default[18] /* derived name */ = {
+static TlbEntry tlb_default[18] = {
     { 0x0007E000, 0x00080000, 0x0000201F, 0x0000301F },
     { 0x0007E000, 0x00100000, 0x0000401F, 0x0000501F },
     { 0x0007E000, 0x00180000, 0x0000601F, 0x0000701F },
@@ -306,7 +291,7 @@ static TlbEntry tlb_default[18] /* derived name */ = {
     { 0x007FE000, 0x21800000, 0x00060017, 0x00070017 },
 };
 
-static TlbEntry tlb_extended[8] /* derived name */ = {
+static TlbEntry tlb_extended[8] = {
     { 0x0007E000, 0x30100000, 0x0000403F, 0x0000503F },
     { 0x0007E000, 0x30180000, 0x0000603F, 0x0000703F },
     { 0x001FE000, 0x30200000, 0x0000803F, 0x0000C03F },
@@ -317,15 +302,10 @@ static TlbEntry tlb_extended[8] /* derived name */ = {
     { 0x007FE000, 0x31800000, 0x0006003F, 0x0007003F },
 };
 
-/* tlbfunc.o's .bss: 0x1018 bytes that no code in the program reaches (the
-   gap between iopreset's and tlbtrap's .bss); unused here as in retail */
-static unsigned char tlb_bss[0x1018]; /* derived name */
+static unsigned char tlb_bss[0x1018];
+static TlbTable tlb_table = { 13, 18, 8, 0, tlb_kernel, tlb_default, tlb_extended };
 
-static TlbTable tlb_table /* derived name */ = { 13, 18, 8, 0, tlb_kernel, tlb_default,
-    tlb_extended };
-
-void *_kSetTLBRefillFunc(void *func) /* derived name */
-{
+void *_kSetTLBRefillFunc(void *func) {
     _kTLBRefillFunc = func;
     SetVTLBRefillHandler(1, _kTLBTrap);
     SetVTLBRefillHandler(2, _kTLBTrap);
@@ -333,8 +313,7 @@ void *_kSetTLBRefillFunc(void *func) /* derived name */
     return func;
 }
 
-unsigned int _kSetExceptionHandler(int cause, void *handler) /* derived name */
-{
+unsigned int _kSetExceptionHandler(int cause, void *handler) {
     void *old;
 
     if ((unsigned int)(cause - 1) >= 13) {
@@ -366,15 +345,10 @@ int kCopy(int *dst, int *src, unsigned int n) {
     return 0;
 }
 
-/* An EE syscall leaf (`addiu $3,$zero,NUM; syscall 0`, the `jr $31; nop`
-   from gcc's epilogue) that takes an argument and returns the kernel's $v0:
-   syscall 91 is GetEntryAddress(num). */
 int GetEntryAddress(int num) {
     __asm__ __volatile__("addiu $3, $0, 91\n\tsyscall 0" : : : "$3", "memory");
 }
 
-/* this member's own file static setup (initsys.o holds the global of the
-   same name); InitTLBFunctions calls it. */
 static void setup(int num, int addr) {
     __asm__ __volatile__("addiu $3, $0, 116\n\tsyscall 0" : : : "$3", "memory");
 }
@@ -394,8 +368,6 @@ void InitTLBFunctions(void) {
     _kEntry3 = GetEntryAddress(3);
 }
 
-/* The TLB kernel calls (syscalls 85..89; the negative numbers are the
-   interrupt-context versions).  Names derived. */
 int PutTLBEntry(int pagemask, int hi, int lo0, int lo1) {
     __asm__ __volatile__("addiu $3, $0, 85\n\tsyscall 0" : : : "$3", "memory");
 }
@@ -441,9 +413,7 @@ int ExpandScratchPad(unsigned int page) {
 }
 
 int _InitTLB(void);
-int InitTLB32MB(void);
 
-/* STA: SDK 2.5 resets the TLB itself on a 32 MB machine */
 int InitTLB(void) {
     if (GetMemorySize() == 0x2000000) {
         return InitTLB32MB();
@@ -451,8 +421,7 @@ int InitTLB(void) {
     return _InitTLB();
 }
 
-int InitTLB32MB(void) /* derived name */
-{
+int InitTLB32MB(void) {
     register int i __asm__("$25");
     TlbTable *t = &tlb_table;
     TlbEntry *e;

@@ -1,4 +1,3 @@
-/* libc.a member fflush.o */
 #include <reent.h>
 #include <libc_internal.h>
 #include <stdio.h>
@@ -9,7 +8,7 @@
 #define __SERR 0x0040
 #define EOF (-1)
 
-int fflush(Fil *fp) {
+int fflush(FILE *fp) {
     register unsigned char *p;
     register int n, t;
 
@@ -25,7 +24,6 @@ int fflush(Fil *fp) {
             __sinit(fp->data);
         }
     } while (0);
-    /* STA: this newlib's version: one test, a while loop */
     t = fp->flags;
     if ((t & __SWR) == 0 || (p = fp->bf.base) == 0) {
         return 0;

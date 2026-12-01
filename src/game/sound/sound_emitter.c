@@ -230,7 +230,6 @@ s32 Snd_PlaySe(s32 arg0, s8 arg1);
 s32 Snd_StartRequest(void);
 s32 Se_UploadBankB(s8, void *, u32);
 s32 Rand_Next(void);
-s32 sceCdSearchFile(void *, void *);
 
 s32 SndBank_IopTransferC(H *arg0, u32 arg1) {
     s32 r = -1;

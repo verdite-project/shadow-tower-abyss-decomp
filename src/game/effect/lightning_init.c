@@ -1,3 +1,4 @@
+#include "types.h"
 #include "sdk/string.h"
 #define W(o) (*(u32 *)((u8 *)p + (o)))
 #define D(o) (*(u64 *)((u8 *)p + (o)))

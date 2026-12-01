@@ -55,10 +55,7 @@ typedef struct {
 void Ending_StaffRoll(void);
 void Arc_LoadFile(s32, s8 *, s8 ***, u32 *);
 void *Pool_Alloc(void *, s32);
-void sceGsSetDefDBuff(DBuff *, s32, s32, s32, s32, s32, s32);
 s32 Strm_PlayFile(const s8 *, s32, s32);
-void sceGsSwapDBuff(DBuff *, s32);
-void sceGsSetHalfOffset(DrawEnv1 *, s32, s32, s16);
 void Pool_Free(void *, void *);
 
 void Ending_PlayMovie(void *arg0) {

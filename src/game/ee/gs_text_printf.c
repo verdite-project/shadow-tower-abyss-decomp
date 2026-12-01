@@ -1,9 +1,8 @@
 #include "game/ee.h"
+#include "sdk/stdio.h"
 
 extern GsTextState *gs_text_00201E5C;
 extern u8 *gs_text_style_00201E60;
-
-void vsnprintf(char *, s32, const char *, void *);
 
 /* passes the a1..a7 register save area (va_list contents); gcc va_start keeps an extra struct */
 void GsText_Printf(const char *fmt, ...) {

@@ -1,19 +1,9 @@
-#define LIBMPEG25 /* STA: SDK 2.5 */
-/* libmpeg.a(mpc.o): motion compensation, the macroblock and slice decoder,
- * the IPU command and bit reader layer, the picture-level header parsers and
- * the output path.  The member's .text is 16-aligned by _copyRefImage's
- * `.align 4` before _maxval.
- *
- * STA: SDK 2.5: every function past the copy kernels takes the decoder record
- * (MpegSys), which holds SDK 2.2's globals; converted from kfiv-decomp's
- * SDK 2.2 member and fixed function by function against the ROM. */
 #include <libmpeg.h>
 #include <libmpeg_internal.h>
 #include <eeregs.h>
 #include <eekernel.h>
 #include <stdio.h>
 
-/* STA: SDK 2.5 helpers defined at the end of the member */
 void _sendRefTags(MpegSys *p);
 void _ipuToSpr(int addr, int size);
 
@@ -177,10 +167,10 @@ void _ri0_110();
 void _ri0_111();
 
 static void (*lumaCopy[8])() = { _rix_000, _rix_001, _rix_010, _rix_011, _rix_100, _rix_101,
-    _rix_110, _rix_111 }; /* derived name */
+    _rix_110, _rix_111 };
 
 static void (*chromaCopy[8])() = { _ri0_000, _ri0_001, _ri0_010, _ri0_011, _ri0_100, _ri0_101,
-    _ri0_110, _ri0_111 }; /* derived name */
+    _ri0_110, _ri0_111 };
 
 /* Append one reference block to the current macroblock record: its luma and
  * chroma copy descriptors, then the two source addresses and the two copy
@@ -1374,8 +1364,7 @@ void _copyAddRefImage(void *dst, void *ref, void *diff) {
  * clamp mask its sibling reads as _maxval lives in this function's own
  * text, aligned to a quadword, with the two pad instructions the alignment
  * leaves behind. */
-/* STA: top-level asm, so _copyRefImage and the _maxval words each carry the
-   symbol sizes the ROM's split gives them */
+
 __asm__(".section .text\n"
         "    .set noat\n"
         "    .set noreorder\n"
@@ -1860,7 +1849,7 @@ void _motionVector(MpegSys *p, int *PMV, int *dmvector, int h_r_size, int v_r_si
 
 /* whether the top of the bit buffer is stale after each IPU command, by the
  * command's opcode (cmd >> 28) */
-static int top32Dirty[10] = { 1, 1, 0, 0, 0, 1, 1, 1, 1, 1 }; /* derived name */
+static int top32Dirty[10] = { 1, 1, 0, 0, 0, 1, 1, 1, 1, 1 };
 
 void _sendIpuCommand(MpegSys *p, unsigned int cmd) {
     *IPU_CMD = cmd;
@@ -2009,7 +1998,7 @@ void _nextStartCode(MpegSys *p) {
 int _sliceB(MpegSys *p) {
     p->qscqsc = _nextBit(p, 5);
     if (_nextBit(p, 1) != 0) {
-        _nextBit(p, 1); /* STA: SDK 2.5 drops intra_slice */
+        _nextBit(p, 1);
         _flushBuf(p, 7);
         _extrainfo(p);
     }
@@ -2068,7 +2057,6 @@ void _pictureHeader(MpegSys *p) {
  * unknown-extension handler every id past the last known one falls back to */
 
 void _extensionAndUserData(MpegSys *p) {
-    /* STA: SDK 2.5's handler table is a local, copied from .rodata */
     void (*extHandler[11])(MpegSys *) = { _unknown_extension, _sequenceExtension,
         _sequenceDisplayExtension, _quantMatrixExtension, _copyrightExtension,
         _sequenceScalableExtension, _unknown_extension, _pictureDisplayExtension,
@@ -2133,31 +2121,9 @@ void _extrainfo(MpegSys *p) {
     }
 }
 
-/* STA: SDK 2.5 made SDK 2.2's two statics locals, which leaves the wrap
-   tracking inert */
-/* STA: SDK 2.5 made SDK 2.2's two statics locals, which leaves the wrap
-   tracking inert */
-/* STA: SDK 2.5 made SDK 2.2's two statics locals, which leaves the wrap
-   tracking inert */
-/* STA: SDK 2.5 made SDK 2.2's two statics locals, which leaves the wrap
-   tracking inert */
-/* STA: SDK 2.5 made SDK 2.2's two statics locals, which leaves the wrap
-   tracking inert */
-/* STA: SDK 2.5 made SDK 2.2's two statics locals, which leaves the wrap
-   tracking inert */
-/* STA: SDK 2.5 made SDK 2.2's two statics locals, which leaves the wrap
-   tracking inert */
-/* STA: SDK 2.5 made SDK 2.2's two statics locals, which leaves the wrap
-   tracking inert */
-/* STA: SDK 2.5 made SDK 2.2's two statics locals, which leaves the wrap
-   tracking inert */
-/* STA: SDK 2.5 made SDK 2.2's two statics locals, which leaves the wrap
-   tracking inert */
-/* STA: SDK 2.5 made SDK 2.2's two statics locals, which leaves the wrap
-   tracking inert */
 void _updateTempTackData(MpegSys *p, int tr) {
-    int wrapped = 0; /* derived name */
-    int lastRef = 0; /* derived name */
+    int wrapped = 0;
+    int lastRef = 0;
 
     if (p->picture_coding_type != 3 && tr != lastRef) {
         if (wrapped != 0) {
@@ -2236,14 +2202,6 @@ void _pictureDisplayExtension(MpegSys *p) {
     }
 }
 
-/* STA: SDK 2.5 keeps none of the fields */
-/* STA: SDK 2.5 keeps none of the fields */
-/* STA: SDK 2.5 keeps none of the fields */
-/* STA: SDK 2.5 keeps none of the fields */
-/* STA: SDK 2.5 keeps none of the fields */
-/* STA: SDK 2.5 keeps none of the fields */
-/* STA: SDK 2.5 keeps none of the fields */
-/* STA: SDK 2.5 keeps none of the fields */
 void _copyrightExtension(MpegSys *p) {
     _nextBit(p, 1); /* copyright_flag */
     _nextBit(p, 8); /* copyright_identifier */
@@ -2564,7 +2522,7 @@ void _dispRefImage(MpegSys *p, int *img, int frame) {
     r->centerOffY[2] = img[0x58 / 4];
     if (_isOutSizeOK(p, img) != 0 && img[0x28 / 4] == 1) {
         if (r->csc != 0) {
-            _csc_storeRefImage(r, img); /* STA: SDK 2.5 csc */
+            _csc_storeRefImage(r, img);
         } else {
             _cpr8(p, img);
         }
@@ -2605,7 +2563,7 @@ void _dispRefImageField(MpegSys *p, int *top, int *bot, int frame) {
     if (_isOutSizeOK(p, top) != 0 && top[0x28 / 4] == 1 && bot[0x28 / 4] == 1) {
         top[0x10 / 4] = top[0x10 / 4] * 2;
         if (r->csc != 0) {
-            _csc_storeRefImage(r, top); /* STA: SDK 2.5 csc */
+            _csc_storeRefImage(r, top);
         } else {
             _cpr8(p, top);
         }
@@ -2614,44 +2572,8 @@ void _dispRefImageField(MpegSys *p, int *top, int *bot, int frame) {
     }
 }
 
-/* STA: SDK 2.5 moved the reference fetch's DMA chain out of _motionComp0:
-   the chain lives in the member's .bss and channel 9 (to scratchpad) runs it
-   with interrupts off */
-static long long sprTagBuf[64]
-        __attribute__((aligned(64))); /* derived name; DMA tags, cache-line aligned */
+static long long sprTagBuf[64] __attribute__((aligned(64)));
 
-/* TODO(STA): TEMPORARY inline asm, to be removed: retail's instructions for
-   _sendRefTags, which the
-   C below reproduces but for its i/tag register choice.  The C, kept for
-   the next attempt:
-
-   void _sendRefTags(MpegSys *p) /* derived name * /
-   {
-       long long *tag = (long long *)(((int)sprTagBuf & 0x0FFFFFFF) | 0x20000000);
-       int cnt = p->mbcont.rec[p->mbcont.cur].count;
-       int i;
-       int intr;
-
-       for (i = 0; i < cnt; i++) {
-           int id;
-           long long a1;
-           tag[0] = ((long long)((int)p->mbcont.rec[p->mbcont.cur].srcAddr[0][i] & 0x0FFFFFFF) << 32) | (3 << 28) | 0x30;
-           a1 = (long long)((int)p->mbcont.rec[p->mbcont.cur].srcAddr[1][i] & 0x0FFFFFFF) << 32;
-           id = i == cnt - 1 ? 0 : 3;
-           tag[2] = a1 | ((long long)id << 28) | 0x30;
-           tag += 4;
-       }
-       __asm__ __volatile__("sync");
-       intr = DIntr();
-       *D9_SADR = p->mbcont.rec[p->mbcont.cur].refBuf;
-       *D9_TADR = (int)sprTagBuf;
-       *D9_QWC = 0;
-       *D9_CHCR = 0x105;
-       if (intr) {
-           EIntr();
-       }
-   }
-*/
 __asm__(".section .text\n"
         "    .set noat\n"
         "    .set noreorder\n"
@@ -2758,9 +2680,7 @@ __asm__(".section .text\n"
         "    .set reorder\n"
         "    .set at\n");
 
-/* STA: SDK 2.5: channel 3 (from the IPU) into scratchpad */
-void _ipuToSpr(int addr, int size) /* derived name */
-{
+void _ipuToSpr(int addr, int size) {
     int intr = DIntr();
 
     *D3_MADR = (addr & 0x0FFFFFFF) | 0x80000000;

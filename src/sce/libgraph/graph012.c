@@ -1,4 +1,3 @@
-/* libgraph.a member graph012.o */
 #include <eekernel.h>
 #include <stdio.h>
 #include <eeregs.h>

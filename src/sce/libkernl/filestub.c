@@ -1,18 +1,8 @@
-/* libkernl.a(filestub.o) */
-
 #include <eekernel.h>
 #include <sifrpc.h>
 #include <string.h>
 #include <libkernl_internal.h>
 #include <sifcmd.h>
-
-/* filestub.o's .data, in link order.  _sceFs_q is the async request slot
-   table _sceFs_Rcv_Intr matches a reply against, read and written under
-   q_sema; an entry of -1 is free.  The table is written by the SIF receive
-   interrupt, so every access to it is volatile.  Then whether sceFsInit has
-   bound the server, the FS call semaphore, the iob table's semaphore and the
-   slot table's guard semaphore (each -1 until created).  The last word,
-   _fs_version's stamp, is defined beside its one user below. */
 
 volatile int _sceFs_q[32] = {
     -1,
@@ -49,24 +39,19 @@ volatile int _sceFs_q[32] = {
     -1,
 };
 
-static int fs_inited = 0; /* derived name */
-static int fs_sema = -1; /* derived name */
-static int iob_sema = -1; /* derived name */
-static int q_sema = -1; /* derived name */
-/* the member's .bss: the ioctl caller's argument pointer, the 64-aligned RPC
-   send buffer, receive buffer and reply packet the IOP writes (the handler
-   reads the words at +0x10 and +0x14 of it), the iob table, the RPC client,
-   the IOP module's version stamp and the command handler's buffer */
-/* STA: SDK 2.5's sceFsInit sends the reply packet's address from here */
-static void *fsInitArg; /* derived name */
-static void *fsIoctlArg; /* derived name */
+static int fs_inited = 0;
+static int fs_sema = -1;
+static int iob_sema = -1;
+static int q_sema = -1;
+static void *fsInitArg;
+static void *fsIoctlArg;
 
 /* The requests the FS calls send in fsSendBuf.  Each starts with the
    semaphore the caller waits on (negated for a no-wait request), the word the
    reply's result goes to and the reply mode; the rest is the call's
    arguments, with the descriptor's index in the iob table where the call
    names a descriptor. */
-typedef struct { /* field names derived */
+typedef struct {
     int sema;
     int *result;
     int mode;
@@ -75,11 +60,11 @@ typedef struct { /* field names derived */
     int nbyte;
     int pad6;
     int iob;
-} FsReadReq; /* derived name */
+} FsReadReq;
 
 /* the write request carries the unaligned head of the caller's buffer, the
    rest goes by DMA from its 16-byte aligned address */
-typedef struct { /* field names derived */
+typedef struct {
     int sema;
     int *result;
     int mode;
@@ -89,58 +74,56 @@ typedef struct { /* field names derived */
     int headLen;
     char head[16];
     int iob;
-} FsWriteReq; /* derived name */
+} FsWriteReq;
 
-typedef struct { /* field names derived */
+typedef struct {
     int sema;
     int *result;
     int mode;
     void *drv;
-} FsAddDrvReq; /* derived name */
+} FsAddDrvReq;
 
-typedef struct { /* field names derived */
+typedef struct {
     int sema;
     int *result;
     int mode;
     void *stat;
     unsigned char name[0x400];
-} FsGetstatReq; /* derived name */
+} FsGetstatReq;
 
-typedef struct { /* field names derived */
+typedef struct {
     int sema;
     int *result;
     int mode;
     unsigned int len;
     void *buf;
     char name[0x400];
-} FsReadlinkReq; /* derived name */
+} FsReadlinkReq;
 
-static union { /* field names derived */
+static union {
     int w[0x310];
     FsReadReq rd;
     FsWriteReq wr;
     FsAddDrvReq drv;
     FsGetstatReq st;
     FsReadlinkReq rl;
-} fsSendBuf __attribute__((aligned(64))); /* derived name */
+} fsSendBuf __attribute__((aligned(64)));
 
-static int fsRecvBuf[16] __attribute__((aligned(64))); /* derived name */
-static char fsRcvPkt[0x440] __attribute__((aligned(64))); /* derived name */
+static int fsRecvBuf[16] __attribute__((aligned(64)));
+static char fsRcvPkt[0x440] __attribute__((aligned(64)));
 
-static char fsIobTab[0x200]; /* derived name */
-static sceSifRpcClientData fsClient; /* derived name */
-static char fsVersion[4]; /* derived name */
+static char fsIobTab[0x200];
+static sceSifRpcClientData fsClient;
+static char fsVersion[4];
 
-static char fsCmdBuf[0x40] __attribute__((aligned(64))); /* derived name */
+static char fsCmdBuf[0x40] __attribute__((aligned(64)));
 
-/* STA: SDK 2.5's interrupt callback: the function the second command
-   handler calls, and its argument */
-typedef struct { /* field names derived */
+typedef struct {
     void (*func)(void *);
     void *arg;
-} FsIntrCb; /* derived name */
+} FsIntrCb;
 
-static FsIntrCb fsIntrCb; /* derived name */
+static FsIntrCb fsIntrCb;
 
 void _sceFsIobSemaMK(void) {
     struct SemaParam args;
@@ -193,22 +176,18 @@ ok:
 /* The four-byte filesystem version stamp the IOP hands back
    in the RPC receive buffer; _fs_version() memcmps it against the two
    built-in stamps. */
-typedef struct { /* field names derived */
+typedef struct {
     char v[4];
-} SceFsVersion; /* derived name */
+} SceFsVersion;
 
-/* the FS reply packet the IOP leaves in fsRcvPkt; the handler reads it
-   through the uncached accelerated window, so every record copy below is a
-   byte-array assignment and gcc expands each one inline with the unaligned
-   pairs the window forces. */
 /* the readdir reply record and the 0x40-byte stat record */
-typedef struct { /* field names derived */
+typedef struct {
     char v[0x144];
-} SceFsDirent; /* derived name */
+} SceFsDirent;
 
-typedef struct { /* field names derived */
+typedef struct {
     char v[0x40];
-} SceFsStatRec; /* derived name */
+} SceFsStatRec;
 
 /* The SIF command handler for the FS reply.  Each reply word is its own
    local (the header's request id, command, buffer and size, then a
@@ -309,12 +288,7 @@ void _sceFsSigSema(void) {
     SignalSema(fs_sema);
 }
 
-int sceFsInit(void);
-
-/* STA: new in SDK 2.5: install the function the IOP's 0x80000013 command
-   calls; returns the previous one */
-void *sceFsSetIntrCallback(void (*func)(void *), void *arg) /* derived name */
-{
+void *sceFsSetIntrCallback(void (*func)(void *), void *arg) {
     FsIntrCb *cb = &fsIntrCb;
     void *old;
     int intr;
@@ -334,8 +308,7 @@ void *sceFsSetIntrCallback(void (*func)(void *), void *arg) /* derived name */
     return old;
 }
 
-static void _sceFs_Intr_Cb(void *pkt, FsIntrCb *cb) /* derived name */
-{
+static void _sceFs_Intr_Cb(void *pkt, FsIntrCb *cb) {
     if (cb->func) {
         cb->func(cb->arg);
     }
@@ -388,11 +361,7 @@ int sceFsInit(void) {
     return 0;
 }
 
-/* the stamp _fs_version accepts besides the library's own.  Defined here,
-   after _sceFs_Rcv_Intr, its four dots follow that function's jump table in
-   the member's .rodata, and the pointer is still the member's last .data
-   word. */
-static char *fs_stamp = "...."; /* derived name */
+static char *fs_stamp = "....";
 
 int _fs_version(void) {
     char *s3 = __ps2_klibinfo__ + 12;
@@ -423,11 +392,11 @@ int sceFsReset(void) {
 /* The 16-byte file-descriptor record new_iob() hands out of
    the fsIobTab table; field 0 is the driver handle _sceCallCode returns and
    field 4 the in-use flag new_iob() sets to 0x10000000. */
-typedef struct { /* field names derived */
+typedef struct {
     int fd;
     int inuse;
     int pad8[2];
-} SceIob; /* derived name */
+} SceIob;
 
 /* Varargs: the mode is the first anonymous argument, read after the
    new_iob() check.  One status local, rc, carries the RPC result, the
@@ -468,7 +437,7 @@ int sceOpen(unsigned char *name, int flags, ...) {
         ((char *)g)[0x413] = 0;
     }
     idx = iob - (SceIob *)fsIobTab;
-    g[3] = flags & 0x6FFFFFFF; /* STA: SDK 2.5 keeps bits 29 and 30 */
+    g[3] = flags & 0x6FFFFFFF;
     g[4] = mode;
     g[0x414 / 4] = idx;
     buf.maxCount = 1;
@@ -555,9 +524,6 @@ int sceClose(unsigned int fd) {
     return 0;
 }
 
-/* whether a descriptor was opened with the no-wait flag (0x8000, SCE_NOWAIT
-   in the public SDK naming), read from the open-mode half of the
-   descriptor's in-use word.  The name is ours. */
 static inline int isNowait(unsigned short mode) {
     return mode & 0x8000;
 }
@@ -780,9 +746,9 @@ int sceWrite(int fd, void *buf, int nbyte) {
 /* the ioctl argument pointer the request-0x1 arm reads back */
 /* the 8-byte status word the IOP leaves for requests 0x2 and 0x3 */
 
-typedef struct { /* field names derived */
+typedef struct {
     char b[1024];
-} SceIoctlArg; /* derived name */
+} SceIoctlArg;
 
 int sceIoctl(unsigned int fd, int request, void *argp) {
     int *g = fsSendBuf.w;
@@ -886,7 +852,7 @@ int sceIoctl2(unsigned int fd, int request, void *argp, unsigned int arglen, voi
         return -9;
     }
     if (arglen > 0x400 || buflen > 0x400) {
-        _sceFsSigSema(); /* STA: SDK 2.5 releases the semaphore here */
+        _sceFsSigSema();
         return -0x16;
     }
     if (argp == 0) {
@@ -1140,7 +1106,6 @@ int sceDopen(void *name) {
     SceIob *iob;
     int rc;
 
-    /* STA: SDK 2.5 initializes the library here */
     _sceFsWaitS(9);
     if (fs_inited == 0) {
         sceFsInit();
@@ -1305,12 +1270,9 @@ int sceGetstat(unsigned char *name, void *stat) {
     return result;
 }
 
-/* the 0x40-byte stat record the request carries; the copy below is a record
-   assignment, which gcc expands inline, since memcpy stays a call at
-   -fno-builtin */
-typedef struct { /* field names derived */
+typedef struct {
     char v[0x40];
-} SceFsStat; /* derived name */
+} SceFsStat;
 
 int sceChstat(unsigned char *name, void *stat, int mask) {
     int *g = fsSendBuf.w;
@@ -1629,7 +1591,7 @@ int sceDevctl(unsigned char *name, int cmd, unsigned char *arg, unsigned int arg
         ((char *)g)[0x40B] = 0;
     }
     if (arglen > 0x400 || buflen > 0x400) {
-        _sceFsSigSema(); /* STA: SDK 2.5 releases the semaphore here */
+        _sceFsSigSema();
         return -0x16;
     }
     for (i = 0; i < arglen; i++) {

@@ -1,5 +1,3 @@
-/* libc.a member vsnprintf.o (STA: not in kfiv-decomp; newlib's vsnprintf
- * and _vsnprintf_r, a string FILE handed to vfprintf) */
 #include <stdio.h>
 #include <reent.h>
 #include <libc_internal.h>
@@ -9,7 +7,7 @@
 
 int vsnprintf(char *str, unsigned int size, const char *fmt, char *ap) {
     int ret;
-    Fil f;
+    FILE f;
 
     f.flags = __SWR | __SSTR;
     f.bf.base = f.p = (unsigned char *)str;
@@ -22,9 +20,9 @@ int vsnprintf(char *str, unsigned int size, const char *fmt, char *ap) {
     return ret;
 }
 
-int _vsnprintf_r(Reent *ptr, char *str, unsigned int size, const char *fmt, char *ap) {
+int _vsnprintf_r(struct _reent *ptr, char *str, unsigned int size, const char *fmt, char *ap) {
     int ret;
-    Fil f;
+    FILE f;
 
     f.flags = __SWR | __SSTR;
     f.bf.base = f.p = (unsigned char *)str;

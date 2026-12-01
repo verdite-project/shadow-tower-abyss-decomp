@@ -1,7 +1,5 @@
-/* libgcc.a member _fpcmp_parts_df.o (from fp-bit.c, double) */
 #include "dp-bit.h"
 
-/* STA: gcc's fp-bit.c __fpcmp_parts */
 int __fpcmp_parts_d(fp_number_type_d *a, fp_number_type_d *b) {
     /* Handle NaNs */
     if (isnan_d(a) || isnan_d(b)) {

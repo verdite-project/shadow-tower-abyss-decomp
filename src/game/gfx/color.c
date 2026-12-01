@@ -1,3 +1,4 @@
+#include "types.h"
 #include "sdk/math.h"
 
 void Color_Double(u8 *c) {

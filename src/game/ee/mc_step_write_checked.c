@@ -1,5 +1,5 @@
 #include "game/ee.h"
-#include "../../sce/libmc/libmc.h"
+#include "sdk/libmc.h"
 #include "game/data.h"
 #include "sdk/string.h"
 

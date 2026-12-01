@@ -1,13 +1,4 @@
-/* libgcc.a member _fixunsdfdi.o */
 #include "libgcc2.h"
-
-typedef unsigned int USItype;
-typedef long long DItype;
-typedef unsigned long long UDItype;
-typedef double DFtype;
-
-#define WORD_SIZE 32
-#define HIGH_WORD_COEFF (((UDItype)1) << WORD_SIZE)
 
 DItype __fixunsdfdi(DFtype a) {
     DFtype b;

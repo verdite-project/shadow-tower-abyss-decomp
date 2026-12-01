@@ -9,8 +9,6 @@ typedef struct {
 
 extern Tbl mc_dir_buf_004B68C0[];
 
-s32 sceMcGetDir(s32, s32, s32, s32, s32, Tbl *);
-
 s32 Mc_StepWrite(void) {
     s32 i = mc_state_004B63B8.port;
     s32 j = mc_state_004B63B8.slot;

@@ -5,8 +5,6 @@
 /* FLT_EPSILON (2^-23) as a double constant: the test below is a double compare */
 #define EPSILON 1.1920928955078125e-07
 
-double fabs(double);
-
 /* The float to double conversion and the double compare are the compiler's
  * own (fptodp, _dpfgt). The unit is compiled after glow.c, as in retail
  * (config/game_cflags.txt): mwccps2 generates the conversion with the

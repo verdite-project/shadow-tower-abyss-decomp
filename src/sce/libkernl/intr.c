@@ -1,18 +1,14 @@
-/* libkernl.a(intr.o) */
 #include <eekernel.h>
 #include <eeregs.h>
 #include <libkernl_internal.h>
 
-/* R5900 opcodes with no C spelling.  Defined in this member. */
 #define SYNC() __asm__ __volatile__("sync" : : : "memory")
 /* COP0 Status ($12), bit 16 = interrupts enabled.  Taken as an lvalue: the
    wrappers mask the word in place. */
 #define MFC0_STATUS(dst) __asm__ __volatile__("mfc0 %0, $12" : "=r"(dst))
 #define COP0_STATUS_EIE 0x10000
 
-/* STA: SDK 2.5's intr.o starts with this: whether Status.IE is clear */
-int _kIntrDisabled(void) /* derived name */
-{
+int _kIntrDisabled(void) {
     int s;
 
     MFC0_STATUS(s);

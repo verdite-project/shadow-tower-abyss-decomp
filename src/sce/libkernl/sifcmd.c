@@ -1,5 +1,3 @@
-/* libkernl.a(sifcmd.o) */
-
 #include <eekernel.h>
 #include <sifrpc.h>
 #include <string.h>
@@ -7,68 +5,47 @@
 #include <eeregs.h>
 #include <libkernl_internal.h>
 
-/* eekernel.h's spelling: FlushCache returns nothing. */
-
 /* the two system commands sceSifInitCmd installs handlers for: the IOP moving
    its command buffer, and the IOP setting one of the software registers */
-typedef struct { /* field names derived */
-    SifCmdHeader header;
-    int newaddr; /* the IOP buffer address, the number iopbuf holds */
-} SifCmdChangeAddrData; /* derived name */
-
-typedef struct { /* field names derived */
-    SifCmdHeader header;
-    int rno;
-    int value;
-} SifCmdSRegData; /* derived name */
-
 /* The 32-entry SIF command handler table, a
    handler function and the data pointer handed to it. */
-typedef struct { /* field names derived */
-    void (*fn)();
-    void *data;
-} SifCmdEntry; /* derived name */
-
 /* The SIF command data record (fields 3/4 and 5/6
    are what sceSifSetSysCmdBuffer and sceSifSetCmdBuffer swap). */
-typedef struct { /* field names derived */
+typedef struct {
     int sendbuf; /* the uncached alias of cmdSendBuf, its address OR 0x20000000 */
     int ackbuf; /* the same for cmdAckBuf */
     int iopbuf; /* the IOP's buffer address, read from and written to a SIF register */
-    SifCmdEntry *systbl;
+    sceSifCmdData *systbl;
     int nsys;
-    SifCmdEntry *usrtbl;
+    sceSifCmdData *usrtbl;
     int nusr;
     int *sreg;
-} SifCmdData; /* derived name */
+} SifCmdData;
 
 void _set_sreg(void *pkt, void *data) {
-    SifCmdSRegData *sr = pkt;
+    sceSifCmdSRData *sr = pkt;
     SifCmdData *cd = data;
 
     cd->sreg[sr->rno] = sr->value;
 }
 
 void _change_addr(void *pkt, void *data) {
-    SifCmdChangeAddrData *ca = pkt;
+    sceSifCmdCSData *ca = pkt;
     SifCmdData *cd = data;
 
     cd->iopbuf = ca->newaddr;
 }
 
-/* the member's .bss: the uncached send and ack buffers and the init packet on
-   64-byte DMA lines, the DMAC handler id, the command data record, the system
-   handler table (at least 16-byte aligned) and the software registers */
-static int cmdSendBuf[32] __attribute__((aligned(64))); /* derived name */
-static int cmdAckBuf[16] __attribute__((aligned(64))); /* derived name */
-static int cmdInitPkt[5] __attribute__((aligned(64))); /* derived name */
+static int cmdSendBuf[32] __attribute__((aligned(64)));
+static int cmdAckBuf[16] __attribute__((aligned(64)));
+static int cmdInitPkt[5] __attribute__((aligned(64)));
 
-static int cmdDmacId; /* derived name */
-static SifCmdData cmdData; /* derived name */
+static int cmdDmacId;
+static SifCmdData cmdData;
 
-static SifCmdEntry sysCmdTable[32] __attribute__((aligned(16))); /* derived name */
+static sceSifCmdData sysCmdTable[32] __attribute__((aligned(16)));
 
-static int cmdSreg[32]; /* derived name */
+static int cmdSreg[32];
 
 int sceSifGetSreg(int reg) {
     return cmdSreg[reg];
@@ -83,11 +60,10 @@ void *sceSifGetDataTable(void) {
     return &cmdData;
 }
 
-/* sifcmd.o's .data: set once sceSifInitCmd has run, cleared by sceSifExitCmd */
-static int cmd_inited = 0; /* derived name */
+static int cmd_inited = 0;
 
 void sceSifInitCmd(void) {
-    SifCmdEntry *h;
+    sceSifCmdData *h;
     int i;
 
     DIntr();
@@ -108,16 +84,16 @@ void sceSifInitCmd(void) {
        status write below. */
     h = sysCmdTable;
     for (i = 0; i < 32; i++) {
-        h->fn = 0;
+        h->func = 0;
         h->data = 0;
         h++;
     }
     for (i = 0; i < 32; i++) {
         cmdSreg[i] = 0;
     }
-    (sysCmdTable)[0].fn = _change_addr;
+    (sysCmdTable)[0].func = _change_addr;
     (sysCmdTable)[0].data = &cmdData;
-    (sysCmdTable)[1].fn = _set_sreg;
+    (sysCmdTable)[1].func = _set_sreg;
     (sysCmdTable)[1].data = &cmdData;
     EIntr();
     FlushCache(0);
@@ -152,16 +128,16 @@ void sceSifExitCmd(void) {
     cmd_inited = 0;
 }
 
-SifCmdEntry *sceSifSetCmdBuffer(SifCmdEntry *tbl, int n) {
-    SifCmdEntry *old = cmdData.usrtbl;
+sceSifCmdData *sceSifSetCmdBuffer(sceSifCmdData *tbl, int n) {
+    sceSifCmdData *old = cmdData.usrtbl;
 
     cmdData.usrtbl = tbl;
     cmdData.nusr = n;
     return old;
 }
 
-SifCmdEntry *sceSifSetSysCmdBuffer(SifCmdEntry *tbl, int n) {
-    SifCmdEntry *old = cmdData.systbl;
+sceSifCmdData *sceSifSetSysCmdBuffer(sceSifCmdData *tbl, int n) {
+    sceSifCmdData *old = cmdData.systbl;
 
     cmdData.systbl = tbl;
     cmdData.nsys = n;
@@ -170,9 +146,9 @@ SifCmdEntry *sceSifSetSysCmdBuffer(SifCmdEntry *tbl, int n) {
 
 /* The handler slot's address is worked as a byte offset into the table the
    id's sign selects, and cid itself then carries that table's address. */
-void sceSifAddCmdHandler(int cid, void (*fn)(), void *data) {
+void sceSifAddCmdHandler(int cid, void (*func)(), void *data) {
     int off = cid * 8;
-    SifCmdEntry *h;
+    sceSifCmdData *h;
 
     if (cid >= 0) {
         goto pos;
@@ -183,8 +159,8 @@ pos:
     cid = (int)cmdData.usrtbl;
 done:
     off += cid;
-    h = (SifCmdEntry *)off;
-    h->fn = fn;
+    h = (sceSifCmdData *)off;
+    h->func = func;
     h->data = data;
 }
 
@@ -197,12 +173,12 @@ void sceSifRemoveCmdHandler(int cid) {
         cid = (int)cmdData.usrtbl;
     }
     off += cid;
-    ((SifCmdEntry *)off)->fn = 0;
+    ((sceSifCmdData *)off)->func = 0;
 }
 
 int _sceSifSendCmd(int cid, int mode, void *pkt, int pktsize, void *src, void *dest, int size) {
     sceSifDmaData dmat[2];
-    SifCmdHeader *header;
+    sceSifCmdHdr *header;
     int count;
 
     if (pktsize < 16 || pktsize > 112) {
@@ -336,9 +312,6 @@ __asm__(".section .text\n"
         ".size _sceSifCmdIntrHdlr, . - _sceSifCmdIntrHdlr\n"
         "    .set reorder\n"
         "    .set at\n");
-/* The four `.align 2` directives below sit at the function's own internal
- * labels; they emit no bytes here, and without them the period assembler
- * inserts two nops before the first loop's closing bgtz. */
 __asm__(".section .text\n"
         "    .set noat\n"
         "    .set noreorder\n"
@@ -398,15 +371,9 @@ __asm__(".section .text\n"
         "    jr $31\n"
         "    nop\n"
         ".size sceSifWriteBackDCache, . - sceSifWriteBackDCache\n"
-        /* STA: the dead jr after it, sized apart so it pairs with the
-           function splat makes of it (named in symbol_addrs.txt) */
         ".type _sceSifWriteBackDCache_tail, @function\n"
         "_sceSifWriteBackDCache_tail:\n"
         "    jr $31\n"
         ".size _sceSifWriteBackDCache_tail, . - _sceSifWriteBackDCache_tail\n"
         "    .set reorder\n"
         "    .set at\n");
-
-/* The jr that closes the block above has no delay-slot instruction of its
-   own: the next object, libcdvd.a(cdvd000), starts with CB_DelayTh, whose
-   first word sits in that slot. */

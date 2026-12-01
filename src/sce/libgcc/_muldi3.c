@@ -1,18 +1,4 @@
-/* libgcc.a member _muldi3.o */
 #include "libgcc2.h"
-
-typedef int SItype;
-typedef unsigned int USItype;
-typedef long long DItype;
-
-struct DIstruct {
-    SItype low, high;
-};
-
-typedef union {
-    struct DIstruct s;
-    DItype ll;
-} DIunion;
 
 #define umul_ppmm(w1, w0, u, v)                        \
     __asm__("multu %2,%3"                              \

@@ -1,56 +1,5 @@
-/* libm.a member e_pow.o (STA: not in kfiv-decomp; fdlibm/newlib e_pow.c) */
 #include <math.h>
 #include <math_private.h>
-
-typedef union {
-    double value;
-    struct {
-        int lsw;
-        int msw;
-    } parts;
-} ieee_double_shape_type;
-
-#define EXTRACT_WORDS(hi, lo, d)     \
-    do {                             \
-        ieee_double_shape_type ew_u; \
-        ew_u.value = (d);            \
-        (hi) = ew_u.parts.msw;       \
-        (lo) = ew_u.parts.lsw;       \
-    } while (0)
-#define INSERT_WORDS(d, ix0, ix1)    \
-    do {                             \
-        ieee_double_shape_type iw_u; \
-        iw_u.parts.msw = (ix0);      \
-        iw_u.parts.lsw = (ix1);      \
-        (d) = iw_u.value;            \
-    } while (0)
-
-#define GET_HIGH_WORD(i, d)          \
-    do {                             \
-        ieee_double_shape_type gh_u; \
-        gh_u.value = (d);            \
-        (i) = gh_u.parts.msw;        \
-    } while (0)
-#define GET_LOW_WORD(i, d)           \
-    do {                             \
-        ieee_double_shape_type gl_u; \
-        gl_u.value = (d);            \
-        (i) = gl_u.parts.lsw;        \
-    } while (0)
-#define SET_HIGH_WORD(d, v)          \
-    do {                             \
-        ieee_double_shape_type sh_u; \
-        sh_u.value = (d);            \
-        sh_u.parts.msw = (v);        \
-        (d) = sh_u.value;            \
-    } while (0)
-#define SET_LOW_WORD(d, v)           \
-    do {                             \
-        ieee_double_shape_type sl_u; \
-        sl_u.value = (d);            \
-        sl_u.parts.lsw = (v);        \
-        (d) = sl_u.value;            \
-    } while (0)
 
 static const double bp[] = { 1.0, 1.5 }, dp_h[] = { 0.0, 5.84962487220764160156e-01 },
                     dp_l[] = { 0.0, 1.35003920212974897128e-08 };
@@ -67,10 +16,6 @@ static const double zero = 0.0, one = 1.0, two = 2.0, two53 = 9007199254740992.0
                     cp = 9.61796693925975554329e-01, cp_h = 9.61796700954437255859e-01,
                     cp_l = -7.02846165095275826516e-09, ivln2 = 1.44269504088896338700e+00,
                     ivln2_h = 1.44269502162933349609e+00, ivln2_l = 1.92596299112661746887e-08;
-
-double fabs(double x);
-double scalbn(double x, int n);
-double __ieee754_sqrt(double x);
 
 double __ieee754_pow(double x, double y) {
     double z, ax, z_h, z_l, p_h, p_l;

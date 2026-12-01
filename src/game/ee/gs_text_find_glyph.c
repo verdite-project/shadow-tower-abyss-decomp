@@ -1,4 +1,5 @@
 #include "common.h"
+#include "sdk/stdlib.h"
 
 typedef struct {
     u16 lo, hi, base;
@@ -17,8 +18,6 @@ typedef struct {
 } G;
 
 extern G *gs_text_00201E5C;
-
-void exit(s32) __attribute__((noreturn));
 
 u8 *GsText_FindGlyph(u16 key) {
     s32 lo, hi, mid;

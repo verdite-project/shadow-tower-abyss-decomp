@@ -1,8 +1,3 @@
-/* libmpeg.a(init.o): the decoder state resets, the error reporting, the
- * bitstream DMA and the sequence-level header parsers.  STA: SDK 2.5: every
- * function takes the decoder record, which holds what SDK 2.2 kept in
- * globals, and the member has no data of its own. */
-#define LIBMPEG25
 #include <libmpeg.h>
 #include <libmpeg_internal.h>
 #include <eeregs.h>
@@ -65,7 +60,7 @@ void _clearEach(MpegSys *p) {
 }
 
 void _ErrMessage(char *msg) {
-    scePrintf("[MPEG ERROR]%s\n", msg); /* STA: SDK 2.5 prints through scePrintf */
+    scePrintf("[MPEG ERROR]%s\n", msg);
 }
 
 void _Error1(MpegSys *p, char *fmt, int val) {
@@ -204,8 +199,6 @@ void _initSeq(sceMpeg *mp) {
     }
 }
 
-/* The uncached-accelerated alias of a frame buffer address, an inline helper
- * computed afresh at each of its three uses; the helper's name is ours. */
 static inline int _uncachedAddr(int addr) {
     return (addr & 0x0FFFFFFF) | 0x20000000;
 }

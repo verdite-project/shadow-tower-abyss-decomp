@@ -1,4 +1,3 @@
-/* libgcc.a member _si_to_df.o (from fp-bit.c, double) */
 #include "dp-bit.h"
 
 long long litodp(int arg_a) {

@@ -1,22 +1,15 @@
-/* libkernl.a(eeloadfile.o) */
-
 #include <sifrpc.h>
 #include <string.h>
 #include <sifcmd.h>
+#include <libkernl_internal.h>
 
-/* eeloadfile.o's .data: -1 until _lf_bind has bound the loadfile server, then
-   the stamp _lf_version accepts besides the library's own (its four dots are
-   the member's first .rodata, 0x636710). */
-static int lf_bind_state __attribute__((aligned(8))) =
-        -1; /* derived name; .data 8-aligned in retail */
-static char *lf_stamp = "...."; /* derived name */
+static int lf_bind_state __attribute__((aligned(8))) = -1;
+static char *lf_stamp = "....";
 
-/* the member's .bss: the loadfile RPC buffer (0x200 bytes sent), the
-   server's client record and the IOP module's version stamp */
-static char lf_buf[0x200] __attribute__((aligned(64))); /* derived name */
-static sceSifRpcClientData lf_cd __attribute__((aligned(64))); /* derived name */
+static char lf_buf[0x200] __attribute__((aligned(64)));
+static sceSifRpcClientData lf_cd __attribute__((aligned(64)));
 
-static char lf_iopVersion[4]; /* derived name */
+static char lf_iopVersion[4];
 
 int _lf_bind(void) {
     int i;
@@ -78,20 +71,17 @@ int sceSifLoadFileReset(void) {
     return 0;
 }
 
-/* The request's 0xFC-byte argument block.  The oversize copy below is a record
-   assignment, which gcc expands inline through movstrsi; memcpy stays a call at
-   -fno-builtin, so the inline ldl/ldr run can only come from a record. */
-typedef struct { /* field names derived */
+typedef struct {
     char v[0xFC];
-} SceLfArgBuf; /* derived name */
+} SceLfArgBuf;
 
 /* The loadfile RPC send buffer at lf_buf (0x200 bytes sent, 8 read back). */
-typedef struct { /* field names derived */
+typedef struct {
     int addr;
     int arglen;
     char name[0xFC];
     SceLfArgBuf args;
-} SceLfRpcBuf; /* derived name */
+} SceLfRpcBuf;
 
 int _sceSifLoadModuleBuffer(void *addr, int arglen, int args, void *ret) {
     SceLfRpcBuf *p;
@@ -125,7 +115,6 @@ int _sceSifLoadModuleBuffer(void *addr, int arglen, int args, void *ret) {
     return r;
 }
 
-/* STA: SDK 2.5 adds the module stop/unload/search calls (RPC 7 to 10). */
 int sceSifStopModule(int modid, int arglen, int args, void *ret) {
     SceLfRpcBuf *p;
     int r;

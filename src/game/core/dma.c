@@ -1,5 +1,6 @@
 #include "common.h"
 #include "game/dma.h"
+#include "sdk/string.h"
 #define REG(a) (*(volatile u32 *)(a))
 #define D_STAT 0x1000E010
 #define D_PCR 0x1000E020
@@ -100,8 +101,6 @@ void Dma_SprInit(void) {
     REG(D9 + CHCR) = 0x101;
     Dma_Wait();
 }
-
-void memset(s32 *, s32, s32); /* extern */
 
 void Dma_ClearBuffer(void) {
     memset(dma_bss_00483100, 0, 0x3000);

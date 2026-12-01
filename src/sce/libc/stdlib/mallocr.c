@@ -1,4 +1,3 @@
-/* libc.a member mallocr.o */
 #include <reent.h>
 #include <stdlib.h>
 #include <libc_internal.h>
@@ -9,9 +8,8 @@ typedef struct malloc_chunk *mbinptr;
 
 #define PREV_INUSE 0x1
 #define SIZE_BITS 0x3
-/* MALLOC_ALIGNMENT 16 in this build: request2size adds 0x13 and masks 0xFFFFFFF0. */
+
 #define MALLOC_ALIGNMENT 16
-#define MALLOC_ALIGN 16
 #define MALLOC_ALIGN_MASK (MALLOC_ALIGNMENT - 1)
 #define MINSIZE (sizeof(struct malloc_chunk))
 #define chunk2mem(p) ((void *)((char *)(p) + 2 * SIZE_SZ))
@@ -28,10 +26,7 @@ typedef struct malloc_chunk *mbinptr;
 #define NAV 128
 #define av_ __malloc_av_
 #define bin_at(i) ((mbinptr)((char *)&(av_[2 * (i) + 2]) - 2 * SIZE_SZ))
-/* The bin array of the allocator, and the six allocator statics that follow
-   it: mallocr.o's whole .data run, in definition order (member offsets 0x0,
-   0x408, 0x410, 0x418, 0x420, 0x428, 0x430).  Each bin starts empty, pointing
-   at itself. */
+
 #define IAV(i) bin_at(i), bin_at(i)
 
 mchunkptr __malloc_av_[NAV * 2 + 2] = { 0, 0, IAV(0), IAV(1), IAV(2), IAV(3), IAV(4), IAV(5),
@@ -113,10 +108,9 @@ mchunkptr __malloc_av_[NAV * 2 + 2] = { 0, 0, IAV(0), IAV(1), IAV(2), IAV(3), IA
             FD->bk = BK->fd = P;                      \
         }                                             \
     }
-/* SIZE_T_SMALLER_THAN_LONG: long is 64-bit here and size_t is 32-bit, so the
-   member uses mallocr.c's guarded form. */
+
 #define long_sub_size_t(x, y) ((x < y) ? -((long)(y - x)) : (x - y));
-/* The allocator's own file statics. */
+
 #define DEFAULT_TRIM_THRESHOLD (128 * 1024)
 #define DEFAULT_TOP_PAD 0
 
@@ -137,7 +131,7 @@ struct mallinfo __malloc_current_mallinfo = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 #define MORECORE(size) _sbrk_r(reent_ptr, (size))
 #define MORECORE_FAILURE -1
 
-static void malloc_extend_top(Reent *reent_ptr, INTERNAL_SIZE_T nb) {
+static void malloc_extend_top(struct _reent *reent_ptr, INTERNAL_SIZE_T nb) {
     char *brk;
     INTERNAL_SIZE_T front_misalign;
     INTERNAL_SIZE_T correction;
@@ -204,7 +198,7 @@ static void malloc_extend_top(Reent *reent_ptr, INTERNAL_SIZE_T nb) {
     }
 }
 
-void *_malloc_r(Reent *reent_ptr, int bytes) {
+void *_malloc_r(struct _reent *reent_ptr, int bytes) {
     mchunkptr victim;
     INTERNAL_SIZE_T victim_size;
     int idx;

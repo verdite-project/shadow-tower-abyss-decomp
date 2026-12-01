@@ -1,8 +1,6 @@
 #include "game/data.h"
-
-void memset(s32 *, s32, s32); /* extern */
-s32 sceCdInit(s32); /* extern */
-void sceCdMmode(s32); /* extern */
+#include "sdk/string.h"
+#include "sdk/libcdvd.h"
 
 extern s32 file_bss_002F20C0[];
 extern s32 file_bss_0030A0D0[];

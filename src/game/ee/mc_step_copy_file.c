@@ -11,8 +11,6 @@ typedef struct {
 
 extern DE mc_dir_buf_004B68C0[];
 
-s32 sceMcGetDir(s32, s32, s32, s32, s32, DE *);
-
 s32 Mc_StepCopyFile(void) {
     s32 step = mc_state_004B63B8.step;
     s32 j = mc_state_004B63B8.slot;

@@ -1,8 +1,7 @@
-/* libc.a member exit.o (STA: not in kfiv-decomp; newlib's exit) */
+#include <stdlib.h>
+#include <unistd.h>
 #include <reent.h>
 #include <libc_internal.h>
-
-void _exit(int code);
 
 void exit(int code) {
     register struct _atexit *p;
@@ -14,7 +13,7 @@ void exit(int code) {
         }
     }
     if (_impure_ptr->cleanup) {
-        (*(void (*)(Reent *))_impure_ptr->cleanup)(_impure_ptr);
+        (*(void (*)(struct _reent *))_impure_ptr->cleanup)(_impure_ptr);
     }
     _exit(code);
 }

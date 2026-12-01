@@ -1,26 +1,21 @@
-/* libmpeg.a(bit.o): the seven _sysbit functions of the demultiplexer's bit
- * reader.  (kfiv-decomp kept libipu.o's setD3_CHCR and setD4_CHCR here; in
- * this game pack.o follows bit.o, and they are in libipu.c.) */
 #include <eekernel.h>
 #include <libmpeg.h>
 #include <libmpeg_internal.h>
 #include <eeregs.h>
-#include <libipu_internal.h>
 
 /* the bitstream reader state: the 64 bit accumulator this file shifts bits out
  * of, the ring of bytes the IPU feeds it from, and the bit position */
-typedef struct { /* field names derived */
-    long long buf; /* 0x00 */
-    unsigned char *base; /* 0x08 */
-    unsigned char *p; /* 0x0C */
-    unsigned int cnt; /* 0x10 */
-    long long pos; /* 0x18 */
-    unsigned char *wrap; /* 0x20 */
-    unsigned char *end; /* 0x24 */
-    int size; /* 0x28 */
-} SysBit; /* derived name */
+typedef struct {
+    long long buf;
+    unsigned char *base;
+    unsigned char *p;
+    unsigned int cnt;
+    long long pos;
+    unsigned char *wrap;
+    unsigned char *end;
+    int size;
+} SysBit;
 
-/* Its record type is this member's own */
 void _sysbitFlush(SysBit *bs, int n);
 
 void _sysbitInit(int *bs, int base, int wrap, int size) {

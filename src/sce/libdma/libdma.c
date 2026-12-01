@@ -1,72 +1,53 @@
-/* libdma.a.  The archive's member boundaries in this build are not known,
- * so this file is the archive's whole run. */
 #include <stdio.h>
 #include <eeregs.h>
 #include <libdma.h>
-#include <libvu0_internal.h>
 #include <eekernel.h>
 
-/* STA: SDK 2.5's sections: .data holds the build stamp and dch, .rodata
- * (after the timeout message) the four constant tables, and .bss
- * sceDmaCurrentEnv.  sceDmaDebugMode is gone. */
-/* libdma.a's build stamp, exactly sixteen characters with no terminator. */
-static char sceDmaVersion[16] = "PsIIlibdma  2500"; /* derived name */
+static char sceDmaVersion[16] = "PsIIlibdma  2500";
 
-/* The ten channel register blocks, VIF0 to toSPR. */
-DmaChan *dch[10] = {
-    (DmaChan *)D0_CHCR,
-    (DmaChan *)D1_CHCR,
-    (DmaChan *)D2_CHCR,
-    (DmaChan *)D3_CHCR,
-    (DmaChan *)D4_CHCR,
-    (DmaChan *)D5_CHCR,
-    (DmaChan *)D6_CHCR,
-    (DmaChan *)D7_CHCR,
-    (DmaChan *)D8_CHCR,
-    (DmaChan *)D9_CHCR,
+sceDmaChan *dch[10] = {
+    (sceDmaChan *)D0_CHCR,
+    (sceDmaChan *)D1_CHCR,
+    (sceDmaChan *)D2_CHCR,
+    (sceDmaChan *)D3_CHCR,
+    (sceDmaChan *)D4_CHCR,
+    (sceDmaChan *)D5_CHCR,
+    (sceDmaChan *)D6_CHCR,
+    (sceDmaChan *)D7_CHCR,
+    (sceDmaChan *)D8_CHCR,
+    (sceDmaChan *)D9_CHCR,
 };
 
-/* An uninitialized global, common under ee-gcc; mwldps2 gave it the member's
-   .bss, which ld only does for a .bss symbol. */
-DmaEnv sceDmaCurrentEnv __attribute__((section(".bss")));
-/* STA: SDK 2.5's libdma waits through these helpers, which pause a channel
-   that times out, and maps scratchpad addresses to the DMAC's SPR flag. */
-int sceDmaPause(DmaChan *ch);
+static sceDmaEnv sceDmaCurrentEnv;
 
-static void _sceDmaWait(DmaChan *ch) /* derived name */
-{
+static void _sceDmaWait(sceDmaChan *d) {
     int n = 0x1000000;
 
-    while (ch->chcr & 0x100) {
+    while (d->chcr & 0x100) {
         if (--n < 0) {
             scePrintf("libdma: sync timeout\n");
-            sceDmaPause(ch);
+            sceDmaPause(d);
         }
     }
 }
 
-static void _sceDmaWaitAddr(DmaChan *ch, unsigned int addr, int n) /* derived name */
-{
+static void _sceDmaWaitAddr(sceDmaChan *d, unsigned int addr, int n) {
     n = n ? n : 0x1000000;
-    while (*(volatile unsigned int *)&ch->madr < addr) {
+    while (*(volatile unsigned int *)&d->madr < addr) {
         if (--n < 0) {
             scePrintf("libdma: sync timeout\n");
-            sceDmaPause(ch);
+            sceDmaPause(d);
         }
     }
 }
 
-/* The constant tables follow the timeout message in the member's .rodata. */
-/* Which channels sceDmaReset clears: all but the three SIF channels. */
-static const int resetChan[10] = { 1, 1, 1, 1, 1, 0, 0, 0, 1, 1 }; /* derived name */
-/* sceDmaPutEnv's lookups from the DmaEnv's first three bytes to the D_CTRL
- * MFD, STS and STD field codes. */
-static const unsigned char mfdCode[16] = { 0, 0, 0, 3, 0, 1, 0, 0, 2 }; /* derived name */
-static const unsigned char stsCode[16] = { 0, 1, 2, 0, 0, 0, 3 }; /* derived name */
-static const unsigned char stdCode[16] = { 0, 2, 3 }; /* derived name */
+static const int resetChan[10] = { 1, 1, 1, 1, 1, 0, 0, 0, 1, 1 };
+/* channel number to the D_CTRL STS, STD and MFD codes */
+static const unsigned char stsCode[16] = { 0, 0, 0, 3, 0, 1, 0, 0, 2 };
+static const unsigned char stdCode[16] = { 0, 1, 2, 0, 0, 0, 3 };
+static const unsigned char mfdCode[16] = { 0, 2, 3 };
 
-static unsigned int _sceDmaAddr(unsigned int addr) /* derived name */
-{
+static unsigned int _sceDmaAddr(unsigned int addr) {
     if ((addr >> 28) == 7) {
         addr &= 0x0FFFFFFF;
         addr |= 0x80000000;
@@ -74,8 +55,7 @@ static unsigned int _sceDmaAddr(unsigned int addr) /* derived name */
     return addr;
 }
 
-static void _sceDmaClear(void *p, int n) /* derived name */
-{
+static void _sceDmaClear(void *p, int n) {
     char *c = p;
 
     while (n--) {
@@ -83,34 +63,34 @@ static void _sceDmaClear(void *p, int n) /* derived name */
     }
 }
 
-DmaChan *sceDmaGetChan(unsigned int id) {
-    if (id < 0xA) {
+sceDmaChan *sceDmaGetChan(unsigned int id) {
+    if (id < 10) {
         return dch[id];
     }
     return 0;
 }
 
 int sceDmaReset(int mode) {
-    DmaEnv env;
+    sceDmaEnv env;
     int old;
     int i;
 
     old = *D_CTRL & 1;
     for (i = 0; i < 10; i++) {
         if (resetChan[i] != 0) {
-            int *ch = (int *)dch[i];
+            sceDmaChan *d = dch[i];
 
-            ch[0x00 / 4] = 0;
-            ch[0x30 / 4] = 0;
-            ch[0x10 / 4] = 0;
-            ch[0x50 / 4] = 0;
-            ch[0x40 / 4] = 0;
-            ch[0x80 / 4] = 0;
+            d->chcr = 0;
+            d->tadr = 0;
+            d->madr = 0;
+            d->as1 = 0;
+            d->as0 = 0;
+            d->sadr = 0;
         }
     }
     *D_STAT = 0xFF1F;
-    *(int *)D_STAT = *D_STAT & 0xFF1F0000;
-    _sceDmaClear(&env, 0x14);
+    *D_STAT = *D_STAT & 0xFF1F0000;
+    _sceDmaClear(&env, sizeof(env));
     sceDmaPutEnv(&env);
     if (mode == 1) {
         *D_CTRL = *D_CTRL | 1;
@@ -118,28 +98,28 @@ int sceDmaReset(int mode) {
     return old;
 }
 
-int sceDmaPutEnv(DmaEnv *env) {
+int sceDmaPutEnv(sceDmaEnv *env) {
     int ctrl = *D_CTRL;
     int pcr = *D_PCR;
     int sqwc = *D_SQWC;
     int rbor = *D_RBOR;
     int rbsr = *D_RBSR;
 
-    if (env->mfd >= 10) {
+    if (env->sts >= 10) {
         return -1;
     }
-    if (env->sts >= 10) {
+    if (env->std >= 10) {
         return -2;
     }
-    if (env->std >= 10) {
+    if (env->mfd >= 10) {
         return -3;
     }
     if (env->rcyc >= 7) {
         return -4;
     }
-    ctrl = (ctrl & 0xFFFFFFCF) | (mfdCode[env->mfd] << 4);
-    ctrl = (ctrl & 0xFFFFFF3F) | (stsCode[env->sts] << 6);
-    ctrl = (ctrl & 0xFFFFFFF3) | (stdCode[env->std] << 2);
+    ctrl = (ctrl & 0xFFFFFFCF) | (stsCode[env->sts] << 4);
+    ctrl = (ctrl & 0xFFFFFF3F) | (stdCode[env->std] << 6);
+    ctrl = (ctrl & 0xFFFFFFF3) | (mfdCode[env->mfd] << 2);
     if (env->rcyc != 0) {
         ctrl |= 2;
         ctrl = (ctrl & 0xFFFFFCFF) | ((env->rcyc - 1) << 8);
@@ -159,12 +139,11 @@ int sceDmaPutEnv(DmaEnv *env) {
     return 0;
 }
 
-DmaEnv *sceDmaGetEnv(DmaEnv *env) {
+sceDmaEnv *sceDmaGetEnv(sceDmaEnv *env) {
     *env = sceDmaCurrentEnv;
     return env;
 }
 
-/* 0x1000E060 is the DMAC stall address register (D_STADR). */
 int sceDmaPutStallAddr(unsigned int addr) {
     int old = *D_STADR;
 
@@ -172,89 +151,88 @@ int sceDmaPutStallAddr(unsigned int addr) {
     return old;
 }
 
-void sceDmaSend(DmaChan *ch, unsigned int addr) {
+void sceDmaSend(sceDmaChan *d, unsigned int addr) {
     addr = _sceDmaAddr(addr);
-    _sceDmaWait(ch);
-    if ((unsigned int)ch->tadr != 0xFFFFFFFF) {
-        ch->tadr = addr;
+    _sceDmaWait(d);
+    if (d->tadr != 0xFFFFFFFF) {
+        d->tadr = addr;
     }
-    ch->qwc = 0;
-    ch->chcr = (ch->chcr & ~0xC) | 0x105;
+    d->qwc = 0;
+    d->chcr = (d->chcr & ~0xC) | 0x105;
 }
 
-void sceDmaSendN(DmaChan *ch, unsigned int addr, int size) {
+void sceDmaSendN(sceDmaChan *d, unsigned int addr, int size) {
     addr = _sceDmaAddr(addr);
-    _sceDmaWait(ch);
-    if ((unsigned int)ch->madr != 0xFFFFFFFF) {
-        ch->madr = addr;
+    _sceDmaWait(d);
+    if (d->madr != 0xFFFFFFFF) {
+        d->madr = addr;
     }
-    ch->qwc = size;
-    ch->chcr = (ch->chcr & ~0xC) | 0x101;
+    d->qwc = size;
+    d->chcr = (d->chcr & ~0xC) | 0x101;
 }
 
-void sceDmaSendI(DmaChan *ch, unsigned int addr, int size) {
+void sceDmaSendI(sceDmaChan *d, unsigned int addr, int size) {
     addr = _sceDmaAddr(addr);
-    _sceDmaWait(ch);
-    if ((unsigned int)ch->madr != 0xFFFFFFFF) {
-        ch->madr = addr;
+    _sceDmaWait(d);
+    if (d->madr != 0xFFFFFFFF) {
+        d->madr = addr;
     }
-    ch->qwc = size;
-    ch->chcr = (ch->chcr & ~0xC) | 0x109;
+    d->qwc = size;
+    d->chcr = (d->chcr & ~0xC) | 0x109;
 }
 
-void sceDmaRecv(DmaChan *ch) {
-    _sceDmaWait(ch);
-    ch->qwc = 0;
-    ch->chcr = ((((ch->chcr & ~0xC) | 4) & ~1) | 0x100);
+void sceDmaRecv(sceDmaChan *d) {
+    _sceDmaWait(d);
+    d->qwc = 0;
+    d->chcr = ((((d->chcr & ~0xC) | 4) & ~1) | 0x100);
 }
 
-void sceDmaRecvN(DmaChan *ch, unsigned int addr, int size) {
+void sceDmaRecvN(sceDmaChan *d, unsigned int addr, int size) {
     int c;
 
     addr = _sceDmaAddr(addr);
-    _sceDmaWait(ch);
-    if ((unsigned int)ch->madr != 0xFFFFFFFF) {
-        ch->madr = addr;
+    _sceDmaWait(d);
+    if (d->madr != 0xFFFFFFFF) {
+        d->madr = addr;
     }
-    ch->qwc = size;
-    c = ch->chcr;
+    d->qwc = size;
+    c = d->chcr;
     c &= ~0xC;
     c &= ~1;
     c |= 0x100;
-    ch->chcr = c;
+    d->chcr = c;
 }
 
-void sceDmaRecvI(DmaChan *ch, unsigned int addr, int size) {
+void sceDmaRecvI(sceDmaChan *d, unsigned int addr, int size) {
     addr = _sceDmaAddr(addr);
-    _sceDmaWait(ch);
-    if ((unsigned int)ch->madr != 0xFFFFFFFF) {
-        ch->madr = addr;
+    _sceDmaWait(d);
+    if (d->madr != 0xFFFFFFFF) {
+        d->madr = addr;
     }
-    ch->qwc = size;
-    ch->chcr = (((ch->chcr & ~0xC) | 8) & ~1) | 0x100;
+    d->qwc = size;
+    d->chcr = (((d->chcr & ~0xC) | 8) & ~1) | 0x100;
 }
 
-int sceDmaSync(DmaChan *ch, int mode, int n) {
+int sceDmaSync(sceDmaChan *d, int mode, int timeout) {
     if (mode == 1) {
-        return ((unsigned int)ch->chcr >> 8) & 1;
+        return ((unsigned int)d->chcr >> 8) & 1;
     }
-    _sceDmaWait(ch);
+    _sceDmaWait(d);
     return 0;
 }
 
-int sceDmaWatch(DmaChan *ch, unsigned int addr, int mode, int n) {
+int sceDmaWatch(sceDmaChan *d, unsigned int addr, int mode, int timeout) {
     if (mode == 1) {
-        return (unsigned int)ch->madr < addr;
+        return d->madr < addr;
     }
-    _sceDmaWaitAddr(ch, addr, n);
+    _sceDmaWaitAddr(d, addr, timeout);
     return 0;
 }
 
-/* STA: SDK 2.5 stops a channel with the DMAC's channel enable held */
-int sceDmaPause(DmaChan *ch) {
+int sceDmaPause(sceDmaChan *d) {
     int intr;
     int en;
-    int v;
+    int chcr;
 
     intr = DIntr();
     en = *D_ENABLER;
@@ -262,18 +240,18 @@ int sceDmaPause(DmaChan *ch) {
         *D_ENABLEW = en | 0x10000;
     }
     *D_CTRL;
-    v = ch->chcr;
-    ch->chcr = v & 0xFFFFFEFF;
+    chcr = d->chcr;
+    d->chcr = chcr & 0xFFFFFEFF;
     *D_ENABLEW = en;
     if (intr) {
         EIntr();
     }
-    return v;
+    return chcr;
 }
 
-int sceDmaRestart(DmaChan *ch, int chcr) {
-    int v = ch->chcr;
+int sceDmaRestart(sceDmaChan *d, int chcr) {
+    int old = d->chcr;
 
-    ch->chcr = chcr;
-    return ((unsigned int)v >> 8) & 1;
+    d->chcr = chcr;
+    return ((unsigned int)old >> 8) & 1;
 }

@@ -567,7 +567,8 @@ def main() -> None:
              "  restat = 1\n"
              "  description = TARGET $out\n")
     # no depfiles: every C unit depends on every header, so a header edit rebuilds them
-    hdrs = " ".join(sorted(str(h.relative_to(ROOT)) for h in (ROOT / "include").rglob("*.h")))
+    hdrs = " ".join(sorted(str(h.relative_to(ROOT)) for d in ("include", "src")
+                           for h in (ROOT / d).rglob("*.h")))
     for s, o in zip(srcs, objs):
         # src/ holds C and hand-written asm (assembled per origin by
         # compile_c.sh); asm/ is splat's output

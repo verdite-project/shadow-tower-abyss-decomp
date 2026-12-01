@@ -1,4 +1,3 @@
-/* libc.a member stdio.o */
 #include <stdlib.h>
 #include <string.h>
 #include <reent.h>
@@ -9,7 +8,7 @@
 #define SEEK_END 2
 
 int __sread(void *cookie, char *buf, int n) {
-    Fil *fp = (Fil *)cookie;
+    FILE *fp = (FILE *)cookie;
     int ret;
 
     ret = _read_r(fp->data, fp->file, buf, n);
@@ -22,7 +21,7 @@ int __sread(void *cookie, char *buf, int n) {
 }
 
 int __swrite(void *cookie, const char *buf, int n) {
-    Fil *fp = (Fil *)cookie;
+    FILE *fp = (FILE *)cookie;
 
     if (fp->flags & __SAPP) {
         (void)_lseek_r(fp->data, fp->file, 0, SEEK_END);
@@ -32,7 +31,7 @@ int __swrite(void *cookie, const char *buf, int n) {
 }
 
 long __sseek(void *cookie, long offset, int whence) {
-    Fil *fp = (Fil *)cookie;
+    FILE *fp = (FILE *)cookie;
     long ret;
 
     ret = _lseek_r(fp->data, fp->file, offset, whence);
@@ -46,7 +45,7 @@ long __sseek(void *cookie, long offset, int whence) {
 }
 
 int __sclose(void *cookie) {
-    Fil *fp = (Fil *)cookie;
+    FILE *fp = (FILE *)cookie;
 
     return _close_r(fp->data, fp->file);
 }

@@ -1,25 +1,18 @@
-/* libcdvd.a(cdvd047): the stream entry points and the IOP stream helper.
- * The member ends at sceCdStream: _send_to_iop after it is libpad.o's first
- * function. */
 #include <eekernel.h>
 #include <stdio.h>
 #include <sifrpc.h>
 #include <libcdvd.h>
 #include <libcdvd_internal.h>
 
-/* The member's own .data word: set by sceCdStStart and sceCdStResume, cleared
- * by sceCdStInit, sceCdStStop and sceCdStPause, and tested by sceCdStRead
- * (explicit zero initialiser, so it stays in .data). */
-static int stStarted = 0; /* derived name */
-/* The member's own .bss: the mode record every call but sceCdStStart passes. */
-static CdRMode stMode; /* derived name */
+static int stStarted = 0;
+static sceCdRMode stMode;
 
 int sceCdStInit(int bufmax, int bankmax, void *buf) {
     stStarted = 0;
     return sceCdStream(bufmax, bankmax, buf, 5, &stMode);
 }
 
-int sceCdStStart(int lsn, CdRMode *mode) {
+int sceCdStStart(int lsn, sceCdRMode *mode) {
     stStarted = 1;
     return sceCdStream(lsn, 0, 0, 1, mode);
 }
@@ -106,18 +99,18 @@ int sceCdStStat(void) {
     return sceCdStream(0, 0, 0, 6, &stMode);
 }
 
-typedef struct { /* field names derived */
-    int lsn; /* 0x0, the sector, or the buffer size for the init command */
-    int sectors; /* 0x4, the count, or the bank count for the init command */
-    void *buf; /* 0x8 */
-    int cmd; /* 0xC */
+typedef struct {
+    int lsn; /* the sector, or the buffer size for the init command */
+    int sectors; /* the count, or the bank count for the init command */
+    void *buf;
+    int cmd;
     unsigned char trycount;
     unsigned char spindlctrl;
     unsigned char datapattern;
     unsigned char pad;
-} CdStreamCmd; /* derived name */
+} CdStreamCmd;
 
-int sceCdStream(int lsn, int sectors, void *buf, int cmd, CdRMode *mode) {
+int sceCdStream(int lsn, int sectors, void *buf, int cmd, sceCdRMode *mode) {
     CdStreamCmd *sd = (CdStreamCmd *)_sceCd_ncmdsdata;
     int *p;
     int v;

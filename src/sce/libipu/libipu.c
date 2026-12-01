@@ -1,11 +1,7 @@
-/* libipu.a(libipu.o): the IPU DMA stop and restart handlers and sceIpuSync. */
 #include <eeregs.h>
 #include <libipu.h>
-#include <libipu_internal.h>
 #include <eekernel.h>
 
-/* STA: the two DMA channel control helpers open libipu.o (kfiv-decomp had
-   them at the end of libmpeg's bit.c) */
 void setD3_CHCR(int chcr) {
     DIntr();
     *D_ENABLEW = *D_ENABLER | 0x10000;

@@ -1,6 +1,7 @@
 #include "m2c.h"
 #include "game/item.h"
 #include "game/player.h"
+#include "sdk/stdlib.h"
 
 typedef struct {
     u8 hp;
@@ -91,7 +92,6 @@ X_Equip_WearRing *PlayerData_Get(void);
 ItemDefinition *Item_GetTable(void);
 void Player_RecalcStats(s32);
 s32 Snd_PlaySe(s32, s8);
-s32 rand(void);
 
 static inline Byte4a *getT_Equip_WearRing(s32 i) {
     X_Equip_WearRing *x = PlayerData_Get();

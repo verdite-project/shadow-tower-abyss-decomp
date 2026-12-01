@@ -1,6 +1,3 @@
-/* libkernl.a: InitAlarm and its file-static kernel helpers (STA: kfiv-decomp
- * has these in intr.c; SDK 2.5 links them as their own member before
- * libpad, and _InitSys calls InitAlarm.  The member name is not known.) */
 #include <eekernel.h>
 #include <eeregs.h>
 #include <libkernl_internal.h>
@@ -30,12 +27,7 @@ static int GetEntryAddress(int num) {
     __asm__ __volatile__("addiu $3, $0, 91\n\tsyscall 0" : : : "$3", "memory");
 }
 
-/* The member's .data: the kernel-mode alarm handler InitAlarm copies to
-   0x80076000 (0x740 B of R5900 code and its tables, linked at that address,
-   so the words carry no relocation), the 0x28-byte entry code it copies to
-   0x82000, and the syscall table it installs: {number, handler} pairs, the
-   first two handlers given, the other six looked up with GetEntryAddress. */
-static unsigned int alarm_handler[464] /* derived name */ = {
+static unsigned int alarm_handler[464] = {
     0x3C028007,
     0x0000282D,
     0x24436710,
@@ -502,7 +494,7 @@ static unsigned int alarm_handler[464] /* derived name */ = {
     0x800766C0,
 };
 
-static unsigned int alarm_entry[10] /* derived name */ = {
+static unsigned int alarm_entry[10] = {
     0x3C1D0008,
     0x0060F809,
     0x27BD1FC0,
@@ -515,7 +507,7 @@ static unsigned int alarm_entry[10] /* derived name */ = {
     0x00000000,
 };
 
-static int alarm_syscalls[16] /* derived name */ = {
+static int alarm_syscalls[16] = {
     90,
     (int)kCopy,
     91,

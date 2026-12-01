@@ -1,13 +1,9 @@
-/* libc.a member makebuf.o */
 #include <reent.h>
 #include <sys/stat.h>
 #include <libc_internal.h>
 #include <stdlib.h>
 #include <unistd.h>
 
-/* Only st_mode is reached here, at 0x04; the record is 0x70 bytes, the size
-   of the stat buffer in this member's frame.  The trailing bytes are
-   padding, not a known field layout. */
 #define __SLBF 0x0001
 #define __SNBF 0x0002
 #define __SOPT 0x0400
@@ -15,7 +11,7 @@
 #define __SMOD 0x0080
 #define BUFSIZ 1024
 
-void __smakebuf(Fil *fp) {
+void __smakebuf(FILE *fp) {
     unsigned int size;
     int couldbetty;
     void *p;

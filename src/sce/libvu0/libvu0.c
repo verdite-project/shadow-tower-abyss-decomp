@@ -1,13 +1,7 @@
-/* libvu0.a.  The archive's member boundaries in this build are not known,
- * so this file is the archive's whole run. */
 #include <eeregs.h>
 #include <libvu0.h>
-#include <libvu0_internal.h>
 
-/* VU0 / COP2 macro-mode opcodes, one instruction per __asm__ block, defined
-   in this file (the game tree has its own copy in
-   ico2/common/include/typedef.h).  Operands are unprefixed register numbers;
-   the macro builds the asm text by stringify-and-paste. */
+/* VU0 macro-mode instructions, one per asm statement */
 #define VU0_MEM(insn) __asm__ __volatile__(insn : : : "memory")
 #define VU0_REG(insn) __asm__ __volatile__(insn)
 #define VU0_LSV(mnem, vf, off, base) VU0_MEM(#mnem " $vf" #vf ", " #off "($" #base ")")
@@ -26,8 +20,6 @@
    noreorder. */
 #define VU0_NOREORDER_BEGIN() __asm__ __volatile__(".set noreorder")
 #define VU0_NOREORDER_END() __asm__ __volatile__(".set reorder")
-
-typedef unsigned int u128 __attribute__((mode(TI)));
 
 void sceVu0ApplyMatrix(void *dst, void *m, void *v) {
     VU0_LSV(lqc2, 4, 0x0, 5);
@@ -101,7 +93,7 @@ void sceVu0Normalize(void *dst, void *src) {
     VU0_REG(".word 0x4A0503BD");
     VU0_WAIT();
     VU0_REG("vaddq.x $vf5, $vf0, Q");
-    VU0_REG("vnop"); /* STA: SDK 2.5 adds two vnops before the vdiv */
+    VU0_REG("vnop");
     VU0_REG("vnop");
     VU0_REG("vdiv Q, $vf0w, $vf5x");
     VU0_REG("vsub.xyzw $vf6, $vf0, $vf0");
@@ -335,8 +327,8 @@ void sceVu0UnitMatrix(void *m) {
 
 /* _sceVu0ecossin's polynomial: the odd Taylor coefficients 1/9!, -1/7!,
    1/5! and -1/3!, loaded whole with lqc2, so the array is 16-aligned. */
-static sceVu0FVECTOR sceVu0SinCoeff /* derived name */ = { 2.601887e-06f, -0.00019807414f,
-    0.0083330255f, -0.16666657f };
+static sceVu0FVECTOR sceVu0SinCoeff = { 2.601887e-06f, -0.00019807414f, 0.0083330255f,
+    -0.16666657f };
 
 __asm__(".section .text\n"
         "    .set noat\n"
@@ -876,9 +868,8 @@ __asm__(".section .text\n"
    0x10004000: STCYCL cl=4 wl=4, STMASK 0, NOP, STMOD 0, then ITOP 0 and
    three NOPs, quadword aligned for the FIFO's 128-bit writes.  VIF codes are
    register fields, so they are spelled in hex. */
-static unsigned int sceVpu0ResetPacket[8] /* derived name */ __attribute__((aligned(16))) = {
-    0x01000404, 0x20000000, 0x00000000, 0x05000000, 0x04000000, 0x00000000, 0x00000000, 0x00000000
-};
+static unsigned int sceVpu0ResetPacket[8] __attribute__((aligned(16))) = { 0x01000404, 0x20000000,
+    0x00000000, 0x05000000, 0x04000000, 0x00000000, 0x00000000, 0x00000000 };
 
 void sceVpu0Reset(void) {
     *VIF0_MARK = 0;
@@ -893,11 +884,6 @@ void sceVpu0Reset(void) {
             :
             :
             : "memory");
-    {
-        u128 *fifo = (u128 *)VIF0_FIFO;
-        u128 *pkt = (u128 *)sceVpu0ResetPacket;
-
-        *(volatile u128 *)fifo = pkt[0];
-        *fifo = pkt[1];
-    }
+    *VIF0_FIFO = ((u_long128 *)sceVpu0ResetPacket)[0];
+    *VIF0_FIFO = ((u_long128 *)sceVpu0ResetPacket)[1];
 }

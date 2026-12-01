@@ -2,6 +2,8 @@
 #include "game/sound.h"
 #include "sdk/string.h"
 #include "sdk/eekernel.h"
+#include "sdk/sifdev.h"
+#include "sdk/sifrpc.h"
 
 typedef struct {
     u32 p;
@@ -74,10 +76,6 @@ extern s32 se_dma_bss_004BAA20[0x2] __attribute__((section(".bss"))) __attribute
 extern s32 se_dma_bss_004BAA44[];
 extern s32 se_dma_bss_004BAA54[];
 extern s32 se_dma_bss_004BAA58[];
-
-u32 sceSifAllocIopHeap(u32);
-s32 sceSifDmaStat(u32);
-s32 sceSifSetDma(void *, s32);
 
 /* Se_UploadBankB___ */
 /* Se_UploadBankB___ */

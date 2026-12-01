@@ -3,6 +3,7 @@
 #include "actor.h"
 #include "sdk/libvu0.h"
 #include "sdk/math.h"
+#include "sdk/stdlib.h"
 
 typedef struct {
     u8 pad[0x1F8];
@@ -25,8 +26,6 @@ extern Vec matrix_from_data_001F2130;
 extern Vec matrix_from_data_001F2140;
 extern Vec matrix_from_data_001F2150;
 extern Vec matrix_from_data_001F2160;
-
-s32 rand(void);
 
 void Enemy_ResetPartAnim(Actor *a, u8 i) {
     MdlInst *h;

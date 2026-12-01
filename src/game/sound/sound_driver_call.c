@@ -35,7 +35,6 @@ s32 SndDrv_CallRpc(s32 a, s32 b, s32 c, s32 d, u32 e);
 void SndDrv_RpcServerThread(void);
 s32 sceSifCheckStatRpc(void *);
 s32 sceSifAllocIopHeap(s32);
-s32 CreateThread(TP *);
 s32 StartThread(s32, void *);
 void sceSifRemoveRpc(s32 *, s32 *);
 void sceSifRemoveRpcQueue(s32 *);

@@ -1,34 +1,27 @@
-/* libm.a member kf_rem_pio2.o */
 #include <math.h>
 #include <math_private.h>
 
-/* The member's own static tables, fdlibm's init_jk (three ints), PIo2 (eleven
-   floats) and its four scalar constants, in declaration order: the member's
-   whole .rodata (0x4c). */
 static const int init_jk[] = {
     4,
     7,
     9,
 };
 
-/* STA: hex literals: this compiler rounds some of the decimal ones a unit
-   away from the retail words */
 static const float PIo2[] = {
-    0x1.9200000000000p+0f, /* 0x3FC90000 */
-    0x1.e000000000000p-12f, /* 0x39F00000 */
-    0x1.b3fffe0000000p-16f, /* 0x37D9FFFF */
-    0x1.4400000000000p-24f, /* 0x33A20000 */
-    0x1.07fffe0000000p-34f, /* 0x2E83FFFF */
-    0x1.9ffffe0000000p-41f, /* 0x2B4FFFFF */
-    0x1.83fffe0000000p-48f, /* 0x27C1FFFF */
-    0x1.9ffffe0000000p-58f, /* 0x22CFFFFF */
-    0x1.8800000000000p-64f, /* 0x1FC40000 */
-    0x1.8bfffe0000000p-72f, /* 0x1BC5FFFF */
-    0x1.8800000000000p-81f, /* 0x17440000 */
+    0x1.9200000000000p+0f,
+    0x1.e000000000000p-12f,
+    0x1.b3fffe0000000p-16f,
+    0x1.4400000000000p-24f,
+    0x1.07fffe0000000p-34f,
+    0x1.9ffffe0000000p-41f,
+    0x1.83fffe0000000p-48f,
+    0x1.9ffffe0000000p-58f,
+    0x1.8800000000000p-64f,
+    0x1.8bfffe0000000p-72f,
+    0x1.8800000000000p-81f,
 };
 
-static const float zero = 0.0, one = 1.0, two8 = 2.5600000000e+02, /* 0x43800000 */
-        twon8 = 3.9062500000e-03; /* 0x3b800000 */
+static const float zero = 0.0, one = 1.0, two8 = 2.5600000000e+02, twon8 = 3.9062500000e-03;
 
 int __kernel_rem_pio2f(float *x, float *y, int e0, int nx, int prec, const int *ipio2) {
     int jz, jx, jv, jp, jk, carry, n, iq[20], i, j, k, m, q0, ih;

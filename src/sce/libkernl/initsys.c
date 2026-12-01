@@ -1,33 +1,22 @@
-/* libkernl.a(initsys.o), SDK 2.5 (STA: rewritten from the retail code;
- * kfiv-decomp's SDK 2.2 member only had setup, InitSysCall and _InitSys).
- * _InitSys now also creates libc's malloc semaphores, finds the kernel's
- * syscall table (FindAddress, syscall 131, over kernel memory for the two
- * handlers it installs), and calls InitOsd and InitTLBFunctions.  The
- * function and variable names other than _InitSys and setup are derived. */
 #include <eekernel.h>
 #include <libkernl_internal.h>
 
-void InitAlarm(void);
-void InitOsd(void);
-void InitTLBFunctions(void);
-
-static int *syscall_table = 0; /* derived name */
+static int *syscall_table = 0;
 
 static int *FindAddress(int *p, int *end, int val);
 static int kCopy(int *dst, int *src, unsigned int n);
 
-static int initsys_syscalls[4] /* derived name */ = {
+static int initsys_syscalls[4] = {
     131,
     (int)FindAddress,
     90,
     (int)kCopy,
 };
 
-int __malloc_sema = 0; /* derived name: __malloc_lock waits on it */
-int __malloc_sema2 = 0; /* derived name */
+int __malloc_sema = 0;
+int __malloc_sema2 = 0;
 
-void InitMallocSema(void) /* derived name */
-{
+void InitMallocSema(void) {
     struct SemaParam a;
     struct SemaParam b;
 
@@ -68,13 +57,11 @@ static int *FindAddress(int *p, int *end, int val) {
 }
 
 /* syscall 131 */
-static int *_FindAddress(int *p, int *end, int val) /* derived name */
-{
+static int *_FindAddress(int *p, int *end, int val) {
     __asm__ __volatile__("addiu $3, $0, 131\n\tsyscall 0" : : : "$3", "memory");
 }
 
-int GetSyscallHandler(int num) /* derived name */
-{
+int GetSyscallHandler(int num) {
     int v;
 
     Copy(&v, syscall_table + num, 4);
@@ -83,8 +70,7 @@ int GetSyscallHandler(int num) /* derived name */
 
 static void setup(int num, int addr);
 
-void InitSyscallTable(void) /* derived name */
-{
+void InitSyscallTable(void) {
     int *a;
     int *b;
     int *ta;

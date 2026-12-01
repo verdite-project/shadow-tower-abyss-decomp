@@ -1,3 +1,4 @@
+#include "types.h"
 #include "sdk/libpad.h"
 
 typedef struct {

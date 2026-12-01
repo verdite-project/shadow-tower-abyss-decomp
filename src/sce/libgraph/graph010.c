@@ -1,18 +1,13 @@
-/* libgraph.a member graph010.o */
 #include <libgraph.h>
 
-int sceGsSwapDBuff(void *db, int id) {
-    int s0 = id & 1;
+int sceGsSwapDBuff(sceGsDBuff *db, int id) {
     int ret;
 
-    sceGsPutDispEnv((char *)db + s0 * 0x28);
-    if (!s0) {
-        goto zero_path;
+    sceGsPutDispEnv(&db->disp[id & 1]);
+    if (id & 1) {
+        ret = sceGsPutDrawEnv(&db->giftag1);
+    } else {
+        ret = sceGsPutDrawEnv(&db->giftag0);
     }
-    ret = sceGsPutDrawEnv((char *)db + 0x140);
-    goto done;
-zero_path:
-    ret = sceGsPutDrawEnv((char *)db + 0x50);
-done:
     return ret;
 }

@@ -1,30 +1,7 @@
-/* libm.a member ef_atan2.o */
 #include <math.h>
 #include <math_private.h>
 
-/* Float<->word access, the public-domain fdlibm idiom (netlib's fdlibm,
-   math_private.h), defined in this member. */
-
-/* STA: macros: this game's libm emits no .rodata for these constants (the
-   code loads them as immediates) */
-#define GET_FLOAT_WORD(i, d)        \
-    do {                            \
-        ieee_float_shape_type gf_u; \
-        gf_u.value = (d);           \
-        (i) = gf_u.word;            \
-    } while (0)
-#define SET_FLOAT_WORD(d, i)        \
-    do {                            \
-        ieee_float_shape_type sf_u; \
-        sf_u.word = (i);            \
-        (d) = sf_u.value;           \
-    } while (0)
-
 #define tiny ((float)1.0e-30)
-
-#define zero ((float)0.0)
-
-#define pi_o_4 ((float)7.8539818525e-01)
 
 #define pi_o_2 ((float)1.5707963705e+00)
 
@@ -32,8 +9,6 @@
 
 #define pi_lo ((float)1.5099578832e-07)
 
-/* STA: this game's newlib, built for the R5900 FPU: no NaNs or infinities,
-   and a word below 0x00800000 is a zero */
 float __ieee754_atan2f(float y, float x) {
     float z;
     int k, m, hx, hy, ix, iy;

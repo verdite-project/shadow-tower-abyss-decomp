@@ -1,3 +1,4 @@
+#include "types.h"
 #include "sdk/math.h"
 
 f32 Approachf(f32 cur, f32 tgt, f32 spd) {

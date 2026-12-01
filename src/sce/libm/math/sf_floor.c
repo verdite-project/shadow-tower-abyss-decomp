@@ -1,30 +1,8 @@
-/* libm.a member sf_floor.o */
 #include <math_private.h>
 #include <math.h>
 
-/* Float<->word access, the public-domain fdlibm idiom (netlib's fdlibm,
-   math_private.h), defined in this member. */
-
-#define GET_FLOAT_WORD(i, d)        \
-    do {                            \
-        ieee_float_shape_type gf_u; \
-        gf_u.value = (d);           \
-        (i) = gf_u.word;            \
-    } while (0)
-#define SET_FLOAT_WORD(d, i)        \
-    do {                            \
-        ieee_float_shape_type sf_u; \
-        sf_u.word = (i);            \
-        (d) = sf_u.value;           \
-    } while (0)
-
-/* fdlibm's constant: the member's whole .rodata (0x4).  The code loads it as
- * an immediate, so the word is referenced by nothing. */
-/* STA: a macro: this member has no .rodata */
 #define huge ((float)1.0e30)
 
-/* STA: this newlib is built for the R5900 FPU: no denormals (a word below
-   0x00800000 is a zero) and no infinities (every word is finite) */
 float floorf(float x) {
     int i0, j0;
     unsigned int i, ix;

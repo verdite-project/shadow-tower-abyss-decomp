@@ -1,25 +1,5 @@
-/* libm.a member sf_cos.o (KFIV: not in ICO) */
 #include <math_private.h>
 #include <math.h>
-
-/* Float<->word access, the public-domain fdlibm idiom (netlib's fdlibm,
-   math_private.h), defined in this member. */
-
-#define GET_FLOAT_WORD(i, d)        \
-    do {                            \
-        ieee_float_shape_type gf_u; \
-        gf_u.value = (d);           \
-        (i) = gf_u.word;            \
-    } while (0)
-#define SET_FLOAT_WORD(d, i)        \
-    do {                            \
-        ieee_float_shape_type sf_u; \
-        sf_u.word = (i);            \
-        (d) = sf_u.value;           \
-    } while (0)
-
-/* newlib's sf_cos.c defines it and never uses it; the member's .rodata */
-/* STA: newlib's unused `one` is not in this game's object */
 
 float cosf(float x) {
     float y[2];
@@ -30,7 +10,7 @@ float cosf(float x) {
     ix &= 0x7fffffff;
     if (ix <= 0x3f490fd8) {
         return __kernel_cosf(x, 0.0f);
-    } else { /* STA: this newlib has no Inf/NaN case here */
+    } else {
         n = __ieee754_rem_pio2f(x, y);
         switch (n & 3) {
         case 0:

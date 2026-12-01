@@ -1,4 +1,3 @@
-/* libc.a member dtoa.o */
 #include <stdlib.h>
 #include <reent.h>
 #include <string.h>
@@ -77,11 +76,6 @@ static int quorem(_Bigint *b, _Bigint *S) {
 }
 
 /* newlib mprec.h, IEEE little-endian: the double's high word is i[1]. */
-union double_union {
-    double d;
-    unsigned int i[2];
-};
-
 #define word0(x) ((x).i[1])
 #define word1(x) ((x).i[0])
 #define Exp_shift1 20
@@ -90,7 +84,6 @@ union double_union {
 #define P 53
 #define Bias 1023
 #define Exp_11 0x3ff00000
-#define Frac_mask 0xfffff
 #define Frac_mask1 0xfffff
 #define Ten_pmax 22
 #define Bletch 0x10
@@ -101,7 +94,8 @@ union double_union {
 #define Sign_bit 0x80000000
 #define n_bigtens 5
 
-char *_dtoa_r(Reent *ptr, double _d, int mode, int ndigits, int *decpt, int *sign, char **rve) {
+char *_dtoa_r(
+        struct _reent *ptr, double _d, int mode, int ndigits, int *decpt, int *sign, char **rve) {
     int bbits, b2, b5, be, dig, i, ieps, ilim, ilim0, ilim1, j, j1, k, k0, k_check, leftright, m2,
             m5, s2, s5, spec_case, try_quick;
     union double_union d, d2, eps;
@@ -198,7 +192,7 @@ char *_dtoa_r(Reent *ptr, double _d, int mode, int ndigits, int *decpt, int *sig
         try_quick = 0;
     }
     leftright = 1;
-    ilim = ilim1 = -1; /* STA: this newlib sets these before the switch */
+    ilim = ilim1 = -1;
     switch (mode) {
     case 0:
     case 1:
@@ -421,7 +415,7 @@ bump_up:
     }
     /* Check for special case that d is a normalized power of 2. */
 
-    spec_case = 0; /* STA: this newlib clears it first */
+    spec_case = 0;
     if (mode < 2) {
         if (!word1(d) && !(word0(d) & Bndry_mask) && word0(d) & Exp_mask) {
             /* The special case */

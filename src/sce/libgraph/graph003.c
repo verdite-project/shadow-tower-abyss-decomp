@@ -1,17 +1,10 @@
-/* libgraph.a member graph003.o */
 #include <eekernel.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <sifdev.h>
 #include <libgraph.h>
 
-typedef long long s_long128;
-
-/* STA: SDK 2.5's sceGsSetDefDispEnv adds the display offsets the kernel
- * keeps for the modes other than NTSC and PAL (syscall 0x80), on boot ROMs
- * dated after 2001-06-08 (rom0:ROMVER). */
-static int _sceGsNewRom(void) /* derived name */
-{
+static int _sceGsNewRom(void) {
     char buf[256];
     char *p;
     unsigned int i;
@@ -33,9 +26,6 @@ static int _sceGsNewRom(void) /* derived name */
     return atoi(&buf[i - 9]) > 20010608;
 }
 
-int _GetGsDxDyOffset(int mode, int *dx, int *dy, int *dw, int *dh); /* derived name */
-
-/* the kernel call, a syscall stub in the member */
 __asm__(".section .text\n"
         "    .set noat\n"
         "    .set noreorder\n"
@@ -49,106 +39,7 @@ __asm__(".section .text\n"
         "    .size _GetGsDxDyOffset, . - _GetGsDxDyOffset\n"
         "    .set reorder\n"
         "    .set at\n");
-/* the message sceGsSetDefDispEnv prints for an unknown mode (named for the
-   inline asm below) */
 static const char defDispEnvMsg[] = "sceGsDefDispEnv:Not support displaymode for 0x%x!!\n";
-
-/* TODO(STA): TEMPORARY inline asm, to be removed: sceGsSetDefDispEnv is retail's
- * instructions until the C below matches.  The C is kept (under #if 0) for
- * the next attempt; delete the asm and the #if 0 once it compiles to the
- * same bytes.  tools/asm2inline.py generated the block. */
-#if 0
-void sceGsSetDefDispEnv(sceGsDispEnv *disp, short psm, short w, short h, short dx, short dy)
-{
-    sceGsGParam *gp = sceGsGetGParam();
-    int off[4];
-
-    if ((unsigned short)(gp->omode - 2) >= 2 && _sceGsNewRom()) {
-        _GetGsDxDyOffset(gp->omode, &off[0], &off[1], &off[2], &off[3]);
-    } else {
-        off[3] = 0;
-        off[2] = 0;
-        off[1] = 0;
-        off[0] = 0;
-    }
-    disp->pmode = 0x66;
-    if (gp->inter != 0) {
-        if (gp->ffmd != 0) {
-            disp->smode2 = 3;
-        } else {
-            disp->smode2 = 1;
-        }
-    } else {
-        disp->smode2 = 2;
-    }
-    disp->dispfb = ((s_long128)(psm & 0xF) << 15) | ((s_long128)(((w + 0x3F) >> 6) & 0x3F) << 9);
-
-    if (gp->omode == 2) {
-        if (gp->inter == 1) {
-            int q = (w + 0x9FF) / w;
-            s_long128 ddy = (s_long128)((dy + off[1] + 0x32) & 0xFFF) << 12;
-            s_long128 x0 = (s_long128)off[0] + 0x27C;
-            s_long128 magh = (s_long128)(q - 1) << 23;
-            s_long128 ddx = ((s_long128)(dx * q) + x0) & 0xFFF;
-            s_long128 dw = (s_long128)(q * w - 1) << 32;
-            s_long128 display;
-
-            if (gp->ffmd) {
-                display = magh | dw | (ddx | (s_long128)(h * 2 - 1) << 44) | ddy;
-            } else {
-                display = magh | dw | (ddx | (s_long128)(h - 1) << 44) | ddy;
-            }
-            disp->display = display;
-        } else {
-            int q = (w + 0x9FF) / w;
-            s_long128 ddy = (s_long128)((dy + off[1] + 0x19) & 0xFFF) << 12;
-            s_long128 x0 = (s_long128)off[0] + 0x27C;
-            s_long128 magh = (s_long128)(q - 1) << 23;
-            s_long128 ddx = ((s_long128)(dx * q) + x0) & 0xFFF;
-            s_long128 dw = (s_long128)(q * w - 1) << 32;
-
-            disp->display = magh | dw | (ddx | (s_long128)(h - 1) << 44) | ddy;
-        }
-    } else if (gp->omode == 3) {
-        if (gp->inter == 1) {
-            int q = (w + 0x9FF) / w;
-            s_long128 ddy = (s_long128)((dy + off[1] + 0x48) & 0xFFF) << 12;
-            s_long128 x0 = (s_long128)off[0] + 0x290;
-            s_long128 magh = (s_long128)(q - 1) << 23;
-            s_long128 ddx = ((s_long128)(dx * q) + x0) & 0xFFF;
-            s_long128 dw = (s_long128)(q * w - 1) << 32;
-            s_long128 display;
-
-            if (gp->ffmd) {
-                display = magh | dw | (ddx | (s_long128)(h * 2 - 1) << 44) | ddy;
-            } else {
-                display = magh | dw | (ddx | (s_long128)(h - 1) << 44) | ddy;
-            }
-            disp->display = display;
-        } else {
-            int q = (w + 0x9FF) / w;
-            s_long128 ddy = (s_long128)((dy + off[1] + 0x24) & 0xFFF) << 12;
-            s_long128 x0 = (s_long128)off[0] + 0x290;
-            s_long128 magh = (s_long128)(q - 1) << 23;
-            s_long128 ddx = ((s_long128)(dx * q) + x0) & 0xFFF;
-            s_long128 dw = (s_long128)(q * w - 1) << 32;
-
-            disp->display = magh | dw | (ddx | (s_long128)(h - 1) << 44) | ddy;
-        }
-    } else if (gp->omode == 0x50) {
-        /* STA: SDK 2.5's 480p mode, twice the horizontal clock */
-        disp->display = (s_long128)(h - 1) << 44 | (s_long128)(w * 2 - 1) << 32 |
-                        ((((s_long128)((0x2D0 - w) / 2 * 2) + off[0] + ((s_long128)(dx * 2) + 0xE8)) &
-                          0xFFF) |
-                         0x800000) |
-                        (s_long128)((dy + off[1] + 0x23) & 0xFFF) << 12;
-    } else {
-        scePrintf("sceGsDefDispEnv:Not support displaymode for 0x%x!!\n", gp->omode);
-    }
-    disp->bgcolor = 0;
-}
-#endif
-
 __asm__(".section .text\n"
         "    .set noat\n"
         "    .set noreorder\n"

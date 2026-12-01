@@ -1,8 +1,10 @@
-#ifndef SDK_STDIO_H
-#define SDK_STDIO_H
+#ifndef STDIO_H
+#define STDIO_H
 
-#include "types.h"
+typedef struct __sFILE FILE;
 
-s32 printf(const void *, ...);
-s32 sprintf(void *, const void *, ...);
+int printf(const char *fmt, ...);
+int sprintf(char *str, const char *fmt, ...);
+int vsnprintf(char *str, unsigned int size, const char *fmt, char *ap);
+int fflush(FILE *fp);
 #endif

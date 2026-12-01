@@ -1,4 +1,3 @@
-/* libmc.a member libmc.o */
 #include <stdio.h>
 #include <eekernel.h>
 #include <sifrpc.h>
@@ -6,54 +5,46 @@
 #include <libmc.h>
 #include <string.h>
 
-/* R5900 opcodes with no C spelling.  Defined in this member. */
 #define SYNC() __asm__ __volatile__("sync" : : : "memory")
 #define EI() __asm__ __volatile__(".word 0x42000038" : : : "memory")
 
 /* the auxiliary block of a file call: the file information sceMcSetFileInfo
    copies whole from its caller, and the new name sceMcRename gives */
-typedef struct { /* field names derived */
+typedef struct {
     char info[0x20];
     char name[0x20];
-} AuxReq; /* derived name */
+} AuxReq;
 
 /* the request block of the calls that name a file: the card, the call's
    flags, the directory-entry count sceMcGetDir asks for, and the buffer the
    answer goes to */
-typedef struct { /* field names derived */
+typedef struct {
     int port;
     int slot;
     int flags;
     int maxent;
     void *data;
     char name[0x400];
-} NameReq; /* derived name */
+} NameReq;
 
-/* The member's .data in link order: the build stamp, the number of the call
-   in flight that sceMcSync completes, and the semaphore every entry point
-   takes, -1 until sceMcInit creates it. */
-static char sceMcVersion[16] = "PsIIlibmc   2500"; /* derived name */
-static int mcFunc = 0; /* derived name */
-static int mcSema = -1; /* derived name */
+static char sceMcVersion[16] = "PsIIlibmc   2500";
+static int mcFunc = 0;
+static int mcSema = -1;
 
-/* The member's .bss in link order, all file statics: the mcserv client
-   record, the three answer pointers sceMcGetInfo leaves for its end
-   callback, and the RPC buffers, each SIF buffer on its own 64-byte cache
-   line. */
-static sceSifRpcClientData mcClient __attribute__((aligned(64))); /* derived name */
+static sceSifRpcClientData mcClient __attribute__((aligned(64)));
 
-static int *mcInfoType; /* derived name */
-static int *mcInfoFree; /* derived name */
-static int *mcInfoFormat; /* derived name */
+static int *mcInfoType;
+static int *mcInfoFree;
+static int *mcInfoFormat;
 
-static AuxReq mcAux __attribute__((aligned(64))); /* derived name */
-static char mcCmd[0x30] __attribute__((aligned(64))); /* derived name */
+static AuxReq mcAux __attribute__((aligned(64)));
+static char mcCmd[0x30] __attribute__((aligned(64)));
 
-static NameReq mcName; /* derived name */
+static NameReq mcName;
 
-static char mcRecv[0xC0] __attribute__((aligned(64))); /* derived name */
-static char mcPwd[0x1000] __attribute__((aligned(64))); /* derived name */
-static char mcRdata[0x40] __attribute__((aligned(64))); /* derived name */
+static char mcRecv[0xC0] __attribute__((aligned(64)));
+static char mcPwd[0x1000] __attribute__((aligned(64)));
+static char mcRdata[0x40] __attribute__((aligned(64)));
 
 int sceMcInit(void) {
     struct SemaParam sema;
@@ -104,7 +95,6 @@ int sceMcInit(void) {
     return *(int *)mcRdata;
 }
 
-/* STA: SDK 2.5 adds sceMcEnd here. */
 int sceMcEnd(void) {
     if (mcSema >= 0) {
         DeleteSema(mcSema);
@@ -113,8 +103,6 @@ int sceMcEnd(void) {
     return 1;
 }
 
-/* The two answer words are stored as integers: typed as pointer stores, the
-   mcSema load below moves above the first of them. */
 void *_lmcGetClientPtr(int *rdata, int *func) {
     rdata[0] = (int)mcRdata;
     func[0] = (int)&mcFunc;
@@ -273,14 +261,14 @@ done:
     return r;
 }
 
-typedef struct { /* field names derived */
-    int n0; /* 0x00 */
-    int n1; /* 0x04 */
-    char *d0; /* 0x08 */
-    char *d1; /* 0x0C */
-    char b0[0x40]; /* 0x10 */
-    char b1[0x70]; /* 0x50 */
-} FixAlign; /* derived name */
+typedef struct {
+    int n0;
+    int n1;
+    char *d0;
+    char *d1;
+    char b0[0x40];
+    char b1[0x70];
+} FixAlign;
 
 void mceIntrReadFixAlign(void *arg) {
     FixAlign *p;
@@ -307,17 +295,17 @@ void mceIntrReadFixAlign(void *arg) {
    by address.  The words sceMcWrite leaves alone are named after the other
    calls that fill the same block: the card sceMcGetSlotMax, sceMcFormat and
    sceMcUnformat put at 0x04 and 0x08, the offset sceMcSeek puts at 0x10. */
-typedef struct { /* field names derived */
-    int fd; /* 0x00 */
-    int port; /* 0x04 */
-    int slot; /* 0x08 */
-    int size; /* 0x0C */
-    int offset; /* 0x10 */
-    unsigned int headLen; /* 0x14 */
-    void *addr; /* 0x18 */
-    void *recv; /* 0x1C */
-    char head[16]; /* 0x20 */
-} McCmd; /* derived name */
+typedef struct {
+    int fd;
+    int port;
+    int slot;
+    int size;
+    int offset;
+    unsigned int headLen;
+    void *addr;
+    void *recv;
+    char head[16];
+} McCmd;
 
 int sceMcRead(int fd, void *buf, int len) {
     sceSifRpcClientData *dev;
@@ -447,20 +435,16 @@ void mceGetInfoApdx(void *arg) {
     }
 }
 
-/* sceMcGetInfo's view of the same 0x30-byte command block: the card to ask,
-   a flag per answer wanted, and the result buffer.  The file and buffer words
-   at 0x00 and 0x18, which sceMcGetInfo leaves alone, are named as sceMcWrite's
-   view names them. */
-typedef struct { /* field names derived */
-    int fd; /* 0x00 */
-    int port; /* 0x04 */
-    int slot; /* 0x08 */
-    int wantFormat; /* 0x0C */
-    int wantFree; /* 0x10 */
-    int wantType; /* 0x14 */
-    void *addr; /* 0x18 */
-    char *result; /* 0x1C */
-} McInfoCmd; /* derived name */
+typedef struct {
+    int fd;
+    int port;
+    int slot;
+    int wantFormat;
+    int wantFree;
+    int wantType;
+    void *addr;
+    char *result;
+} McInfoCmd;
 
 int sceMcGetInfo(int port, int slot, int *type, int *free, int *format) {
     sceSifRpcClientData *dev;
@@ -505,7 +489,6 @@ int sceMcGetInfo(int port, int slot, int *type, int *free, int *format) {
     return r;
 }
 
-/* STA: new in SDK 2.5. */
 int sceMcUdCheckNewCard(void) {
     if (sceSifCallRpc(&mcClient, 0x35, 0, mcCmd, 0x30, mcRdata, 4, 0, 0) != 0) {
         scePrintf("sceMcUdCheckNewCard RPC faild\n");
@@ -514,7 +497,7 @@ int sceMcUdCheckNewCard(void) {
     return *(int *)mcRdata;
 }
 
-int sceMcGetDir(int port, int slot, char *name, int flags, int nblk, struct sceMcTblGetDir *table) {
+int sceMcGetDir(int port, int slot, char *name, int flags, int nblk, sceMcTblGetDir *table) {
     sceSifRpcClientData *dev;
     int r;
 

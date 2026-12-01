@@ -1,11 +1,9 @@
-/* libdev.a: sceDevVu0GetStat (KFIV: not in ICO; the name is inferred from what the
-   code does, not taken from SDK headers) */
 #include <libdev_internal.h>
 
 int sceDevVu0GetStat(void) {
     unsigned int s;
 
-    LIBDEV_CFC2(s, vi29);
+    CFC2(s, vi29);
     if (s & 0x2) {
         return 1;
     }

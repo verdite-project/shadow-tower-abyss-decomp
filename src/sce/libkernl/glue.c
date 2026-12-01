@@ -1,4 +1,3 @@
-/* libkernl.a(glue.o) */
 #include <eeregs.h>
 #include <eekernel.h>
 #include <errno.h>
@@ -7,24 +6,16 @@
 #include <unistd.h>
 #include <libkernl_internal.h>
 
-/* glue.o's .data: whether the tty is open (write and read open it on first
-   use), then sbrk's current break, which starts at the end of the program's
-   bss (the linker's _end).  Neither has a global symbol, so both are
-   statics. */
 /* The link's end of .bss, which no header declares */
 extern char _end[];
 
-static int tty_opened = 0; /* derived name */
-static char *heap_ptr = _end; /* derived name */
+static int tty_opened = 0;
+static char *heap_ptr = _end;
 
-/* STA: SDK 2.5 no longer reopens the tty here */
 void sceResetttyinit(void) {
     tty_opened = 0;
 }
 
-/* VSync polls INTC_STAT (0x1000F000) for the VBLANK bit and clears it: a
-   busy-wait on a hardware register, written as a whole-function asm.
-   STA: SDK 2.5 writes INTC_STAT with interrupts disabled (DIntr/EIntr). */
 __asm__(".section .text\n"
         "    .set noat\n"
         "    .set noreorder\n"

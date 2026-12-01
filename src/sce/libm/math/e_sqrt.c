@@ -1,33 +1,8 @@
-/* libm.a member e_sqrt.o (KFIV: not in ICO) */
 #include <math.h>
 #include <math_private.h>
 
 /* fdlibm e_sqrt.c, double __ieee754_sqrt(double x): correctly rounded square root. */
 
-typedef union {
-    double value;
-    struct {
-        int lsw;
-        int msw;
-    } parts;
-} ieee_double_shape_type;
-
-#define EXTRACT_WORDS(hi, lo, d)     \
-    do {                             \
-        ieee_double_shape_type ew_u; \
-        ew_u.value = (d);            \
-        (hi) = ew_u.parts.msw;       \
-        (lo) = ew_u.parts.lsw;       \
-    } while (0)
-#define INSERT_WORDS(d, ix0, ix1)    \
-    do {                             \
-        ieee_double_shape_type iw_u; \
-        iw_u.parts.msw = (ix0);      \
-        iw_u.parts.lsw = (ix1);      \
-        (d) = iw_u.value;            \
-    } while (0)
-
-/* STA: macros: this member has no .rodata */
 #define one 1.0
 #define tiny 1.0e-300
 

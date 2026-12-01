@@ -4,10 +4,10 @@
 #include "sdk/libvu0.h"
 #include "sdk/math.h"
 #include "game/core.h"
+#include "sdk/stdlib.h"
 
 extern u8 hud_marker_bss_004B4BE0[0x60];
 
-s32 rand(void);
 s32 Rand_Next(void);
 
 void Hud_ResetMarkers(void) {

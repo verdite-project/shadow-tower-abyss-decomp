@@ -1,16 +1,14 @@
 #include "game/ee.h"
 #include "sdk/libmc.h"
 
-s32 sceMcGetInfo(s32, s32);
-
-s32 Mc_StepGetInfo(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, u32 st) {
+s32 Mc_StepGetInfo(s32 a0, s32 a1, s32 *type, s32 *free, s32 *format, u32 st) {
     s32 v;
 
     switch (st) {
     case 0:
     case 2:
     case 4:
-        if (sceMcGetInfo(a0, a1) != 0) {
+        if (sceMcGetInfo(a0, a1, type, free, format) != 0) {
             if (st == 4) {
                 return -100;
             }

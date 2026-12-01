@@ -1,6 +1,5 @@
 #include "game/ee.h"
-
-void vsnprintf(char *, s32, const char *, void *);
+#include "sdk/stdio.h"
 
 extern GsTextState *gs_text_00201E5C;
 extern f32 *gs_text_style_00201E60;

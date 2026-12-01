@@ -1,27 +1,24 @@
-/* libmpeg.a(pack.o): the PSS demultiplexer and its pack, system and PES
- * header parsers. */
-#define LIBMPEG25 /* STA: SDK 2.5 */
 #include <libmpeg.h>
 #include <libmpeg_internal.h>
 
 /* the pack header fields _pack_header keeps: the 9-bit SCR extension, the
  * low 32 bits and the top bit of the 33-bit SCR base, and whether a system
  * header follows */
-typedef struct { /* field names derived */
-    int scrExt; /* 0x0 */
-    int scrBase; /* 0x4 */
-    int scrBase32; /* 0x8 */
-    int hasSysHdr; /* 0xC */
-} PackHeader; /* derived name */
+typedef struct {
+    int scrExt;
+    int scrBase;
+    int scrBase32;
+    int hasSysHdr;
+} PackHeader;
 
 /* the ten PSS stream descriptors: the id template of the stream and the mask
  * of the bits its stream number occupies */
-typedef struct { /* field names derived */
+typedef struct {
     unsigned long long id;
     unsigned long long mask;
-} StrDesc; /* derived name */
+} StrDesc;
 
-static StrDesc streamDesc[10] /* derived name */ = {
+static StrDesc streamDesc[10] = {
     { 0xE000000000ULL, 0xFF00000000ULL },
     { 0xBDFFC00000ULL, 0xFFFFFFFFFFULL },
     { 0xBDFFA00000ULL, 0xFFFFFFFFFFULL },
@@ -120,10 +117,7 @@ int _id2type(int *type, int *num, unsigned long long id) {
     return found;
 }
 
-/* one PES packet header: the 64-bit stream id the demux matches against, the
- * packet and payload lengths, the two timestamps and the bit positions the
- * ring buffer is rewound to */
-typedef struct { /* field names derived */
+typedef struct {
     long long id;
     int length;
     int scramble;
@@ -132,16 +126,16 @@ typedef struct { /* field names derived */
     int pos;
     int datalen;
     int startpos;
-} PesPkt; /* derived name */
+} PesPkt;
 
 /* the packet the demuxer walks: the pack header _pack_header fills, then the
  * PES packet header _PES_packet fills */
-typedef struct { /* field names derived */
+typedef struct {
     PackHeader pack;
     int pad10[2];
     PesPkt pes;
     int pad48[2];
-} PssPkt; /* derived name */
+} PssPkt;
 
 /* the kinds of callback the decoder makes; a demuxed stream packet is the last */
 typedef enum {
@@ -157,25 +151,22 @@ typedef enum {
 /* what a stream callback is handed (sceMpegCbDataStr): the callback type, the
  * ring addresses of the packet header and payload, the payload length and the
  * two time stamps */
-typedef struct { /* field names derived */
+typedef struct {
     MpegCbType type;
     unsigned char *header;
     unsigned char *data;
     unsigned int len;
     long long pts;
     long long dts;
-} DemuxRec; /* derived name */
+} DemuxRec;
 
-/* one demux callback: the stream id it matches, the mask of the id bits that
- * take part in the match, and the handler with its user argument */
-typedef struct StrCb { /* field names derived */
+typedef struct StrCb {
     long long id;
     unsigned long long mask;
     sceMpegCallback func;
     void *arg;
-} StrCb; /* derived name */
+} StrCb;
 
-/* Their record types are this member's own */
 int _pack_header(int *bs, PackHeader *pkt);
 int _PES_packet(MpegSys *p, int *bs, PesPkt *pkt);
 
@@ -251,7 +242,7 @@ int sceMpegDemuxPssRing(sceMpeg *mp, void *buf, int size, int ring, int ringSize
     return ret;
 }
 
-int sceMpegDemuxPss(void *mp, void *buf, int size) {
+int sceMpegDemuxPss(sceMpeg *mp, void *buf, int size) {
     return sceMpegDemuxPssRing(mp, buf, size, 0, -1);
 }
 
@@ -325,8 +316,6 @@ int _system_header(int *bs, PackHeader *pkt) {
 
 /* the bit count each combination of the four header flags adds */
 
-/* STA: SDK 2.5 hands the decoder to _PES_packet for its error report, and the
-   header-field lengths are a local table, copied from .rodata */
 int _PES_packet(MpegSys *p, int *bs, PesPkt *pkt) {
     unsigned char headerBits[16] = {
         0,

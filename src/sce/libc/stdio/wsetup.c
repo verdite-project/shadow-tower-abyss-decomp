@@ -1,9 +1,8 @@
-/* libc.a member wsetup.o */
 #include <reent.h>
 #include <stdlib.h>
 #include <libc_internal.h>
 
-int __swsetup(Fil *fp) {
+int __swsetup(FILE *fp) {
     do {
         if (fp->data == 0) {
             fp->data = _impure_ptr;

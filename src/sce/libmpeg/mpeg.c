@@ -1,14 +1,9 @@
-#define LIBMPEG25 /* STA: SDK 2.5 */
-/* libmpeg.a(mpeg.o): the sceMpeg entry points, the callback dispatch, the
- * arena allocator and the picture loop. */
 #include <libmpeg.h>
 #include <libmpeg_internal.h>
 #include <eeregs.h>
 #include <eekernel.h>
 #include <libipu.h>
 #include <string.h>
-
-/* STA: SDK 2.5's libmpeg carries no build stamp */
 
 /* The DMAC and IPU registers are hardware the DMAC itself updates, so every
    access is volatile, except the second write of the enable register at
@@ -33,7 +28,7 @@ int sceMpegCreate(sceMpeg *mp, void *buf, int size) {
     MpegSys *p;
     unsigned int n;
 
-    memset(buf, 0, size); /* STA: SDK 2.5 clears the work area */
+    memset(buf, 0, size);
     p = (MpegSys *)((((unsigned int)buf + 3) >> 2) << 2);
     n = size - ((char *)p - (char *)buf);
     if (n < sizeof(MpegSys)) {
@@ -282,7 +277,6 @@ int *sceMpegDispCenterOffX(sceMpeg *mp) {
     return mp->sys->centerOffX;
 }
 
-/* returns the horizontal offsets too, as the ROM's code does */
 int *sceMpegDispCenterOffY(sceMpeg *mp) {
     return mp->sys->centerOffX;
 }

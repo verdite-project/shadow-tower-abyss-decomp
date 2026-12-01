@@ -1,10 +1,9 @@
-/* libc.a member mprec.o */
 #include <stdlib.h>
 #include <string.h>
 #include <reent.h>
 #include <libc_internal.h>
 
-_Bigint *_Balloc(Reent *ptr, int k) {
+_Bigint *_Balloc(struct _reent *ptr, int k) {
     _Bigint *rv;
     int x;
 
@@ -30,14 +29,14 @@ _Bigint *_Balloc(Reent *ptr, int k) {
     return rv;
 }
 
-void _Bfree(Reent *ptr, _Bigint *v) {
+void _Bfree(struct _reent *ptr, _Bigint *v) {
     if (v) {
         v->_next = ptr->freelist[v->_k];
         ptr->freelist[v->_k] = v;
     }
 }
 
-_Bigint *_multadd(Reent *ptr, _Bigint *b, int m, int a) {
+_Bigint *_multadd(struct _reent *ptr, _Bigint *b, int m, int a) {
     _Bigint *b1;
     unsigned int *x;
     unsigned int xi, y, z;
@@ -66,7 +65,7 @@ _Bigint *_multadd(Reent *ptr, _Bigint *b, int m, int a) {
     return b;
 }
 
-_Bigint *_s2b(Reent *ptr, const char *s, int nd0, int nd, unsigned int y9) {
+_Bigint *_s2b(struct _reent *ptr, const char *s, int nd0, int nd, unsigned int y9) {
     _Bigint *b;
     int i, k;
     int x, y;
@@ -166,7 +165,7 @@ int _lo0bits(unsigned int *y) {
     return n;
 }
 
-_Bigint *_i2b(Reent *ptr, int i) {
+_Bigint *_i2b(struct _reent *ptr, int i) {
     _Bigint *b;
 
     b = _Balloc(ptr, 1);
@@ -181,7 +180,7 @@ _Bigint *_i2b(Reent *ptr, int i) {
     (((unsigned short *)(a))[1] = (unsigned short)(b), \
             ((unsigned short *)(a))[0] = (unsigned short)(c), (a)++)
 
-_Bigint *_multiply(Reent *ptr, _Bigint *a, _Bigint *b) {
+_Bigint *_multiply(struct _reent *ptr, _Bigint *a, _Bigint *b) {
     _Bigint *c;
     int k, wa, wb, wc;
     unsigned int carry, *x, *xa, *xae, *xb, *xbe, *xc, *xc0, y, z;
@@ -244,7 +243,7 @@ _Bigint *_multiply(Reent *ptr, _Bigint *a, _Bigint *b) {
     return c;
 }
 
-_Bigint *_pow5mult(Reent *ptr, _Bigint *b, int k) {
+_Bigint *_pow5mult(struct _reent *ptr, _Bigint *b, int k) {
     _Bigint *b1;
     _Bigint *p5;
     _Bigint *p51;
@@ -284,7 +283,7 @@ _Bigint *_pow5mult(Reent *ptr, _Bigint *b, int k) {
     return b;
 }
 
-_Bigint *_lshift(Reent *ptr, _Bigint *b, int k) {
+_Bigint *_lshift(struct _reent *ptr, _Bigint *b, int k) {
     int i, k1, n, n1;
     _Bigint *b1;
     unsigned int *x, *x1, *xe, z;
@@ -346,7 +345,7 @@ int __mcmp(_Bigint *a, _Bigint *b) {
     return 0;
 }
 
-_Bigint *__mdiff(Reent *ptr, _Bigint *a, _Bigint *b) {
+_Bigint *__mdiff(struct _reent *ptr, _Bigint *a, _Bigint *b) {
     _Bigint *c;
     int i, wa, wb;
     int borrow, y, z;
@@ -398,9 +397,6 @@ _Bigint *__mdiff(Reent *ptr, _Bigint *a, _Bigint *b) {
     return c;
 }
 
-/* newlib mprec.c ulp(): the double is one 64-bit register here, and the
-   word0/word1 halves of the newlib source are a union, so gcc rewrites the
-   halves as shifts and masks instead of a stack home. */
 typedef union {
     double d;
     unsigned int i[2];
@@ -462,7 +458,7 @@ double _b2d(_Bigint *a, int *e) {
     return d.d;
 }
 
-_Bigint *_d2b(Reent *ptr, double dd, int *e, int *bits) {
+_Bigint *_d2b(struct _reent *ptr, double dd, int *e, int *bits) {
     _Bigint *b;
     int de, i, k;
     unsigned int *x, y, z;

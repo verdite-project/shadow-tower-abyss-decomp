@@ -1,19 +1,19 @@
-/* libgraph.a member graph021.o */
+#include <libgraph.h>
 
-void sceGsSetHalfOffset(void *draw, short x, short y, short half) {
-    unsigned long long v = *(unsigned long long *)((char *)draw + 0x30);
-    long long a, b, ta, t, hi;
+void sceGsSetHalfOffset(sceGsDrawEnv1 *draw, short centerx, short centery, short halfoff) {
+    unsigned long long scissor = draw->scissor1;
+    long long x, y, xoff, yoff, hi;
 
-    b = (short)y;
-    b -= (unsigned long long)((int)((v >> 48) & 0x7FF) + 1) >> 1;
-    t = b << 4;
-    a = (short)x;
-    a -= (unsigned long long)((int)((v >> 16) & 0x7FF) + 1) >> 1;
-    ta = a << 4;
-    if (half != 0) {
-        hi = (t + 8) << 32;
+    y = (short)centery;
+    y -= (unsigned long long)((int)((scissor >> 48) & 0x7FF) + 1) >> 1;
+    yoff = y << 4;
+    x = (short)centerx;
+    x -= (unsigned long long)((int)((scissor >> 16) & 0x7FF) + 1) >> 1;
+    xoff = x << 4;
+    if (halfoff != 0) {
+        hi = (yoff + 8) << 32;
     } else {
-        hi = b << 36;
+        hi = y << 36;
     }
-    *(long long *)((char *)draw + 0x20) = ta | hi;
+    draw->xyoffset1 = xoff | hi;
 }

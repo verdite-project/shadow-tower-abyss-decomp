@@ -1,19 +1,7 @@
-/* libc.a member fvwrite.o */
 #include <string.h>
 #include <reent.h>
 #include <libc_internal.h>
 #include <stdio.h>
-
-struct __siov {
-    const char *iov_base; /* 0x0 */
-    int iov_len; /* 0x4 */
-};
-
-struct __suio {
-    struct __siov *uio_iov; /* 0x0 */
-    int uio_iovcnt; /* 0x4 */
-    int uio_resid; /* 0x8 */
-};
 
 #define __SLBF 0x0001
 #define __SNBF 0x0002
@@ -32,7 +20,7 @@ struct __suio {
         iov++;              \
     }
 
-int __sfvwrite(Fil *fp, struct __suio *uio) {
+int __sfvwrite(FILE *fp, struct __suio *uio) {
     unsigned int len;
     const char *p;
     struct __siov *iov;

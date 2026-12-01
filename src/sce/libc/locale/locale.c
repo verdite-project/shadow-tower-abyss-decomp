@@ -1,15 +1,8 @@
-/* libc.a member locale.o */
 #include <stdlib.h>
 #include <string.h>
 #include <reent.h>
 #include <locale.h>
 
-/* newlib's C locale.  CHAR_MAX in every numeric field is newlib's "not
-   available" marker; the three strings are the only ones the member owns. */
-
-/* STA: this newlib is built without multibyte support: no locale name
-   buffers. MB_CUR_MAX (vfprintf passes it to _mbtowc_r) is still here, the
-   member's only .data, which is 8-aligned like the rest of this libc's. */
 int __mb_cur_max __attribute__((aligned(8))) = 1;
 
 static const struct lconv lconv = {
@@ -33,7 +26,7 @@ static const struct lconv lconv = {
     127,
 };
 
-char *_setlocale_r(struct Reent *data, int category, const char *locale) {
+char *_setlocale_r(struct _reent *data, int category, const char *locale) {
     if (locale == 0) {
         goto no_check;
     }
@@ -50,7 +43,7 @@ no_check:
     return "C";
 }
 
-struct lconv *_localeconv_r(struct Reent *data) {
+struct lconv *_localeconv_r(struct _reent *data) {
     return (struct lconv *)&lconv;
 }
 

@@ -1,6 +1,7 @@
 #include "game/data.h"
 #include "game/sound.h"
 #include "sdk/eekernel.h"
+#include "sdk/stdlib.h"
 
 typedef struct {
     s32 a;
@@ -11,8 +12,6 @@ typedef struct {
 extern s16 stream_sbss_0020230C;
 extern E bgm_bss_004B9F20[4];
 extern s32 bgm_bss_004B9FA0[];
-
-void *malloc(u32);
 
 s32 SndDrv_FlushEffects(void) {
     FlushCache(0);

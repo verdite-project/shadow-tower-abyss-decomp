@@ -22,6 +22,8 @@
 #include "sdk/math.h"
 #include "game/entity.h"
 #include "game/effect.h"
+#include "sdk/libvu0.h"
+#include "sdk/stdlib.h"
 
 typedef struct {
     MdlInst *h;
@@ -378,40 +380,25 @@ void Seg_Init(Float8 *, f32 *, f32 *, f32);
 s32 Equip_GetSlotItem(s32);
 E *MapObj_FindCollider(MapObjArea *, void *);
 void Map_LoadArea(void *, void *, s32);
-void sceVu0InterVector(void *, void *, void *, f32);
-void sceVu0RotMatrixX(void *, void *, f32);
-void sceVu0RotMatrixY(void *, void *, f32);
-void sceVu0ApplyMatrix(Vec *, void *, Vec *);
-void sceVu0CopyVector(void *, void *);
 s32 MapColl_CapsuleCastAll(void *, void *, void *, u8, u8);
 s32 MapColl_CapsuleCast(void *, void *, void *, u16, u8, u8);
-void sceVu0ScaleVector(void *, void *, f32);
-void sceVu0AddVector(void *, void *, void *);
-void sceVu0SubVector(Vec *, void *, void *);
-void sceVu0Normalize(void *, void *);
 u8 Enemy_GetAttachMatrix(u16 *, void *, Mtx *);
 void Player_GetForwardVector(Vec *);
-s32 rand(void);
 void Player_RecalcStats(s32);
 s32 Item_GetType(s32);
 void ItemObj_Free(void *);
 Obj3D *ItemObj_Spawn(s32);
 ItemDefinition *Item_GetTable(void);
-void sceVu0CopyMatrix(void *, void *);
 s32 Sfx_GetState(void *, void *);
 R *Chest_CheckOpen(void);
-void sceVu0InversMatrix(f32 (*)[4], f32 *);
 void ItemObj_GetScale(Obj3D *, Vec *);
-void sceVu0MulMatrix(f32 *, f32 (*)[4], f32 (*)[4]);
 void ItemObj_GetMatrix(s8 *, s8 *);
 s32 Event_CheckTrigger(Q_Event_FindEnemyByMotion *);
 void Inventory_Give(s32);
 s16 Player_UseItem(s32);
-f32 sceVu0InnerProduct(Vec *, Vec *);
 E *Item_GetData(s16);
 void Player_CalcAttack(void *, u8 *, s8);
 s32 Player_PlayMoveSe(u8, u8);
-void sceVu0OuterProduct(Vec *, Vec *, Vec *);
 s32 MapColl_SphereCastAll(void *, void *, void *, u8, u8);
 s32 MapColl_SphereCast(void *, void *, void *, u16, u8, u8);
 void Attack_PlaySe(s32, s32, Arg_PlayerProc_Collide *, s32, s32);
@@ -425,8 +412,6 @@ void Player_UpdateEquipModel(Obj_Player_UpdateEquipModel *, s32);
 s32 Enemy_IsDead(Actor *);
 u16 Enemy_GetMaxHp(Actor *);
 u16 Rand_Next(u32);
-void sceVu0RotMatrixZ(MtxF *, MtxF *, f32);
-void sceVu0CameraMatrix(void *, Vec *, Vec *, Vec *);
 void Pool_Free(void *, void *);
 s32 ActorList_FromHandle(u16 *);
 void Enemy_UpdateModelMatrix(Actor *);

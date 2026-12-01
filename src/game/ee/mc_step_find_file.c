@@ -3,8 +3,6 @@
 
 extern s32 mc_dir_buf_004B68C0[];
 
-s32 sceMcGetDir(s32, s32, s32, u32, s32, s32 *);
-
 s32 Mc_StepFindFile(void) {
     McState *m;
     s32 st;

@@ -1,7 +1,3 @@
-/* libkernl.a: SDK 2.5's InitOsd member (STA: not in kfiv-decomp; the member
- * and function names are derived).  When the boot ROM's OSD configuration
- * does not hold a written value in bits 13..15, it installs a 0x7A8-byte
- * kernel patch at 0x80074000. */
 #include <eekernel.h>
 #include <libkernl_internal.h>
 
@@ -30,8 +26,7 @@ static int GetEntryAddress(int num) {
     __asm__ __volatile__("addiu $3, $0, 91\n\tsyscall 0" : : : "$3", "memory");
 }
 
-/* the kernel patch, linked at 0x80074000, and the syscalls it installs */
-static unsigned int osd_patch[490] /* derived name */ = {
+static unsigned int osd_patch[490] = {
     0x27BDFFE0,
     0x24050026,
     0xFFB00000,
@@ -524,7 +519,7 @@ static unsigned int osd_patch[490] /* derived name */ = {
     0x80074498,
 };
 
-static int osd_syscalls[6] /* derived name */ = {
+static int osd_syscalls[6] = {
     90,
     (int)kCopy,
     91,
@@ -533,8 +528,7 @@ static int osd_syscalls[6] /* derived name */ = {
     0,
 };
 
-static int OsdPatchNeeded(void) /* derived name */
-{
+static int OsdPatchNeeded(void) {
     unsigned int cfg[2];
 
     GetOsdConfigParam(&cfg[0]);

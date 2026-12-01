@@ -1,4 +1,3 @@
-/* libc.a member callocr.o */
 #include <string.h>
 #include <reent.h>
 #include <stdlib.h>
@@ -32,7 +31,7 @@
             memset((charp), 0, mzsz);                         \
     } while (0)
 
-void *_calloc_r(Reent *rptr, unsigned int n, unsigned int elem_size) {
+void *_calloc_r(struct _reent *rptr, unsigned int n, unsigned int elem_size) {
     mchunkptr p;
     INTERNAL_SIZE_T csz;
     INTERNAL_SIZE_T sz = n * elem_size;

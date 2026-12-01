@@ -1,14 +1,8 @@
-/* libdev.a: sceDevVu0PutCtx (STA: SDK 2.5 member, not in kfiv-decomp; the name is the
-   SDK's libdev function the code fits, derived) */
 #include <libdev_internal.h>
-
-int sceDevVu0IsRunning(void);
 
 #define LQC2(vf, off, base) __asm__ __volatile__("lqc2 $" #vf ", " #off "(%0)" : : "r"(base))
 
-/* Loads VU0's 32 float registers and its integer and control registers from
-   the record sceDevVu0GetCtx fills.  Fails while VU0 runs. */
-int sceDevVu0PutCtx(void *cnd) {
+int sceDevVu0PutCtx(sceDevVu0Cnd *cnd) {
     void *p = cnd;
     int v;
 
@@ -47,49 +41,49 @@ int sceDevVu0PutCtx(void *cnd) {
     LQC2(vf29, 0x1D0, p);
     LQC2(vf30, 0x1E0, p);
     LQC2(vf31, 0x1F0, p);
-    v = *(int *)((char *)cnd + 0x200);
-    LIBDEV_CTC2(v, vi16);
-    v = *(int *)((char *)cnd + 0x204);
-    LIBDEV_CTC2(v, vi17);
-    v = *(int *)((char *)cnd + 0x208);
-    LIBDEV_CTC2(v, vi18);
-    v = *(int *)((char *)cnd + 0x20C);
-    LIBDEV_CTC2(v, vi20);
-    v = *(int *)((char *)cnd + 0x210);
-    LIBDEV_CTC2(v, vi21);
-    v = *(int *)((char *)cnd + 0x214);
-    LIBDEV_CTC2(v, vi22);
-    v = *(unsigned short *)((char *)cnd + 0x218);
-    LIBDEV_CTC2(v, vi0);
-    v = *(unsigned short *)((char *)cnd + 0x21A);
-    LIBDEV_CTC2(v, vi1);
-    v = *(unsigned short *)((char *)cnd + 0x21C);
-    LIBDEV_CTC2(v, vi2);
-    v = *(unsigned short *)((char *)cnd + 0x21E);
-    LIBDEV_CTC2(v, vi3);
-    v = *(unsigned short *)((char *)cnd + 0x220);
-    LIBDEV_CTC2(v, vi4);
-    v = *(unsigned short *)((char *)cnd + 0x222);
-    LIBDEV_CTC2(v, vi5);
-    v = *(unsigned short *)((char *)cnd + 0x224);
-    LIBDEV_CTC2(v, vi6);
-    v = *(unsigned short *)((char *)cnd + 0x226);
-    LIBDEV_CTC2(v, vi7);
-    v = *(unsigned short *)((char *)cnd + 0x228);
-    LIBDEV_CTC2(v, vi8);
-    v = *(unsigned short *)((char *)cnd + 0x22A);
-    LIBDEV_CTC2(v, vi9);
-    v = *(unsigned short *)((char *)cnd + 0x22C);
-    LIBDEV_CTC2(v, vi10);
-    v = *(unsigned short *)((char *)cnd + 0x22E);
-    LIBDEV_CTC2(v, vi11);
-    v = *(unsigned short *)((char *)cnd + 0x230);
-    LIBDEV_CTC2(v, vi12);
-    v = *(unsigned short *)((char *)cnd + 0x232);
-    LIBDEV_CTC2(v, vi13);
-    v = *(unsigned short *)((char *)cnd + 0x234);
-    LIBDEV_CTC2(v, vi14);
-    v = *(unsigned short *)((char *)cnd + 0x236);
-    LIBDEV_CTC2(v, vi15);
+    v = cnd->status;
+    CTC2(v, vi16);
+    v = cnd->mac;
+    CTC2(v, vi17);
+    v = cnd->clipping;
+    CTC2(v, vi18);
+    v = cnd->r;
+    CTC2(v, vi20);
+    v = cnd->i;
+    CTC2(v, vi21);
+    v = cnd->q;
+    CTC2(v, vi22);
+    v = cnd->vi[0];
+    CTC2(v, vi0);
+    v = cnd->vi[1];
+    CTC2(v, vi1);
+    v = cnd->vi[2];
+    CTC2(v, vi2);
+    v = cnd->vi[3];
+    CTC2(v, vi3);
+    v = cnd->vi[4];
+    CTC2(v, vi4);
+    v = cnd->vi[5];
+    CTC2(v, vi5);
+    v = cnd->vi[6];
+    CTC2(v, vi6);
+    v = cnd->vi[7];
+    CTC2(v, vi7);
+    v = cnd->vi[8];
+    CTC2(v, vi8);
+    v = cnd->vi[9];
+    CTC2(v, vi9);
+    v = cnd->vi[10];
+    CTC2(v, vi10);
+    v = cnd->vi[11];
+    CTC2(v, vi11);
+    v = cnd->vi[12];
+    CTC2(v, vi12);
+    v = cnd->vi[13];
+    CTC2(v, vi13);
+    v = cnd->vi[14];
+    CTC2(v, vi14);
+    v = cnd->vi[15];
+    CTC2(v, vi15);
     return 1;
 }

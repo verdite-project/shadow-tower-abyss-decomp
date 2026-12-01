@@ -261,7 +261,6 @@ void Frame_FlushN(s32 arg0);
 void Frame_RenderLoading(void);
 s32 memalign(s32, s32);
 void Pool_Init(void *, void *, void *, u32);
-void sceGsSetDefDBuff(DBuff *, s32, s32, s32, s32, s32, s32);
 void sceDevVif0Reset();
 void sceSdRemoteInit();
 void sceDevVu0Pause();

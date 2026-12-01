@@ -1,4 +1,3 @@
-/* libgcc.a member _make_sf.o (from fp-bit.c, single) */
 #include "fp-bit.h"
 
 void __make_fp(int class, int sign, int exp, int frac) {

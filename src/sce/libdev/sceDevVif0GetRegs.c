@@ -1,37 +1,30 @@
-/* libdev.a: sceDevVif0GetRegs (STA: SDK 2.5 member, not in kfiv-decomp; the name is the
-   SDK's libdev function the code fits, derived) */
 #include <libdev_internal.h>
 
-int sceDevVif0GetStat(void);
+int sceDevVif0GetRegs(sceDevVif0Cnd *cnd) {
+    unsigned int cycle = *VIF0_CYCLE;
+    int stat = sceDevVif0GetStat();
 
-/* Copies VIF0's row and column registers, MASK, CODE, STAT, ITOP, ITOPS,
-   MARK, NUM, ERR, CYCLE and MODE into the caller's record.  Fails while VIF0
-   transfers. */
-int sceDevVif0GetRegs(void *cnd) {
-    char *c = cnd;
-    unsigned int cycle = LIBDEV_VIF_REG32(VIF0_STAT, VIF_CYCLE);
-
-    if ((unsigned int)sceDevVif0GetStat() >= 2) {
+    if (stat != 0 && stat != 1) {
         return 0;
     }
-    *(int *)(c + 0x00) = LIBDEV_VIF_REG32(VIF0_STAT, VIF_ROW + 0x00);
-    *(int *)(c + 0x04) = LIBDEV_VIF_REG32(VIF0_STAT, VIF_ROW + 0x10);
-    *(int *)(c + 0x08) = LIBDEV_VIF_REG32(VIF0_STAT, VIF_ROW + 0x20);
-    *(int *)(c + 0x0C) = LIBDEV_VIF_REG32(VIF0_STAT, VIF_ROW + 0x30);
-    *(int *)(c + 0x10) = LIBDEV_VIF_REG32(VIF0_STAT, VIF_COL + 0x00);
-    *(int *)(c + 0x14) = LIBDEV_VIF_REG32(VIF0_STAT, VIF_COL + 0x10);
-    *(int *)(c + 0x18) = LIBDEV_VIF_REG32(VIF0_STAT, VIF_COL + 0x20);
-    *(int *)(c + 0x1C) = LIBDEV_VIF_REG32(VIF0_STAT, VIF_COL + 0x30);
-    *(int *)(c + 0x20) = LIBDEV_VIF_REG32(VIF0_STAT, VIF_MASK);
-    *(int *)(c + 0x24) = LIBDEV_VIF_REG32(VIF0_STAT, VIF_CODE);
-    *(int *)(c + 0x28) = LIBDEV_REG32(VIF0_STAT);
-    *(short *)(c + 0x2C) = LIBDEV_VIF_REG32(VIF0_STAT, VIF_ITOP);
-    *(short *)(c + 0x2E) = LIBDEV_VIF_REG32(VIF0_STAT, VIF_ITOPS);
-    *(short *)(c + 0x30) = LIBDEV_VIF_REG32(VIF0_STAT, VIF_MARK);
-    *(short *)(c + 0x32) = LIBDEV_VIF_REG32(VIF0_STAT, VIF_NUM);
-    *(char *)(c + 0x34) = LIBDEV_REG32(VIF0_ERR);
-    *(char *)(c + 0x35) = cycle;
-    *(char *)(c + 0x36) = cycle >> 8;
-    *(char *)(c + 0x37) = LIBDEV_VIF_REG32(VIF0_STAT, VIF_MODE);
+    cnd->row[0] = *VIF0_R0;
+    cnd->row[1] = *VIF0_R1;
+    cnd->row[2] = *VIF0_R2;
+    cnd->row[3] = *VIF0_R3;
+    cnd->col[0] = *VIF0_C0;
+    cnd->col[1] = *VIF0_C1;
+    cnd->col[2] = *VIF0_C2;
+    cnd->col[3] = *VIF0_C3;
+    cnd->mask = *VIF0_MASK;
+    cnd->code = *VIF0_CODE;
+    cnd->stat = *VIF0_STAT;
+    cnd->itop = *VIF0_ITOP;
+    cnd->itops = *VIF0_ITOPS;
+    cnd->mark = *VIF0_MARK;
+    cnd->num = *VIF0_NUM;
+    cnd->error = *VIF0_ERR;
+    cnd->cycle_length = cycle;
+    cnd->write_length = cycle >> 8;
+    cnd->mode = *VIF0_MODE;
     return 1;
 }

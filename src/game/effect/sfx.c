@@ -3,6 +3,7 @@
 #include "game/data.h"
 #include "game/effect.h"
 #include "sdk/math.h"
+#include "sdk/libvu0.h"
 /* FxInstance, xE80 copied as one struct */
 typedef struct {
     char pad[0x18A];
@@ -57,15 +58,9 @@ extern u8 sfx_bss_003406D0[0x10];
 
 s16 Tex_Release(void *);
 void Vec_GetYawPitchBetween(Vec *, Vec *, Vec *, f32 *, f32 *);
-void sceVu0RotMatrixX(f32 (*)[4], f32 *, f32);
-void sceVu0RotMatrixY(f32 (*)[4], f32 (*)[4], f32);
-void sceVu0CopyMatrix(f32 (*)[4], f32 *);
-void sceVu0CopyVector(f32 *, f32 *);
-void sceVu0MulMatrix(f32 (*)[4], f32 (*)[4], f32 (*)[4]);
 s32 ActorList_FromHandle(u16 *p);
 void Mtx_RotateToward(void *, f32, f32);
 void Mtx_FromTransform(void *);
-void sceVu0AddVector(void *, void *, f32 *);
 
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 char D_0042C910[0xed0];

@@ -8,39 +8,39 @@
 #include <libcdvd.h>
 #include <libcdvd_internal.h>
 
+/* the file entry the search fills in: the first sector, the byte size, the
+   name and the date, copied as bytes */
+struct sceCdlFILE {
+    unsigned char b[0x24];
+};
+
 /* the search RPC's request record: the 0x24-byte file entry the reply fills,
    the 256-byte name, then the request's own address. */
-typedef struct { /* field names derived */
-    unsigned char file[0x24];
+typedef struct {
+    sceCdlFILE file;
     char name[0x100];
     void *addr;
-    int layer; /* STA: SDK 2.5 */
-} CdSearchReq; /* derived name */
+    int layer;
+} CdSearchReq;
 
-/* The member's .data in link order.  The names the other libcdvd members
-   bind to are globals; the rest are statics named for their role.  Every SIF
-   RPC buffer is 64-byte aligned, a cache line.  The bind states are -1 until
-   the server is bound and 0 after. */
-static char sceCdvdVersion[16] = "PsIIlibcdvd 2500"; /* derived name */
+static char sceCdvdVersion[16] = "PsIIlibcdvd 2500";
 int SCE_CD_debug = 0;
-static int cb_thread_id = 0; /* derived name */
-static int scmd_keep_cmd = 0; /* derived name */
-static int ncmd_keep_cmd = 0; /* derived name */
-static int cb_semid = -1; /* derived name */
-static int poff_busy = 0; /* derived name */
+static int cb_thread_id = 0;
+static int scmd_keep_cmd = 0;
+static int ncmd_keep_cmd = 0;
+static int cb_semid = -1;
+static int poff_busy = 0;
 int _sceCd_ncmd_semid = -1;
 int _sceCd_scmd_semid = -1;
 int _sceCd_c_cb_sem = 0;
 volatile int _sceCd_ee_read_mode = 0;
-static int ncmd_bind = -1; /* derived name */
-static int poff_bind = -1; /* derived name */
-static int search_bind = -1; /* derived name */
-static int diskready_bind = -1; /* derived name */
-static int scmd_bind = -1; /* derived name */
-static int init_bind = -1; /* derived name */
-static int init_count = 0; /* derived name */
-/* The command number the SIF RPC end interrupt writes and the callback thread
-   polls: read back after every store, in every function of the member. */
+static int ncmd_bind = -1;
+static int poff_bind = -1;
+static int search_bind = -1;
+static int diskready_bind = -1;
+static int scmd_bind = -1;
+static int init_bind = -1;
+static int init_count = 0;
 volatile int sceCdCbfunc_num = 0;
 int sceCdCbfunc_number = 0;
 /* the RPC receive and send buffers the IOP reads and writes by SIF DMA, each
@@ -53,36 +53,26 @@ sceSifRpcClientData _sceCd_cd_ncmd = { 0 };
 int _sceCd_scmdrdata[272] __attribute__((aligned(64))) = { 0 };
 int _sceCd_scmdsdata[258] __attribute__((aligned(64))) = { 0 };
 sceSifRpcClientData _sceCd_cd_scmd = { 0 };
-/* The member's .bss in link order, all file statics: the callbacks, the
-   callback thread, and each bound server's client record and buffers (the
-   RPC buffers on the SIF DMA's alignment: a 64-byte line, or a quadword for
-   diskready's send word). */
-static int cd_cbfunc; /* derived name */
+static int cd_cbfunc;
 
-static void (*poff_cbfunc)(int); /* derived name */
+static void (*poff_cbfunc)(int);
 
-static int poff_cbarg; /* derived name */
-static int cb_thread_word; /* derived name */
-static int cd_thread_id; /* derived name */
+static int poff_cbarg;
+static int cb_thread_word;
+static int cd_thread_id;
 static struct ThreadParam cd_thread_stat;
 static struct ThreadParam cb_thread_param;
 
-/* STA: SDK 2.5's PowerOffCB binds no RPC, and its client record and send
-   word are gone */
-static CdSearchReq search_req __attribute__((aligned(64))); /* derived name */
-static int search_rdata[16] __attribute__((aligned(64))); /* derived name */
+static CdSearchReq search_req __attribute__((aligned(64)));
+static int search_rdata[16] __attribute__((aligned(64)));
 
-static sceSifRpcClientData search_cd; /* derived name */
-static sceSifRpcClientData init_cd; /* derived name */
-static sceSifRpcClientData diskready_cd; /* derived name */
+static sceSifRpcClientData search_cd;
+static sceSifRpcClientData init_cd;
+static sceSifRpcClientData diskready_cd;
 
-static int init_sdata __attribute__((aligned(64))); /* derived name */
-static int diskready_sdata __attribute__((aligned(16))); /* derived name */
+static int init_sdata __attribute__((aligned(64)));
+static int diskready_sdata __attribute__((aligned(16)));
 
-/* CB_DelayTh is the member's first function; its first word sits in the delay
-   slot of the jr that ends libkernl.a's sceSifWriteBackDCache, the previous
-   object.  The SetAlarm callback: signal the semaphore from the handler and
-   re-enable interrupts. */
 __asm__(".section .text\n"
         "    .set at\n"
         "    .set noreorder\n"
@@ -134,14 +124,6 @@ int sceCdCallback(int func) {
     return ret;
 }
 
-/* Runs from the SIF RPC end interrupt.  The callback number, the flag and
- * the semaphore handles are read and written here with volatile accesses,
- * since the callback thread and the command entry points use the same words;
- * the words themselves are not volatile objects, and the member's other
- * synchronisation points (_Cdvd_cbLoop's guard read of the number, the
- * PollSema and error-path SignalSema handle loads of _sceCd_ncmd_prechk,
- * _sceCd_scmd_prechk, sceCdSearchFile and sceCdDiskReady) read them the same
- * way.  How Sony spelled the volatile accesses is not known. */
 void _sceCd_cd_callback(void *data) {
     int *result = data;
 
@@ -161,10 +143,6 @@ void _sceCd_cd_callback(void *data) {
     sceCdCbfunc_num = 0;
 }
 
-/* The callback number is written by the interrupt-side _sceCd_cd_callback and
- * the loop reads it per access at the guard and again for the argument; the
- * loop-closing release of _sceCd_c_cb_sem is a per-access store as in the
- * callback.  How Sony spelled the volatile accesses is not known. */
 void _Cdvd_cbLoop(void *arg) {
     while (1) {
         WaitSema(cb_semid);
@@ -210,14 +188,14 @@ int sceCdInitEeCB(int priority, void *stack, int stackSize) {
 
 /* the read RPC's reply record: the byte counts and destinations of the
    unaligned head and tail of a read, then the two 64-byte bounce buffers. */
-typedef struct { /* field names derived */
+typedef struct {
     int size1;
     int size2;
     char *dest1;
     char *dest2;
     char buf1[64];
     char buf2[64];
-} CdReadEnd; /* derived name */
+} CdReadEnd;
 
 void _sceCd_cd_read_intr(void *pkt) {
     CdReadEnd *r = (CdReadEnd *)((int)pkt | 0x20000000);
@@ -246,8 +224,6 @@ void cmd_sem_init(void) {
         buf.option = 0;
         buf.initCount = 1;
         buf.maxCount = 1;
-        /* The handle stores are the member's per-access volatile spelling (the
-           form the semaphore reads at the wait sites above use). */
         *(volatile int *)&_sceCd_ncmd_semid = CreateSema(&buf);
         _sceCd_scmd_semid = CreateSema(&buf);
         buf.initCount = 0;
@@ -261,12 +237,6 @@ void cdvd_exit(void) {
 
     if (cb_thread_id != 0) {
         sceCdCbfunc_num = -1;
-        /* The handle read volatile, as _sceCd_cd_callback's iSignalSema and
-           cmd_sem_init's store access it: the callback thread waits on it.
-           Both accesses volatile, the load stays behind the -1 store
-           (alias.c true_dependence) and out of the call's slot at reorg;
-           SCE's 2.10 assembler fills the slot with it (docs/NOTES.md
-           "Assembler per archive"). */
         SignalSema(*(volatile int *)&cb_semid);
     }
     DeleteSema(_sceCd_ncmd_semid);
@@ -302,8 +272,6 @@ void _sceCd_Poff_Intr(void) {
     }
 }
 
-/* STA: SDK 2.5 no longer binds an RPC here: it installs the SIF command
- * handler with interrupts disabled and marks the callback ready. */
 int PowerOffCB(void) {
     int intr;
 
@@ -318,18 +286,6 @@ int PowerOffCB(void) {
     return 1;
 }
 
-/* the file entry the call fills in, libcdvd's sceCdlFILE: the first sector,
-   the byte length, the name and the date.  This member copies it whole as
-   0x24 bytes and reads its words by offset; the copy's lwl/lwr pairs show the
-   record it copies is byte-aligned here, so its body is the bytes. */
-typedef struct sceCdlFILE {
-    unsigned char b[0x24];
-} sceCdlFILE;
-
-/* The bind block is PowerOffCB's (bound flag cleared in the serve arm); the
-   semaphore-handle loads are the per-site volatile accesses described above
-   _sceCd_cd_callback. */
-/* STA: SDK 2.5 searches a given DVD layer; sceCdSearchFile is layer 0 */
 int sceCdLayerSearchFile(sceCdlFILE *fp, const char *name, int layer) {
     char *req;
     int w;

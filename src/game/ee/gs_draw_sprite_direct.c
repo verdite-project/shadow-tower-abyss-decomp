@@ -1,7 +1,6 @@
 #include "game/ee.h"
 #include "sdk/eekernel.h"
-
-u64 sceGsSyncPath(s32, s32); /* declared u64: frees v0/v1 so the D2_ stores allocate as retail */
+#include "sdk/libgraph.h"
 
 void Gs_DrawSpriteDirect(Rect *r, u32 *uv, CreditsNode *node) {
     u64 t;

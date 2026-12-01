@@ -1,23 +1,22 @@
-/* libgraph.a member graph011.o */
 #include <libgraph.h>
 #include <eeregs.h>
 #include <eekernel.h>
 
 int sceGsSyncV(int mode) {
     sceGsGParam *gp = sceGsGetGParam();
-    long c;
+    long field;
 
-    if (gp->intcUsed == 0) {
+    if (gp->sceGsVSCfunc == 0) {
         VSync();
-        if (gp->inter != 1) {
+        if (gp->sceGsInterMode != 1) {
             return 1;
         }
         return (int)((*GS_CSR >> 13) & 1);
     }
-    c = VSync2();
-    c = (c >> 13) & 1;
-    if (gp->inter != 1) {
+    field = VSync2();
+    field = (field >> 13) & 1;
+    if (gp->sceGsInterMode != 1) {
         return 1;
     }
-    return (int)c;
+    return (int)field;
 }

@@ -1,8 +1,5 @@
-/* libgcc.a member _pack_df.o (from fp-bit.c, double) */
 #include "dp-bit.h"
 
-/* STA: gcc's fp-bit.c pack_d as this libgcc was built: no denormals and no
-   guard-bit rounding */
 long long __pack_d(void *s) {
     fp_number_type_d *src = s;
     FLO_union_type_d dst;

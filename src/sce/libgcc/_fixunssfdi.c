@@ -1,14 +1,4 @@
-/* libgcc.a member _fixunssfdi.o (STA: libgcc2.c's __fixunssfdi; not in kfiv-decomp) */
 #include "libgcc2.h"
-
-typedef unsigned int USItype;
-typedef long long DItype;
-typedef unsigned long long UDItype;
-typedef float SFtype;
-typedef double DFtype;
-
-#define WORD_SIZE 32
-#define HIGH_WORD_COEFF (((UDItype)1) << WORD_SIZE)
 
 DItype __fixunssfdi(SFtype original_a) {
     /* Convert the SFtype to a DFtype, because that is surely not going

@@ -1,4 +1,3 @@
-/* libgcc.a member _addsub_df.o (from fp-bit.c, double) */
 #include "dp-bit.h"
 
 fp_number_type_d *_fpadd_parts(fp_number_type_d *a, fp_number_type_d *b, fp_number_type_d *tmp) {
@@ -94,7 +93,7 @@ fp_number_type_d *_fpadd_parts(fp_number_type_d *a, fp_number_type_d *b, fp_numb
     return tmp;
 }
 
-void dpadd(long arg_a, long arg_b) {
+void dpadd(DFtype arg_a, DFtype arg_b) {
     fp_number_type_d x, y, z;
 
     __unpack_d(&arg_a, &x);
@@ -102,7 +101,7 @@ void dpadd(long arg_a, long arg_b) {
     __pack_d(_fpadd_parts(&x, &y, &z));
 }
 
-long long dpsub(long arg_a, long arg_b) {
+long long dpsub(DFtype arg_a, DFtype arg_b) {
     fp_number_type_d x, y, z;
 
     __unpack_d(&arg_a, &x);

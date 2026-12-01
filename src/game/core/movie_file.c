@@ -1,14 +1,9 @@
 #include "game/core.h"
 #include "sdk/stdio.h"
 #include "sdk/sifdev.h"
+#include "sdk/libcdvd.h"
 
 typedef CdRMode RMode;
-
-s32 sceCdDiskReady(s32);
-s32 sceCdStRead(u32, u32 *, u32, u32 *);
-s32 sceCdStSeek(u32);
-s32 sceCdStStart(u32, RMode *);
-s32 sceCdStStop(void);
 
 const char D_00201870[0x28] = "sceCdStRead Error count=%d err=%d\012\000\000\000\000\000\000";
 const char D_00201898[0x18] __attribute__((aligned(8))) =

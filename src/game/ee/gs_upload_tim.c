@@ -1,5 +1,5 @@
 #include "game/texture.h"
-#include "../../sce/libgraph/libgraph.h"
+#include "sdk/libgraph.h"
 #include "sdk/eekernel.h"
 
 typedef struct {

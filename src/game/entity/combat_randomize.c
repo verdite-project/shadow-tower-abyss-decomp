@@ -1,12 +1,11 @@
 #include "common.h"
 #include "game/player.h"
+#include "sdk/stdlib.h"
 
 typedef struct {
     u16 v[6];
     f32 xC;
 } P;
-
-s32 rand(void);
 
 s32 Combat_RandomizeDamage(s8 *a0_in, u16 *a1, s32 a2) {
     P *a0 = (P *)a0_in;

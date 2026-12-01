@@ -1,8 +1,5 @@
-/* libgcc.a member _unpack_df.o (from fp-bit.c, double) */
 #include "dp-bit.h"
 
-/* STA: gcc's fp-bit.c unpack_d as this libgcc was built: no denormals, and
-   an infinity is also given the largest normal exponent and fraction */
 void __unpack_d(void *in, void *out) {
     FLO_union_type_d src;
     fp_number_type_d *dst = out;

@@ -1,32 +1,26 @@
-/* libmpeg.a(csc.o): the IPU colour space conversion and its DMA feeders. */
-#define LIBMPEG25 /* STA: SDK 2.5 */
 #include <libmpeg.h>
 #include <libmpeg_internal.h>
 #include <eeregs.h>
 #include <eekernel.h>
 
-/* STA: SDK 2.5.  Every function takes the decoder state (MpegSys, grown in
- * 2.5: the handle sits at +0x858), the globals the DMA handlers shared are
- * records on the caller's stack, handed over as AddDmacHandler2's argument,
- * and each DMA kick runs with interrupts off. */
-#define SYS_MP(p) (*(sceMpeg **)((char *)(p) + 0x858)) /* SDK 2.5 MpegSys's handle */
+#define SYS_MP(p) (*(sceMpeg **)((char *)(p) + 0x858))
 
 int AddDmacHandler2(int ch, int (*handler)(int, void *, void *), int next, void *arg);
 
 /* the conversion's state, which the channel-3 handler advances */
-typedef struct { /* field names derived */
+typedef struct {
     volatile int dma; /* chunks finished: the handler bumps it while _doCSC2 polls */
     int error; /* the handler found the channel still busy */
     int rest; /* macroblocks left */
     int addr; /* the next chunk's source */
     int chunks;
-} CscRec; /* derived name */
+} CscRec;
 
 /* the reference-image store's state, which the channel-4 handler advances */
-typedef struct { /* field names derived */
+typedef struct {
     int qwc;
     int addr;
-} StoreRec; /* derived name */
+} StoreRec;
 
 void _doCSC(MpegSys *p, int addr, int n) {
     int buf[8];

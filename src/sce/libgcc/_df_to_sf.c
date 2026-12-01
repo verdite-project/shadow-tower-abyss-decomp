@@ -1,4 +1,3 @@
-/* libgcc.a member _df_to_sf.o (from fp-bit.c, double) */
 #include "dp-bit.h"
 
 float dptofp(double arg_a) {

@@ -1,42 +1,10 @@
-/* libm.a member s_scalbn.o (KFIV: not in ICO) */
 #include <math.h>
 #include <math_private.h>
 
 /* fdlibm s_scalbn.c, double scalbn(double x, int n): x * 2**n. */
 
-typedef union {
-    double value;
-    struct {
-        int lsw;
-        int msw;
-    } parts;
-} ieee_double_shape_type;
-
-#define EXTRACT_WORDS(hi, lo, d)     \
-    do {                             \
-        ieee_double_shape_type ew_u; \
-        ew_u.value = (d);            \
-        (hi) = ew_u.parts.msw;       \
-        (lo) = ew_u.parts.lsw;       \
-    } while (0)
-#define GET_HIGH_WORD(i, d)          \
-    do {                             \
-        ieee_double_shape_type gh_u; \
-        gh_u.value = (d);            \
-        (i) = gh_u.parts.msw;        \
-    } while (0)
-#define SET_HIGH_WORD(d, v)          \
-    do {                             \
-        ieee_double_shape_type sh_u; \
-        sh_u.value = (d);            \
-        sh_u.parts.msw = (v);        \
-        (d) = sh_u.value;            \
-    } while (0)
-
-double copysign(double x, double y); /* definition in sce/ */
-
-static const double two54 = 1.80143985094819840000e+16; /* 0x43500000, 0x00000000 */
-static const double twom54 = 5.55111512312578270212e-17; /* 0x3C900000, 0x00000000 */
+static const double two54 = 1.80143985094819840000e+16;
+static const double twom54 = 5.55111512312578270212e-17;
 static const double huge = 1.0e+300;
 static const double tiny = 1.0e-300;
 

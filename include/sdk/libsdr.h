@@ -1,9 +1,8 @@
-#ifndef SDK_LIBSDR_H
-#define SDK_LIBSDR_H
+#ifndef LIBSDR_H
+#define LIBSDR_H
 
-#include "types.h"
-
-int sceSdRemote(int arg, ...);
 int sceSdRemoteInit(void);
+int sceSdRemote(int arg, ...);
 int sceSdTransToIOP(void *buff, unsigned int sendAddr, unsigned int size, unsigned int isBlock);
+void (*sceSdRemoteSetEndFunc(void (*func)(void *)))(void *);
 #endif

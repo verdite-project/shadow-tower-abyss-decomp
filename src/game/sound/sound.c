@@ -9,6 +9,7 @@
 #include "obj3d.h"
 #include "sdk/string.h"
 #include "sdk/eekernel.h"
+#include "sdk/libsdr.h"
 
 typedef struct {
     s8 on;
@@ -764,8 +765,6 @@ extern s8 sound_bank_load_bss_00222BC4[];
 extern s8 D_00222BC5[];
 
 s32 SndBank_ParseHeader(Word4 *a0, s32 idx);
-void sceSdRemoteInit(void);
-s32 sceSdRemote(s32, s32, s32, ...);
 s32 Bgm_Play(void *, void *, void *, s32, s8, s8, Rec10b *);
 void Dma_SprCopy(void *, s32, s32);
 

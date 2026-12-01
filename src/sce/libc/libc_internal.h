@@ -1,22 +1,30 @@
-/*
- * sce/libc/libc_internal.h  (derived name: the file name is ours)
- *
- * newlib's declarations that are not in its public headers (its own
- * stdio/local.h, stdlib/mprec.h and malloc internals): the stream
- * primitives the stdio members share, the big-integer helpers dtoa and
- * strtod share with mprec, and the malloc arena state.  Each declaration is
- * the definition's in sce/libc where that is C, else the spelling its callers
- * carry.  The record types are left incomplete here: each member still types
- * the ones it reaches.
- */
 #ifndef SCE_LIBC_LIBC_INTERNAL_H
 #define SCE_LIBC_LIBC_INTERNAL_H
 
 #include <reent.h>
 
+extern int __malloc_sema;
+extern const double __mprec_tens[];
+extern const double __mprec_bigtens[];
+extern const double __mprec_tinytens[];
+
 typedef struct _Bigint _Bigint;
 
-struct __suio;
+struct __siov {
+    const void *iov_base;
+    int iov_len;
+};
+
+struct __suio {
+    struct __siov *uio_iov;
+    int uio_iovcnt;
+    int uio_resid;
+};
+
+union double_union {
+    double d;
+    unsigned int i[2];
+};
 
 typedef unsigned int INTERNAL_SIZE_T;
 
@@ -43,60 +51,58 @@ struct mallinfo {
     int keepcost;
 };
 
-int __sread(void *cookie, char *buf, int n); /* definition in sce/ */
-int __swrite(void *cookie, const char *buf, int n); /* definition in sce/ */
-long __sseek(void *cookie, long offset, int whence); /* definition in sce/ */
-int __sclose(void *cookie); /* definition in sce/ */
-void __sinit(Reent *s); /* definition in sce/ */
-void __smakebuf(Fil *fp); /* definition in sce/ */
-int __srefill(Fil *fp); /* definition in sce/ */
-int __swsetup(Fil *fp); /* definition in sce/ */
-int __sfvwrite(Fil *fp, struct __suio *uio); /* definition in sce/ */
-int __submore(Fil *fp); /* definition in sce/ */
-char *__sccl(char *tab, char *fmt); /* definition in sce/ */
-int __svfscanf(Fil *fp, const char *fmt0, char *ap); /* definition in sce/ */
-int _fwalk(Reent *ptr, int (*function)()); /* definition in sce/ */
-void _cleanup_r(Reent *ptr); /* definition in sce/ */
-void std(Fil *fp, int flags, int file, Reent *data); /* definition in sce/ */
-int _vfiprintf_r(void *data, Fil *fp, const char *fmt0, char *ap); /* definition in sce/ */
-int _vfprintf_r(Reent *data, Fil *fp, const char *fmt0, char *ap); /* definition in sce/ */
-_Bigint *_Balloc(Reent *ptr, int k); /* definition in sce/ */
-void _Bfree(Reent *ptr, _Bigint *v); /* definition in sce/ */
-_Bigint *_multadd(Reent *ptr, _Bigint *b, int m, int a); /* definition in sce/ */
-_Bigint *_s2b(Reent *ptr, const char *s, int nd0, int nd, unsigned int y9); /* definition in sce/ */
-int _hi0bits(unsigned int x); /* definition in sce/ */
-int _lo0bits(unsigned int *y); /* definition in sce/ */
-_Bigint *_i2b(Reent *ptr, int i); /* definition in sce/ */
-_Bigint *_multiply(Reent *ptr, _Bigint *a, _Bigint *b); /* definition in sce/ */
-_Bigint *_pow5mult(Reent *ptr, _Bigint *b, int k); /* definition in sce/ */
-_Bigint *_lshift(Reent *ptr, _Bigint *b, int k); /* definition in sce/ */
-int __mcmp(_Bigint *a, _Bigint *b); /* definition in sce/ */
-_Bigint *__mdiff(Reent *ptr, _Bigint *a, _Bigint *b); /* definition in sce/ */
-double _ulp(double x); /* definition in sce/ */
-double _b2d(_Bigint *a, int *e); /* definition in sce/ */
-_Bigint *_d2b(Reent *ptr, double d, int *e, int *bits); /* definition in sce/ */
-double _ratio(_Bigint *a, _Bigint *b); /* definition in sce/ */
-char *_dtoa_r(Reent *ptr, double _d, int mode, int ndigits, int *decpt, int *sign,
-        char **rve); /* definition in sce/ */
+int __sread(void *cookie, char *buf, int n);
+int __swrite(void *cookie, const char *buf, int n);
+long __sseek(void *cookie, long offset, int whence);
+int __sclose(void *cookie);
+void __sinit(struct _reent *s);
+void __smakebuf(FILE *fp);
+int __srefill(FILE *fp);
+int __swsetup(FILE *fp);
+int __sfvwrite(FILE *fp, struct __suio *uio);
+int __submore(FILE *fp);
+char *__sccl(char *tab, char *fmt);
+int __svfscanf(FILE *fp, const char *fmt0, char *ap);
+int _fwalk(struct _reent *ptr, int (*function)());
+void _cleanup_r(struct _reent *ptr);
+void std(FILE *fp, int flags, int file, struct _reent *data);
+int _vfiprintf_r(void *data, FILE *fp, const char *fmt0, char *ap);
+int _vfprintf_r(struct _reent *data, FILE *fp, const char *fmt0, char *ap);
+_Bigint *_Balloc(struct _reent *ptr, int k);
+void _Bfree(struct _reent *ptr, _Bigint *v);
+_Bigint *_multadd(struct _reent *ptr, _Bigint *b, int m, int a);
+_Bigint *_s2b(struct _reent *ptr, const char *s, int nd0, int nd, unsigned int y9);
+int _hi0bits(unsigned int x);
+int _lo0bits(unsigned int *y);
+_Bigint *_i2b(struct _reent *ptr, int i);
+_Bigint *_multiply(struct _reent *ptr, _Bigint *a, _Bigint *b);
+_Bigint *_pow5mult(struct _reent *ptr, _Bigint *b, int k);
+_Bigint *_lshift(struct _reent *ptr, _Bigint *b, int k);
+int __mcmp(_Bigint *a, _Bigint *b);
+_Bigint *__mdiff(struct _reent *ptr, _Bigint *a, _Bigint *b);
+double _ulp(double x);
+double _b2d(_Bigint *a, int *e);
+_Bigint *_d2b(struct _reent *ptr, double d, int *e, int *bits);
+double _ratio(_Bigint *a, _Bigint *b);
+char *_dtoa_r(
+        struct _reent *ptr, double _d, int mode, int ndigits, int *decpt, int *sign, char **rve);
 
-/* newlib math.h's HUGE_VAL, the +infinity double s_infconst.c defines; the
-   game's math.h (sce/libm) does not carry it */
 union __dmath {
     unsigned int i[2];
     double d;
 };
 
-extern const union __dmath __infinity[]; /* definition in sce/ */
+extern const union __dmath __infinity[];
 
 #define HUGE_VAL (__infinity[0].d)
 
-extern struct malloc_chunk *__malloc_av_[]; /* definition in sce/ (stdlib/mallocr.c) */
-extern unsigned long __malloc_trim_threshold; /* definition in sce/ (stdlib/mallocr.c) */
-extern unsigned long __malloc_top_pad; /* definition in sce/ (stdlib/mallocr.c) */
-extern char *__malloc_sbrk_base; /* definition in sce/ (stdlib/mallocr.c) */
-extern struct mallinfo __malloc_current_mallinfo; /* definition in sce/ (stdlib/mallocr.c) */
+extern struct malloc_chunk *__malloc_av_[];
+extern unsigned long __malloc_trim_threshold;
+extern unsigned long __malloc_top_pad;
+extern char *__malloc_sbrk_base;
+extern struct mallinfo __malloc_current_mallinfo;
 
-void __malloc_lock(Reent *ptr); /* definition in sce/ */
-void __malloc_unlock(Reent *ptr); /* definition in sce/ */
-int _malloc_trim_r(Reent *reent_ptr, unsigned int pad); /* definition in sce/ */
+void __malloc_lock(struct _reent *ptr);
+void __malloc_unlock(struct _reent *ptr);
+int _malloc_trim_r(struct _reent *reent_ptr, unsigned int pad);
 #endif /* SCE_LIBC_LIBC_INTERNAL_H */

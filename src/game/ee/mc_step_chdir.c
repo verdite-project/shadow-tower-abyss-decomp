@@ -1,8 +1,6 @@
 #include "game/ee.h"
 #include "sdk/libmc.h"
 
-s32 sceMcChdir(s32, s32, s32, s32);
-
 s32 Mc_StepChdir(void) {
     s32 r;
     s32 port = mc_state_004B63B8.port;

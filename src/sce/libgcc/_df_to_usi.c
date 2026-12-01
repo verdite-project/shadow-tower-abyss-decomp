@@ -1,7 +1,6 @@
-/* libgcc.a member _df_to_usi.o (from fp-bit.c, double) */
 #include "dp-bit.h"
 
-unsigned int dptoul(long arg_a) {
+unsigned int dptoul(DFtype arg_a) {
     fp_number_type_d a;
 
     __unpack_d(&arg_a, &a);

@@ -1,22 +1,5 @@
-/* libm.a member ef_rem_pio2.o */
 #include <math.h>
 #include <math_private.h>
-
-/* Float<->word access, the public-domain fdlibm idiom (netlib's fdlibm,
-   math_private.h), defined in this member. */
-
-#define GET_FLOAT_WORD(i, d)        \
-    do {                            \
-        ieee_float_shape_type gf_u; \
-        gf_u.value = (d);           \
-        (i) = gf_u.word;            \
-    } while (0)
-#define SET_FLOAT_WORD(d, i)        \
-    do {                            \
-        ieee_float_shape_type sf_u; \
-        sf_u.word = (i);            \
-        (d) = sf_u.value;           \
-    } while (0)
 
 /* the 24 bits of 2/pi the large-argument path hands to __kernel_rem_pio2f */
 static const int two_over_pi[] = {
@@ -256,16 +239,11 @@ static const int npio2_hw[] = {
     0x42490F00,
 };
 
-static const float zero = 0.0000000000e+00, /* 0x00000000 */
-        half = 5.0000000000e-01, /* 0x3F000000 */
-        two8 = 2.5600000000e+02, /* 0x43800000 */
-        invpio2 = 6.3661980629e-01, /* 0x3F22F984 */
-        pio2_1 = 1.5707855225e+00, /* 0x3FC90F80 */
-        pio2_1t = 1.0804334124e-05, /* 0x37354443 */
-        pio2_2 = 1.0804273188e-05, /* 0x37354400 */
-        pio2_2t = 6.0770999344e-11, /* 0x2E85A308 */
-        pio2_3 = 6.0770943833e-11, /* 0x2E85A300 */
-        pio2_3t = 6.1232342629e-17; /* 0x248D3132 */
+static const float zero = 0.0000000000e+00, half = 5.0000000000e-01, two8 = 2.5600000000e+02,
+                   invpio2 = 6.3661980629e-01, pio2_1 = 1.5707855225e+00,
+                   pio2_1t = 1.0804334124e-05, pio2_2 = 1.0804273188e-05,
+                   pio2_2t = 6.0770999344e-11, pio2_3 = 6.0770943833e-11,
+                   pio2_3t = 6.1232342629e-17;
 
 int __ieee754_rem_pio2f(float x, float *y) {
     float z, w, t, r, fn;
@@ -348,7 +326,7 @@ int __ieee754_rem_pio2f(float x, float *y) {
     /*
      * all other (large) arguments
      */
-    /* STA: no inf/NaN case: this newlib's floats have none */
+
     /* set z = scalbn(|x|, ilogb(x) - 7) */
     e0 = (ix >> 23) - 134; /* e0 = ilogb(z) - 7; */
     SET_FLOAT_WORD(z, ix - (e0 << 23));

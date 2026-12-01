@@ -1,11 +1,103 @@
-#ifndef SDK_EEKERNEL_H
-#define SDK_EEKERNEL_H
+#ifndef EEKERNEL_H
+#define EEKERNEL_H
 
-#include "types.h"
+struct SemaParam {
+    int currentCount;
+    int maxCount;
+    int initCount;
+    int numWaitThreads;
+    unsigned int attr;
+    unsigned int option;
+};
 
-void FlushCache(s32);
-void EnableIntc(s32);
-void DisableIntc(s32);
-void DeleteThread(s32);
-void TerminateThread(s32);
+struct ThreadParam {
+    int status;
+    void (*entry)(void *);
+    void *stack;
+    int stackSize;
+    void *gpReg;
+    int initPriority;
+    int currentPriority;
+    unsigned int attr;
+    unsigned int option;
+    int waitType;
+    int waitId;
+    int wakeupCount;
+};
+
+int DIntr(void);
+int EIntr(void);
+int AddIntcHandler(int cause, int (*handler)(int cause), int next);
+int RemoveIntcHandler(int cause, int id);
+int AddDmacHandler(int channel, int (*handler)(int channel), int next);
+int RemoveDmacHandler(int channel, int id);
+int EnableIntc(int cause);
+int DisableIntc(int cause);
+int EnableDmac(int channel);
+int DisableDmac(int channel);
+int iEnableIntc(int cause);
+int iDisableIntc(int cause);
+int iEnableDmac(int channel);
+int iDisableDmac(int channel);
+int _EnableIntc(int cause);
+int _DisableIntc(int cause);
+int _EnableDmac(int channel);
+int _DisableDmac(int channel);
+int _iEnableIntc(int cause);
+int _iDisableIntc(int cause);
+int _iEnableDmac(int channel);
+int _iDisableDmac(int channel);
+int SetAlarm(
+        unsigned short time, void (*handler)(int id, unsigned short time, void *arg), void *arg);
+int CreateThread(struct ThreadParam *param);
+int DeleteThread(int id);
+int StartThread(int id, void *arg);
+void ExitThread(void);
+void ExitDeleteThread(void);
+int TerminateThread(int id);
+int ChangeThreadPriority(int id, int priority);
+int RotateThreadReadyQueue(int priority);
+int iRotateThreadReadyQueue(int priority);
+int GetThreadId(void);
+int ReferThreadStatus(int id, struct ThreadParam *info);
+int SleepThread(void);
+int WakeupThread(int id);
+int iWakeupThread(int id);
+int CancelWakeupThread(int id);
+int SuspendThread(int id);
+int iSuspendThread(int id);
+int ResumeThread(int id);
+int CreateSema(struct SemaParam *param);
+int DeleteSema(int sema);
+int SignalSema(int sema);
+int iSignalSema(int sema);
+int WaitSema(int sema);
+int PollSema(int sema);
+int ReferSemaStatus(int sema, struct SemaParam *info);
+int ExecPS2(void *entry, void *gp, int argc, char **argv);
+void LoadExecPS2(const char *name, int argc, char **argv);
+void Exit(int status);
+void ExecOSD(int argc, char **argv);
+void FlushCache(int operation);
+void SyncDCache(void *start, void *end);
+void iSyncDCache(int start, int end);
+void iInvalidDCache(int start, int end);
+int PutTLBEntry(int pagemask, int hi, int lo0, int lo1);
+int iPutTLBEntry(int pagemask, int hi, int lo0, int lo1);
+int SetTLBEntry(unsigned int index, int pagemask, int hi, int lo0, int lo1);
+int iSetTLBEntry(unsigned int index, int pagemask, int hi, int lo0, int lo1);
+int GetTLBEntry(unsigned int index, int *pagemask, int *hi, int *lo0, int *lo1);
+int iGetTLBEntry(unsigned int index, int *pagemask, int *hi, int *lo0, int *lo1);
+int ProbeTLBEntry(int hi, int *pagemask, int *lo0, int *lo1);
+int iProbeTLBEntry(int hi, int *pagemask, int *lo0, int *lo1);
+int ExpandScratchPad(unsigned int page);
+unsigned long GsGetIMR(void);
+unsigned long GsPutIMR(unsigned long imr);
+void SetGsCrt(short interlace, short omode, short ffmd);
+void SetVSyncFlag(unsigned int *flag, unsigned long *csr);
+void SetVTLBRefillHandler(int cause, void *handler);
+void SetVCommonHandler(int cause, void *handler);
+void VSync(void);
+long long VSync2(void);
+void scePrintf(char *fmt, ...);
 #endif

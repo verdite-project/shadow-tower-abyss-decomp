@@ -1,18 +1,11 @@
-/* libc.a member mlock.o.  STA: this game's libc locks malloc per thread
- * (kfiv-decomp's newlib stub does nothing): a recursive lock on the
- * semaphore libkernl's _InitSys creates (initsys.c's __malloc_sema). */
+#include <eekernel.h>
 #include <reent.h>
+#include <libc_internal.h>
 
-int GetThreadId(void);
-int WaitSema(int sema);
-int SignalSema(int sema);
+static int lock_owner = -1;
+static int lock_count = 0;
 
-extern int __malloc_sema;
-
-static int lock_owner = -1; /* derived name */
-static int lock_count = 0; /* derived name */
-
-void __malloc_lock(Reent *ptr) {
+void __malloc_lock(struct _reent *ptr) {
     int id = GetThreadId();
 
     if (lock_owner == id) {
@@ -24,7 +17,7 @@ void __malloc_lock(Reent *ptr) {
     lock_count++;
 }
 
-void __malloc_unlock(Reent *ptr) {
+void __malloc_unlock(struct _reent *ptr) {
     if (--lock_count == 0) {
         lock_owner = -1;
         SignalSema(__malloc_sema);

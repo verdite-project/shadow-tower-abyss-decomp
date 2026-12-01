@@ -1,4 +1,3 @@
-/* libc.a member freer.o */
 #include <stdlib.h>
 #include <libc_internal.h>
 #include <string.h>
@@ -17,8 +16,6 @@
 #define mem2chunk(mem) ((mchunkptr)((char *)(mem) - 2 * SIZE_SZ))
 #define chunk_at_offset(p, s) ((mchunkptr)(((char *)(p)) + (s)))
 #define inuse_bit_at_offset(p, s) (((mchunkptr)((char *)(p) + (s)))->size & PREV_INUSE)
-
-/* The bin array of the allocator (mallocr.o owns it as __malloc_av_). */
 
 #define bin_at(i) ((mchunkptr)((char *)&(__malloc_av_[2 * (i) + 2]) - 2 * SIZE_SZ))
 #define top (bin_at(0)->fd)
@@ -74,7 +71,7 @@
         }                                             \
     }
 
-void _free_r(Reent *self, void *mem) {
+void _free_r(struct _reent *self, void *mem) {
     mchunkptr p;
     INTERNAL_SIZE_T hd;
     INTERNAL_SIZE_T sz;
@@ -140,7 +137,7 @@ void _free_r(Reent *self, void *mem) {
     __malloc_unlock(self);
 }
 
-int _malloc_trim_r(Reent *reent_ptr, unsigned int pad) {
+int _malloc_trim_r(struct _reent *reent_ptr, unsigned int pad) {
     long top_size; /* Amount of top-most memory */
     long extra; /* Amount to release */
     char *current_brk; /* address returned by pre-check sbrk call */

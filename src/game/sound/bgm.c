@@ -2,6 +2,7 @@
 #include "game/sound.h"
 #include "sdk/string.h"
 #include "sdk/eekernel.h"
+#include "sdk/sifrpc.h"
 
 typedef struct {
     u8 pad[0xC];
@@ -139,9 +140,7 @@ extern s32 bgm_sbss_0020231C;
 s32 Bgm_FindTrack(Hdr_Bgm_FindTrack *a, s32 base, s32 end, u32 i, u32 j, u32 k, s32 *out);
 void Bgm_Tick(void);
 s32 *Bgm_RpcCallback(u32 cmd, s32 *p, s32 unused, s32 *size);
-s32 sceSifDmaStat(u32 id);
 void SndDrv_SetCallback(s32, void (*)(void));
-u32 sceSifSetDma(Dma *, s32);
 
 s32 Bgm_DrvGetStatus(void) {
     SndDrv_Call(3, 1, 0x02070000);

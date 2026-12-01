@@ -1,14 +1,6 @@
-/* libgcc.a member _floatdidf.o */
 #include "libgcc2.h"
 
-typedef int SItype;
-typedef unsigned int USItype;
-typedef long long DItype;
-typedef double DFtype;
-
-#define WORD_SIZE (sizeof(SItype) * 8)
 #define HIGH_HALFWORD_COEFF (((unsigned long long)1) << (WORD_SIZE / 2))
-#define HIGH_WORD_COEFF (((unsigned long long)1) << WORD_SIZE)
 
 DFtype __floatdidf(DItype u) {
     DFtype d;

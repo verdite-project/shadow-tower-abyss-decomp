@@ -81,8 +81,6 @@ extern s32 save_system_step_bss_004BC390[];
 extern s32 D_004BC744[];
 
 void SaveSys_ClassifyEntry(s32 idx, s32 *pa, s32 *pb);
-s32 strncmp(void *, const char *, s32);
-void sceMcUnformat(s32, s32);
 
 #define FAIL()                                                                  \
     {                                                                           \

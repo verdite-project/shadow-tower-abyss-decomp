@@ -32,8 +32,6 @@ D40 font_draw_data_001F25F0 = { .w = { 0x80000000, 0x80101010, 0x80202020, 0x803
 extern const u8 font_draw_rodata_001FB980[0x1000];
 
 void Font_EmitGlyph(s32 x, s32 y, s8 ch, u8 *col, s32 **pp);
-void sceGsSetDefLoadImage(Buf *, s32, s32, s32, s32, s32, s32, s32);
-void sceGsExecLoadImage(Buf *, const void *);
 
 static inline s32 cl(s32 n) {
     if (!(n < 0x20)) {
