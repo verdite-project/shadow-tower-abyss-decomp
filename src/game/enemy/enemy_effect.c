@@ -33,26 +33,6 @@ typedef struct {
 } Sub;
 
 typedef struct {
-    u8 pad[0x140];
-    s16 id;
-    u8 p142[2];
-    f32 f144;
-    f32 f148;
-    u8 p14C[4];
-    f32 f150;
-} Ent;
-
-typedef struct {
-    u8 pad0[0x140];
-    u16 x140;
-    u8 pad142[2];
-    f32 x144;
-    f32 x148;
-    u8 pad14C[4];
-    f32 x150;
-} Ent_0013CBC0;
-
-typedef struct {
     u8 pad0[0xC];
     f32 xC;
     f32 x10;
@@ -76,7 +56,7 @@ void Enemy_AttachEffect(Actor *a, u8 slot, s16 id, s8 dx, s8 dy, u8 flags) {
     f32 y;
     Sub *s;
     Mdl *m;
-    Ent *e;
+    ActorPart *e;
     Rec *r;
     u32 i;
 
@@ -88,11 +68,11 @@ void Enemy_AttachEffect(Actor *a, u8 slot, s16 id, s8 dx, s8 dy, u8 flags) {
         return;
     }
     if (id >= 1000 && slot != 0xFF) {
-        e = (Ent *)Enemy_GetPart(a, slot);
-        e->f150 = 1.0f;
+        e = Enemy_GetPart(a, slot);
+        e->unk_150 = 1.0f;
         e->id = (*(u8 **)((s8 *)a + 0x514))[id * 4 - 4000];
-        e->f148 = scale * (u2f((*(u8 **)((s8 *)a + 0x514))[id * 4 - 3999]) * 0.0078125f);
-        e->f144 = 0;
+        e->unk_148 = scale * (u2f((*(u8 **)((s8 *)a + 0x514))[id * 4 - 3999]) * 0.0078125f);
+        e->unk_144 = 0;
         return;
     }
     i = (u16)id;
@@ -283,7 +263,7 @@ static inline void jump(Actor *a, f32 dt) {
 void Enemy_UpdateMotion(Actor *a, f32 dt) {
     u8 i;
     u32 j;
-    Ent_0013CBC0 *e;
+    ActorPart *e;
     f32 rem;
     f32 over;
     f32 lim;
@@ -370,15 +350,15 @@ void Enemy_UpdateMotion(Actor *a, f32 dt) {
         Enemy_SetStateResetTimer(a, 1);
     }
     for (j = 0; j < a->partCount; j++) {
-        e = (Ent *)Enemy_GetPart(a, j);
-        if (e->x150 != 0.0f) {
-            lim = Mdl_GetMotionLength((void *)(**(s32 **)&a->body->ctl.model), e->x140);
-            t = e->x144;
-            t += dt * e->x148;
+        e = Enemy_GetPart(a, j);
+        if (e->unk_150 != 0.0f) {
+            lim = Mdl_GetMotionLength((void *)(**(s32 **)&a->body->ctl.model), e->id);
+            t = e->unk_144;
+            t += dt * e->unk_148;
             if (!(t <= lim)) {
                 t -= lim;
             }
-            e->x144 = t;
+            e->unk_144 = t;
         }
     }
 }

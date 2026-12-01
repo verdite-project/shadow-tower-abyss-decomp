@@ -19,12 +19,6 @@ typedef struct {
     s32 *xB0;
 } N;
 
-/* a view of ActorDef, not merged */
-typedef struct {
-    u8 pad[0x244];
-    u16 x244, x246, x248;
-} I;
-
 /* a view of ActorCtl, not merged */
 typedef struct {
     f32 x0, x4, x8;
@@ -32,7 +26,7 @@ typedef struct {
     N *x10;
     s32 x14;
     N *x18;
-    I *x1C;
+    ActorDef *x1C;
     s32 x20;
     s32 *x24;
     s32 x28;
@@ -51,7 +45,7 @@ typedef struct {
     s32 x0;
     s32 x4;
     u8 pad8[0x4A8];
-    I *x4B0;
+    ActorDef *x4B0;
     u8 pad4B4[0x60];
     s32 x514;
     s8 *x518;
@@ -118,9 +112,9 @@ void Enemy_UpdateModelMatrix(Actor *a_in) {
     sceVu0CopyVector(&p->x10->v10, &p->x10->v0);
     sceVu0CopyVector(&p->x10->v30, &p->x10->rot);
     sceVu0CopyMatrix(&p->x18->m, &matrix_from_data_001F2170);
-    p->x0 = (f32)(u32)a->x4B0->x244 * p->x18->s50 / 4096.0f;
-    p->x4 = (f32)(u32)a->x4B0->x246 * p->x18->s54 / 4096.0f;
-    p->x8 = (f32)(u32)a->x4B0->x248 * p->x18->s58 / 4096.0f;
+    p->x0 = (f32)(u32)a->x4B0->unk_244 * p->x18->s50 / 4096.0f;
+    p->x4 = (f32)(u32)a->x4B0->unk_246 * p->x18->s54 / 4096.0f;
+    p->x8 = (f32)(u32)a->x4B0->unk_248 * p->x18->s58 / 4096.0f;
     p->x18->m.m[0].x = p->x0;
     p->x18->m.m[1].y = p->x4;
     p->x18->m.m[2].z = p->x8;

@@ -370,21 +370,35 @@ typedef struct ActorBody {
 
 /* One body part; the table follows the body. */
 typedef struct ActorPart {
-    Vec x0, x10, x20, x30;
-    u8 x40[0x4C];
-    s32 x8C;
-    u8 x90[0xC];
-    s32 x9C;
-    u8 xA0[0xBC];
+    Vec unk_0;
+    Vec unk_10;
+    Mtx unk_20;
+    Vec unk_60;
+    Vec unk_70;
+    u8 pad_80[0xC];
+    s32 unk_8C;
+    u8 unk_90[0xC];
+    s32 unk_9C;
+    Vec unk_A0;
+    Vec unk_B0;
+    Vec unk_C0;
+    Vec unk_D0;
+    Mtx unk_E0;
+    Vec unk_120;
+    Vec unk_130;
+    s16 id;
+    u8 unk_142[0x2];
+    f32 unk_144;
+    f32 unk_148;
+    u8 unk_14C[0x4];
+    f32 unk_150;
+    u8 pad_154[0x8];
     u16 value; /* 0x15C starts as the def's value */
-    u8 x15E[2];
-    Flags8 x160;
-    u8 x161[3];
-    union {
-        s32 x164;
-        void *x164p;
-    };
-    u8 x168[8];
+    u8 unk_15E[0x2];
+    Flags8 unk_160;
+    u8 unk_161[0x3];
+    s32 sfx;
+    u8 unk_168[0x8];
 } ActorPart;
 
 typedef union {
@@ -398,44 +412,52 @@ typedef union {
 
 /* File data of an actor and of a part. */
 typedef struct ActorDef {
-    u16 x0;
-    u8 x2[8];
+    u16 unk_0;
+    u8 unk_2[8];
     u16 radius; /* 0x00A */
     union {
-        u16 xC;
+        u16 unk_C;
         struct {
-            u8 xCk : 3;
-            u8 xC3 : 5;
+            u8 unk_C_lo : 3;
+            u8 unk_C_hi : 5;
         };
-        Bits8 xCb;
+        Bits8 unk_C_bits;
     };
     u16 height; /* 0x00E */
-    u8 x10[0x230];
-    ActorColor x240;
-    u16 x244, x246, x248;
-    u8 x24A[0x46];
-    f32 x290;
-    f32 x294;
-    u8 x298[0x15];
-    Bits8 x2AD;
-    u8 x2AE[0x34];
-    u8 x2E2;
+    u8 unk_10[0x230];
+    ActorColor unk_240;
+    u16 unk_244;
+    u16 unk_246;
+    u16 unk_248;
+    u8 unk_24A[6];
+    u16 stat_gain[8]; /* 0x250 added to the base stats on a kill */
+    u16 drop_item[4]; /* 0x260 */
+    u8 unk_268[0x28];
+    f32 unk_290;
+    f32 unk_294;
+    u8 unk_298[0x14];
+    Flags8 unk_2AC;
+    Bits8 unk_2AD;
+    u8 unk_2AE[0x32];
+    u16 id;
+    u8 unk_2E2;
+    u8 pad_2E3[0x3D];
 } ActorDef;
 
 typedef struct {
-    Vec p;
-    Vec r;
+    Vec unk_0;
+    Vec unk_10;
     u16 value; /* 0x20 */
-    u16 x22;
-    s16 x24;
-    u16 x26;
-    u8 x28[2];
-    u8 x2A;
-    u8 x2B;
+    u16 unk_22;
+    s16 unk_24;
+    u16 unk_26;
+    u8 unk_28[2];
+    u8 unk_2A;
+    u8 unk_2B;
     union {
         struct {
             union {
-                u8 x2C;
+                u8 unk_2C;
                 struct {
                     u8 kind : 3;
                     u8 k3 : 3;
@@ -447,7 +469,7 @@ typedef struct {
                 };
             };
             union {
-                Flags8 x2D;
+                Flags8 unk_2D;
                 struct {
                     u8 l0 : 5;
                     u8 l5 : 1;
@@ -461,10 +483,10 @@ typedef struct {
             u32 y24 : 8;
         };
     };
-    u8 x30[0x30];
-    ActorColor x60;
-    u8 x64[0x48];
-    f32 xAC;
+    u8 unk_30[0x30];
+    ActorColor unk_60;
+    u8 unk_64[0x3C];
+    Vec unk_A0;
 } ActorPartDef;
 
 typedef void (*ActorProc)(struct Actor *, f32);

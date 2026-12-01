@@ -31,11 +31,11 @@ void Enemy_InitPartState(Actor *actor, u8 index) {
     u8 *otherBase;
     u8 count;
 
-    currentIndex = actor->partDefs[index]->x2A + 1;
+    currentIndex = actor->partDefs[index]->unk_2A + 1;
     currentData = (*actor->body->inst)->data;
     currentOffset = sfx_all_sbss_00201F2C * bankSize(*actor->body->inst);
     otherData = (*actor->body->inst)->data;
-    otherIndex = actor->partDefs[index]->x2A + 1;
+    otherIndex = actor->partDefs[index]->unk_2A + 1;
     otherBase = otherData + !sfx_all_sbss_00201F2C * bankSize(*actor->body->inst);
     if (partFlags(currentData + currentOffset, currentIndex)->active ||
             partFlags(otherBase, otherIndex)->active) {

@@ -41,7 +41,7 @@ void Enemy_UpdateTimers(Actor *actor, f32 dt) {
                             applied = damage;
                         }
                         hp -= applied;
-                        maxHp = actor->def->x0;
+                        maxHp = actor->def->unk_0;
                         if (hp < 0) {
                             hp = 0;
                         }
@@ -53,7 +53,7 @@ void Enemy_UpdateTimers(Actor *actor, f32 dt) {
                     } else {
                         remainingDamage = hp - 1;
                         hp -= remainingDamage;
-                        maxHp = actor->def->x0;
+                        maxHp = actor->def->unk_0;
                         if (hp < 0) {
                             hp = 0;
                         }

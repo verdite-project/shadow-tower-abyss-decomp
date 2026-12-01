@@ -470,7 +470,7 @@ void Player_DrawWeapon(Actor *o) {
     }
     D_00222A50[0].f.b3 = 1;
     *(Big *)(s1 + 0x10) = (*(Big *)player_bss_004B4C40);
-    c = o->def->x240;
+    c = o->def->unk_240;
     D_00222A50[0].f.b4 = 1;
     Mdl_SetLayerTex((s32)h, c, 5, 0);
     GsPkt_BeginAD();
@@ -486,9 +486,9 @@ void Player_DrawWeapon(Actor *o) {
             continue;
         }
         if (v == 0xFF) {
-            c2 = o->def->x240;
+            c2 = o->def->unk_240;
         } else {
-            c2 = p->x60;
+            c2 = p->unk_60;
         }
         if (!c2.f8.f.b3) {
             Mdl_DrawMeshesC((void *)*((s32 *)h->h->res), h->h, s1, i, c2, 0);
@@ -499,15 +499,15 @@ void Player_DrawWeapon(Actor *o) {
         if (k == 0xFF) {
             continue;
         }
-        if (e->x164 == 0) {
+        if (e->sfx == 0) {
             continue;
         }
-        if (e->x160.f.b2) {
+        if (e->unk_160.f.b2) {
             continue;
         }
-        Seg_Init(&m, p, &p->r, p->p.w);
-        Sfx_SetColor(e->x164, &m);
-        Sfx_SetTransform((s8 *)(e->x164), (s8 *)(((s1 + (i + 1) * 0x140) + 0xC0)));
+        Seg_Init(&m, p, &p->unk_10, p->unk_0.w);
+        Sfx_SetColor(e->sfx, &m);
+        Sfx_SetTransform((s8 *)(e->sfx), (s8 *)(((s1 + (i + 1) * 0x140) + 0xC0)));
     }
     D_00222A50[0].f.b4 = 0;
     GsPkt_CloseChain();
@@ -4056,7 +4056,7 @@ s32 Player_TakePhysicalHit(B_Player_TakePhysicalHit_ *a0, Actor *a1) {
             n = 0;
         }
     }
-    Equip_DamageArmor(n, a0->x8, a1->def->xCk, a0->p30);
+    Equip_DamageArmor(n, a0->x8, a1->def->unk_C_lo, a0->p30);
     Player_RollStatusEffect(a0->x10);
     Player_ApplyDamage(n, 1, 1, 1);
     return 1;

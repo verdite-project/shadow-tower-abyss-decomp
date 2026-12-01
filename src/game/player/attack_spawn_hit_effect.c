@@ -91,7 +91,7 @@ s32 Attack_SpawnHitEffect(FxParticle *o, Actor *a, s32 a2, Vec *pos, s32 mode) {
     } else {
         mask |= 6;
     }
-    if (a->def->x2AD.b2) {
+    if (a->def->unk_2AD.b2) {
         mask |= 8;
     }
     pp = found;

@@ -1251,7 +1251,7 @@ s32 Combat_ApplyDamage(s8 *a0, s32 a1, s8 *a2, u8 a3, s32 *out) {
             Enemy_Kill(a0, a3);
         }
     } else {
-        Enemy_ScaleStats(a0, (s8 *)Enemy_GetPartValue(a0, who) + 0x30, buf2);
+        Enemy_ScaleStats(a0, Enemy_GetPartValue(a0, who)->unk_30, buf2);
         if (a3 == 0) {
             dmg = Combat_RandomizeDamage(a2, buf2, ((Rec1a *)(a2 + 0x31))->v);
         } else {

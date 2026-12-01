@@ -10,37 +10,6 @@
 #include "game/math.h"
 #include "game/effect.h"
 
-typedef struct {
-    u8 pad[0x140];
-    s16 id;
-    u8 p142[2];
-    f32 f144;
-    u8 p148[8];
-    f32 f150;
-} Ent_Actor_UpdateAttachments;
-
-typedef struct {
-    u8 pad[0x2A];
-    u8 a;
-    u8 b;
-} Pt_Actor_UpdateAttachments;
-
-typedef struct {
-    u8 pad[0x2A];
-    u8 x2A;
-} Pt_Actor_UpdatePhysics;
-
-typedef struct {
-    u8 pad[0xA0];
-    Vec xA0;
-    u8 padB0[0x10];
-    Vec xC0;
-    Vec xD0;
-    Mtx xE0;
-    Vec x120;
-    Vec x130;
-} E;
-
 /* a view of MdlInst, not merged */
 typedef struct {
     u8 pad[8];
@@ -92,33 +61,12 @@ typedef struct {
 } Buf;
 
 typedef struct {
-    Vec v0;
-    Vec v10;
-    u8 pad[0xA];
-    u8 x2A;
-    u8 x2B;
-    u8 x2C;
-    Flags8 f2D;
-    u8 pad2[0x72];
-    Vec vA0;
-} Pt_Actor_UpdateTransform;
-
-typedef struct {
-    u8 pad[0x160];
-    u8 x160;
-} Ent_Actor_UpdateTransform;
-
-typedef struct {
     Vec *p;
 } __attribute__((aligned(16))) PV;
 typedef struct {
     u8 r : 7;
     u8 b7 : 1;
 } F7;
-typedef struct {
-    char pad[0x160];
-    u8 flags;
-} S;
 extern Mtx matrix_from_data_001F2170;
 extern s32 map_sbss_00201E80;
 extern F7 D_00222A51[];
@@ -134,7 +82,7 @@ f32 *Enemy_GetPositionPtr(Actor *);
 void Mdl_RunMotionEvents(MdlInst *, u16, f32, f32, void *);
 u8 Enemy_Get81(void *);
 s32 Enemy_GetCollider(void *, u8, void *, void *);
-void Draw_ShadowDisc(S *);
+void Draw_ShadowDisc(ActorPart *);
 u8 Enemy_IsAiDisabled(void);
 s32 Ent_GetTypeByte(Actor *);
 u8 EnemyScr_Event2001(Actor *, s32);
@@ -145,8 +93,8 @@ void Mdl_ResetBones(MdlInst *);
 void Actor_UpdateAttachments(Actor *a0, f32 f) {
     ActorCtl *s;
     u32 i;
-    Pt_Actor_UpdateAttachments *pt;
-    Ent_Actor_UpdateAttachments *e;
+    ActorPartDef *pt;
+    ActorPart *e;
     s8 *b;
     Vec v;
     void (*cb)(Actor *, f32);
@@ -168,10 +116,10 @@ void Actor_UpdateAttachments(Actor *a0, f32 f) {
     Enemy_UpdateMotion(a0, f);
     Mdl_AnimateWrap(s->inst, s->inst->motion, s->inst->frame);
     for (i = 0; i < (u32)a0->partCount; i++) {
-        pt = (Pt_Actor_UpdateAttachments *)Enemy_GetPartValue(a0, i);
-        e = (void *)Enemy_GetPart(a0, i);
+        pt = Enemy_GetPartValue(a0, i);
+        e = Enemy_GetPart(a0, i);
         {
-            f32 w = e->f150;
+            f32 w = e->unk_150;
             s16 id;
             f32 g;
             s32 a;
@@ -179,9 +127,9 @@ void Actor_UpdateAttachments(Actor *a0, f32 f) {
 
             if (w != 0.0f) {
                 id = e->id;
-                g = e->f144;
-                a = pt->a;
-                b2 = pt->b;
+                g = e->unk_144;
+                a = pt->unk_2A;
+                b2 = pt->unk_2B;
                 if (w == 1.0f) {
                     Mdl_AnimateCur(s->inst, id, a, b2, g);
                 } else {
@@ -287,34 +235,34 @@ void Actor_UpdatePhysics(Actor *a, f32 g) {
     }
     for (i = 0; i < a->x80; i++) {
         u8 id;
-        E *e;
+        ActorPart *e;
         u8 n;
-        Pt_Actor_UpdatePhysics *p;
+        ActorPartDef *p;
         Vec v;
         Mtx M;
         Mtx M2;
         Vec V;
 
         id = a->x520[i];
-        p = (Pt_Actor_UpdateAttachments *)Enemy_GetPartValue(a, id);
-        e = (void *)Enemy_GetPart(a, id);
-        n = p->x2A;
-        e->xD0.y += k * 0.25f;
-        sceVu0ScaleVector(&v, &e->xD0, g);
-        sceVu0AddVector(&e->xA0, &v, &e->xA0);
+        p = Enemy_GetPartValue(a, id);
+        e = Enemy_GetPart(a, id);
+        n = p->unk_2A;
+        e->unk_D0.y += k * 0.25f;
+        sceVu0ScaleVector(&v, &e->unk_D0, g);
+        sceVu0AddVector(&e->unk_A0, &v, &e->unk_A0);
         sceVu0CopyMatrix(&M, &matrix_from_data_001F2170);
-        M.m[0].x = e->xC0.x;
-        M.m[1].y = e->xC0.y;
-        M.m[2].z = e->xC0.z;
-        Quat_ToMatrixB(&M2, &e->x130);
-        sceVu0MulMatrix(&e->xE0, &e->xE0, &M2);
-        sceVu0ApplyMatrix(&V, &e->xE0, &e->x120);
-        sceVu0MulMatrix(&M, &M, &e->xE0);
-        sceVu0AddVector(&M.m[3], &e->xA0, &V);
+        M.m[0].x = e->unk_C0.x;
+        M.m[1].y = e->unk_C0.y;
+        M.m[2].z = e->unk_C0.z;
+        Quat_ToMatrixB(&M2, &e->unk_130);
+        sceVu0MulMatrix(&e->unk_E0, &e->unk_E0, &M2);
+        sceVu0ApplyMatrix(&V, &e->unk_E0, &e->unk_120);
+        sceVu0MulMatrix(&M, &M, &e->unk_E0);
+        sceVu0AddVector(&M.m[3], &e->unk_A0, &V);
         sceVu0CopyMatrix(S->frame + (n + 1) * 0x140 + 0x100, &M);
-        if (!(e->xA0.y - Enemy_GetPositionPtr(a)[1] <= 5000.0f)) {
+        if (!(e->unk_A0.y - Enemy_GetPositionPtr(a)[1] <= 5000.0f)) {
             Enemy_HidePart(a, id);
-            e->xA0.y = 5000.0f + Enemy_GetPositionPtr(a)[1];
+            e->unk_A0.y = 5000.0f + Enemy_GetPositionPtr(a)[1];
         }
     }
 }
@@ -412,7 +360,7 @@ void Actor_UpdateTransform(Actor *a, f32 f, s32 flag) {
     ActorCtl *s;
     u8 i;
     u8 n;
-    Pt_Actor_UpdateTransform *e;
+    ActorPartDef *e;
     u32 j;
     ActorPart *g;
     Vec *b;
@@ -431,13 +379,13 @@ void Actor_UpdateTransform(Actor *a, f32 f, s32 flag) {
         P.p = 0;
         Q.p = 0;
         if ((u8)Enemy_GetCollider(a, i, &P.p, &Q.p)) {
-            e = (Pt_Actor_UpdateAttachments *)Enemy_GetPartValue(a, a->unk82[i]);
-            sceVu0CopyMatrix(&M, s->frame + (e->x2A + 1) * 0x140 + 0xC0);
+            e = Enemy_GetPartValue(a, a->unk82[i]);
+            sceVu0CopyMatrix(&M, s->frame + (e->unk_2A + 1) * 0x140 + 0xC0);
             sceVu0CopyVector(Q.p, P.p);
-            sceVu0CopyVector(&V, &e->vA0);
+            sceVu0CopyVector(&V, &e->unk_A0);
             V.w = 1.0f;
             sceVu0ApplyMatrix(P.p, &M, &V);
-            P.p->w = e->vA0.w * s->x4;
+            P.p->w = e->unk_A0.w * s->x4;
             Q.p->w < 0.0f ? sceVu0CopyVector(Q.p, P.p) : (void)0;
             if (D_00222A51[0].b7 && !Ent_IsNull0(a)) {
                 sceVu0CopyMatrix(&L1.m, &matrix_from_data_001F2170);
@@ -458,31 +406,30 @@ void Actor_UpdateTransform(Actor *a, f32 f, s32 flag) {
         }
     }
     for (j = 0; j < (u32)a->partCount; j++) {
-        e = (Pt_Actor_UpdateAttachments *)Enemy_GetPartValue(a, j);
-        if (e->f2D.f.b5) {
-            sceVu0CopyVector(&s->parts[j].x20, &s->parts[j].x0);
-            sceVu0CopyVector(&s->parts[j].x30, &s->parts[j].x10);
+        e = Enemy_GetPartValue(a, j);
+        if (e->unk_2D.f.b5) {
+            sceVu0CopyVector(&s->parts[j].unk_20.m[0], &s->parts[j].unk_0);
+            sceVu0CopyVector(&s->parts[j].unk_20.m[1], &s->parts[j].unk_10);
             g = &s->parts[j];
-            b = &g->x10;
-            sceVu0CopyMatrix(&M3, s->frame + (e->x2A + 1) * 0x140 + 0xC0);
-            sceVu0CopyVector(&g->x0, &e->v0);
-            g->x0.w = 1.0f;
-            sceVu0CopyVector(b, &e->v10);
+            b = &g->unk_10;
+            sceVu0CopyMatrix(&M3, s->frame + (e->unk_2A + 1) * 0x140 + 0xC0);
+            sceVu0CopyVector(&g->unk_0, &e->unk_0);
+            g->unk_0.w = 1.0f;
+            sceVu0CopyVector(b, &e->unk_10);
             b->w = 1.0f;
-            sceVu0ApplyMatrix(&g->x0, &M3, &g->x0);
+            sceVu0ApplyMatrix(&g->unk_0, &M3, &g->unk_0);
             sceVu0ApplyMatrix(b, &M3, b);
-            sceVu0SubVector(b, b, &g->x0);
+            sceVu0SubVector(b, b, &g->unk_0);
             b->w = 0.0f;
             f = sqrtf(sceVu0InnerProduct(b, b));
             sceVu0Normalize(b, b);
-            g->x0.w = e->v0.w * s->x4;
+            g->unk_0.w = e->unk_0.w * s->x4;
             b->w = f;
-            if (D_00222A51[0].b7 && !Ent_IsNull0(a) &&
-                    !(((Ent_Actor_UpdateTransform *)(void *)Enemy_GetPart(a, j))->x160 & 1) &&
+            if (D_00222A51[0].b7 && !Ent_IsNull0(a) && !(Enemy_GetPart(a, j)->unk_160.b & 1) &&
                     j != s->body->xB7 && j != s->body->xB6) {
                 sceVu0CopyMatrix(&L2.m, &matrix_from_data_001F2170);
                 L2.col = 0x40FFFFFF;
-                sceVu0CopyVector(&L2.a, &g->x0);
+                sceVu0CopyVector(&L2.a, &g->unk_0);
                 sceVu0CopyVector(&L2.b, b);
                 Draw_ShadowDisc(&L2);
             }
@@ -521,8 +468,8 @@ void Combat_ProcessHitWrap(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     Combat_ProcessHit(arg0, (void *)arg1, arg2, arg3);
 }
 
-u8 Actor_IsFlag1Clear(s32 arg0, s32 arg1, S *s) {
-    return !(s->flags & 1);
+u8 Actor_IsFlag1Clear(s32 arg0, s32 arg1, ActorPart *s) {
+    return !(s->unk_160.b & 1);
 }
 
 static inline u8 can(Actor *a0, Actor *a2) {

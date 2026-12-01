@@ -214,7 +214,7 @@ s32 Attack_TestActor(FxParticle *o, Actor *a, Ray *ray, AttackHit *out) {
     for (i = 0; i < a->partCount; i++) {
         seg = a->x51C + i * 0x170;
         ai = a->partDefs[i];
-        if (!ai->l5) {
+        if (!ai->unk_2D.f.b5) {
             continue;
         }
         if (a->id != 0 && ai->kind == 1) {
@@ -244,7 +244,7 @@ u64 Attack_GetFlagB2(void *arg0) {
 }
 
 s32 Attack_IsActive(Actor *o) {
-    return o->id != 0 && !o->def->x2AD.b2;
+    return o->id != 0 && !o->def->unk_2AD.b2;
 }
 
 s32 Attack_IsNull(u16 *arg0) {

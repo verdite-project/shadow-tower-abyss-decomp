@@ -6,18 +6,6 @@
 #include "game/entity.h"
 
 typedef struct {
-    u8 pad0[0x2D];
-    u8 b0 : 1;
-    u8 b1 : 1;
-    u8 b2 : 1;
-    u8 b3 : 1;
-    u8 b4 : 1;
-    u8 b5 : 1;
-    u8 b6 : 1;
-    u8 b7 : 1;
-} E;
-
-typedef struct {
     u8 pad[0xC];
     f32 d;
     u8 pad2[0x20];
@@ -57,7 +45,7 @@ s32 Proj_FindTarget(void *a0_in, Vec *a1_in, void *a2_in, s32 *a3, Vec *t0_in, f
     for (i = 0; i < a2->partCount; i++) {
         rec = a2->x51C + i * 0x170;
         e = ((u8 **)a2)[i + 0x4B4 / 4];
-        if (((E *)e)->b5) {
+        if (((ActorPartDef *)e)->unk_2D.f.b5) {
             if (a2->id != 0 && (e[0x2C] & 7) == 1) {
                 continue;
             }

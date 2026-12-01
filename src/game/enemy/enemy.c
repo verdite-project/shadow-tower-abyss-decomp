@@ -101,19 +101,16 @@ void Enemy_UpdateDeath(Actor *a, f32 dt) {
     }
 }
 
-s32 Enemy_GetPart(Actor *arg0_in, u8 arg1_in) {
-    void *arg0 = (void *)arg0_in;
-    s32 arg1 = (s32)arg1_in;
-
-    return M2C_FIELD(arg0, s32 *, 0x51C) + ((arg1 & 0xFF) * 0x170);
+ActorPart *Enemy_GetPart(Actor *a, u8 i) {
+    return &((ActorPart *)a->unk51C)[i];
 }
 
-s32 Enemy_GetPartValue(Actor *s, u8 i) {
-    return s->partDefi[i];
+ActorPartDef *Enemy_GetPartValue(Actor *a, u8 i) {
+    return a->partDefs[i];
 }
 
 u8 Enemy_GetPartFlag(Actor *o, u8 i) {
-    return o->x9A[3][o->partDefs[i]->x2A];
+    return o->x9A[3][o->partDefs[i]->unk_2A];
 }
 
 int *Enemy_GetModelData(Actor *h) {
@@ -217,7 +214,7 @@ s16 Enemy_GetPartAngle(Actor *o, u8 i) {
     if (i == 0xFF) {
         return 0x40;
     }
-    v = o->partDefs[i]->x24;
+    v = o->partDefs[i]->unk_24;
     if (v == -1) {
         return 0x40;
     }
@@ -721,5 +718,5 @@ s32 Enemy_Get5B0m1(void *arg0) {
 }
 
 u32 Enemy_GetPartFlagU(Actor *o, u8 i) {
-    return o->partDefs[i]->x2D.f.b1;
+    return o->partDefs[i]->unk_2D.f.b1;
 }

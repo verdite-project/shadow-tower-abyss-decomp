@@ -2,7 +2,7 @@
 #include "game/enemy.h"
 
 u32 Enemy_GetPartFlagS(Actor *o, u8 i) {
-    return o->partDefs[i]->x2D.f.b3;
+    return o->partDefs[i]->unk_2D.f.b3;
 }
 
 s32 Enemy_GetMotionFrame(Actor *arg0) {
