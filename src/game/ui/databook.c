@@ -18,8 +18,6 @@ typedef struct {
     Word2C e[1];
 } Pack1952B0;
 
-typedef UiArg Arg;
-
 typedef struct {
     s32 x0;
     u32 n;
@@ -74,10 +72,9 @@ extern T_DbChar_Find **databook_sbss_00202168;
 extern E_DbMap_GetKillRate **databook_sbss_0020216C;
 
 void Databook_Update(Rec10c *arg0);
-void DbCharProc_Layout(s32 i, f32 *a1, f32 *a2);
+void DbCharProc_Layout(s32 i, UiAnimDraw *a1, UiAnimList *a2);
 void Menu_DrawFrame(f32, s32, s32, s32);
 void Text_Draw(f32, s32, f32, f32, u32, u32);
-s32 UiAnim_SetTarget(f32, s32, s32);
 void Snd_PlaySe(s32, u8);
 void Arc_LoadFile(s8 *, s8 *, void *, void *);
 
@@ -90,9 +87,7 @@ u8 databook_data_001F2E00[0x40] = { 0, 0, 0x40, 0xc0, 0xa6, 0xf, 0, 0, 0, 0, 0, 
     0, 0, 0, 0, 0, 0x40, 0xa1, 0xf, 0, 0, 0, 0, 0x40, 0x40, 0xa0, 0xf, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     0 };
 
-Qword2 databook_data_001F2E40 = { .w = { 0, 5, 0, (u32)databook_data_001F2E00, 7, 0xc0400000, 0,
-                                          0 } };
-
+UiAnimDraw databook_data_001F2E40 = { 0, 5, 0, databook_data_001F2E00, 7, -3.0f, 0, 0 };
 s32 databook_data_001F2E60[0x4] = { 0, 1, 2, 0 };
 Pack1952B0 **databook_sbss_00202180;
 E_ItemSort_GetEntry *databook_sbss_0020217C;
@@ -197,8 +192,8 @@ static inline s8 *find2_Databook_Update(Tbl *t, s32 id) {
 }
 
 void Databook_Update(Rec10c *arg0) {
-    Qword2 q;
-    Arg a;
+    UiAnimDraw q;
+    UiAnimList a;
     s32 n;
     s32 k;
     Tbl *t;
@@ -212,16 +207,16 @@ void Databook_Update(Rec10c *arg0) {
             databook_sdata_00201D2C = find2_Databook_Update(t, id);
             databook_sbss_00202154 = 0;
             q = databook_data_001F2E40;
-            a.p = (s32)databook_data_001F2E60;
-            a.n = 3;
-            a.fn = Databook_GetTab;
-            a.f = -3.0f;
-            a.cb = DbCharProc_Layout;
-            a.a = 0;
-            a.b = 0;
-            UiAnim_SetColor(3, &q, &a);
+            a.keys = databook_data_001F2E60;
+            a.count = 3;
+            a.lookup = Databook_GetTab;
+            a.pos = -3.0f;
+            a.place = DbCharProc_Layout;
+            a.elem_of = 0;
+            a.step = 0;
+            UiAnim_Set(3, &q, &a);
             UiAnim_SetVisible(3, 1, 1);
-            UiAnim_SetTarget(databook_sbss_00202154, 3, 1);
+            UiAnim_SetTarget(3, 1, databook_sbss_00202154);
         }
     }
     if (arg0->x0 == 0x16) {
@@ -247,7 +242,7 @@ void Databook_Update(Rec10c *arg0) {
                 k = n + 1;
             }
             k = (k + 3) % 3;
-            if (UiAnim_SetTarget(n, 3, 0)) {
+            if (UiAnim_SetTarget(3, 0, n)) {
                 if (k != databook_sbss_00202154) {
                     Snd_PlaySe(0x66, arg0->xE);
                 }
@@ -523,19 +518,19 @@ void Databook_LoadRes(s8 *arg0) {
     }
 }
 
-void DbCharProc_Layout(s32 i, f32 *a1, f32 *a2) {
-    s32 sp;
+void DbCharProc_Layout(s32 i, UiAnimDraw *a1, UiAnimList *a2) {
+    UiAnim *sp;
     f32 f;
 
     UiAnim_Get(3, &sp);
     if (i >= databook_sbss_00202154 - 3 && i <= databook_sbss_00202154 + 3) {
-        f = a2[2] - (f32)i;
+        f = a2->pos - (f32)i;
         databook_sdata_00201D24[i] = f;
-        a1[5] = f;
+        a1->t = f;
         return;
     }
     databook_sdata_00201D24[i] = -5.0f;
-    a1[5] = -5.0f;
+    a1->t = -5.0f;
 }
 
 /* .rodata */

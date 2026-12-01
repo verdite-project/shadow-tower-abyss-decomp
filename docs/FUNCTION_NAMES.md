@@ -35,6 +35,7 @@ A certainty change without a rename is logged the same way.
 
 | date | address | change | evidence |
 | --- | --- | --- | --- |
+| 2026-12-01 | `0017F890` | `UiAnim_SetColor` 0 -> `UiAnim_Set` 2 | copies a draw record and a list record into list animation i (UiAnim.draw, UiAnim.list) and sets its target to the list's position; no colour involved |
 | 2026-12-01 | `00167260` | `Sfx_GetParam180` 1 -> `Sfx_GetScale` 2 | returns FxInstance.scale (0x180), which Fx_UpdateEmitter multiplies the sprites' size by and Sfx_DrawMesh the models' scale |
 | 2026-12-01 | `00167270` | `Sfx_SetParam180` 1 -> `Sfx_SetScale` 2 | sets that FxInstance.scale |
 | 2026-12-01 | `00167280` | `Sfx_GetParam17C` 1 -> `Sfx_GetAlpha` 2 | returns FxInstance.alpha (0x17C), which Fx_UpdateEmitter and Sfx_DrawBillboard multiply the particles' alpha by |
@@ -1177,7 +1178,7 @@ A certainty change without a rename is logged the same way.
 | `0017F650` | UiAnim_Bind | 1 |  |
 | `0017F7C0` | UiAnim_SetVisible | 1 |  |
 | `0017F840` | UiAnim_Get | 1 |  |
-| `0017F890` | UiAnim_SetColor | 0 |  |
+| `0017F890` | UiAnim_Set | 2 |  |
 | `0017F990` | UiAnim_Draw | 0 |  |
 | `0017FF70` | Movie_Play | 2 |  |
 | `00180110` | Movie_Stop | 0 |  |

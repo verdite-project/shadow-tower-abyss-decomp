@@ -18,7 +18,6 @@ void DbChar_DrawRing(s32 arg, f32 ang);
 void Text_Draw(s32, s32, ColorWord, f32, f32, f32);
 void Menu_DrawFrame(f32, s32, s32, s32);
 void Menu_DrawStatRing(f32, Float4 *, Float4 *, Float4 *, Float4 *);
-void DbCharProc_DrawInfo(void);
 
 void DbChar_Draw(u8 *arg0) {
     ColorWord c;

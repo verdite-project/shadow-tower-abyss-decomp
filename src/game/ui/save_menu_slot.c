@@ -66,7 +66,7 @@ typedef union {
 
 extern U_gSaveMenuSlotData_001F2A10 save_menu_slot_data_001F2A10;
 
-void SaveMenu_DrawSlotInfo(O_MenuProc_DrawItemList *o, s32 unused, u32 id, s32 n);
+void SaveMenu_DrawSlotInfo(UiSpriteDraw *o, s32 unused, u32 id, s32 n);
 void Menu_LerpLayout(f32 *a0, f32 *a1, u8 *a2, f32 f);
 void SaveMenu_SelectSlot(Rec10e *o);
 void SaveMenu_ConfirmOverwrite(Rec10j *o);
@@ -187,7 +187,7 @@ void MenuProc_DrawItemList(Recca *o) {
 
 /* MATCH only with MWCC=mwcps2-3.0b38-030307 (b52 emits addiu at the switch range check) */
 
-void SaveMenu_DrawSlotInfo(O_MenuProc_DrawItemList *o, s32 unused, u32 id, s32 n) {
+void SaveMenu_DrawSlotInfo(UiSpriteDraw *o, s32 unused, u32 id, s32 n) {
     SpriteRect t = save_menu_slot_data_001F2A10.v[0];
     Rec10d *e = &D_004A0900[SaveSys_GetPort()].e[n];
     s32 s0 = Save_GetSlotInfo(0)[n];
@@ -197,12 +197,12 @@ void SaveMenu_DrawSlotInfo(O_MenuProc_DrawItemList *o, s32 unused, u32 id, s32 n
     u8 f;
 
     col.w = 0x80808080;
-    col.c.a = o->x2F * 2;
+    col.c.a = o->color.b[3] * 2;
     SaveSys_GetSlotCount(&b);
     if (id < 2000) {
-        t.x10 = o->x30;
-        t.x14 = o->x34;
-        Ui_DrawSprite(o->x28, o, (u8 *)o + 0x10, (u8 *)o + 0x2C, &t, id);
+        t.x10 = o->x;
+        t.x14 = o->y;
+        Ui_DrawSprite(o->tex, &o->rect, &o->uv, &o->color, &t, id);
         return;
     }
     if ((f = e->xF) != 0 && s0 == 0) {
@@ -215,25 +215,25 @@ void SaveMenu_DrawSlotInfo(O_MenuProc_DrawItemList *o, s32 unused, u32 id, s32 n
                 col.c.g = 0x20;
             }
             sprintf(buf, str_savedata_d_001FCD00, n + 1);
-            Text_Draw(o->x38, o->x3C, 1.0f, buf, 0, col.w);
+            Text_Draw(o->left, o->top, 1.0f, buf, 0, col.w);
             break;
         case 2003:
             sprintf(buf, str_hp4d4d_001FCD10, e->x4, e->x0);
-            Text_Draw(o->x38, o->x3C, 0.9f, buf, 0, col.w);
+            Text_Draw(o->left, o->top, 0.9f, buf, 0, col.w);
             break;
         case 2004:
             sprintf(buf, str_mp4d4d_001FCD20, e->x6, e->x2);
-            Text_Draw(o->x38, o->x3C, 0.9f, buf, 0, col.w);
+            Text_Draw(o->left, o->top, 0.9f, buf, 0, col.w);
             break;
         case 2005:
-            Text_Draw(o->x38, o->x3C, 0.9f, save_menu_slot_rodata_001FCD30, 0, col.w);
+            Text_Draw(o->left, o->top, 0.9f, save_menu_slot_rodata_001FCD30, 0, col.w);
             break;
         case 2006:
             sprintf(buf, str_time2d2d2d_001FCD40, e->x8, e->xA, e->xB);
-            Text_Draw(o->x38, o->x3C, 0.9f, buf, 0, col.w);
+            Text_Draw(o->left, o->top, 0.9f, buf, 0, col.w);
             break;
         case 2007:
-            Text_Draw(o->x38, o->x3C, 0.9f, DbMap_GetLocationName(f / 10), 0, col.w);
+            Text_Draw(o->left, o->top, 0.9f, DbMap_GetLocationName(f / 10), 0, col.w);
             break;
         }
     } else {
@@ -243,20 +243,20 @@ void SaveMenu_DrawSlotInfo(O_MenuProc_DrawItemList *o, s32 unused, u32 id, s32 n
         case 2002:
             if (b.arr[n] == 2 || b.a[3] == 2 || s0 != 0) {
                 col.w = 0x80404080;
-                col.c.a = o->x2F * 2;
-                Text_Draw(o->x38, o->x3C, 1.0f, (char *)Msg_GetText(0x69), 0, col.w);
+                col.c.a = o->color.b[3] * 2;
+                Text_Draw(o->left, o->top, 1.0f, (char *)Msg_GetText(0x69), 0, col.w);
             } else {
-                Text_Draw(o->x38, o->x3C, 1.0f, str_empty_001FCD58, 0, col.w);
+                Text_Draw(o->left, o->top, 1.0f, str_empty_001FCD58, 0, col.w);
             }
             break;
         case 2005:
-            Text_Draw(o->x38, o->x3C, 0.9f, save_menu_slot_rodata_001FCD30, 0, col.w);
+            Text_Draw(o->left, o->top, 0.9f, save_menu_slot_rodata_001FCD30, 0, col.w);
             break;
         case 2003:
         case 2004:
         case 2006:
         case 2007:
-            Text_Draw(o->x38, o->x3C, 0.9f, save_menu_slot_rodata_001FCD60, 0, col.w);
+            Text_Draw(o->left, o->top, 0.9f, save_menu_slot_rodata_001FCD60, 0, col.w);
             break;
         }
     }

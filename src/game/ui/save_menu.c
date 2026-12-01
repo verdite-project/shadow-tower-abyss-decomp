@@ -33,7 +33,7 @@ typedef union {
 
 extern U_gSaveMenuData_001F2A50 save_menu_data_001F2A50;
 
-void SaveMenu_DrawSlot(s8 *o, s32 sel, u32 id);
+void SaveMenu_DrawSlot(UiSpriteDraw *o, s32 sel, u32 id);
 void SaveMenu_SelectDevice(s8 *arg0);
 void MenuProc_Set(s32 *, s32, s32, void (*)(), s32, f32);
 void Snd_PlaySe(s32, s32);
@@ -111,34 +111,34 @@ void SaveMenu_Open(Word2 *a) {
     }
 }
 
-void SaveMenu_DrawSlot(s8 *o, s32 sel, u32 id) {
+void SaveMenu_DrawSlot(UiSpriteDraw *o, s32 sel, u32 id) {
     SpriteRect t;
     ColorWord col;
     UiSprite *p;
 
     t = save_menu_data_001F2A50.v[0];
     if (id < 500) {
-        t.x10 = *(f32 *)(o + 0x30);
-        t.x14 = *(f32 *)(o + 0x34);
-        Ui_DrawSprite(*(s32 *)(o + 0x28), o, o + 0x10, o + 0x2C, &t, id);
+        t.x10 = o->x;
+        t.x14 = o->y;
+        Ui_DrawSprite(o->tex, &o->rect, &o->uv, &o->color, &t, id);
         return;
     }
     switch (id) {
     case 500:
         if (sel == option_bss_004A1050.sel) {
-            o[0x2C] = (s32)(64.0f + fabsf(64.0f * sinf(option_bss_004A1050.x10)));
-            o[0x2D] = (s32)(64.0f + fabsf(64.0f * sinf(option_bss_004A1050.x10)));
-            o[0x2E] = (s32)(64.0f + fabsf(64.0f * sinf(option_bss_004A1050.x10)));
+            o->color.b[0] = (s32)(64.0f + fabsf(64.0f * sinf(option_bss_004A1050.x10)));
+            o->color.b[1] = (s32)(64.0f + fabsf(64.0f * sinf(option_bss_004A1050.x10)));
+            o->color.b[2] = (s32)(64.0f + fabsf(64.0f * sinf(option_bss_004A1050.x10)));
         } else {
-            o[0x2C] = 0x40;
-            o[0x2D] = 0x40;
-            o[0x2E] = 0x40;
-            o[0x2F] = 0x40;
+            o->color.b[0] = 0x40;
+            o->color.b[1] = 0x40;
+            o->color.b[2] = 0x40;
+            o->color.b[3] = 0x40;
         }
         if (option_bss_004A1050.e[sel].b0) {
-            t.x10 = *(f32 *)(o + 0x30);
-            t.x14 = *(f32 *)(o + 0x34);
-            Ui_DrawSprite(*(s32 *)(o + 0x28), o, o + 0x10, o + 0x2C, &t, id);
+            t.x10 = o->x;
+            t.x14 = o->y;
+            Ui_DrawSprite(o->tex, &o->rect, &o->uv, &o->color, &t, id);
         }
         break;
     case 0x226:
@@ -146,8 +146,8 @@ void SaveMenu_DrawSlot(s8 *o, s32 sel, u32 id) {
         col.w = 0x30808080;
         t.x0[0] = 1.0f;
         t.x0[3] = 1.0f;
-        t.x10 = *(f32 *)(o + 0x38);
-        t.x14 = *(f32 *)(o + 0x3C);
+        t.x10 = o->left;
+        t.x14 = o->top;
         col.w = (sel == option_bss_004A1050.sel) ? 0x40808000 : 0x30808080;
         Ui_DrawSprite(p->tex, p->rect, p->uv.v, &col, &t, id);
         {

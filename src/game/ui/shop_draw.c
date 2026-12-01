@@ -23,8 +23,8 @@ u8 pause_menu_open_data_001F3220[0x40] = { 0, 0, 0x40, 0xc0, 0xa6, 0xf, 0, 0, 0,
     0xa2, 0xf, 0, 0, 0, 0, 0, 0x40, 0xa1, 0xf, 0, 0, 0, 0, 0x40, 0x40, 0xa0, 0xf, 0, 0, 0, 0, 0, 0,
     0, 0, 0, 0 };
 
-Qword2 pause_menu_open_data_001F3260 = { .w = { 0, 5, 0, (u32)pause_menu_open_data_001F3220, 7,
-                                                 0xc0400000, 0, 0 } };
+UiAnimDraw pause_menu_open_data_001F3260 = { 0, 5, 0, pause_menu_open_data_001F3220, 7, -3.0f, 0,
+    0 };
 
 extern Flags8 shop_bss_004A332C[];
 extern f32 shop_draw_bss_004A433C[];
@@ -33,13 +33,12 @@ void Shop_DrawStatus(u8 *a0, f32 f);
 void Shop_Update(In *in);
 void Shop_BuildList(s32 a0, s32 a1);
 void Shop_LoadIcons(u32 a0);
-void ShopProc_Pos(s32 i, s8 *o, s8 *p);
+void ShopProc_Pos(s32 i, UiAnimDraw *o, UiAnimList *p);
 void Menu_DrawStatRing(f32, Half8 *, Half8 *, Half8 *, Half8 *);
 void Menu_DrawRingD(f32, Half8 *);
 void Menu_DrawRingE(f32, s8 *);
 void Menu_DrawFrame(f32, s32, s32, s32);
 void Ui_LoadItemImage(s32);
-s32 UiAnim_SetTarget(f32, s32, s32);
 void *Inventory_GetSlot(s16);
 void Snd_PlaySe(s32, s32);
 s32 MenuStack_Pop(void);
@@ -319,39 +318,39 @@ static inline s32 nx(s32 x) {
 }
 
 static inline void setupn(s32 n) {
-    Qword2 q;
-    Rec1ca a;
+    UiAnimDraw q;
+    UiAnimList a;
 
     q = pause_menu_open_data_001F3260;
-    a.fn = DbItem_Find;
-    a.n = n;
-    a.f = -3.0f;
-    a.cb = ShopProc_Pos;
-    a.a = 0;
-    a.b = 0;
-    a.p = shop_draw_sdata_00201D7C;
-    UiAnim_SetColor(shop_draw_sbss_00202238, &q, &a);
+    a.lookup = DbItem_Find;
+    a.count = n;
+    a.pos = -3.0f;
+    a.place = ShopProc_Pos;
+    a.elem_of = 0;
+    a.step = 0;
+    a.keys = shop_draw_sdata_00201D7C;
+    UiAnim_Set(shop_draw_sbss_00202238, &q, &a);
     UiAnim_SetVisible(shop_draw_sbss_00202238, 1, 1);
     shop_draw_sbss_00202230 = 2;
-    UiAnim_SetTarget(shop_draw_bss_004A4330[0], shop_draw_sbss_00202238, 1);
+    UiAnim_SetTarget(shop_draw_sbss_00202238, 1, shop_draw_bss_004A4330[0]);
 }
 
 static inline void setup(void) {
-    Qword2 q;
-    Rec1ca a;
+    UiAnimDraw q;
+    UiAnimList a;
 
     q = pause_menu_open_data_001F3260;
-    a.fn = DbItem_Find;
-    a.f = -3.0f;
-    a.cb = ShopProc_Pos;
-    a.a = 0;
-    a.b = 0;
-    a.p = shop_draw_sdata_00201D7C;
-    a.n = shop_draw_sbss_00202224;
-    UiAnim_SetColor(shop_draw_sbss_00202238, &q, &a);
+    a.lookup = DbItem_Find;
+    a.pos = -3.0f;
+    a.place = ShopProc_Pos;
+    a.elem_of = 0;
+    a.step = 0;
+    a.keys = shop_draw_sdata_00201D7C;
+    a.count = shop_draw_sbss_00202224;
+    UiAnim_Set(shop_draw_sbss_00202238, &q, &a);
     UiAnim_SetVisible(shop_draw_sbss_00202238, 1, 1);
     shop_draw_sbss_00202230 = 2;
-    UiAnim_SetTarget(shop_draw_bss_004A4330[0], shop_draw_sbss_00202238, 1);
+    UiAnim_SetTarget(shop_draw_sbss_00202238, 1, shop_draw_bss_004A4330[0]);
 }
 
 void Shop_Update(In *in) {
@@ -546,7 +545,7 @@ void Shop_Update(In *in) {
             in->btn = 0;
         }
     }
-    if (UiAnim_SetTarget(shop_draw_bss_004A4330[0], shop_draw_sbss_00202238, 0) != 0 ||
+    if (UiAnim_SetTarget(shop_draw_sbss_00202238, 0, shop_draw_bss_004A4330[0]) != 0 ||
             shop_draw_bss_004A4340[0].f.b2) {
         if (shop_draw_bss_004A4330[0] != sel) {
             Snd_PlaySe(0x66, in->xE);
@@ -652,19 +651,19 @@ void Shop_LoadIcons(u32 a0) {
     }
 }
 
-void ShopProc_Pos(s32 i, s8 *o, s8 *p) {
-    void *info;
+void ShopProc_Pos(s32 i, UiAnimDraw *o, UiAnimList *p) {
+    UiAnim *info;
 
     UiAnim_Get(shop_draw_sbss_00202238, &info);
     switch (shop_draw_sbss_00202230) {
     case 0:
-        *(f32 *)(o + 0x14) = *(f32 *)(p + 8) - (f32)i;
+        o->t = p->pos - (f32)i;
         break;
     case 2:
         if (i >= shop_draw_bss_004A4330[0] - 3 && i <= shop_draw_bss_004A4330[0] + 3) {
-            *(f32 *)(o + 0x14) = shop_draw_sdata_00201D80[i] = *(f32 *)(p + 8) - (f32)i;
+            o->t = shop_draw_sdata_00201D80[i] = p->pos - (f32)i;
         } else {
-            *(f32 *)(o + 0x14) = shop_draw_sdata_00201D80[i] = -5.0f;
+            o->t = shop_draw_sdata_00201D80[i] = -5.0f;
         }
         break;
     }

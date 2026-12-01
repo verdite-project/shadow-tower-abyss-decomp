@@ -20,6 +20,7 @@ typedef union {
     u64 d[2];
     u32 w[4];
     f32 f[4];
+    Vec v;
 } Qword;
 
 typedef union {
@@ -443,16 +444,6 @@ typedef struct {
     u8 pad[8];
     u8 x8;
 } Byte9;
-
-typedef struct {
-    s32 *p;
-    s32 n;
-    f32 f;
-    void *fn;
-    s32 a;
-    s32 b;
-    void *cb;
-} Rec1ca;
 
 typedef union {
     u32 w;

@@ -392,8 +392,6 @@ D_004880B6 = ui_gauge_bss_004880B0 + 0x6;
 D_004880B7 = ui_gauge_bss_004880B0 + 0x7;
 D_0048D078 = ui_gauge_bss_0048D060 + 0x18;
 D_0048D0B8 = ui_gauge_bss_0048D0A0 + 0x18;
-D_004869B8 = ui_gauge_bss_004869B0 + 0x8;
-D_004869D4 = ui_gauge_bss_004869D0 + 0x4;
 D_0048D0E4 = ui_gauge_bss_0048D0E0 + 0x4;
 /* ui_gauge */
 D_0048D141 = D_0048D140 + 0x1;
@@ -762,10 +760,6 @@ ui_gauge_bss_0048D0DC = ui_gauge_bss_0048D0D0 + 0xC;
 /* ui_gauge_bss_0048D0A0 */
 ui_gauge_bss_0048D0B4 = ui_gauge_bss_0048D0A0 + 0x14;
 ui_gauge_bss_0048D0CC = ui_gauge_bss_0048D0A0 + 0x2C;
-/* ui_gauge_bss_004869B0 */
-ui_gauge_bss_004869B4 = ui_gauge_bss_004869B0 + 0x4;
-/* ui_gauge_bss_00486990 */
-ui_gauge_bss_0048699C = ui_gauge_bss_00486990 + 0xC;
 /* option_bss_004A10E0 */
 option_bss_004A10E4 = option_bss_004A10E0 + 0x4;
 option_bss_004A10E8 = option_bss_004A10E0 + 0x8;
@@ -900,3 +894,10 @@ gs_packet_bss_002F19AC = gs_packet_bss_002F19A8 + 0x4;
 item_menu_draw_bss_004A32A4 = item_menu_draw_bss_004A32A0 + 0x4;
 item_menu_draw_bss_004A32AC = item_menu_draw_bss_004A32A8 + 0x4;
 movie_params_bss_004BD31C = movie_bss_004BD318 + 0x4;
+/* ui_anims, UiAnim_Step's words */
+ui_gauge_bss_0048699C = ui_anims + 0xC;
+ui_gauge_bss_004869A0 = ui_anims + 0x10;
+ui_gauge_bss_004869B4 = ui_anims + 0x24;
+D_004869B8 = ui_anims + 0x28;
+ui_gauge_bss_004869D0 = ui_anims + 0x40;
+D_004869D4 = ui_anims + 0x44;

@@ -74,7 +74,7 @@ void LoadMenu_ConfirmLoad(Rec10e *o);
 void LoadMenu_Load(O_LoadMenu_Load *o);
 void LoadMenu_Back(Rec10f *o);
 void LoadMenu_Retry(Rec10g *o);
-void LoadMenu_DrawSlot(A_LoadMenu_DrawSlot *o, s32 idx, u32 kind);
+void LoadMenu_DrawSlot(UiSpriteDraw *o, s32 idx, u32 kind);
 void LoadMenu_SelectDevice(Rec10h *o);
 void LoadMenu_WaitCard(s8 *arg0);
 void Text_Draw(f32, void *, f32, f32, s32, u32);
@@ -87,7 +87,7 @@ void LoadMenu_BackB(void);
 
 /* MATCH only with MWCC=mwcps2-3.0b38-030307 (b52 emits addiu at the switch range check) */
 
-void LoadMenu_DrawSlotInfo(A_LoadMenu_DrawSlotInfo *o, s32 unused, u32 kind, s32 idx) {
+void LoadMenu_DrawSlotInfo(UiSpriteDraw *o, s32 unused, u32 kind, s32 idx) {
     Rec18a s;
     UiColor col;
     Rec10d *e;
@@ -103,11 +103,11 @@ void LoadMenu_DrawSlotInfo(A_LoadMenu_DrawSlotInfo *o, s32 unused, u32 kind, s32
 
         SaveSys_GetSlotCount(&b);
         col.w = 0x80808080;
-        col.b[3] = o->x2C.b[3] * 2;
+        col.b[3] = o->color.b[3] * 2;
         if (kind < 2000) {
-            s.x = o->x30;
-            s.y = o->x34;
-            Ui_DrawSprite(o->x28, &o->v0, &o->v10, &o->x2C, &s, kind);
+            s.x = o->x;
+            s.y = o->y;
+            Ui_DrawSprite(o->tex, &o->rect, &o->uv, &o->color, &s, kind);
             return;
         }
         f = e->xF;
@@ -121,25 +121,25 @@ void LoadMenu_DrawSlotInfo(A_LoadMenu_DrawSlotInfo *o, s32 unused, u32 kind, s32
                     col.b[1] = 0x20;
                 }
                 sprintf(buf, load_menu_rodata_001FD128, idx + 1);
-                Text_Draw(o->x38, buf, o->x3C, 1.0f, 0, col.w);
+                Text_Draw(o->left, buf, o->top, 1.0f, 0, col.w);
                 break;
             case 2003:
                 sprintf(buf, load_menu_rodata_001FD138, e->x4, e->x0);
-                Text_Draw(o->x38, buf, o->x3C, 0.9f, 0, col.w);
+                Text_Draw(o->left, buf, o->top, 0.9f, 0, col.w);
                 break;
             case 2004:
                 sprintf(buf, load_menu_rodata_001FD148, e->x6, e->x2);
-                Text_Draw(o->x38, buf, o->x3C, 0.9f, 0, col.w);
+                Text_Draw(o->left, buf, o->top, 0.9f, 0, col.w);
                 break;
             case 2005:
-                Text_Draw(o->x38, load_menu_rodata_001FD158, o->x3C, 0.9f, 0, col.w);
+                Text_Draw(o->left, load_menu_rodata_001FD158, o->top, 0.9f, 0, col.w);
                 break;
             case 2006:
                 sprintf(buf, load_menu_rodata_001FD170, e->x8, e->xA, e->xB);
-                Text_Draw(o->x38, buf, o->x3C, 0.9f, 0, col.w);
+                Text_Draw(o->left, buf, o->top, 0.9f, 0, col.w);
                 break;
             case 2007:
-                Text_Draw(o->x38, (DbMap_GetLocationName((u8)f / 10)), o->x3C, 0.9f, 0, col.w);
+                Text_Draw(o->left, (DbMap_GetLocationName((u8)f / 10)), o->top, 0.9f, 0, col.w);
                 break;
             }
         } else {
@@ -149,20 +149,20 @@ void LoadMenu_DrawSlotInfo(A_LoadMenu_DrawSlotInfo *o, s32 unused, u32 kind, s32
             case 2002:
                 if (b.arr[idx] == 2 || b.xC == 2 || c != 0) {
                     col.w = 0x80404080;
-                    col.b[3] = o->x2C.b[3] * 2;
-                    Text_Draw(o->x38, ((s8 *)Msg_GetText(0x69)), o->x3C, 1.0f, 0, col.w);
+                    col.b[3] = o->color.b[3] * 2;
+                    Text_Draw(o->left, ((s8 *)Msg_GetText(0x69)), o->top, 1.0f, 0, col.w);
                 } else {
-                    Text_Draw(o->x38, load_menu_rodata_001FD188, o->x3C, 1.0f, 0, col.w);
+                    Text_Draw(o->left, load_menu_rodata_001FD188, o->top, 1.0f, 0, col.w);
                 }
                 break;
             case 2005:
-                Text_Draw(o->x38, load_menu_rodata_001FD190, o->x3C, 0.9f, 0, col.w);
+                Text_Draw(o->left, load_menu_rodata_001FD190, o->top, 0.9f, 0, col.w);
                 break;
             case 2003:
             case 2004:
             case 2006:
             case 2007:
-                Text_Draw(o->x38, load_menu_rodata_001FD190, o->x3C, 0.9f, 0, col.w);
+                Text_Draw(o->left, load_menu_rodata_001FD190, o->top, 0.9f, 0, col.w);
                 break;
             }
         }
@@ -548,7 +548,7 @@ void LoadMenu_Open(Obj1939B0 *o) {
     }
 }
 
-void LoadMenu_DrawSlot(A_LoadMenu_DrawSlot *o, s32 idx, u32 kind) {
+void LoadMenu_DrawSlot(UiSpriteDraw *o, s32 idx, u32 kind) {
     f32 *py;
     f32 *px;
     UiSprite *e;
@@ -558,27 +558,27 @@ void LoadMenu_DrawSlot(A_LoadMenu_DrawSlot *o, s32 idx, u32 kind) {
 
     s = load_menu_data_001F2DE0.v;
     if (kind < 500) {
-        s.x = o->x30;
-        s.y = o->x34;
-        Ui_DrawSprite(o->x28, o->v0, o->v10, &o->x2C, &s, kind);
+        s.x = o->x;
+        s.y = o->y;
+        Ui_DrawSprite(o->tex, &o->rect, &o->uv, &o->color, &s, kind);
         return;
     }
     switch (kind) {
     case 500:
         if (idx == ((Menu *)load_menu_bss_004A1180)[0].idx) {
-            o->x2C.b[0] = (s32)(64.0f + fabsf(64.0f * sinf(load_menu_bss_004A1190[0])));
-            o->x2C.b[1] = (s32)(64.0f + fabsf(64.0f * sinf(load_menu_bss_004A1190[0])));
-            o->x2C.b[2] = (s32)(64.0f + fabsf(64.0f * sinf(load_menu_bss_004A1190[0])));
+            o->color.b[0] = (s32)(64.0f + fabsf(64.0f * sinf(load_menu_bss_004A1190[0])));
+            o->color.b[1] = (s32)(64.0f + fabsf(64.0f * sinf(load_menu_bss_004A1190[0])));
+            o->color.b[2] = (s32)(64.0f + fabsf(64.0f * sinf(load_menu_bss_004A1190[0])));
         } else {
-            o->x2C.b[0] = 0x40;
-            o->x2C.b[1] = 0x40;
-            o->x2C.b[2] = 0x40;
-            o->x2C.b[3] = 0x40;
+            o->color.b[0] = 0x40;
+            o->color.b[1] = 0x40;
+            o->color.b[2] = 0x40;
+            o->color.b[3] = 0x40;
         }
         if (((Menu *)load_menu_bss_004A1180)[0].e[idx].f.f.b0) {
-            s.x = o->x30;
-            s.y = o->x34;
-            Ui_DrawSprite(o->x28, o->v0, o->v10, &o->x2C, &s, kind);
+            s.x = o->x;
+            s.y = o->y;
+            Ui_DrawSprite(o->tex, &o->rect, &o->uv, &o->color, &s, kind);
         }
         break;
     case 0x226:
@@ -588,8 +588,8 @@ void LoadMenu_DrawSlot(A_LoadMenu_DrawSlot *o, s32 idx, u32 kind) {
         col.w = 0x30808080;
         s.m[0] = 1.0f;
         s.m[3] = 1.0f;
-        *px = o->x38;
-        *py = o->x3C;
+        *px = o->left;
+        *py = o->top;
         col.w = (idx == ((Menu *)load_menu_bss_004A1180)[0].idx) ? 0x40808000 : 0x30808080;
         Ui_DrawSprite(e->tex, e->rect, e->uv.v, &col, &s, kind);
         {

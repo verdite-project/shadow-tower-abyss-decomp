@@ -9,19 +9,6 @@ typedef struct {
     UiSprite *items;
 } List;
 
-typedef struct {
-    Qword a;
-    Float4 b;
-    f32 c0;
-    f32 c4;
-    s32 c8;
-    Word1b cc;
-    f32 d0;
-    f32 d4;
-    f32 d8;
-    f32 dc;
-} P;
-
 void Ui_SetGlobalFlag(s32 *arg0_in) {
     s32 arg0 = (s32)arg0_in;
 
@@ -32,10 +19,10 @@ void Ui_DrawElemWrap(UiElem *e, UiSpriteGroup *g) {
     Ui_DrawElem(e, g);
 }
 
-void Ui_DrawList(UiElem *o, UiSpriteGroup *l, void (*fn)(), s32 arg) {
-    Word1b c;
+void Ui_DrawList(UiElem *o, UiSpriteGroup *l, UiDrawProc *fn, s32 arg) {
+    UiColor c;
     Qword r;
-    P p;
+    UiSpriteDraw p;
     u32 i;
     UiSprite *it;
     f32 sx;
@@ -66,16 +53,16 @@ void Ui_DrawList(UiElem *o, UiSpriteGroup *l, void (*fn)(), s32 arg) {
         r.f[2] = t + o->ofs_x;
         t = sy * (it->rect[3] * o->zoom_y);
         r.f[3] = t + o->ofs_y;
-        p.c0 = 1.0f;
-        p.c4 = 1.0f;
-        p.d0 = o->x;
-        p.d4 = o->y;
-        p.d8 = r.f[0] + o->x;
-        p.dc = r.f[1] + o->y;
-        p.c8 = l->sprites[i].tex;
-        p.b = l->sprites[i].uv;
-        p.a = r;
-        p.cc = c;
+        p.unk_20 = 1.0f;
+        p.unk_24 = 1.0f;
+        p.x = o->x;
+        p.y = o->y;
+        p.left = r.f[0] + o->x;
+        p.top = r.f[1] + o->y;
+        p.tex = l->sprites[i].tex;
+        p.uv = l->sprites[i].uv;
+        p.rect = r;
+        p.color = c;
         fn(&p, o->id, l->sprites[i].mode, arg);
     }
 }

@@ -3,10 +3,6 @@
 #include "game/core.h"
 #include "game/sound.h"
 
-typedef UiArg Arg;
-
-s32 UiAnim_SetTarget(s32, s32, f32);
-
 extern f32 D_004A32CC[];
 
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
@@ -18,22 +14,22 @@ s32 pause_menu_entry_sbss_00202208;
 s32 pause_menu_entry_sbss_00202204;
 
 void PauseMenu_Open(Word1 *arg0) {
-    Qword2 q;
-    Arg a;
+    UiAnimDraw q;
+    UiAnimList a;
 
     switch (arg0->x0) {
     case 0x19:
         pause_menu_entry_bss_004A32C8[0] = 0;
         pause_menu_entry_sbss_00202208 = 0;
         q = pause_menu_open_data_001F31C0;
-        a.p = (s32)pause_menu_open_data_001F3160;
-        a.n = 5;
-        a.fn = PauseMenu_GetEntry;
-        a.f = -3.0f;
-        a.a = 0;
-        a.b = 0;
-        a.cb = 0;
-        UiAnim_SetColor(0, &q, &a);
+        a.keys = pause_menu_open_data_001F3160;
+        a.count = 5;
+        a.lookup = PauseMenu_GetEntry;
+        a.pos = -3.0f;
+        a.elem_of = 0;
+        a.step = 0;
+        a.place = 0;
+        UiAnim_Set(0, &q, &a);
         UiAnim_SetVisible(0, 1, 1);
         UiAnim_SetTarget(0, 1, pause_menu_entry_bss_004A32C8[0]);
         break;
@@ -99,9 +95,9 @@ void PauseMenu_Update(Word1 *m_in) {
         D_004A32CC[0] = 0.0f;
         if (pause_menu_entry_sbss_00202208 == 0) {
             UiAnim_Get(0, &info);
-            n = info->x10;
+            n = info->draw.key_count;
             for (i = 0; i < n; i++) {
-                D_004A32B0[i] = info->x28 - (f32)i;
+                D_004A32B0[i] = info->list.pos - (f32)i;
             }
         }
         pause_menu_entry_sbss_00202208 = 1;

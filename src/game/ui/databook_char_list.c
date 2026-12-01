@@ -19,11 +19,11 @@ char *DbChar_GetListName(s32 i) {
     return "\201H\201H\201H\201H"; /* ？？？？ */
 }
 
-void DbCharProc_Pos(s32 arg0, void *arg1, void *arg2) {
-    void *sp4C;
+void DbCharProc_Pos(s32 arg0, UiAnimDraw *arg1, UiAnimList *arg2) {
+    UiAnim *sp4C;
 
     UiAnim_Get(0, &sp4C);
-    M2C_FIELD(arg1, f32 *, 0x14) = (f32)(M2C_FIELD(arg2, f32 *, 8) - (f32)arg0);
+    arg1->t = (f32)(arg2->pos - (f32)arg0);
 }
 
 void DbChar_CalcStatBars(void *arg0, void *arg1, void *arg2, Float4 *arg3, void *arg4) {

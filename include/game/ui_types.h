@@ -68,6 +68,24 @@ typedef struct {
     UiElem *elems;
 } UiList;
 
+/* One sprite of a layout element as Ui_DrawList hands it to the element's draw proc. */
+typedef struct {
+    Qword rect; /* 0x00 left, top, right, bottom, relative to x, y */
+    Float4 uv; /* 0x10 */
+    f32 unk_20; /* 0x20 1.0 */
+    f32 unk_24; /* 0x24 1.0 */
+    s32 tex; /* 0x28 */
+    UiColor color; /* 0x2C the element's colour in the GS range */
+    f32 x; /* 0x30 the element's position */
+    f32 y;
+    f32 left; /* 0x38 the rectangle's top left corner on the screen */
+    f32 top;
+} UiSpriteDraw;
+
+/* A layout element's draw proc: Ui_DrawList calls it for each sprite with the element's id,
+ * the sprite's mode and the caller's argument. */
+typedef void UiDrawProc(UiSpriteDraw *s, s32 id, u32 mode, s32 arg);
+
 /* A menu layout file as Menu_LoadLayout unpacks it. */
 typedef struct {
     UiList *lists[16]; /* 0x000 */
@@ -78,31 +96,61 @@ typedef struct {
     s32 tex_size; /* 0x24C */
 } MenuLayout;
 
-/* A menu animation (ui_gauge_bss_00486990). */
+/* An entry of a list animation as UiAnim_Bind hands it to the draw: the entry's key, the id of
+ * the layout element UiAnim_Draw drew it as, and what the list's lookup returned for the key. */
 typedef struct {
-    union { /* 0x000 */
-        s8 x0[0x4c];
-        struct {
-            u8 q1_0[0x10];
-            s32 x10;
-            u8 q3_14[0x14];
-            f32 x28;
-            u8 q5_2C[0x14];
-            f32 x40;
-            f32 x44;
-            u8 x48;
-            s8 x49[3];
-        };
-        struct {
-            u8 qA_0[0x48];
-            struct {
-                u8 b48_0 : 1;
-                u8 b48_1 : 1;
-                u8 b48_2w4 : 4;
-                u8 b48_6w2 : 2;
-            };
-        };
-    };
+    s32 key;
+    s32 id;
+    void *data;
+} UiAnimEntry;
+
+/* A key of a list animation: an entry at position t is drawn as layout element id. */
+typedef struct {
+    f32 t;
+    s32 id;
+} UiAnimKey;
+
+/* How a list animation draws an entry (UiAnim_Draw): a layout element moved between the
+ * elements its keys name. */
+typedef struct {
+    s32 layout; /* 0x00 menu layout */
+    s32 list; /* 0x04 the layout's list */
+    s32 elem; /* 0x08 the list's element that is drawn */
+    UiAnimKey *keys; /* 0x0C */
+    s32 key_count; /* 0x10 */
+    f32 t; /* 0x14 the entry's position */
+    UiAnimEntry *entry; /* 0x18 */
+    UiDrawProc *proc; /* 0x1C UiProc_DrawText when 0 */
+} UiAnimDraw;
+
+/* The entries of a list animation and its position. */
+typedef struct UiAnimList {
+    s32 *keys; /* 0x00 the entries' keys */
+    s32 count; /* 0x04 */
+    f32 pos; /* 0x08 the list's position */
+    void *(*lookup)(s32 key); /* 0x0C an entry whose lookup returns 0 is not drawn */
+    s32 (*elem_of)(s32 key); /* 0x10 the element an entry is drawn with */
+    void (*step)(s32 i); /* 0x14 moves the position, instead of UiAnim_Step */
+    void (*place)(s32 i, UiAnimDraw *d, struct UiAnimList *l); /* 0x18 sets entry i's t */
+    s32 unk_1C;
+} UiAnimList;
+
+typedef struct {
+    u8 visible : 1; /* UiAnim_UpdateAll moves and draws only these */
+    u8 direct : 1; /* move to the target without wrapping round */
+    u8 state : 4; /* UiAnim_Step */
+    u8 unk_6 : 2;
+} UiAnimFlags;
+
+/* A list animation: a list of entries drawn as layout elements that scroll to a target
+ * position (ui_anims). */
+typedef struct {
+    UiAnimDraw draw; /* 0x00 */
+    UiAnimList list; /* 0x20 */
+    f32 target; /* 0x40 the position list.pos moves to */
+    f32 delta; /* 0x44 how far it moves in a frame */
+    UiAnimFlags flags; /* 0x48 */
+    u8 pad_49[3];
 } UiAnim;
 
 /* A compass marker (hud_marker_bss_004B4BE0). */

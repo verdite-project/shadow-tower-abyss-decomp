@@ -23,7 +23,7 @@ extern void (*D_004A0F9C[])(s8 *);
 
 extern u8 menu_proc_bss_004A0F98[];
 
-void MenuProc_DrawConfirm(s8 *a0, s32 a1, u32 a2, P *a3);
+void MenuProc_DrawConfirm(UiSpriteDraw *a0, s32 a1, u32 a2, P *a3);
 void Text_Draw(f32, f32, f32, s8 *, s32, UiColor);
 void *Msg_GetText(int);
 
@@ -103,7 +103,7 @@ static inline void cat(s8 *d, s8 *s) {
     memcpy(d + strlen(d), s, n + 1);
 }
 
-void MenuProc_DrawConfirm(s8 *a0, s32 a1, u32 a2, P *a3) {
+void MenuProc_DrawConfirm(UiSpriteDraw *a0, s32 a1, u32 a2, P *a3) {
     s8 buf[0x400];
     SpriteRect t;
     UiColor col;
@@ -113,11 +113,11 @@ void MenuProc_DrawConfirm(s8 *a0, s32 a1, u32 a2, P *a3) {
     col.b[3] = col.b[3] * a3->x1C / 127;
     if (a2 < 500) {
         t = D_001F29F0;
-        t.x10 = *(f32 *)(a0 + 0x30);
-        t.x14 = *(f32 *)(a0 + 0x34);
-        col = *(UiColor *)(a0 + 0x2C);
+        t.x10 = a0->x;
+        t.x14 = a0->y;
+        col = a0->color;
         col.b[3] = col.b[3] * a3->x1C / 127;
-        Ui_DrawSprite(*(s32 *)(a0 + 0x28), a0, a0 + 0x10, &col, &t, a2);
+        Ui_DrawSprite(a0->tex, &a0->rect, &a0->uv, &col, &t, a2);
         return;
     }
     if (a3->x1C < 64) {
@@ -130,37 +130,37 @@ void MenuProc_DrawConfirm(s8 *a0, s32 a1, u32 a2, P *a3) {
         if (s != 0) {
             cat(buf, s);
         }
-        Text_Draw(*(f32 *)(a0 + 0x38) + a3->x14, *(f32 *)(a0 + 0x3C) + a3->x18, a3->x10, s, 1, col);
+        Text_Draw(a0->left + a3->x14, a0->top + a3->x18, a3->x10, s, 1, col);
         break;
     case 501:
         sprintf(buf, "\201\233\201F"); /* ○： */
         if (a3->x4 == 1) {
             cat(buf, (s8 *)Msg_GetText(100));
-            Text_Draw(*(f32 *)(a0 + 0x38), *(f32 *)(a0 + 0x3C), 0.9166667f, buf, 1, col);
+            Text_Draw(a0->left, a0->top, 0.9166667f, buf, 1, col);
         } else if (a3->x4 == 3 || a3->x4 == 4) {
             cat(buf, (s8 *)Msg_GetText(0x67));
-            Text_Draw(*(f32 *)(a0 + 0x38), *(f32 *)(a0 + 0x3C), 0.9166667f, buf, 1, col);
+            Text_Draw(a0->left, a0->top, 0.9166667f, buf, 1, col);
         }
         break;
     case 502:
         sprintf(buf, "\201~\201F"); /* ×： */
         if (a3->x4 == 1) {
             cat(buf, (s8 *)Msg_GetText(0x65));
-            Text_Draw(*(f32 *)(a0 + 0x38), *(f32 *)(a0 + 0x3C), 0.9166667f, buf, 1, col);
+            Text_Draw(a0->left, a0->top, 0.9166667f, buf, 1, col);
         } else if (a3->x4 == 3) {
             cat(buf, (s8 *)Msg_GetText(0x66));
-            Text_Draw(*(f32 *)(a0 + 0x38), *(f32 *)(a0 + 0x3C), 0.9166667f, buf, 1, col);
+            Text_Draw(a0->left, a0->top, 0.9166667f, buf, 1, col);
         }
         if (a3->x4 == 4) {
             cat(buf, (s8 *)Msg_GetText(0x68));
-            Text_Draw(*(f32 *)(a0 + 0x38), *(f32 *)(a0 + 0x3C), 0.9166667f, buf, 1, col);
+            Text_Draw(a0->left, a0->top, 0.9166667f, buf, 1, col);
         }
         break;
     case 503:
         if (a3->x4 == 2) {
             sprintf(buf, "\201\233\201F"); /* ○： */
             cat(buf, (s8 *)Msg_GetText(0x67));
-            Text_Draw(*(f32 *)(a0 + 0x38), *(f32 *)(a0 + 0x3C), 0.9166667f, buf, 1, col);
+            Text_Draw(a0->left, a0->top, 0.9166667f, buf, 1, col);
         }
         break;
     }

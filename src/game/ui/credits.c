@@ -14,15 +14,6 @@ typedef struct {
     Flags8 f14;
 } O;
 
-typedef struct {
-    f32 v0[4];
-    f32 v10[4];
-    u8 pad20[8];
-    s32 x28;
-    u32 x2C;
-    f32 x30, x34, x38, x3C;
-} A;
-
 extern s16 D_00202352;
 extern s16 D_00202356;
 
@@ -30,8 +21,7 @@ SpriteRect credits_data_001F39F0[0x1] = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f };
 SpriteRect credits_data_001F3A10 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f };
 
 extern const s32 credits_rodata_001FE730[0x6] __attribute__((aligned(4)));
-void CreditsProc_DrawText(A *o, s32 idx, u32 kind);
-void TitleProc_DrawPushStart(s8 *a0, s32 a1, s32 a2);
+void TitleProc_DrawPushStart(UiSpriteDraw *a0, s32 a1, s32 a2);
 void Credits_HandleEvent(s32 *arg0);
 void Snd_PlaySe(s32, u8);
 void *Msg_GetText(int);
@@ -187,41 +177,41 @@ static inline f32 mu(u32 x, f32 k) {
     return x * k / 128.0f;
 }
 
-void CreditsProc_DrawText(A *o, s32 idx, u32 kind) {
+void CreditsProc_DrawText(UiSpriteDraw *o, s32 idx, u32 kind) {
     f32 f;
     SpriteRect s;
     Word1b col;
 
     s = credits_data_001F3A10;
     f = credits_sdata_00201E44;
-    s.x10 = o->x30;
-    s.x14 = o->x34;
+    s.x10 = o->x;
+    s.x14 = o->y;
     col.w = 0x80808080;
     f = f < 0.0f ? 0.0f : f;
     if (kind < 100) {
-        col.w = o->x2C;
+        col.w = o->color.w;
         col.c.a = mu(col.c.a, f);
-        Ui_DrawSprite(o->x28, o->v0, o->v10, &col, &s, kind);
+        Ui_DrawSprite(o->tex, &o->rect, &o->uv, &col, &s, kind);
         return;
     }
     switch (kind) {
     case 0x65:
         col.c.a = mu(col.c.a, f);
-        Text_DrawScaledH(o->x38, -1, (s8 *)Msg_GetText(0x80), 0, col, o->x3C, 0.75f);
+        Text_DrawScaledH(o->left, -1, (s8 *)Msg_GetText(0x80), 0, col, o->top, 0.75f);
         return;
     case 0x64:
         f = credits_sdata_00201E48;
-        col.w = o->x2C;
+        col.w = o->color.w;
         f = f < 0.0f ? 0.0f : f;
         col.c.a = mu(col.c.a, f);
-        Ui_DrawSprite(o->x28, o->v0, o->v10, &col, &s, kind);
+        Ui_DrawSprite(o->tex, &o->rect, &o->uv, &col, &s, kind);
         return;
     case 0x66:
         Ui_BeginSprites();
         GsPkt_BeginAD();
         GsPkt_SetReg(0x42, 0x48);
         GsPkt_Flush();
-        col.w = o->x2C;
+        col.w = o->color.w;
         col.c.a = col.c.a * credits_sbss_0020233C / 127;
         if (credits_sbss_00202334 < 30.0f) {
             col.c.r = col.c.g = col.c.b = 0x80;
@@ -237,43 +227,43 @@ void CreditsProc_DrawText(A *o, s32 idx, u32 kind) {
         col.c.r = 0x96;
         col.c.g = 0xAA;
         col.c.b = 0x96;
-        Ui_DrawSprite(o->x28, o->v0, o->v10, &col, &s, kind);
+        Ui_DrawSprite(o->tex, &o->rect, &o->uv, &col, &s, kind);
         Ui_BeginSprites();
         GsPkt_BeginAD();
         GsPkt_SetReg(0x42, 0x44);
         GsPkt_Flush();
         return;
     default:
-        col.w = o->x2C;
+        col.w = o->color.w;
         col.c.a = mu(col.c.a, f);
-        Ui_DrawSprite(o->x28, o->v0, o->v10, &col, &s, kind);
+        Ui_DrawSprite(o->tex, &o->rect, &o->uv, &col, &s, kind);
         return;
     }
 }
 
-void TitleProc_DrawPushStart(s8 *a0, s32 a1, s32 a2) {
+void TitleProc_DrawPushStart(UiSpriteDraw *a0, s32 a1, s32 a2) {
     SpriteRect t;
     Vec v;
     UiColor col;
 
     t = credits_data_001F39F0[0];
-    t.x10 = *(f32 *)(a0 + 0x30);
-    t.x14 = *(f32 *)(a0 + 0x34);
+    t.x10 = a0->x;
+    t.x14 = a0->y;
     col.w = 0x80808080;
     switch (a2) {
     case 0xC8:
-        col.w = *(u32 *)(a0 + 0x2C);
+        col.w = a0->color.w;
         col.b[3] = col.b[3] * D_00202356 / 127;
         v.x = *(f32 *)(a0 + 0x0);
-        v.z = *(f32 *)(a0 + 0x8);
-        v.y = *(f32 *)(a0 + 0x4);
-        v.w = *(f32 *)(a0 + 0xC);
+        v.z = a0->rect.f[2];
+        v.y = a0->rect.f[1];
+        v.w = a0->rect.f[3];
         Color_Pulse(hud_draw_sbss_002020D4, &col);
-        Ui_DrawSprite(*(s32 *)(a0 + 0x28), &v, a0 + 0x10, &col, &t, a2);
+        Ui_DrawSprite(a0->tex, &v, &a0->uv, &col, &t, a2);
         break;
     case 0xC9:
         col.b[3] = D_00202356;
-        Text_Draw(credits_sdata_00201E4C, 0, *(f32 *)(a0 + 0x38), col.w, *(f32 *)(a0 + 0x3C), 1.0f);
+        Text_Draw(credits_sdata_00201E4C, 0, a0->left, col.w, a0->top, 1.0f);
         break;
     }
 }
