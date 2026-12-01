@@ -24,7 +24,6 @@ extern void (*D_004A0F9C[])(s8 *);
 extern u8 menu_proc_bss_004A0F98[];
 
 void MenuProc_DrawConfirm(UiSpriteDraw *a0, s32 a1, u32 a2, P *a3);
-void Text_Draw(f32, f32, f32, s8 *, s32, UiColor);
 void *Msg_GetText(int);
 
 void MenuProc_Set(void *arg0, s32 arg1, s32 arg2, void *arg3_in, s32 arg4, f32 fparg0) {
@@ -49,7 +48,7 @@ void MenuProc_DrawList(s8 *arg0) {
     UiElem *e;
 
     l = MenuLayout_Get(0)->lists[10];
-    base = MenuLayout_GetSub(0);
+    base = MenuLayout_GetGroups(0);
     if (*(u8 *)(arg0 + 0xA) == 2) {
         D_004A0FAC[0] -= 0xC;
         if (D_004A0FAC[0] < 0) {
@@ -130,37 +129,37 @@ void MenuProc_DrawConfirm(UiSpriteDraw *a0, s32 a1, u32 a2, P *a3) {
         if (s != 0) {
             cat(buf, s);
         }
-        Text_Draw(a0->left + a3->x14, a0->top + a3->x18, a3->x10, s, 1, col);
+        Text_Draw(a0->left + a3->x14, a0->top + a3->x18, s, 1, col, a3->x10);
         break;
     case 501:
         sprintf(buf, "\201\233\201F"); /* ○： */
         if (a3->x4 == 1) {
             cat(buf, (s8 *)Msg_GetText(100));
-            Text_Draw(a0->left, a0->top, 0.9166667f, buf, 1, col);
+            Text_Draw(a0->left, a0->top, buf, 1, col, 0.9166667f);
         } else if (a3->x4 == 3 || a3->x4 == 4) {
             cat(buf, (s8 *)Msg_GetText(0x67));
-            Text_Draw(a0->left, a0->top, 0.9166667f, buf, 1, col);
+            Text_Draw(a0->left, a0->top, buf, 1, col, 0.9166667f);
         }
         break;
     case 502:
         sprintf(buf, "\201~\201F"); /* ×： */
         if (a3->x4 == 1) {
             cat(buf, (s8 *)Msg_GetText(0x65));
-            Text_Draw(a0->left, a0->top, 0.9166667f, buf, 1, col);
+            Text_Draw(a0->left, a0->top, buf, 1, col, 0.9166667f);
         } else if (a3->x4 == 3) {
             cat(buf, (s8 *)Msg_GetText(0x66));
-            Text_Draw(a0->left, a0->top, 0.9166667f, buf, 1, col);
+            Text_Draw(a0->left, a0->top, buf, 1, col, 0.9166667f);
         }
         if (a3->x4 == 4) {
             cat(buf, (s8 *)Msg_GetText(0x68));
-            Text_Draw(a0->left, a0->top, 0.9166667f, buf, 1, col);
+            Text_Draw(a0->left, a0->top, buf, 1, col, 0.9166667f);
         }
         break;
     case 503:
         if (a3->x4 == 2) {
             sprintf(buf, "\201\233\201F"); /* ○： */
             cat(buf, (s8 *)Msg_GetText(0x67));
-            Text_Draw(a0->left, a0->top, 0.9166667f, buf, 1, col);
+            Text_Draw(a0->left, a0->top, buf, 1, col, 0.9166667f);
         }
         break;
     }

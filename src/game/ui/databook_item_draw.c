@@ -81,7 +81,7 @@ void DbItem_DrawRing(s32 arg, f32 ang) {
     f32 d, a, t, dx, dy;
 
     l = MenuLayout_Get(2)->lists[8];
-    base = MenuLayout_GetSub(2);
+    base = MenuLayout_GetGroups(2);
     Menu_DrawBackground(0);
     for (i = 0; i < l->count; i++) {
         e = l->elems[i];
@@ -121,13 +121,11 @@ void DbItem_DrawRing(s32 arg, f32 ang) {
 extern s32 databook_item_reset_sbss_00202190;
 extern u8 db_item_proc_draw_info_bss_004A13F0[0x40];
 
-void Text_Draw(f32, f32, f32, s8 *, s32, u32);
-
 void DbItemProc_DrawInfo(UiSpriteDraw *o, s32 sel, u32 id, s32 n) {
     s32 k = (s16)n;
     SpriteRect t = db_item_proc_draw_info_data_001F2F60[0];
     s8 buf[0x100] = { 0 };
-    ColorWord col;
+    UiColor col;
     UiSprite *q;
     ItemDefinition *e;
     ItemDefinition *r;
@@ -144,7 +142,7 @@ void DbItemProc_DrawInfo(UiSpriteDraw *o, s32 sel, u32 id, s32 n) {
         return;
     }
     if (id == 500) {
-        q = &MenuLayout_GetSub(0)[10].sprites[19];
+        q = &MenuLayout_GetGroups(0)[10].sprites[19];
         col.w = 0x30808080;
         t.x10 = o->left;
         t.x14 = o->top;
@@ -153,18 +151,18 @@ void DbItemProc_DrawInfo(UiSpriteDraw *o, s32 sel, u32 id, s32 n) {
     if (id == 0x1F5) {
         col.w = 0x80808080;
         sprintf(buf, "%d \201\223", databook_item_reset_sbss_00202190); /* %d ％ */
-        Text_Draw(o->left, o->top, 0.9f, buf, 2, col.w);
+        Text_Draw(o->left, o->top, buf, 2, col, 0.9f);
     }
     switch (id) {
     case 0x12C:
-        q = &MenuLayout_GetSub(0)[10].sprites[sel + 15];
+        q = &MenuLayout_GetGroups(0)[10].sprites[sel + 15];
         col.w = 0x30808080;
         t.x10 = o->left;
         t.x14 = o->top;
         Ui_DrawSprite(q->tex, q->rect, q->uv.v, &col, &t, id);
         break;
     case 0x12D:
-        q = &MenuLayout_GetSub(0)[11].sprites[sel + 15];
+        q = &MenuLayout_GetGroups(0)[11].sprites[sel + 15];
         col.w = 0x30808080;
         t.x0[0] = 1.1f;
         t.x0[3] = 1.0f;
@@ -206,7 +204,7 @@ void DbItemProc_DrawInfo(UiSpriteDraw *o, s32 sel, u32 id, s32 n) {
                     sprintf(buf, "%d", e->max_durability);
                 }
                 col.w = 0x80808080;
-                Text_Draw(o->left - 20.0f, o->top - 4.0f, 0.9f, buf, 0, col.w);
+                Text_Draw(o->left - 20.0f, o->top - 4.0f, buf, 0, col, 0.9f);
             }
             break;
         case 0x130:
@@ -222,11 +220,11 @@ void DbItemProc_DrawInfo(UiSpriteDraw *o, s32 sel, u32 id, s32 n) {
                 /* float to double: an fptodp call generated with stale argument
                  * registers (tools/mwcc_state.py, config/game_cflags.txt) */
                 sprintf(buf, "%3.1f", e->weight / 10.0f);
-                Text_Draw(o->left - 20.0f, o->top - 4.0f, 0.9f, buf, 2, col.w);
+                Text_Draw(o->left - 20.0f, o->top - 4.0f, buf, 2, col, 0.9f);
             } else {
                 col.w = 0x80808080;
                 strcpy(buf, "---");
-                Text_Draw(o->left - 20.0f, o->top - 4.0f, 0.9f, buf, 2, col.w);
+                Text_Draw(o->left - 20.0f, o->top - 4.0f, buf, 2, col, 0.9f);
             }
             break;
         }

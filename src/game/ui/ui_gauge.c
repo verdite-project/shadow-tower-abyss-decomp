@@ -150,7 +150,7 @@ void Ui_DrawGauge(s32 x0, s32 y0, s32 x1, s32 y1, f32 u0, f32 u1, f32 alpha) {
     s8 *o;
 
     t = ui_gauge_data_001F2770.v;
-    o = *(s8 **)((s8 *)MenuLayout_GetSub(0) + 0x84);
+    o = *(s8 **)((s8 *)MenuLayout_GetGroups(0) + 0x84);
     col.r = 0x80;
     col.g = 0x80;
     col.b = 0x80;
@@ -173,7 +173,7 @@ void Ui_DrawCursorB(f32 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     UiSpriteGroup *s0;
     s32 n;
 
-    s0 = MenuLayout_GetSub(0);
+    s0 = MenuLayout_GetGroups(0);
     col = 0x80404040;
     if (arg2 != 0) {
         d = arg0[3] - arg0[1];
@@ -616,7 +616,7 @@ void Menu_DrawRingA(s32 a0, f32 ang) {
     UiElem o;
 
     l = MenuLayout_Get(2)->lists[5];
-    t = MenuLayout_GetSub(2);
+    t = MenuLayout_GetGroups(2);
     Menu_DrawBackground(0);
     for (i = 0; i < l->count; i++) {
         o = l->elems[i];
@@ -703,13 +703,13 @@ void MenuProc_DrawItemStats(UiSpriteDraw *o, s32 a1, u32 mode, s32 id) {
     case 0x25A:
         break;
     case 0x25B:
-        r = &MenuLayout_GetSub(0)[10].sprites[16];
+        r = &MenuLayout_GetGroups(0)[10].sprites[16];
         buf.x = o->left;
         buf.y = o->top;
         Ui_DrawSprite(r->tex, r->rect, r->uv.v, &o->color.b[0], &buf, 0);
         break;
     case 0x25C:
-        r = &MenuLayout_GetSub(0)[11].sprites[16];
+        r = &MenuLayout_GetGroups(0)[11].sprites[16];
         buf.x = o->left;
         buf.y = o->top;
         Ui_DrawSprite(r->tex, r->rect, r->uv.v, &o->color.b[0], &buf, 0);
@@ -750,13 +750,13 @@ void MenuProc_DrawItemStats(UiSpriteDraw *o, s32 a1, u32 mode, s32 id) {
         }
         break;
     case 0x25F:
-        r = &MenuLayout_GetSub(0)[10].sprites[17];
+        r = &MenuLayout_GetGroups(0)[10].sprites[17];
         buf.x = o->left;
         buf.y = o->top;
         Ui_DrawSprite(r->tex, r->rect, r->uv.v, &o->color.b[0], &buf, 0);
         break;
     case 0x260:
-        r = &MenuLayout_GetSub(0)[11].sprites[17];
+        r = &MenuLayout_GetGroups(0)[11].sprites[17];
         buf.x = o->left;
         buf.y = o->top;
         Ui_DrawSprite(r->tex, r->rect, r->uv.v, &o->color.b[0], &buf, 0);
@@ -814,7 +814,7 @@ void Menu_DrawRingB(s8 *a0_in, f32 ang) {
     f32 v;
 
     l = MenuLayout_Get(2)->lists[4];
-    t = MenuLayout_GetSub(2);
+    t = MenuLayout_GetGroups(2);
     Menu_DrawBackground(0);
     for (i = 0; i < l->count; i++) {
         o = l->elems[i];
@@ -851,7 +851,7 @@ void Menu_DrawRingB(s8 *a0_in, f32 ang) {
     GsPkt_BeginAD();
     GsPkt_SetReg(0x42, 0x48);
     GsPkt_Flush();
-    MenuLayout_GetSub(0);
+    MenuLayout_GetGroups(0);
     v = ui_gauge_sbss_0020208C;
     ui_gauge_sbss_00202088 += v;
     ui_gauge_sbss_0020208C = v - (v - (v - 1.0f) / 10.0f);
@@ -910,7 +910,7 @@ void Menu_DrawRingC(s32 a0, f32 ang) {
     UiElem o;
 
     l = MenuLayout_Get(2)->lists[4];
-    t = MenuLayout_GetSub(2);
+    t = MenuLayout_GetGroups(2);
     Menu_DrawBackground(0);
     for (i = 0; i < l->count; i++) {
         o = l->elems[i];
@@ -979,7 +979,7 @@ void MenuProc_DrawGauge(UiSpriteDraw *o, s32 a1, u32 mode, u32 a3) {
     if (a3 == mode - 1500) {
         ui_gauge_sbss_002020B4 = o->left;
         ui_gauge_sbss_002020B0 = o->top;
-        r = MenuLayout_GetSub(0)[15].sprites;
+        r = MenuLayout_GetGroups(0)[15].sprites;
         glow(o, r, &buf, mode);
     }
     if (a3 == mode - 500) {
@@ -1009,7 +1009,7 @@ void MenuProc_DrawGauge(UiSpriteDraw *o, s32 a1, u32 mode, u32 a3) {
             n = 1;
             break;
         }
-        r = MenuLayout_GetSub(0)[15].sprites + n;
+        r = MenuLayout_GetGroups(0)[15].sprites + n;
         glow(o, r, &buf, mode);
     }
 }
@@ -1022,7 +1022,7 @@ void Menu_DrawFrame(s32 a0, s32 a1, s32 a2, f32 f) {
     UiSpriteGroup *base;
 
     list = MenuLayout_Get(0)->lists[7];
-    base = MenuLayout_GetSub(0);
+    base = MenuLayout_GetGroups(0);
     Menu_DrawBackground(0);
     for (i = 0; i < list->count; i++) {
         el = list->elems[i];
@@ -1055,7 +1055,7 @@ void Menu_DrawRingD(s32 a0, f32 f) {
     f32 py;
 
     list = MenuLayout_Get(0)->lists[6];
-    base = MenuLayout_GetSub(0);
+    base = MenuLayout_GetGroups(0);
     for (i = 0; i < list->count; i++) {
         el = list->elems[i];
         {
@@ -1189,7 +1189,7 @@ void Menu_DrawRingE(s32 a0, f32 f) {
     f32 py;
 
     list = MenuLayout_Get(0)->lists[8];
-    base = MenuLayout_GetSub(0);
+    base = MenuLayout_GetGroups(0);
     for (i = 0; i < list->count; i++) {
         el = list->elems[i];
         {
@@ -1297,7 +1297,7 @@ void MenuProc_DrawWeight(UiSpriteDraw *o, s32 a1, u32 mode, Stats_MenuProc_DrawW
         }
         break;
     case 301:
-        g = &MenuLayout_GetSub(0)[10].sprites[18];
+        g = &MenuLayout_GetGroups(0)[10].sprites[18];
         col.w = 0x30808080;
         buf.x = o->left;
         buf.y = o->top;
@@ -1345,7 +1345,7 @@ void MenuProc_DrawWeight(UiSpriteDraw *o, s32 a1, u32 mode, Stats_MenuProc_DrawW
         txt_MenuProc_DrawWeight(ui_gauge_bss_0048CE40, col, o, 0, 0.8f);
         break;
     case 304:
-        g = &MenuLayout_GetSub(0)[11].sprites[18];
+        g = &MenuLayout_GetGroups(0)[11].sprites[18];
         col.w = 0x30808080;
         buf.m[0] = 1.1f;
         buf.m[3] = 1.0f;
@@ -1382,7 +1382,7 @@ void Menu_DrawStatRing(s32 a0, s32 a1, s32 a2, s32 a3, f32 f) {
     f32 py;
 
     list = MenuLayout_Get(0)->lists[4];
-    base = MenuLayout_GetSub(0);
+    base = MenuLayout_GetGroups(0);
     for (i = 0; i < list->count; i++) {
         el = list->elems[i];
         {
@@ -1504,7 +1504,7 @@ void MenuProc_DrawStatValue(UiSpriteDraw *o, s32 id, u32 mode, u32 p) {
         UiSprite *r;
 
         b3 = ui_gauge_data_001F2670.v;
-        r = &MenuLayout_GetSub(0)[10].sprites[id - 0xBB9];
+        r = &MenuLayout_GetGroups(0)[10].sprites[id - 0xBB9];
         col.w = (0x30808080);
         b3.x = o->left;
         b3.y = o->top;
@@ -1514,7 +1514,7 @@ void MenuProc_DrawStatValue(UiSpriteDraw *o, s32 id, u32 mode, u32 p) {
     case 101: {
         UiSprite *r;
 
-        r = &MenuLayout_GetSub(0)[11].sprites[id - 0xBB9];
+        r = &MenuLayout_GetGroups(0)[11].sprites[id - 0xBB9];
         col.w = 0x30808080;
         buf.m[0] = 1.1f;
         buf.m[3] = 1.0f;

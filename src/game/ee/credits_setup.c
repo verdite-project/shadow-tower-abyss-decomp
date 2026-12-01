@@ -22,7 +22,7 @@ void Credits_Setup(void) {
     GsText_Init(Credits_Alloc(a, 1), 1, 0x100);
     GsText_SetFlag(1);
     GsText_SetVram(Credits_Alloc(b, 1), b);
-    GsText_SetBuffer(credits_load_bss_004BC2F0.x1C);
+    GsText_SetFont((GsFont *)credits_load_bss_004BC2F0.x1C);
     sceGsSyncPath(0, 0);
     for (i = 0; i < 3; i++) {
         if (credits_load_bss_004BC2F0.x28[i]) {

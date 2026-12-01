@@ -1,7 +1,6 @@
 #include "game/ee.h"
 #include "game/data.h"
 
-extern GsTextState *gs_text_00201E5C;
 extern GsTextStyle *gs_text_style_00201E60;
 
 void GsText_ResetState(void) {
@@ -17,6 +16,6 @@ void GsText_ResetState(void) {
     gs_text_style_00201E60->x58 = gs_text_style_00201E60->x54 = gs_text_style_00201E60->x50 = 0;
     gs_text_style_00201E60->x60 = 3.0f;
     gs_text_style_00201E60->x0 = 0;
-    gs_text_00201E5C->x1C = gs_text_00201E5C->x18;
-    gs_text_00201E5C->x24 = 0;
+    gs_text_00201E5C->queue_cursor = (GsTextPacket *)gs_text_00201E5C->queue_base;
+    gs_text_00201E5C->queued = 0;
 }

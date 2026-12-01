@@ -60,8 +60,6 @@ void Hud_UpdateGauges(void);
 void Hud_DrawShortcuts(Buf *src, s32 a1, s32 key);
 void Hud_UpdateShortcuts(void);
 void Hud_UpdateWeaponSlots(void);
-void Text_Draw(f32, s8 *, f32, f32, s32, u32);
-void Text_DrawCentered(f32, s8 *, f32, f32, s32, s32, u32);
 void Snd_PlaySe(s32, u8);
 void Color_Pulse(f32, UiColor *);
 void Color_Double(f32, UiColor *);
@@ -104,7 +102,7 @@ void Hud_ClearTimers(void) {
 
 void Hud_DrawMain(void) {
     s32 a = *(s32 *)MenuLayout_Get(1);
-    UiSpriteGroup *b = MenuLayout_GetSub(1);
+    UiSpriteGroup *b = MenuLayout_GetGroups(1);
 
     Msg_Draw();
     Ui_BeginSprites();
@@ -212,32 +210,31 @@ void Hud_DrawStatus(UiList *l, UiSpriteGroup *t) {
             l->elems[i].x = 33.0f;
             col = l->elems[i].color;
             col.b[3] = (s32)((f32 *)&hud_draw_data_001F3060)[0];
-            Text_Draw(
-                    O + l->elems[i].x, hud_draw_rodata_001FD408, O + l->elems[i].y, 1.0f, 0, col.w);
+            Text_Draw(O + l->elems[i].x, O + l->elems[i].y, hud_draw_rodata_001FD408, 0, col, 1.0f);
         }
         if (id == 3010) {
             sprintf(buf1, hud_draw_rodata_001FD410, hud_draw_sbss_002021D8);
             col = l->elems[i].color;
             col.b[3] = (s32)((f32 *)&hud_draw_data_001F3060)[0];
             Text_DrawCentered(
-                    O + (l->elems[i].x - 120.0f), buf1, O + l->elems[i].y, 1.0f, 0, 16, col.w);
+                    O + (l->elems[i].x - 120.0f), O + l->elems[i].y, buf1, 0, 16, col, 1.0f);
             sprintf(buf1, hud_draw_rodata_001FD418, fp->hp_max);
             Text_DrawCentered(
-                    O + (l->elems[i].x - 36.0f), buf1, O + l->elems[i].y, 1.0f, 0, 16, col.w);
+                    O + (l->elems[i].x - 36.0f), O + l->elems[i].y, buf1, 0, 16, col, 1.0f);
         }
         if (id == 4000) {
             l->elems[i].x = 28.0f;
             col = l->elems[i].color;
             col.b[3] = (s32)((f32 *)&hud_draw_data_001F3070)[0];
-            Text_Draw(l->elems[i].x, hud_draw_rodata_001FD420, l->elems[i].y, 1.0f, 0, col.w);
+            Text_Draw(l->elems[i].x, l->elems[i].y, hud_draw_rodata_001FD420, 0, col, 1.0f);
         }
         if (id == 4010) {
             sprintf(buf2, hud_draw_rodata_001FD410, hud_draw_sbss_002021DC);
             col = l->elems[i].color;
             col.b[3] = (s32)((f32 *)&hud_draw_data_001F3070)[0];
-            Text_DrawCentered(l->elems[i].x - 120.0f, buf2, l->elems[i].y, 1.0f, 0, 16, col.w);
+            Text_DrawCentered(l->elems[i].x - 120.0f, l->elems[i].y, buf2, 0, 16, col, 1.0f);
             sprintf(buf2, hud_draw_rodata_001FD418, fp->mp_max);
-            Text_DrawCentered(l->elems[i].x - 36.0f, buf2, l->elems[i].y, 1.0f, 0, 16, col.w);
+            Text_DrawCentered(l->elems[i].x - 36.0f, l->elems[i].y, buf2, 0, 16, col, 1.0f);
         }
         if (id == 1010) {
             (*(f32 *)&hud_draw_sbss_002021C4) = Approachf(

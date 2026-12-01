@@ -15,11 +15,11 @@ typedef struct {
     u64 rest : 30;
 } GsTex0;
 
-/* One option row as the draw functions read it: kind (x0), a value (x4), the row height (x8). */
+/* One option row as the draw functions read it: kind (x0), a value (x4), its label. */
 typedef struct {
     s32 x0;
     s32 x4;
-    s32 x8;
+    char *label;
 } OptionRow;
 
 void Hud_DrawQuad(s32 x0, s32 y0, s32 x1, s32 y1, u32 color, s32 textured, void *texture);
@@ -29,7 +29,7 @@ void Hud_DrawQuad(s32 x0, s32 y0, s32 x1, s32 y1, u32 color, s32 textured, void 
 #include "game/ui_types.h"
 
 MenuLayout *MenuLayout_Get(s32 i);
-UiSpriteGroup *MenuLayout_GetSub(s32 i);
+UiSpriteGroup *MenuLayout_GetGroups(s32 i);
 void Ui_DrawElem(UiElem *e, UiSpriteGroup *g);
 void Ui_DrawList(UiElem *e, UiSpriteGroup *g, UiDrawProc *fn, s32 arg);
 
@@ -54,10 +54,6 @@ typedef struct {
     char p9[3];
     u8 bC;
 } Obj_Title_CheckSaveData;
-
-typedef struct {
-    u32 w;
-} C_Text_Draw;
 
 typedef struct {
     s32 ev;
@@ -450,6 +446,9 @@ void Status_Draw(Byte9 *e);
 void Storage_Draw(u8 *arg0);
 void Storage_Open(Word1 *p);
 TextColourSlot *TextColour_Get(int colour);
+void Text_Draw(f32 x, f32 y, char *str, s32 mode, UiColor color, f32 scale);
+void Text_DrawCentered(f32 x, f32 y, char *str, u32 mode, s32 h, UiColor color, f32 scale);
+void Text_DrawScaledH(f32 x, f32 y, s32 h, char *str, u32 mode, UiColor color, f32 scale);
 f32 Text_MeasureWidth(u16 *s, s32 a1, f32 scale, f32 k);
 u16 *Text_ParseEscape(u16 *s, u8 *out);
 

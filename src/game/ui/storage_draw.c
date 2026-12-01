@@ -22,7 +22,6 @@ extern UiAnimDraw storage_draw_data_001F32F0;
 void Storage_DrawStatus(u8 *unused, f32 f);
 void Storage_Update(S *arg0);
 void StorageProc_Pos(s32 arg0, UiAnimDraw *arg1, UiAnimList *arg2);
-void Text_Draw(s32, s32, u32, f32, f32, f32);
 void *Msg_GetText(int);
 void Menu_DrawStatRing(f32, s8 *, s8 *, s8 *, s8 *);
 void Menu_DrawRingD(f32, s8 *);
@@ -31,7 +30,7 @@ void Menu_DrawFrame(f32, s32, s32, s32);
 void Snd_PlaySe(s32, s32);
 
 void Storage_Draw(u8 *arg0) {
-    ColorWord c;
+    UiColor c;
 
     Menu_SetFlags(0xC);
     if (!(storage_draw_sdata_00201D90 <= -2.49f)) {
@@ -41,7 +40,7 @@ void Storage_Draw(u8 *arg0) {
         storage_draw_sdata_00201D90 = Approachf(storage_draw_sdata_00201D90, -0.02f, 3.5f);
         c.w = 0x80FFFFFF;
         if (D_004A4350[0] >= 0) {
-            Text_Draw((s32)Msg_GetText(D_004A4350[0] + 0x8C), 2, *(u32 *)&c, 622.0f, 17.0f, 1.0f);
+            Text_Draw(622.0f, 17.0f, Msg_GetText(D_004A4350[0] + 0x8C), 2, c, 1.0f);
         }
     } else {
         storage_draw_sdata_00201D90 = Approachf(storage_draw_sdata_00201D90, -2.99f, 3.5f);

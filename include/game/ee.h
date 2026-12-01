@@ -45,42 +45,90 @@ typedef struct {
     s32 xB8;
 } McState;
 
+/* Codes lo..hi map to glyphs base + (code - lo). */
+typedef struct {
+    u16 lo, hi, base;
+} GsFontRange;
+
+typedef struct {
+    f32 u0, v0, u1, v1;
+    s16 bearing, width, advance, tag;
+} GsGlyph;
+
+/* A font file: header, code ranges, glyph table (offsets from the header). */
+typedef struct {
+    s32 format; /* 0x200: glyphs name a texture (GsText_EmitGlyph) */
+    u8 pad04[4];
+    u16 height;
+    u8 pad0A[6];
+    u16 range_count;
+    s32 ranges;
+    s32 glyphs;
+} GsFont;
+
+/* The GS TEX0_1 / TEX1_1 values for one glyph texture (GsText_EmitQuad, GsText_SetQword). */
+typedef struct {
+    u64 tex0;
+    u64 tex1;
+} GsTexRegs;
+
+/* GsText_EmitGlyph constructs one packet per glyph. Each vertex occupies two
+ * 16-byte vectors: the position, then the texture coordinates and the packed
+ * color. GsText_SetVertex needs the two float arrays: ee-gcc keeps a constant
+ * array index in the variable part of the address, so each store gets its own
+ * address sum, which combine and reload then leave apart. */
+typedef struct {
+    f32 pos[4];
+    f32 uv[2];
+    s32 color;
+    u8 pad1C[4];
+} __attribute__((aligned(8))) GsTextVertex;
+typedef struct {
+    GsTextVertex vertices[4];
+    s32 tag;
+    s32 clip;
+    s32 pad88[2];
+} GsTextPacket;
 /* *gs_text_00201E5C, the text renderer's packet state (src/game/ee/gs_text_*.c,
  * 0x138 bytes from GsText_Init). Units that reach the font or packet through
  * their own pointee types keep their own view. */
+/* *gs_text_00201E5C, the text renderer's packet state (src/game/ee/gs_text_*.c). */
 typedef struct {
     union {
-        u64 d;
+        u64 flags;
         struct {
-            u32 a;
-            u16 b;
-            u16 c;
+            s32 depth; /* GsText_Begin / GsText_End nesting */
+            u16 count; /* glyphs in the packet */
+            u16 bits;
         } h;
         struct {
             u64 : 48;
-            u64 b48 : 1;
+            u64 auto_flush : 1;
             u64 b49 : 1;
             u64 b50 : 1;
-            u64 b51 : 1;
+            u64 half_y : 1;
             u64 : 12;
         } f;
-    } u; /* 0x00 */
-    s32 x8; /* 0x08 packet base */
-    s32 *xC; /* 0x0C packet cursor */
-    u32 x10; /* 0x10 packet bytes */
-    u32 x14; /* 0x14 glyph capacity */
-    s32 x18;
-    s32 x1C;
-    s32 x20;
-    s32 x24;
-    s32 x28; /* 0x28 font */
-    s16 x2C;
+    } u;
+    s32 packet_base;
+    union {
+        s32 *w;
+        Qword *q;
+    } cursor;
+    u32 packet_bytes;
+    u32 capacity;
+    u32 queue_base;
+    GsTextPacket *queue_cursor;
+    u32 queue_bytes;
+    s32 queued;
+    GsFont *font;
+    u16 tag;
     u8 pad2E[2];
-    u128 q[16]; /* 0x30 */
-    s16 x130;
-    s32 x134; /* 0x134 wide-text buffer */
+    GsTexRegs tex[16];
+    u16 wide_len;
+    u16 *wide_buf;
 } GsTextState;
-
+extern GsTextState *gs_text_00201E5C;
 /* *gs_text_style_00201E60, the text renderer's style (src/game/ee/gs_text_*.c): position,
  * scale, color and flags. Units that take the color at 0x4C as one 4-int
  * array keep their own view. */
@@ -110,28 +158,9 @@ typedef struct {
     f32 x7C;
     s16 x80; /* 0x80 priority */
 } GsTextStyle;
-
 typedef struct {
     s32 v[4];
 } GsTextColor;
-
-/* GsText_EmitGlyph constructs one packet per glyph. Each vertex occupies two
- * 16-byte vectors: the position, then the texture coordinates and the packed
- * color. GsText_SetVertex needs the two float arrays: ee-gcc keeps a constant
- * array index in the variable part of the address, so each store gets its own
- * address sum, which combine and reload then leave apart. */
-typedef struct {
-    f32 pos[4];
-    f32 uv[2];
-    s32 color;
-    u8 pad1C[4];
-} __attribute__((aligned(8))) GsTextVertex;
-typedef struct {
-    GsTextVertex vertices[4];
-    s32 tag;
-    s32 clip;
-    s32 pad88[2];
-} GsTextPacket;
 typedef struct {
     u16 rectKeyCount, colorKeyCount;
     u8 type;
@@ -189,12 +218,12 @@ s32 Credits_Run(void);
 void Credits_SetSpeed(u32);
 void Credits_Setup(void);
 s32 Credits_Step(void);
-s32 GsText_Alloc(s32, s32);
+void *GsText_Alloc(s32 size, s32 align);
 s32 GsText_Begin(void);
 s32 GsText_DrawString(f32 *pos, u16 *text);
 s32 GsText_EmitGlyph(void *);
 s32 GsText_End(void);
-u8 GsText_FindGlyph(u16 key);
+GsGlyph *GsText_FindGlyph(u16 key);
 void GsText_FlushPacket(void);
 GsTextColor GsText_GetColor(void);
 s32 GsText_GetVramOffset(s32);
@@ -205,7 +234,7 @@ s32 GsText_PackColor(s32, s32);
 u16 *GsText_ParseEscape(u16 *, s32 *);
 void GsText_ResetState(void);
 void GsText_SetAlign(s32);
-void GsText_SetBuffer(s32);
+void GsText_SetFont(GsFont *font);
 void GsText_SetColorIdx(s32);
 void GsText_SetFlag(s32);
 void GsText_SetPos(void *);

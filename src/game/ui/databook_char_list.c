@@ -7,8 +7,6 @@
 
 extern s32 *databook_item_draw_sdata_00201D3C;
 
-void Text_Draw(s32, s32, u32, f32, f32, f32);
-
 char *DbChar_GetListName(s32 i) {
     if (i < 0) {
         return "\201H\201H\201H\201H"; /* ？？？？ */
@@ -50,8 +48,8 @@ void DbChar_CalcStatBars(void *arg0, void *arg1, void *arg2, Float4 *arg3, void 
 }
 
 void DbItem_Draw(u8 *arg0) {
-    ColorWord c;
-    s32 h;
+    UiColor c;
+    char *h;
 
     Menu_SetFlags(0xE);
     if (arg0[8] == 0x1B) {
@@ -61,10 +59,10 @@ void DbItem_Draw(u8 *arg0) {
         databook_char_list_sdata_00201D40 =
                 Approachf(databook_char_list_sdata_00201D40, -2.99f, 3.5f);
     }
-    h = (s32)DbItem_FindA(databook_item_draw_sdata_00201D3C[databook_item_draw_bss_004A1430[0]]);
+    h = DbItem_FindA(databook_item_draw_sdata_00201D3C[databook_item_draw_bss_004A1430[0]]);
     c.w = 0x80FFFFFF;
     c.b[3] = databook_item_draw_bss_004A1440[0];
-    Text_Draw(h, 2, c.w, 622.0f, 17.0f, 1.0f);
+    Text_Draw(622.0f, 17.0f, h, 2, c, 1.0f);
     UiAnim_UpdateAll();
     if (!(databook_char_list_sdata_00201D40 <= -2.99f)) {
         DbItem_DrawRing(databook_item_draw_sdata_00201D3C[databook_item_draw_bss_004A1430[0]],

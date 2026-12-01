@@ -3,29 +3,6 @@
 #include "sdk/string.h"
 
 typedef struct {
-    s32 format;
-    u8 pad04[4];
-    u16 height;
-} Font;
-
-typedef struct {
-    f32 u0, v0, u1, v1;
-    s16 bearing, width, advance, tag;
-} Glyph;
-
-typedef struct {
-    u8 pad00[8];
-    s32 packetBase;
-    u8 pad0C[0xC];
-    u32 queueBase;
-    GsTextPacket *queueCursor;
-    u32 queueBytes;
-    s32 queued;
-    Font *font;
-    u16 tag;
-} GlyphState;
-
-typedef struct {
     u8 pad00[0x10];
     Vec position, scaledPosition;
     f32 scaleX, scaleY;
@@ -44,11 +21,10 @@ typedef struct {
     f32 x, y;
 } GlyphPoint __attribute__((aligned(8)));
 
-extern GlyphState *gs_text_00201E5C;
 extern GlyphStyle *gs_text_style_00201E60;
 
 s32 GsText_EmitGlyph(void *data) {
-    Glyph *glyph = data;
+    GsGlyph *glyph = data;
     Vec savedPosition;
     Vec uv0;
     Vec uv1;
@@ -140,15 +116,15 @@ s32 GsText_EmitGlyph(void *data) {
     GsText_SetVertex(&packet, 2, topLeft.x, bottomRight.y, uv0.x, uv1.y);
     GsText_SetVertex(&packet, 3, bottomRight.x, bottomRight.y, uv1.x, uv1.y);
     packet.tag = gs_text_00201E5C->tag;
-    if (gs_text_00201E5C->packetBase != 0) {
+    if (gs_text_00201E5C->packet_base != 0) {
         GsText_EmitQuad(&packet);
     }
-    if (gs_text_00201E5C->queueCursor != 0) {
-        *gs_text_00201E5C->queueCursor++ = packet;
+    if (gs_text_00201E5C->queue_cursor != 0) {
+        *gs_text_00201E5C->queue_cursor++ = packet;
         gs_text_00201E5C->queued++;
-        if ((u32)gs_text_00201E5C->queueCursor >=
-                gs_text_00201E5C->queueBase + gs_text_00201E5C->queueBytes) {
-            gs_text_00201E5C->queueCursor = 0;
+        if ((u32)gs_text_00201E5C->queue_cursor >=
+                gs_text_00201E5C->queue_base + gs_text_00201E5C->queue_bytes) {
+            gs_text_00201E5C->queue_cursor = 0;
         }
     }
     return 1;

@@ -15,13 +15,12 @@ extern s32 db_char_proc_draw_info_sbss_00202188;
 
 void DbChar_DrawStats(f32 f);
 void DbChar_DrawRing(s32 arg, f32 ang);
-void Text_Draw(s32, s32, ColorWord, f32, f32, f32);
 void Menu_DrawFrame(f32, s32, s32, s32);
 void Menu_DrawStatRing(f32, Float4 *, Float4 *, Float4 *, Float4 *);
 
 void DbChar_Draw(u8 *arg0) {
-    ColorWord c;
-    s32 h;
+    UiColor c;
+    char *h;
     s32 id;
 
     id = databook_char_update_wrap_bss_004A11A0[databook_char_update_wrap_bss_004A13E0[0]];
@@ -38,10 +37,10 @@ void DbChar_Draw(u8 *arg0) {
         DbChar_DrawRing(id, databook_char_draw_sdata_00201D34);
         DbChar_DrawStats(databook_char_draw_sdata_00201D34);
     }
-    h = (s32)DbChar_FindEntry(id);
+    h = (char *)DbChar_FindEntry(id);
     c.w = 0x80FFFFFF;
     if (Bestiary_IsSeen(id)) {
-        Text_Draw(h, 2, c, 622.0f, 17.0f, 1.0f);
+        Text_Draw(622.0f, 17.0f, h, 2, c, 1.0f);
     }
 }
 
@@ -78,7 +77,7 @@ void DbChar_DrawRing(s32 arg, f32 ang) {
     f32 d, a, t, dx, dy;
 
     l = MenuLayout_Get(2)->lists[9];
-    base = MenuLayout_GetSub(2);
+    base = MenuLayout_GetGroups(2);
     Menu_DrawBackground(0);
     for (i = 0; i < l->count; i++) {
         e = l->elems[i];

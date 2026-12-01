@@ -73,8 +73,8 @@ typedef union {
 } U_gOptionData_001F2CB0;
 
 extern U_gOptionData_001F2CB0 option_data_001F2CB0;
-extern s32 option_data_001F2BB0[0x18];
-extern s32 option_data_001F2B90[0x8];
+extern char *option_data_001F2BB0[0x18];
+extern char *option_data_001F2B90[0x8];
 
 typedef union {
     f32 raw[0x8];
@@ -82,7 +82,7 @@ typedef union {
 } U_gOptionData_001F2C90;
 
 extern U_gOptionData_001F2C90 option_data_001F2C90;
-extern s32 option_data_001F2B80[0x4];
+extern char *option_data_001F2B80[0x4];
 
 typedef union {
     f32 raw[0x8];
@@ -90,7 +90,7 @@ typedef union {
 } U_gOptionData_001F2C70;
 
 extern U_gOptionData_001F2C70 option_data_001F2C70;
-extern s32 option_data_001F2B50[0x4];
+extern char *option_data_001F2B50[0x4];
 
 typedef union {
     f32 raw[0x8];
@@ -130,14 +130,12 @@ s32 Option_MapKeyTypeF(s32 x);
 void OptionProc_DrawKeyAssign(UiSpriteDraw *o, s32 unused, u32 id, s8 *p);
 void Option_DrawSliderValue(UiSpriteDraw *o, u32 kind, s32 alpha);
 void *Msg_GetText(int);
-void Text_Draw(f32, s32, f32, f32, u32, u32);
 void Menu_DrawFrame(s32, s32, s32, f32);
 void Ui_DrawSpriteRotated(s32, f32, Qword *, Qword *, void *, s32);
 s32 MenuStack_Pop(void);
 void Snd_PlaySe(s32, u8);
 void MenuProc_Set(f32, s32 *, s32, s32, void (*)(), s32);
 void OptionProc_Back(void);
-void Text_DrawScaledH(f32, f32, f32, s32, void *, s32, u32);
 
 /* .data */
 extern u8 option_rodata_001FCEF0[];
@@ -190,11 +188,10 @@ void Hud_Draw(void) {
         Ui_DrawItemIcon(0, 1, 3, option_bss_004A10E4[0]);
         Ui_DrawItemIcon(0, 1, 2, option_bss_004A10E8[0]);
         if (option_bss_004A10D4[0] != 5) {
-            Color col;
+            UiColor col;
 
             *(u32 *)&col = 0x80FFFFFF;
-            Text_Draw(622.0f, (s32)(((s8 *)Msg_GetText(option_bss_004A10D0[0] + 0x28))), 17.0f,
-                    1.0f, 2, *(u32 *)&col);
+            Text_Draw(622.0f, 17.0f, Msg_GetText(option_bss_004A10D0[0] + 0x28), 2, col, 1.0f);
         }
         break;
     case 1: {
@@ -204,7 +201,7 @@ void Hud_Draw(void) {
 
         Ui_DrawItemIcon(1, 1, 3, option_bss_004A10E0[0]);
         l = MenuLayout_Get(5)->lists[1];
-        q = MenuLayout_GetSub(5);
+        q = MenuLayout_GetGroups(5);
         for (i = 0; i < l->count; i++) {
             if (l->elems) {
                 UiElem *e = &l->elems[i];
@@ -215,11 +212,10 @@ void Hud_Draw(void) {
             }
         }
         if (option_bss_004A10D4[0] != 5) {
-            Color col;
+            UiColor col;
 
             *(u32 *)&col = 0x80FFFFFF;
-            Text_Draw(622.0f, (s32)(((s8 *)Msg_GetText(option_bss_004A10E0[0] + 0x32))), 17.0f,
-                    1.0f, 2, *(u32 *)&col);
+            Text_Draw(622.0f, 17.0f, Msg_GetText(option_bss_004A10E0[0] + 0x32), 2, col, 1.0f);
         }
         break;
     }
@@ -230,7 +226,7 @@ void Hud_Draw(void) {
 
         Ui_DrawItemIcon(1, 1, 3, option_bss_004A10E4[0]);
         l = MenuLayout_Get(5)->lists[3];
-        q = MenuLayout_GetSub(5);
+        q = MenuLayout_GetGroups(5);
         for (i = 0; i < l->count; i++) {
             if (l->elems) {
                 UiElem *e = &l->elems[i];
@@ -241,11 +237,10 @@ void Hud_Draw(void) {
             }
         }
         if (option_bss_004A10D4[0] != 5) {
-            Color col;
+            UiColor col;
 
             *(u32 *)&col = 0x80FFFFFF;
-            Text_Draw(622.0f, (s32)(((s8 *)Msg_GetText(option_bss_004A10E4[0] + 0x3C))), 17.0f,
-                    1.0f, 2, *(u32 *)&col);
+            Text_Draw(622.0f, 17.0f, Msg_GetText(option_bss_004A10E4[0] + 0x3C), 2, col, 1.0f);
         }
         break;
     }
@@ -256,7 +251,7 @@ void Hud_Draw(void) {
 
         Ui_DrawItemIcon(1, 1, 2, option_bss_004A10E8[0]);
         l = MenuLayout_Get(5)->lists[2];
-        q = MenuLayout_GetSub(5);
+        q = MenuLayout_GetGroups(5);
         for (i = 0; i < l->count; i++) {
             if (l->elems) {
                 UiElem *e = &l->elems[i];
@@ -267,11 +262,10 @@ void Hud_Draw(void) {
             }
         }
         if (option_bss_004A10D4[0] != 5) {
-            Color col;
+            UiColor col;
 
             *(u32 *)&col = 0x80FFFFFF;
-            Text_Draw(622.0f, (s32)(((s8 *)Msg_GetText(option_bss_004A10E8[0] + 0x46))), 17.0f,
-                    1.0f, 2, *(u32 *)&col);
+            Text_Draw(622.0f, 17.0f, Msg_GetText(option_bss_004A10E8[0] + 0x46), 2, col, 1.0f);
         }
         break;
     }
@@ -296,7 +290,7 @@ void Option_DrawFrame(u8 *arg0) {
     b = option_data_001F2D90[0];
     if (option_sbss_00202130 != 0) {
         l = MenuLayout_Get(3)->lists[1];
-        base = MenuLayout_GetSub(3);
+        base = MenuLayout_GetGroups(3);
         for (i = 0; i < l->count; i++) {
             Ui_DrawList(&l->elems[i], &base[l->elems[i].group], CreditsProc_DrawText, (s32)(0));
         }
@@ -1007,10 +1001,10 @@ s32 Option_MapKeyTypeF(s32 x) {
 
 void OptionProc_DrawKeyAssign(UiSpriteDraw *o, s32 unused, u32 id, s8 *p) {
     Float6 t;
-    ColorWord col;
+    UiColor col;
     s32 k;
     s32 dx;
-    s32 *str;
+    char **str;
     f32 sc;
     s32 on;
 
@@ -1045,16 +1039,16 @@ void OptionProc_DrawKeyAssign(UiSpriteDraw *o, s32 unused, u32 id, s8 *p) {
             col.b[3] = o->color.b[3] * 2;
             o->top += 1.0f;
             str = &option_data_001F2BB0[k];
-            if (strlen((void *)(*str)) > 8) {
+            if (strlen(*str) > 8) {
                 if (k == 1) {
                     dx = -3;
                 }
                 if (k == 4 || k == 5) {
                     dx = -7;
                 }
-                Text_DrawScaledH(o->left, o->top, sc, dx, (void *)(*str), 1, col.w);
+                Text_DrawScaledH(o->left, o->top, dx, *str, 1, col, sc);
             } else {
-                Text_Draw(o->left, (s32)((void *)(*str)), o->top, 1.0f, 1, col.w);
+                Text_Draw(o->left, o->top, *str, 1, col, 1.0f);
             }
         }
     }
@@ -1063,11 +1057,11 @@ void OptionProc_DrawKeyAssign(UiSpriteDraw *o, s32 unused, u32 id, s8 *p) {
 void OptionProc_DrawSound(UiSpriteDraw *o, s32 unused, u32 kind, OptionRow *b) {
     UiColor col;
     Rec18a s;
-    s32 h;
+    char *h;
     s32 r;
     UiSprite *e;
 
-    h = b->x8;
+    h = b->label;
     s = option_data_001F2C90.v;
     col.c.r = col.c.g = col.c.b = 0x80;
     col.c.a = 0x40;
@@ -1083,7 +1077,7 @@ void OptionProc_DrawSound(UiSpriteDraw *o, s32 unused, u32 kind, OptionRow *b) {
         switch (kind) {
         case 0xC8:
             if (b->x4 == 0xFA4) {
-                e = MenuLayout_GetSub(0)[18].sprites;
+                e = MenuLayout_GetGroups(0)[18].sprites;
                 s.x = o->left;
                 s.y = o->top;
                 Ui_DrawSprite(e->tex, e->rect, e->uv.v, &o->color, &s, 0);
@@ -1092,22 +1086,22 @@ void OptionProc_DrawSound(UiSpriteDraw *o, s32 unused, u32 kind, OptionRow *b) {
         case 0xC9:
             col.w = 0x80808080;
             col.c.a = o->color.c.a * 2;
-            Text_Draw(o->left, h, o->top, 0.83333331f, 0, col.w);
+            Text_Draw(o->left, o->top, h, 0, col, 0.83333331f);
             break;
         case 0xCA:
             col.w = 0x80808080;
             col.c.a = o->color.c.a * 2;
             if (b->x0 == 0) {
-                Text_Draw(o->left, option_sdata_00201D00[!D_004A1073[0]], o->top, 0.83333331f, 1,
-                        col.w);
+                Text_Draw(o->left, o->top, option_sdata_00201D00[!D_004A1073[0]], 1, col,
+                        0.83333331f);
             } else if (b->x0 == 1) {
-                Text_Draw(o->left, option_data_001F2B90[D_004A1077[0]], o->top, 0.83333331f, 1,
-                        col.w);
+                Text_Draw(
+                        o->left, o->top, option_data_001F2B90[D_004A1077[0]], 1, col, 0.83333331f);
             }
             break;
         case 0xCB:
             if (r != 0 && b->x4 == 0xFA4) {
-                e = &MenuLayout_GetSub(0)[16].sprites[1];
+                e = &MenuLayout_GetGroups(0)[16].sprites[1];
                 s.x = o->left + ((f32 *)option_bss_004A10C8)[0];
                 s.y = o->top;
                 Ui_DrawSprite(e->tex, e->rect, e->uv.v, &col, &s, 1);
@@ -1115,7 +1109,7 @@ void OptionProc_DrawSound(UiSpriteDraw *o, s32 unused, u32 kind, OptionRow *b) {
             break;
         case 0xCC:
             if (r != 0 && b->x4 == 0xFA4) {
-                e = MenuLayout_GetSub(0)[16].sprites;
+                e = MenuLayout_GetGroups(0)[16].sprites;
                 s.x = o->left + ((f32 *)option_bss_004A10C4)[0];
                 s.y = o->top;
                 Ui_DrawSprite(e->tex, e->rect, e->uv.v, &col, &s, 1);
@@ -1131,14 +1125,14 @@ void OptionProc_DrawSound(UiSpriteDraw *o, s32 unused, u32 kind, OptionRow *b) {
 }
 
 void OptionProc_DrawScreen(UiSpriteDraw *o, s32 unused, u32 kind, OptionRow *b) {
-    Word1b col;
+    UiColor col;
     Rec18a s;
-    s32 h;
+    char *h;
     s32 alpha;
     s32 r;
     UiSprite *e;
 
-    h = b->x8;
+    h = b->label;
     s = option_data_001F2C70.v;
     alpha = 0x40;
     col.c.r = col.c.g = col.c.b = 0x80;
@@ -1157,7 +1151,7 @@ void OptionProc_DrawScreen(UiSpriteDraw *o, s32 unused, u32 kind, OptionRow *b) 
         switch (kind) {
         case 0xC8:
             if (b->x4 == 0xFA4) {
-                e = MenuLayout_GetSub(0)[18].sprites;
+                e = MenuLayout_GetGroups(0)[18].sprites;
                 s.x = o->left;
                 s.y = o->top;
                 Ui_DrawSprite(e->tex, e->rect, e->uv.v, &o->color, &s, 0);
@@ -1166,22 +1160,22 @@ void OptionProc_DrawScreen(UiSpriteDraw *o, s32 unused, u32 kind, OptionRow *b) 
         case 0xC9:
             col.w = 0x80808080;
             col.c.a = o->color.c.a * 2;
-            Text_Draw(o->left, h, o->top, 0.83333331f, 0, col.w);
+            Text_Draw(o->left, o->top, h, 0, col, 0.83333331f);
             break;
         case 0xCA:
             col.w = 0x80808080;
             col.c.a = o->color.c.a * 2;
             if (b->x0 == 0) {
-                Text_Draw(o->left, option_sdata_00201D00[!option_bss_004A1078[0]], o->top,
-                        0.83333331f, 1, col.w);
+                Text_Draw(o->left, o->top, option_sdata_00201D00[!option_bss_004A1078[0]], 1, col,
+                        0.83333331f);
             } else if (b->x0 == 1) {
-                Text_Draw(o->left, option_data_001F2B80[D_004A1072[0]], o->top, 0.83333331f, 1,
-                        col.w);
+                Text_Draw(
+                        o->left, o->top, option_data_001F2B80[D_004A1072[0]], 1, col, 0.83333331f);
             }
             break;
         case 0xCB:
             if (r != 0 && b->x4 == 0xFA4) {
-                e = &MenuLayout_GetSub(0)[16].sprites[1];
+                e = &MenuLayout_GetGroups(0)[16].sprites[1];
                 s.x = o->left + ((f32 *)option_bss_004A10C8)[0];
                 s.y = o->top;
                 Ui_DrawSprite(e->tex, e->rect, e->uv.v, &col, &s, 1);
@@ -1189,7 +1183,7 @@ void OptionProc_DrawScreen(UiSpriteDraw *o, s32 unused, u32 kind, OptionRow *b) 
             break;
         case 0xCC:
             if (r != 0 && b->x4 == 0xFA4) {
-                e = MenuLayout_GetSub(0)[16].sprites;
+                e = MenuLayout_GetGroups(0)[16].sprites;
                 s.x = o->left + ((f32 *)option_bss_004A10C4)[0];
                 s.y = o->top;
                 Ui_DrawSprite(e->tex, e->rect, e->uv.v, &col, &s, 1);
@@ -1201,14 +1195,14 @@ void OptionProc_DrawScreen(UiSpriteDraw *o, s32 unused, u32 kind, OptionRow *b) 
 }
 
 void OptionProc_DrawController(UiSpriteDraw *o, s32 unused, u32 kind, OptionRow *b) {
-    Word1b col;
+    UiColor col;
     Rec18a s;
-    s32 h;
+    char *h;
     s32 alpha;
     s32 r;
     UiSprite *e;
 
-    h = b->x8;
+    h = b->label;
     s = option_data_001F2C50.v;
     alpha = 0x40;
     col.c.r = col.c.g = col.c.b = 0x80;
@@ -1230,7 +1224,7 @@ void OptionProc_DrawController(UiSpriteDraw *o, s32 unused, u32 kind, OptionRow 
         switch (kind) {
         case 0xC8:
             if (b->x4 == 0xFA4) {
-                e = MenuLayout_GetSub(0)[18].sprites;
+                e = MenuLayout_GetGroups(0)[18].sprites;
                 s.x = o->left;
                 s.y = o->top;
                 Ui_DrawSprite(e->tex, e->rect, e->uv.v, &o->color, &s, 0);
@@ -1239,16 +1233,16 @@ void OptionProc_DrawController(UiSpriteDraw *o, s32 unused, u32 kind, OptionRow 
         case 0xC9:
             col.w = 0x80808080;
             col.c.a = o->color.c.a * 2;
-            Text_Draw(o->left, h, o->top, 0.83333331f, 0, col.w);
+            Text_Draw(o->left, o->top, h, 0, col, 0.83333331f);
             break;
         case 0xCA:
             col.w = 0x80808080;
             col.c.a = o->color.c.a * 2;
-            Text_Draw(o->left, option_data_001F2B50[D_004A1071[0]], o->top, 0.83333331f, 1, col.w);
+            Text_Draw(o->left, o->top, option_data_001F2B50[D_004A1071[0]], 1, col, 0.83333331f);
             break;
         case 0xCB:
             if (r != 0 && b->x4 == 0xFA4) {
-                e = &MenuLayout_GetSub(0)[16].sprites[1];
+                e = &MenuLayout_GetGroups(0)[16].sprites[1];
                 s.x = o->left + ((f32 *)option_bss_004A10C8)[0];
                 s.y = o->top;
                 Ui_DrawSprite(e->tex, e->rect, e->uv.v, &col, &s, 1);
@@ -1256,7 +1250,7 @@ void OptionProc_DrawController(UiSpriteDraw *o, s32 unused, u32 kind, OptionRow 
             break;
         case 0xCC:
             if (r != 0 && b->x4 == 0xFA4) {
-                e = MenuLayout_GetSub(0)[16].sprites;
+                e = MenuLayout_GetGroups(0)[16].sprites;
                 s.x = o->left + ((f32 *)option_bss_004A10C4)[0];
                 s.y = o->top;
                 Ui_DrawSprite(e->tex, e->rect, e->uv.v, &col, &s, 1);
@@ -1270,9 +1264,9 @@ void OptionProc_DrawController(UiSpriteDraw *o, s32 unused, u32 kind, OptionRow 
 void OptionProc_DrawMain(UiSpriteDraw *o, s32 unused, u32 kind, OptionRow *b) {
     Rec18a s;
     UiColor col;
-    s32 h;
+    char *h;
 
-    h = b->x8;
+    h = b->label;
     s = option_data_001F2C30.v;
     if (h == 0) {
         return;
@@ -1295,13 +1289,13 @@ void OptionProc_DrawMain(UiSpriteDraw *o, s32 unused, u32 kind, OptionRow *b) {
         if (strlen((void *)h) < 16) {
             o->top += 9.0f;
         }
-        Text_Draw(o->left, h, o->top, 0.83333331f, 0, col.w);
+        Text_Draw(o->left, o->top, h, 0, col, 0.83333331f);
         break;
     }
 }
 
 void Option_DrawSliderValue(UiSpriteDraw *o, u32 kind, s32 alpha) {
-    Word1b col;
+    UiColor col;
     Rec18a s;
     Float4 v10;
     Vec v0;
@@ -1351,15 +1345,15 @@ void Option_DrawSliderValue(UiSpriteDraw *o, u32 kind, s32 alpha) {
         } else {
             sprintf(buf, option_rodata_001FD120);
         }
-        Text_DrawScaledH(o->left, o->top, 0.83333331f, -1, buf, 0, col.w);
+        Text_DrawScaledH(o->left, o->top, -1, buf, 0, col, 0.83333331f);
         Menu_DrawBackground(0);
         break;
     }
 }
 
 /* .data */
-s32 option_data_001F2B50[0x4] = { (s32)str_mono_001FCE60, (s32)str_stereo_001FCE68,
-    (s32)option_rodata_001FCE70, 0 };
+char *option_data_001F2B50[0x4] = { (char *)str_mono_001FCE60, (char *)str_stereo_001FCE68,
+    (char *)option_rodata_001FCE70, 0 };
 
 s32 option_data_001F2B60[0x4] = { (s32)str_sound_001FCE88, (s32)option_rodata_001FCE90,
     (s32)option_rodata_001FCEA0, 0 };
@@ -1367,21 +1361,21 @@ s32 option_data_001F2B60[0x4] = { (s32)str_sound_001FCE88, (s32)option_rodata_00
 s32 option_data_001F2B70[0x4] = { (s32)option_rodata_001FCEB0, (s32)str_screen_ratio_001FCEC0,
     (s32)option_rodata_001FCED0, 0 };
 
-s32 option_data_001F2B80[0x4] = { (s32)option_rodata_001FCEE0, (s32)str169_001FCEE8,
-    (s32)option_rodata_001FCEF0, 0 };
+char *option_data_001F2B80[0x4] = { (char *)option_rodata_001FCEE0, (char *)str169_001FCEE8,
+    (char *)option_rodata_001FCEF0, 0 };
 
-s32 option_data_001F2B90[0x8] = { (s32)option_rodata_001FCF20, (s32)option_rodata_001FCF30,
-    (s32)option_rodata_001FCF40, (s32)option_rodata_001FCF50, (s32)option_rodata_001FCF68,
-    (s32)option_rodata_001FCF80, 0, 0 };
+char *option_data_001F2B90[0x8] = { (char *)option_rodata_001FCF20, (char *)option_rodata_001FCF30,
+    (char *)option_rodata_001FCF40, (char *)option_rodata_001FCF50, (char *)option_rodata_001FCF68,
+    (char *)option_rodata_001FCF80, 0, 0 };
 
-s32 option_data_001F2BB0[0x18] = { (s32)option_rodata_001FCF98, (s32)option_rodata_001FCFA0,
-    (s32)option_rodata_001FCFB0, (s32)option_rodata_001FCFC0, (s32)option_rodata_001FCFC8,
-    (s32)option_rodata_001FCFD8, (s32)option_rodata_001FCFE8, (s32)option_rodata_001FCFF0,
-    (s32)option_rodata_001FCFF8, (s32)option_rodata_001FD000, (s32)option_rodata_001FD010,
-    (s32)option_rodata_001FD020, (s32)option_rodata_001FD030, (s32)option_rodata_001FD040,
-    (s32)option_rodata_001FD048, (s32)option_rodata_001FD050, (s32)option_rodata_001FD058,
-    (s32)option_rodata_001FD068, (s32)option_rodata_001FD050, (s32)option_rodata_001FD078,
-    (s32)option_rodata_001FD088, (s32)option_rodata_001FD090, 0, 0 };
+char *option_data_001F2BB0[0x18] = { (char *)option_rodata_001FCF98, (char *)option_rodata_001FCFA0,
+    (char *)option_rodata_001FCFB0, (char *)option_rodata_001FCFC0, (char *)option_rodata_001FCFC8,
+    (char *)option_rodata_001FCFD8, (char *)option_rodata_001FCFE8, (char *)option_rodata_001FCFF0,
+    (char *)option_rodata_001FCFF8, (char *)option_rodata_001FD000, (char *)option_rodata_001FD010,
+    (char *)option_rodata_001FD020, (char *)option_rodata_001FD030, (char *)option_rodata_001FD040,
+    (char *)option_rodata_001FD048, (char *)option_rodata_001FD050, (char *)option_rodata_001FD058,
+    (char *)option_rodata_001FD068, (char *)option_rodata_001FD050, (char *)option_rodata_001FD078,
+    (char *)option_rodata_001FD088, (char *)option_rodata_001FD090, 0, 0 };
 
 U_gOptionData_001F2C10 option_data_001F2C10 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
 U_gOptionData_001F2C30 option_data_001F2C30 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
@@ -1415,5 +1409,5 @@ const s8 option_rodata_001FD120[0x8] = "MAX\000\000\000\000\000";
 s32 option_sdata_00201CF8[0x2] = { (s32)((u8 *)option_rodata_001FCEF0 + 0x10),
     (s32)((u8 *)option_rodata_001FCEF0 + 0x20) };
 
-s32 option_sdata_00201D00[0x2] = { (s32)((u8 *)option_rodata_001FD090 + 0x8),
-    (s32)((u8 *)option_rodata_001FD090 + 0x10) };
+char *option_sdata_00201D00[0x2] = { (char *)option_rodata_001FD090 + 0x8,
+    (char *)option_rodata_001FD090 + 0x10 };

@@ -20,7 +20,6 @@ extern s32 game_over_reset_sbss_0020221C;
 Rec18a pause_menu_open_data_001F31E0 = { 0x3f800000, 0x3f80000000000000, 0.0f, 0.0f };
 
 void GameOverProc_DrawText(UiSpriteDraw *o, s32 mode, u32 kind, u32 c);
-void Text_Draw(f32, const char *, f32, f32, u32, u32);
 void *Msg_GetText(int);
 void Color_Pulse(f32, UiColor *);
 
@@ -42,7 +41,7 @@ void GameOver_DrawFrame(Arg *arg0) {
     UiSpriteGroup *base;
 
     list = MenuLayout_Get(0)->lists[13];
-    base = MenuLayout_GetSub(0);
+    base = MenuLayout_GetGroups(0);
     if (arg0->type != 0x1C && arg0->type != 0x1E && arg0->type != 0x1F) {
         switch (game_over_reset_sbss_00202210) {
         case 0:
@@ -79,7 +78,7 @@ void GameOver_DrawFrame(Arg *arg0) {
 }
 
 void GameOverProc_DrawText(UiSpriteDraw *o, s32 mode, u32 kind, u32 c) {
-    Word1b col;
+    UiColor col;
     Rec18a s;
 
     s = pause_menu_open_data_001F31E0;
@@ -94,13 +93,13 @@ void GameOverProc_DrawText(UiSpriteDraw *o, s32 mode, u32 kind, u32 c) {
         } else if (kind == 100 && mode == 1) {
             col.w = 0x80808080;
             col.c.a = o->color.c.a;
-            Text_Draw(o->left, (char *)Msg_GetText(0x4B), o->top, 1.0f, 1, col.w);
+            Text_Draw(o->left, o->top, Msg_GetText(0x4B), 1, col, 1.0f);
         }
     } else if (mode == 2) {
         if (kind == 100) {
             col.w = 0x80808080;
             col.c.a = o->color.c.a;
-            Text_Draw(o->left, (char *)Msg_GetText(0x4C), o->top, 1.0f, 1, col.w);
+            Text_Draw(o->left, o->top, Msg_GetText(0x4C), 1, col, 1.0f);
         }
         if (kind == 0 && game_over_update_sbss_0020220C == 0) {
             col.w = 0x80303030;
@@ -112,7 +111,7 @@ void GameOverProc_DrawText(UiSpriteDraw *o, s32 mode, u32 kind, u32 c) {
         if (kind == 100 && mode == 3) {
             col.w = 0x80808080;
             col.c.a = o->color.c.a;
-            Text_Draw(o->left, (char *)Msg_GetText(0x4D), o->top, 1.0f, 1, col.w);
+            Text_Draw(o->left, o->top, Msg_GetText(0x4D), 1, col, 1.0f);
         }
         if (kind == 0 && game_over_update_sbss_0020220C == 1) {
             col.w = 0x80303030;
@@ -126,8 +125,8 @@ void GameOverProc_DrawText(UiSpriteDraw *o, s32 mode, u32 kind, u32 c) {
         } else if (kind == 100 && mode == 1) {
             col.w = 0x80808080;
             col.c.a = o->color.c.a;
-            Text_Draw(o->left, "\202f\202`\202l\202d\201@\202n\202u\202d\202q", o->top, 1.0f, 1,
-                    col.w); /* ＧＡＭＥ　ＯＶＥＲ */
+            Text_Draw(o->left, o->top, "\202f\202`\202l\202d\201@\202n\202u\202d\202q", 1, col,
+                    1.0f); /* ＧＡＭＥ　ＯＶＥＲ */
         }
     }
 }

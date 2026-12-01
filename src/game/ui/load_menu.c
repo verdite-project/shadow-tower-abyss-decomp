@@ -77,7 +77,6 @@ void LoadMenu_Retry(Rec10g *o);
 void LoadMenu_DrawSlot(UiSpriteDraw *o, s32 idx, u32 kind);
 void LoadMenu_SelectDevice(Rec10h *o);
 void LoadMenu_WaitCard(s8 *arg0);
-void Text_Draw(f32, void *, f32, f32, s32, u32);
 void *Save_GetSlotInfo(s32);
 void *Msg_GetText(int);
 s32 MenuStack_Pop(void);
@@ -121,25 +120,25 @@ void LoadMenu_DrawSlotInfo(UiSpriteDraw *o, s32 unused, u32 kind, s32 idx) {
                     col.b[1] = 0x20;
                 }
                 sprintf(buf, load_menu_rodata_001FD128, idx + 1);
-                Text_Draw(o->left, buf, o->top, 1.0f, 0, col.w);
+                Text_Draw(o->left, o->top, buf, 0, col, 1.0f);
                 break;
             case 2003:
                 sprintf(buf, load_menu_rodata_001FD138, e->x4, e->x0);
-                Text_Draw(o->left, buf, o->top, 0.9f, 0, col.w);
+                Text_Draw(o->left, o->top, buf, 0, col, 0.9f);
                 break;
             case 2004:
                 sprintf(buf, load_menu_rodata_001FD148, e->x6, e->x2);
-                Text_Draw(o->left, buf, o->top, 0.9f, 0, col.w);
+                Text_Draw(o->left, o->top, buf, 0, col, 0.9f);
                 break;
             case 2005:
-                Text_Draw(o->left, load_menu_rodata_001FD158, o->top, 0.9f, 0, col.w);
+                Text_Draw(o->left, o->top, load_menu_rodata_001FD158, 0, col, 0.9f);
                 break;
             case 2006:
                 sprintf(buf, load_menu_rodata_001FD170, e->x8, e->xA, e->xB);
-                Text_Draw(o->left, buf, o->top, 0.9f, 0, col.w);
+                Text_Draw(o->left, o->top, buf, 0, col, 0.9f);
                 break;
             case 2007:
-                Text_Draw(o->left, (DbMap_GetLocationName((u8)f / 10)), o->top, 0.9f, 0, col.w);
+                Text_Draw(o->left, o->top, DbMap_GetLocationName((u8)f / 10), 0, col, 0.9f);
                 break;
             }
         } else {
@@ -150,19 +149,19 @@ void LoadMenu_DrawSlotInfo(UiSpriteDraw *o, s32 unused, u32 kind, s32 idx) {
                 if (b.arr[idx] == 2 || b.xC == 2 || c != 0) {
                     col.w = 0x80404080;
                     col.b[3] = o->color.b[3] * 2;
-                    Text_Draw(o->left, ((s8 *)Msg_GetText(0x69)), o->top, 1.0f, 0, col.w);
+                    Text_Draw(o->left, o->top, Msg_GetText(0x69), 0, col, 1.0f);
                 } else {
-                    Text_Draw(o->left, load_menu_rodata_001FD188, o->top, 1.0f, 0, col.w);
+                    Text_Draw(o->left, o->top, load_menu_rodata_001FD188, 0, col, 1.0f);
                 }
                 break;
             case 2005:
-                Text_Draw(o->left, load_menu_rodata_001FD190, o->top, 0.9f, 0, col.w);
+                Text_Draw(o->left, o->top, load_menu_rodata_001FD190, 0, col, 0.9f);
                 break;
             case 2003:
             case 2004:
             case 2006:
             case 2007:
-                Text_Draw(o->left, load_menu_rodata_001FD190, o->top, 0.9f, 0, col.w);
+                Text_Draw(o->left, o->top, load_menu_rodata_001FD190, 0, col, 0.9f);
                 break;
             }
         }
@@ -507,7 +506,7 @@ void LoadMenu_DrawFrame(Recca *o) {
     UiSpriteGroup *b;
 
     l = *(UiList **)MenuLayout_Get(4);
-    b = MenuLayout_GetSub(4);
+    b = MenuLayout_GetGroups(4);
     if (o->x8 == 10) {
         load_menu_bss_004A118C[0] += 16.0f;
     } else {
@@ -582,7 +581,7 @@ void LoadMenu_DrawSlot(UiSpriteDraw *o, s32 idx, u32 kind) {
         }
         break;
     case 0x226:
-        e = MenuLayout_GetSub(0)[21].sprites;
+        e = MenuLayout_GetGroups(0)[21].sprites;
         px = &s.x;
         py = &s.y;
         col.w = 0x30808080;
@@ -603,7 +602,7 @@ void LoadMenu_DrawSlot(UiSpriteDraw *o, s32 idx, u32 kind) {
                 col.b[3] = col.b[3] * (s32)f / 128.0f;
             }
             sprintf(buf, load_menu_rodata_001FD208, idx + 1);
-            Text_Draw(8.0f + *px, buf, 4.0f + *py, 1.0f, 0, col.w);
+            Text_Draw(8.0f + *px, 4.0f + *py, buf, 0, col, 1.0f);
         }
         break;
     }

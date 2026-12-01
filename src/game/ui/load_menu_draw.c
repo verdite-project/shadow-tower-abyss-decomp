@@ -24,7 +24,7 @@ void LoadMenu_DrawList(Recca *o) {
 
     tbl = D_001F2DC0;
     l = MenuLayout_Get(4)->lists[1];
-    t = MenuLayout_GetSub(4);
+    t = MenuLayout_GetGroups(4);
     Menu_SetFlags(8);
     Ui_BeginSprites();
     if (o->x0 == 0x16) {

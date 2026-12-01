@@ -49,7 +49,6 @@ void DbMap_ResetLayout(void);
 s8 *DbMap_GetListName(s32 a);
 void DbMap_BuildList(void);
 void DbMapProc_Pos(s32 arg0, UiAnimDraw *arg1, UiAnimList *arg2);
-void Text_Draw(f32, void *, f32, f32, s32, u32);
 void Menu_DrawFrame(f32, s32, s32, s32);
 void Snd_PlaySe(s32, s32);
 
@@ -157,7 +156,7 @@ void DbItemProc_Pos(s32 arg0, UiAnimDraw *arg1, UiAnimList *arg2) {
 }
 
 void DbMap_Draw(u8 *arg0) {
-    ColorWord c;
+    UiColor c;
     s32 s;
 
     s = databook_item_reset_bss_004A1450[databook_item_reset_bss_004A18B0[0]];
@@ -173,10 +172,10 @@ void DbMap_Draw(u8 *arg0) {
         DbMap_DrawRing(s, databook_item_reset_sdata_00201D44);
     }
     if (s >= 0) {
-        s32 h = (s32)DbMap_GetName(s);
+        char *h = (char *)DbMap_GetName(s);
 
         c.w = 0x80FFFFFF;
-        Text_Draw(622.0f, (void *)h, 17.0f, 1.0f, 2, *(u32 *)&c);
+        Text_Draw(622.0f, 17.0f, h, 2, c, 1.0f);
     }
     UiAnim_UpdateAll();
     Menu_DrawFrame(databook_item_reset_sdata_00201D44, 1, databook_item_reset_sbss_002021A8,
@@ -192,7 +191,7 @@ void DbMap_DrawRing(s32 arg, f32 ang) {
     f32 d, a, t, dx, dy;
 
     l = MenuLayout_Get(2)->lists[7];
-    base = MenuLayout_GetSub(2);
+    base = MenuLayout_GetGroups(2);
     Menu_DrawBackground(0);
     for (i = 0; i < l->count; i++) {
         e = l->elems[i];
@@ -269,7 +268,7 @@ void DbMapProc_DrawInfo(UiSpriteDraw *o, s32 mode, u32 kind) {
             return;
         }
         if (kind == 500) {
-            b = &MenuLayout_GetSub(0)[10].sprites[19];
+            b = &MenuLayout_GetGroups(0)[10].sprites[19];
             col.w = 0x30808080;
             s.x10 = o->left;
             s.x14 = o->top;
@@ -278,13 +277,13 @@ void DbMapProc_DrawInfo(UiSpriteDraw *o, s32 mode, u32 kind) {
         if (kind == 501) {
             col.w = 0x80808080;
             sprintf(buf, "%d \201\223", databook_item_reset_sbss_002021A4); /* %d ％ */
-            Text_Draw(o->left, buf, o->top, 0.9f, 2, col.w);
+            Text_Draw(o->left, o->top, buf, 2, col, 0.9f);
         }
         if (mode == 100) {
             if (kind == 400) {
                 col.w = 0x80808080;
                 strcpy(buf, "\201@\201@\223G\237r\226\305\227\246"); /* 敵殲滅率 */
-                Text_Draw(o->left, buf, o->top, 0.9f, 0, col.w);
+                Text_Draw(o->left, o->top, buf, 0, col, 0.9f);
             }
             if (kind == 401) {
                 col.w = 0x80808080;
@@ -306,14 +305,14 @@ void DbMapProc_DrawInfo(UiSpriteDraw *o, s32 mode, u32 kind) {
                         strcpy(buf, "  \201H\201H\201H\201H"); /* ？？？？ */
                     }
                 }
-                Text_Draw(o->left, buf, o->top, 0.9f, 0, col.w);
+                Text_Draw(o->left, o->top, buf, 0, col, 0.9f);
             }
         }
         if (PlayerData_Get()->unk_E != 0 && mode == 200) {
             if (kind == 400) {
                 col.w = 0x80808080;
                 strcpy(buf, "\201@\215\305\215\202\237r\226\305\227\246"); /* 最高殲滅率 */
-                Text_Draw(o->left, buf, o->top, 0.9f, 0, col.w);
+                Text_Draw(o->left, o->top, buf, 0, col, 0.9f);
             }
             if (kind == 401) {
                 col.w = 0x80808080;
@@ -335,7 +334,7 @@ void DbMapProc_DrawInfo(UiSpriteDraw *o, s32 mode, u32 kind) {
                         strcpy(buf, "  \201H\201H\201H\201H"); /* ？？？？ */
                     }
                 }
-                Text_Draw(o->left, buf, o->top, 0.9f, 0, col.w);
+                Text_Draw(o->left, o->top, buf, 0, col, 0.9f);
             }
         }
         if (kind == 10001) {

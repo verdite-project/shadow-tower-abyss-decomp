@@ -2,7 +2,6 @@
 #include "game/ee.h"
 #include "sdk/string.h"
 
-extern GsTextState *gs_text_00201E5C;
 extern GsTextStyle *gs_text_style_00201E60;
 
 void GsText_Init(s32 arg0, u8 arg1, u16 arg2) {
@@ -12,10 +11,10 @@ void GsText_Init(s32 arg0, u8 arg1, u16 arg2) {
     memset(gs_text_00201E5C, 0, 0x138);
     memset(gs_text_style_00201E60, 0, 0x90);
     if (arg2 != 0) {
-        gs_text_00201E5C->x130 = arg2;
-        gs_text_00201E5C->x134 = GsText_Alloc(arg2 * 2, 0);
+        gs_text_00201E5C->wide_len = arg2;
+        gs_text_00201E5C->wide_buf = GsText_Alloc(arg2 * 2, 0);
     }
-    gs_text_00201E5C->u.f.b48 = arg1;
+    gs_text_00201E5C->u.f.auto_flush = arg1;
     gs_text_00201E5C->u.f.b50 = 0;
     gs_text_style_00201E60->x0 = 0;
     gs_text_style_00201E60->x70 = 0;

@@ -74,7 +74,6 @@ extern E_DbMap_GetKillRate **databook_sbss_0020216C;
 void Databook_Update(Rec10c *arg0);
 void DbCharProc_Layout(s32 i, UiAnimDraw *a1, UiAnimList *a2);
 void Menu_DrawFrame(f32, s32, s32, s32);
-void Text_Draw(f32, s32, f32, f32, u32, u32);
 void Snd_PlaySe(s32, u8);
 void Arc_LoadFile(s8 *, s8 *, void *, void *);
 
@@ -120,7 +119,7 @@ static inline s8 *find(s32 id) {
 }
 
 void Databook_Draw(Obj1952B0 *o) {
-    Word1b col;
+    UiColor col;
 
     Menu_SetFlags(4);
     if (o->x8 == 0x18) {
@@ -131,8 +130,7 @@ void Databook_Draw(Obj1952B0 *o) {
     if (!(databook_sdata_00201D30 <= -2.99f)) {
         col.w = 0x80FFFFFF;
         if (databook_sbss_00202154 >= 0) {
-            Text_Draw(
-                    622.0f, (s32)find(databook_sbss_00202154 + 0x1E), 17.0f, 1.0f, 2, *(u32 *)&col);
+            Text_Draw(622.0f, 17.0f, find(databook_sbss_00202154 + 0x1E), 2, col, 1.0f);
         }
         UiAnim_UpdateAll();
     }

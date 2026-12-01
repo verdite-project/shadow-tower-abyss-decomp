@@ -1,5 +1,6 @@
 #include "common.h"
 #include "game/core.h"
+#include "game/ee.h"
 #include "game/ui.h"
 #include "game/save.h"
 #include "game/player.h"
@@ -39,6 +40,6 @@ extern u8 D_004A4880[];
 extern u8 option_mode_bss_004A48A0[0xe0];
 
 s32 gs_text_alloc_sdata_00201E58 = 0;
-s32 gs_text_00201E5C[0x1] = { 0 };
+GsTextState *gs_text_00201E5C = NULL;
 s32 gs_text_style_00201E60[0x2] = { 0, 0 };
 u16 credits_cb_draw_text_sdata_00201E68[0x4] = { 0, 0, 0, 0 };

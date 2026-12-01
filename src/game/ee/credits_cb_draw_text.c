@@ -54,7 +54,7 @@ void CreditsCb_DrawText(CreditsNode *node) {
     if (n >= 3) {
         n = 2;
     }
-    GsText_SetBuffer(credits_load_bss_004BC2F0.x1Ci[n]);
+    GsText_SetFont((GsFont *)credits_load_bss_004BC2F0.x1Ci[n]);
     GsText_SetQword(0, credits_load_bss_004BC2F0.x38[n], credits_load_bss_004BC2F0.x50[n]);
     GsText_Begin();
     switch (p->x4->x5 & 0xF) {

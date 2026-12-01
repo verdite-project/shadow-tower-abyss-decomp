@@ -60,7 +60,6 @@ typedef struct {
 } Obj;
 
 void Snd_PlaySe(s32, u8);
-void Text_Draw(const void *p, s32 n, Color c, f32 x, f32 y, f32 s);
 
 void PauseMenu_Update(Word1 *m_in) {
     Menu *m = (Menu *)m_in;
@@ -144,10 +143,10 @@ s32 PauseMenu_GetEntry(s32 i) {
 }
 
 void Pause_DrawText(void) {
-    Color c;
+    UiColor c;
 
     *(u32 *)&c = 0x80808080;
-    Text_Draw("\202o\202`\202t\202r\202d", 1, c, 320.0f, 200.0f, 1.0f); /* ＰＡＵＳＥ */
+    Text_Draw(320.0f, 200.0f, "\202o\202`\202t\202r\202d", 1, c, 1.0f); /* ＰＡＵＳＥ */
 }
 
 void Pause_HandleEvent(Obj *o) {

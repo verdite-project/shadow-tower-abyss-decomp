@@ -49,7 +49,6 @@ void ItemMenu_Update(Menu *m);
 void ItemMenu_UseItem(Menu *m);
 void ItemMenu_BuildList(void);
 void ItemMenuProc_Pos(s32 i, UiAnimDraw *a1, UiAnimList *a2);
-void Text_Draw(f32, f32, f32, void *, s32, Color);
 void Menu_DrawFrame(f32, s32, s32, s32);
 void Ui_DrawSpriteRotated(s32, f32, Qword *, Qword *, UiColor *, s32);
 void ItemMenuProc_DrawInfo(UiSpriteDraw *a0, s32 a1, u32 a2, s32 a3);
@@ -71,7 +70,7 @@ s32 item_menu_draw_sbss_002021E0;
 /* func_0019C6D0_ */
 /* .rodata */
 
-static inline s32 get(s32 id) {
+static inline char *get(s32 id) {
     s32 t = (s32)DbItem_GetCount();
 
     if (id == 0) {
@@ -83,7 +82,7 @@ static inline s32 get(s32 id) {
     if (t == 0) {
         return 0;
     }
-    return (s32)DbTable_FindA(t, id);
+    return (char *)DbTable_FindA(t, id);
 }
 
 void ItemMenu_Draw(u8 *arg0) {
@@ -102,7 +101,7 @@ void ItemMenu_Draw(u8 *arg0) {
         id = item_menu_draw_sdata_00201D68[item_menu_draw_bss_004A3290[0]];
         if (id > 0) {
             c.w = 0x80808080;
-            Text_Draw(622.0f, 17.0f, 1.1f, (void *)(get(id)), 2, *(Color *)&c);
+            Text_Draw(622.0f, 17.0f, get(id), 2, c, 1.1f);
         }
     } else {
         item_menu_draw_sdata_00201D70 = Approachf(item_menu_draw_sdata_00201D70, -2.99f, 3.5f);
@@ -148,7 +147,7 @@ void ItemMenu_DrawStats(u8 *unused, f32 f) {
     UiSpriteGroup *base;
 
     la = *(UiList **)((s8 *)MenuLayout_Get(2) + 4);
-    base = MenuLayout_GetSub(2);
+    base = MenuLayout_GetGroups(2);
     Menu_DrawBackground(0);
     for (i = 0; i < la->count; i++) {
         a = la->elems[i];
@@ -156,7 +155,7 @@ void ItemMenu_DrawStats(u8 *unused, f32 f) {
         Ui_DrawList(&a, &base[la->elems[i].group], ItemMenuProc_DrawGauge, (s32)(0));
     }
     lb = *(UiList **)((s8 *)MenuLayout_Get(0) + 0x2C);
-    base2 = MenuLayout_GetSub(0);
+    base2 = MenuLayout_GetGroups(0);
     t = PlayerData_Get();
     Menu_DrawBackground(0);
     for (i = 0; i < lb->count; i++) {
@@ -170,7 +169,7 @@ void ItemMenu_DrawStats(u8 *unused, f32 f) {
 
 void ItemMenuProc_DrawGauge(UiSpriteDraw *a0, s32 a1, u32 a2) {
     SpriteRect t;
-    Color col;
+    UiColor col;
 
     if (a2 < 300) {
         t = item_menu_draw_data_001F3100.v[0];
@@ -185,7 +184,7 @@ void ItemMenuProc_DrawGauge(UiSpriteDraw *a0, s32 a1, u32 a2) {
     if (a2 == 500) {
         sprintf(item_menu_proc_draw_info_bss_004A3150, ("+%d"), item_menu_draw_sbss_002021EC);
         *(u32 *)&col = 0x80808080;
-        Text_Draw(a0->left, a0->top, 1.1f, item_menu_proc_draw_info_bss_004A3150, 2, col);
+        Text_Draw(a0->left, a0->top, item_menu_proc_draw_info_bss_004A3150, 2, col, 1.1f);
     }
 }
 
@@ -198,7 +197,7 @@ void ItemMenu_DrawRing(f32 ang, s32 arg) {
     f32 d, a, t, dx, dy;
 
     l = MenuLayout_Get(2)->lists[0];
-    base = MenuLayout_GetSub(2);
+    base = MenuLayout_GetGroups(2);
     Menu_DrawBackground(0);
     for (i = 0; i < l->count; i++) {
         e = l->elems[i];
@@ -238,8 +237,8 @@ static inline s32 isStackable(ItemDefinition *e) {
 
 void ItemMenuProc_DrawInfo(UiSpriteDraw *a0, s32 a1, u32 a2, s32 a3) {
     SpriteRect t;
-    Color col;
-    Color col2;
+    UiColor col;
+    UiColor col2;
     s8 *q;
     ItemDefinition *e;
 
@@ -262,15 +261,15 @@ void ItemMenuProc_DrawInfo(UiSpriteDraw *a0, s32 a1, u32 a2, s32 a3) {
             if (isStackable(&Item_GetTable()[a3])) {
                 sprintf(item_menu_proc_draw_info_bss_004A3150, ("%3d"),
                         Inventory_GetEntry(a3)->count);
-                Text_Draw(a0->left, a0->top, 0.9f, item_menu_proc_draw_info_bss_004A3150, 2, col);
+                Text_Draw(a0->left, a0->top, item_menu_proc_draw_info_bss_004A3150, 2, col, 0.9f);
                 sprintf(item_menu_proc_draw_info_bss_004A3150, ("(+%d)"),
                         Inventory_GetEntry(a3)->rounds);
-                Text_Draw(8.0f + a0->left, 3.0f + a0->top, 0.7f,
-                        item_menu_proc_draw_info_bss_004A3150, 0, col);
+                Text_Draw(8.0f + a0->left, 3.0f + a0->top, item_menu_proc_draw_info_bss_004A3150, 0,
+                        col, 0.7f);
             } else {
                 sprintf(item_menu_proc_draw_info_bss_004A3150, ("%3d"),
                         Inventory_GetEntry(a3)->count);
-                Text_Draw(a0->left, a0->top, 0.9f, item_menu_proc_draw_info_bss_004A3150, 2, col);
+                Text_Draw(a0->left, a0->top, item_menu_proc_draw_info_bss_004A3150, 2, col, 0.9f);
             }
         }
         break;
@@ -291,11 +290,11 @@ void ItemMenuProc_DrawInfo(UiSpriteDraw *a0, s32 a1, u32 a2, s32 a3) {
              * before it in the run, here Quat_Slerp's compare (see
              * tools/mwcc_state.py and this unit's line in config/game_cflags.txt) */
             sprintf(item_menu_proc_draw_info_bss_004A3150, ("%3.1f"), e->weight / 10.0f);
-            Text_Draw(a0->left, a0->top, 0.9f, item_menu_proc_draw_info_bss_004A3150, 0, col2);
+            Text_Draw(a0->left, a0->top, item_menu_proc_draw_info_bss_004A3150, 0, col2, 0.9f);
         }
         break;
     case 500:
-        q = *(s8 **)((s32)MenuLayout_GetSub(0) + 0x54) + 0x330;
+        q = *(s8 **)((s32)MenuLayout_GetGroups(0) + 0x54) + 0x330;
         t.x10 = a0->left;
         t.x14 = a0->top;
         Ui_DrawSprite(*(s32 *)(q + 4), q + 0x10, q + 0x20, &a0->color, &t, 0);

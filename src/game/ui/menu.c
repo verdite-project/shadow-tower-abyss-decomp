@@ -97,7 +97,7 @@ s32 *Menu_GetStateBuf(s32 arg0) {
     return D_00497C80;
 }
 
-UiSpriteGroup *MenuLayout_GetSub(s32 i) {
+UiSpriteGroup *MenuLayout_GetGroups(s32 i) {
     return menu_layouts[i].groups;
 }
 

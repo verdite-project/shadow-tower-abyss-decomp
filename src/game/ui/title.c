@@ -299,7 +299,7 @@ void Title_DrawLogo(void) {
     f32 t;
 
     l = MenuLayout_Get(3)->lists[2];
-    base = MenuLayout_GetSub(3);
+    base = MenuLayout_GetGroups(3);
     {
         Vec a = title_data_001F3310;
         Vec b = { 0 };

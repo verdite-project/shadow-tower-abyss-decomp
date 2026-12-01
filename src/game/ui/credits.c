@@ -25,8 +25,6 @@ void TitleProc_DrawPushStart(UiSpriteDraw *a0, s32 a1, s32 a2);
 void Credits_HandleEvent(s32 *arg0);
 void Snd_PlaySe(s32, u8);
 void *Msg_GetText(int);
-void Text_DrawScaledH(f32 x, s16 h, s8 *str, u32 a, Word1b col, f32 y, f32 sc);
-void Text_Draw(s32, s32, f32, u32, f32, f32);
 void Color_Pulse(f32, UiColor *);
 void Strm_PlayFile(const s32 *, s32, s32);
 
@@ -44,7 +42,7 @@ void Credits_DrawFrame(void) {
     UiSpriteGroup *base;
 
     l = MenuLayout_Get(3)->lists[0];
-    base = MenuLayout_GetSub(3);
+    base = MenuLayout_GetGroups(3);
     if (credits_sbss_00202334 > 45.0f && credits_sbss_00202334 < 75.0f) {
         credits_sbss_00202350 = 127.0f * (credits_sbss_00202334 - 45.0f) / 30.0f;
     }
@@ -157,7 +155,7 @@ void Credits_DrawBg(void) {
     UiElem *it;
 
     l = MenuLayout_Get(3)->lists[1];
-    base = MenuLayout_GetSub(3);
+    base = MenuLayout_GetGroups(3);
     credits_sdata_00201E48 += 4.0f;
     if (!(credits_sdata_00201E48 <= 128.0f)) {
         credits_sdata_00201E48 = 128.0f;
@@ -180,7 +178,7 @@ static inline f32 mu(u32 x, f32 k) {
 void CreditsProc_DrawText(UiSpriteDraw *o, s32 idx, u32 kind) {
     f32 f;
     SpriteRect s;
-    Word1b col;
+    UiColor col;
 
     s = credits_data_001F3A10;
     f = credits_sdata_00201E44;
@@ -197,7 +195,7 @@ void CreditsProc_DrawText(UiSpriteDraw *o, s32 idx, u32 kind) {
     switch (kind) {
     case 0x65:
         col.c.a = mu(col.c.a, f);
-        Text_DrawScaledH(o->left, -1, (s8 *)Msg_GetText(0x80), 0, col, o->top, 0.75f);
+        Text_DrawScaledH(o->left, o->top, -1, Msg_GetText(0x80), 0, col, 0.75f);
         return;
     case 0x64:
         f = credits_sdata_00201E48;
@@ -263,7 +261,7 @@ void TitleProc_DrawPushStart(UiSpriteDraw *a0, s32 a1, s32 a2) {
         break;
     case 0xC9:
         col.b[3] = D_00202356;
-        Text_Draw(credits_sdata_00201E4C, 0, a0->left, col.w, a0->top, 1.0f);
+        Text_Draw(a0->left, a0->top, credits_sdata_00201E4C, 0, col, 1.0f);
         break;
     }
 }
@@ -302,4 +300,4 @@ const s32 credits_rodata_001FE730[0x6]
 
 f32 credits_sdata_00201E44 = -128.0f;
 f32 credits_sdata_00201E48 = -128.0f;
-s32 credits_sdata_00201E4C = (s32)((u8 *)credits_rodata_001FE714 + 0x4);
+char *credits_sdata_00201E4C = (char *)credits_rodata_001FE714 + 0x4;

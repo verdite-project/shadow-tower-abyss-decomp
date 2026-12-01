@@ -30,7 +30,7 @@ typedef struct {
 void TextParam_Init(void *, void *, u64);
 s32 Text_Render(T *, Word1b);
 
-void Text_DrawScaledH(s16 h, s8 *str, u32 a, Word1b col, f32 x, f32 y, f32 sc) {
+void Text_DrawScaledH(f32 x, f32 y, s32 h, char *str, u32 mode, UiColor color, f32 scale) {
     T t;
 
     if (str == 0) {
@@ -40,29 +40,29 @@ void Text_DrawScaledH(s16 h, s8 *str, u32 a, Word1b col, f32 x, f32 y, f32 sc) {
     t.x0 = x;
     t.x4 = y;
     t.xC = h;
-    t.x8.a = a;
+    t.x8.a = mode;
     t.x24 = 1.0f;
-    t.x20 = sc;
+    t.x20 = scale;
     t.x14 = 4096.0f;
-    Text_Render((T *)(&t), col);
+    Text_Render((T *)(&t), *(Word1b *)&color);
 }
 
-void Text_Draw(char *str, s32 k, C_Text_Draw c, f32 x, f32 y, f32 z) {
+void Text_Draw(f32 x, f32 y, char *str, s32 mode, UiColor color, f32 scale) {
     S s;
 
     if (str != NULL) {
         TextParam_Init(&s, str, strlen(str));
         s.x74 = 1.0f;
-        s.b = k;
+        s.b = mode;
         s.x = x;
         s.y = y;
         s.x64 = 4096.0f;
-        s.z = z;
-        Text_Render((T *)(&s), *(Word1b *)&c);
+        s.z = scale;
+        Text_Render((T *)(&s), *(Word1b *)&color);
     }
 }
 
-void Text_DrawCentered(s8 *str, u32 a, s16 h, Word1b col, f32 x, f32 y, f32 sc) {
+void Text_DrawCentered(f32 x, f32 y, char *str, u32 mode, s32 h, UiColor color, f32 scale) {
     T t;
 
     if (str == 0) {
@@ -71,11 +71,11 @@ void Text_DrawCentered(s8 *str, u32 a, s16 h, Word1b col, f32 x, f32 y, f32 sc) 
     TextParam_Init(&t, str, strlen(str));
     t.x0 = x;
     t.x4 = y;
-    t.x8.a = a;
+    t.x8.a = mode;
     t.x24 = 1.0f;
-    t.x20 = sc;
+    t.x20 = scale;
     t.x14 = 4096.0f;
     t.x8.d = 1;
     t.xC = h;
-    Text_Render((T *)(&t), *(Word1b *)&col);
+    Text_Render((T *)(&t), *(Word1b *)&color);
 }

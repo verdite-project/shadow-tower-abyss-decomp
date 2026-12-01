@@ -72,7 +72,6 @@ void SaveMenu_SelectSlot(Rec10e *o);
 void SaveMenu_ConfirmOverwrite(Rec10j *o);
 void SaveMenu_Save(O_SaveMenu_HandleEvent *o);
 s8 *Save_GetSlotInfo(s32);
-void Text_Draw(f32, f32, f32, char *, s32, u32);
 void *Msg_GetText(int);
 s32 MenuStack_Pop(void);
 void MenuProc_Set(s32 *, s32, s32, void (*)(), s32, f32);
@@ -104,7 +103,7 @@ void MenuProc_DrawItemList(Recca *o) {
 
     tbl = save_menu_slot_data_001F2A30;
     l = MenuLayout_Get(4)->lists[1];
-    base = MenuLayout_GetSub(4);
+    base = MenuLayout_GetGroups(4);
     Menu_SetFlags(8);
     Ui_BeginSprites();
     if (o->x0 == 0x16) {
@@ -193,7 +192,7 @@ void SaveMenu_DrawSlotInfo(UiSpriteDraw *o, s32 unused, u32 id, s32 n) {
     s32 s0 = Save_GetSlotInfo(0)[n];
     char buf[0x100] = { 0 };
     Word12B b = { 0 };
-    Word1b col;
+    UiColor col;
     u8 f;
 
     col.w = 0x80808080;
@@ -215,25 +214,25 @@ void SaveMenu_DrawSlotInfo(UiSpriteDraw *o, s32 unused, u32 id, s32 n) {
                 col.c.g = 0x20;
             }
             sprintf(buf, str_savedata_d_001FCD00, n + 1);
-            Text_Draw(o->left, o->top, 1.0f, buf, 0, col.w);
+            Text_Draw(o->left, o->top, buf, 0, col, 1.0f);
             break;
         case 2003:
             sprintf(buf, str_hp4d4d_001FCD10, e->x4, e->x0);
-            Text_Draw(o->left, o->top, 0.9f, buf, 0, col.w);
+            Text_Draw(o->left, o->top, buf, 0, col, 0.9f);
             break;
         case 2004:
             sprintf(buf, str_mp4d4d_001FCD20, e->x6, e->x2);
-            Text_Draw(o->left, o->top, 0.9f, buf, 0, col.w);
+            Text_Draw(o->left, o->top, buf, 0, col, 0.9f);
             break;
         case 2005:
-            Text_Draw(o->left, o->top, 0.9f, save_menu_slot_rodata_001FCD30, 0, col.w);
+            Text_Draw(o->left, o->top, save_menu_slot_rodata_001FCD30, 0, col, 0.9f);
             break;
         case 2006:
             sprintf(buf, str_time2d2d2d_001FCD40, e->x8, e->xA, e->xB);
-            Text_Draw(o->left, o->top, 0.9f, buf, 0, col.w);
+            Text_Draw(o->left, o->top, buf, 0, col, 0.9f);
             break;
         case 2007:
-            Text_Draw(o->left, o->top, 0.9f, DbMap_GetLocationName(f / 10), 0, col.w);
+            Text_Draw(o->left, o->top, DbMap_GetLocationName(f / 10), 0, col, 0.9f);
             break;
         }
     } else {
@@ -244,19 +243,19 @@ void SaveMenu_DrawSlotInfo(UiSpriteDraw *o, s32 unused, u32 id, s32 n) {
             if (b.arr[n] == 2 || b.a[3] == 2 || s0 != 0) {
                 col.w = 0x80404080;
                 col.c.a = o->color.b[3] * 2;
-                Text_Draw(o->left, o->top, 1.0f, (char *)Msg_GetText(0x69), 0, col.w);
+                Text_Draw(o->left, o->top, Msg_GetText(0x69), 0, col, 1.0f);
             } else {
-                Text_Draw(o->left, o->top, 1.0f, str_empty_001FCD58, 0, col.w);
+                Text_Draw(o->left, o->top, str_empty_001FCD58, 0, col, 1.0f);
             }
             break;
         case 2005:
-            Text_Draw(o->left, o->top, 0.9f, save_menu_slot_rodata_001FCD30, 0, col.w);
+            Text_Draw(o->left, o->top, save_menu_slot_rodata_001FCD30, 0, col, 0.9f);
             break;
         case 2003:
         case 2004:
         case 2006:
         case 2007:
-            Text_Draw(o->left, o->top, 0.9f, save_menu_slot_rodata_001FCD60, 0, col.w);
+            Text_Draw(o->left, o->top, save_menu_slot_rodata_001FCD60, 0, col, 0.9f);
             break;
         }
     }
