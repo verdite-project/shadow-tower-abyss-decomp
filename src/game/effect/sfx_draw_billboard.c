@@ -1,6 +1,7 @@
 #include "actor.h"
 #include "game/fx.h"
 #include "game/gfx.h"
+#include "game/texture.h"
 #include "game/map_object.h"
 
 typedef struct {

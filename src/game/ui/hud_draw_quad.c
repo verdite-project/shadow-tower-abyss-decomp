@@ -1,5 +1,6 @@
 #include "sdk/string.h"
 #include "game/gfx.h"
+#include "game/texture.h"
 
 typedef struct {
     s32 x0, x4, x8, xC, x10, x14, x18, x1C, x20, x24, x28, x2C, x30, x34, x38, x3C, x40;

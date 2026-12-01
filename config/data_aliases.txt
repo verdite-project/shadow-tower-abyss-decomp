@@ -353,26 +353,14 @@ D_00438A24 = texture_bss_00438A10 + 0x14;
 D_0047F0C6 = vram_blocks_0047F0C0 + 0x6;
 D_0047F0CA = vram_blocks_0047F0C0 + 0xA;
 D_0047F0CC = vram_blocks_0047F0C0 + 0xC;
-D_004800D4 = texture_hash_bss_004800D0 + 0x4;
-D_004830AC = texture_hash_bss_00483090 + 0x1C;
 D_00437DC8 = texture_anim_bss_00437DC0 + 0x8;
 D_004380D8 = texture_anim_bss_00437DC0 + 0x318;
 D_004383E8 = texture_anim_bss_00437DC0 + 0x628;
 D_004386F8 = texture_anim_bss_00437DC0 + 0x938;
-D_004830DE = texture_bss_004830D0 + 0xE;
 D_00438A1E = texture_bss_00438A10 + 0xE;
-D_004830F4 = texture_bss_004830F0 + 0x4;
+texture_hash_bss_004800DC = texture_hash_bss_004800C0 + 0x1C;
 D_0047F0C2 = vram_blocks_0047F0C0 + 0x2;
-D_004830D2 = texture_bss_004830D0 + 0x2;
-D_004830D6 = texture_bss_004830D0 + 0x6;
-D_004830DA = texture_bss_004830D0 + 0xA;
 D_0047F084 = texture_hash_bss_0047F080 + 0x4;
-D_004800DE = texture_hash_bss_004800D0 + 0xE;
-D_004800E2 = texture_hash_bss_004800D0 + 0x12;
-D_004800EA = texture_hash_bss_004800D0 + 0x1A;
-D_004800EE = texture_hash_bss_004800D0 + 0x1E;
-D_004830CA = texture_bss_004830C0 + 0xA;
-D_004830CE = texture_bss_004830C0 + 0xE;
 D_004860FE = dma_bss_00483100 + 0x2FFE;
 /* title */
 D_004A4378 = title_bss_004A4370 + 0x8;
@@ -704,19 +692,6 @@ sound_bank_load_bss_00222B5C = sound_bank_load_bss_00222B50 + 0xC;
 /* game_main_bss_002F1680 */
 game_main_bss_002F1690 = game_main_bss_002F1680 + 0x10;
 game_main_bss_002F1694 = game_main_bss_002F1680 + 0x14;
-/* texture_bss_004830E0 */
-texture_bss_004830E4 = texture_bss_004830E0 + 0x4;
-texture_bss_004830E8 = texture_bss_004830E0 + 0x8;
-texture_bss_004830EC = texture_bss_004830E0 + 0xC;
-/* texture_bss_004830D0 */
-texture_bss_004830D4 = texture_bss_004830D0 + 0x4;
-texture_bss_004830D8 = texture_bss_004830D0 + 0x8;
-texture_bss_004830DC = texture_bss_004830D0 + 0xC;
-/* texture_bss_004830C0 */
-texture_bss_004830C8 = texture_bss_004830C0 + 0x8;
-texture_bss_004830CC = texture_bss_004830C0 + 0xC;
-/* texture_hash_bss_004800D0 */
-texture_hash_bss_004800DC = texture_hash_bss_004800D0 + 0xC;
 /* ui_gauge_bss_0048D0D0 */
 ui_gauge_bss_0048D0DC = ui_gauge_bss_0048D0D0 + 0xC;
 /* ui_gauge_bss_0048D0A0 */

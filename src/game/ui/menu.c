@@ -2,6 +2,7 @@
 #include "game/core.h"
 #include "game/data.h"
 #include "game/gfx.h"
+#include "game/texture.h"
 #include "game/save.h"
 #include "game/sound.h"
 #include "game/ui.h"
@@ -50,9 +51,7 @@ void Menu_DrawSlider(s32 arg0, f32 *arg1, f32 min, f32 max, f32 step);
 void Pause_Update(Arg *arg0);
 void Menu_UpdateFades(void);
 void Menu_WaitLoad(s32 *arg0);
-s16 Tex_Release(void *);
 void Arc_LoadFile(s32, s8 *, s8 ***, u32 *);
-void *Tex_Find(u64, s32 **);
 void Ui_DrawSpriteRotated(f32, s32, void *, void *, void *, s32);
 void Menu_SaveOptions(void);
 void Menu_RestoreOptions(void);

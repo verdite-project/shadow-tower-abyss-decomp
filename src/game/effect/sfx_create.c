@@ -3,6 +3,7 @@
 #include "sdk/libvu0.h"
 #include "sdk/string.h"
 #include "game/gfx.h"
+#include "game/texture.h"
 #include "game/effect.h"
 
 typedef struct {
@@ -17,7 +18,6 @@ typedef struct {
 } Hd;
 
 s8 Sfx_BuildNodeTree(void *, void *, s8, void *);
-void *Tex_Find(u64, s32 **);
 
 extern s8 matrix_from_data_001F2170[];
 extern s32 sfx_create_sdata_00201CAC, sfx_all_sdata_00201CB8, texture_hash_sdata_00201CB4;

@@ -39,7 +39,7 @@ void Mtx_AxisAngle(f32, Mtx *, Vec *);
 void Lightning_BuildStrip(void *, void *, void *, void *, void *);
 
 Tbl vibration_bss_003174F0;
-void *fx_sbss_00201FA0;
+Texture *fx_sbss_00201FA0;
 s32 fx_sbss_00201F9C;
 s32 fx_sbss_00201F98;
 Entry *fx_sbss_00201F94;
@@ -218,8 +218,8 @@ void Fx_ResetSpriteCount(void) {
     fx_sbss_00201F94 = 0;
 }
 
-void Fx_FreeSpriteBuffer(s32 arg0, s32 arg1) {
-    Tex_Release(fx_sbss_00201FA0, (s16 *)arg1);
+void Fx_FreeSpriteBuffer(void) {
+    Tex_Release(fx_sbss_00201FA0);
     fx_sbss_00201FA0 = NULL;
 }
 
@@ -227,6 +227,6 @@ void Fx_BeginFrame(void) {
     ((s32 *)&vibration_bss_003174F0)[sfx_all_sbss_00201F2C] = 0;
     fx_sbss_00201F94 = 0;
     fx_sbss_00201F9C = 0;
-    ((ResidentTexture *)fx_sbss_00201FA0) = Tex_Resident(4, 0, 0);
-    fx_sbss_00201F98 = ((ResidentTexture *)fx_sbss_00201FA0)->vramBase;
+    fx_sbss_00201FA0 = Tex_Resident(4, 0, 0);
+    fx_sbss_00201F98 = fx_sbss_00201FA0->vram_base;
 }

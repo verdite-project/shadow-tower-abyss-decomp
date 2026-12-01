@@ -98,7 +98,7 @@ extern s32 font_load_sbss_002020D0;
 extern s32 frame_inc_sdata_00201C80;
 extern s32 fx_sbss_00201F98;
 extern s32 fx_sbss_00201F9C;
-extern void *fx_sbss_00201FA0;
+extern struct Texture *fx_sbss_00201FA0;
 extern u16 fx_spawn_sbss_00201FDC;
 extern Mtx game_main_bss_002F1740;
 extern Mtx game_main_bss_002F1900;

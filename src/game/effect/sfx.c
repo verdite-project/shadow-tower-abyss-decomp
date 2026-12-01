@@ -4,12 +4,12 @@
 #include "game/effect.h"
 #include "sdk/math.h"
 #include "sdk/libvu0.h"
+#include "game/texture.h"
 
 extern s8 matrix_from_data_001F2160[];
 extern f32 matrix_from_data_001F2170[0x10];
 extern u8 sfx_bss_003406D0[0x10];
 
-s16 Tex_Release(void *);
 void Vec_GetYawPitchBetween(Vec *, Vec *, Vec *, f32 *, f32 *);
 s32 ActorList_FromHandle(u16 *p);
 void Mtx_RotateToward(void *, f32, f32);

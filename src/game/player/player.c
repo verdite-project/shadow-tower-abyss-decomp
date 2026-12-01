@@ -6,6 +6,7 @@
 #include "game/core.h"
 #include "game/data.h"
 #include "game/gfx.h"
+#include "game/texture.h"
 #include "game/input.h"
 #include "game/item.h"
 #include "game/model.h"
@@ -257,7 +258,6 @@ s32 ActorList_FromHandle(u16 *);
 void Enemy_UpdateModelMatrix(Actor *);
 void Arc_LoadFile(s32, s8 *, s8 ***, u32 *);
 u64 Tex_HashName(u8 *);
-void *Tex_Find(u64, s32 **);
 
 /* Player_DrawWeapon____ */
 

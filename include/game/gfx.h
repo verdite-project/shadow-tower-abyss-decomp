@@ -5,12 +5,6 @@
 #include "common.h"
 
 typedef struct {
-    u8 pad[0x10];
-    u16 x10;
-    u16 x12;
-} T_TexAnim_DrawFrame;
-
-typedef struct {
     f32 x[4];
     f32 f10;
     f32 f14;
@@ -128,7 +122,6 @@ void TexAnim_Init(void);
 void TexAnim_SetScroll(s32, s32, f32, f32);
 void TexAnim_Tick(f32);
 void Tex_BeginFrame(void);
-void Tex_BindFlush(s32);
 void Tex_FlushAll(void);
 void Vram_Reset(void);
 /* Declared here by their owner, for the units that call them (the definition's spelling). */
@@ -177,11 +170,6 @@ s32 *ScreenFx_GetParamsD(int v);
 void *LightGroup_Get(s32 i);
 void Glow_Init(void);
 void Gfx_EndScene(void);
-s32 TexAnim_GetFrame(s32 id);
-void TexAnim_Release(s32 arg0, s32 arg1);
-void TexAnim_Register(s32 id, u32 n, s32 src_in, s32 *key_in);
-void Tex_Bind(s8 *o_in);
-void *Tex_FindByHash(u64 a);
 void Vram_Init(s32 a0, s32 a1);
 void Display_BuildProjection(f32 (*matrix)[4], f32 screen_scale, f32 near_plane, f32 far_plane);
 void Vram_Clear(s32 y, s32 end);

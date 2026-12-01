@@ -3,6 +3,7 @@
 #include "game/data.h"
 #include "game/gfx.h"
 #include "game/model.h"
+#include "game/texture.h"
 
 typedef struct {
     void *p;
@@ -12,7 +13,7 @@ typedef struct {
 typedef struct {
     u64 key;
     u8 p8[0x30];
-    TexHashNode *x38;
+    Texture *x38;
     s32 x3C;
     u8 p40[0x10];
 } Ent_Tex_Lookup;
@@ -43,13 +44,6 @@ const s8 texture_hash_rodata_001FB910[0x10] = "TXMI";
 
 extern const s8 D_001FB913[];
 extern s32 sfx_create_sdata_00201CAC, sfx_all_sdata_00201CB8, texture_hash_sdata_00201CB4;
-extern TexHashNode texture_hash_bss_004800C0[];
-extern s16 texture_hash_bss_004800DC[];
-extern s16 D_004800DE[];
-extern s16 texture_bss_004830C8[];
-extern s16 D_004830CA[];
-extern s16 texture_bss_004830CC[];
-extern s16 D_004830CE[];
 
 typedef union {
     E a;
@@ -58,12 +52,12 @@ typedef union {
 
 extern U_gTextureHashBss_0047F080 texture_hash_bss_0047F080[8];
 
-TexHashNode *Tex_Lookup(u64 key, s32 **r, s32 off);
-void Tex_SetTex0(TexHashNode *, Tbl *, Ent_Tex_Lookup *);
+Texture *Tex_Lookup(u64 key, MemPoolBlock *file, s32 off);
+void Tex_SetTex0(Texture *, Tbl *, Ent_Tex_Lookup *);
 s32 toupper(s32);
 
-void *Tex_Find(u64 a, s32 **b) {
-    void *p = Tex_Lookup(a, b, -1);
+Texture *Tex_Find(u64 hash, MemPoolBlock *file) {
+    Texture *p = Tex_Lookup(hash, file, -1);
 
     if (p) {
         return p;
@@ -71,16 +65,16 @@ void *Tex_Find(u64 a, s32 **b) {
     return NULL;
 }
 
-void *Tex_FindByHash(u64 a) {
+Texture *Tex_FindByHash(u64 hash) {
     s32 i;
-    void *r = NULL;
+    Texture *r = NULL;
 
-    if (a == (u64)-1) {
+    if (hash == (u64)-1) {
         return r;
     }
     for (i = 0; i < 8; i++) {
         if (texture_hash_bss_0047F080[i].a.p != NULL &&
-                (r = Tex_Lookup(a, texture_hash_bss_0047F080[i].a.p,
+                (r = Tex_Lookup(hash, texture_hash_bss_0047F080[i].a.p,
                          texture_hash_bss_0047F080[i].a.x)) != NULL) {
             break;
         }
@@ -103,48 +97,52 @@ static inline s32 getsz_Tex_Lookup(s32 *s) {
     return -1;
 }
 
+/* Texture.next of each texture, as an array of its own: Tex_Lookup only matches through a
+   second symbol. */
+extern s16 texture_hash_bss_004800DC[];
+
 static inline void link(s16 idx) {
     s16 h;
 
-    D_004830CE[0]++;
-    h = texture_bss_004830CC[0];
+    texture_bss_004830C0.used_count++;
+    h = texture_bss_004830C0.used_head;
     if (h == -1) {
-        texture_bss_004830CC[0] = idx;
+        texture_bss_004830C0.used_head = idx;
         texture_hash_bss_004800DC[idx * 24] = idx;
-        D_004800DE[idx * 24] = idx;
+        texture_hash_bss_004800C0[idx].prev = idx;
     } else {
         texture_hash_bss_004800DC[idx * 24] = h;
-        D_004800DE[idx * 24] = D_004800DE[h * 24];
-        D_004800DE[texture_hash_bss_004800DC[idx * 24] * 24] = idx;
-        texture_hash_bss_004800DC[D_004800DE[idx * 24] * 24] = idx;
-        texture_bss_004830CC[0] = idx;
+        texture_hash_bss_004800C0[idx].prev = texture_hash_bss_004800C0[h].prev;
+        texture_hash_bss_004800C0[texture_hash_bss_004800DC[idx * 24]].prev = idx;
+        texture_hash_bss_004800DC[texture_hash_bss_004800C0[idx].prev * 24] = idx;
+        texture_bss_004830C0.used_head = idx;
     }
 }
 
-static inline TexHashNode *unlink(s16 idx) {
+static inline Texture *unlink(s16 idx) {
     s16 *pv;
-    TexHashNode *n;
+    Texture *n;
 
     n = &texture_hash_bss_004800C0[idx];
-    D_004830CA[0]--;
+    texture_bss_004830C0.free_count--;
     pv = &texture_hash_bss_004800DC[idx * 24];
     if (idx == *pv) {
-        texture_bss_004830C8[0] = -1;
+        texture_bss_004830C0.free_head = -1;
     } else {
-        D_004800DE[*pv * 24] = D_004800DE[idx * 24];
-        texture_hash_bss_004800DC[D_004800DE[idx * 24] * 24] = *pv;
-        if (*(volatile s16 *)texture_bss_004830C8 == idx) {
-            texture_bss_004830C8[0] = *pv;
+        texture_hash_bss_004800C0[*pv].prev = texture_hash_bss_004800C0[idx].prev;
+        texture_hash_bss_004800DC[texture_hash_bss_004800C0[idx].prev * 24] = *pv;
+        if (texture_bss_004830C0.free_head == idx) {
+            texture_bss_004830C0.free_head = *pv;
         }
     }
     return n;
 }
 
-TexHashNode *Tex_Lookup(u64 key, s32 **r, s32 off) {
+Texture *Tex_Lookup(u64 key, MemPoolBlock *file, s32 off) {
     Ent_Tex_Lookup *e;
     Tbl *t;
     u32 i;
-    TexHashNode *nd;
+    Texture *nd;
     s32 idx;
     s32 n;
     union {
@@ -156,12 +154,12 @@ TexHashNode *Tex_Lookup(u64 key, s32 **r, s32 off) {
     } k;
 
     if (off == -1) {
-        off = getsz_Tex_Lookup(*r);
+        off = getsz_Tex_Lookup((s32 *)file->addr);
     }
     if (off == -1) {
         return 0;
     }
-    t = (Tbl *)((s8 *)*r + off);
+    t = (Tbl *)(file->addr + off);
     e = t->e;
     for (i = 0; i < t->n; i++) {
         if (key == e[i].key) {
@@ -174,7 +172,7 @@ TexHashNode *Tex_Lookup(u64 key, s32 **r, s32 off) {
             k.s.c[0] == 'X') {
         n = (k.s.c[1] - '0') * 100 + (k.s.c[2] - '0') * 10;
         n += k.s.c[3] - '0';
-        nd = (TexHashNode *)TexAnim_GetFrame(n);
+        nd = (Texture *)TexAnim_GetFrame(n);
     } else {
         e = &e[i];
         if (i != t->n) {
@@ -182,13 +180,13 @@ TexHashNode *Tex_Lookup(u64 key, s32 **r, s32 off) {
                 e->x3C++;
                 nd = e->x38;
             } else {
-                idx = texture_bss_004830C8[0];
+                idx = texture_bss_004830C0.free_head;
                 nd = unlink(idx);
                 link(idx);
-                nd->x10p = r;
-                nd->x24 = off;
-                nd->x20h = i;
-                nd->b28_0w3 = 1;
+                nd->file = file;
+                nd->offset = off;
+                nd->index = i;
+                nd->kind = 1;
                 Tex_SetTex0(nd, t, e);
                 e->x3C++;
             }

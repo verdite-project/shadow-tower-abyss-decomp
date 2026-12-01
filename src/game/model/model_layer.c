@@ -10,6 +10,7 @@
 #include "game/math.h"
 #include "game/ui.h"
 #include "game/core.h"
+#include "game/texture.h"
 
 typedef struct {
     u8 p[0xB0];
@@ -244,12 +245,6 @@ typedef struct {
 } Obj_Mdl_SetDrawFlag;
 
 typedef struct {
-    u8 pad[0x28];
-    u8 t : 3;
-    u8 r : 5;
-} Tex;
-
-typedef struct {
     u8 pad[0x18];
     s16 x, y, z;
     u8 pad1E[6];
@@ -265,7 +260,7 @@ typedef struct {
     u32 rest : 12;
     u64 x28;
     u64 x30;
-    Tex *x38;
+    Texture *x38;
 } A2_Mdl_BindTexture;
 
 typedef struct {
@@ -391,9 +386,7 @@ void Mdl_BindTexture(MdlRes *a0, MdlInst *a1, A2_Mdl_BindTexture *a2, s32 a3, F_
 s32 Mdl_Relocate(StamChunk *c, MdlRes *o);
 s32 Glow_FindNear(s64, u8, s32 *, Vec *, s32);
 f32 __rsqrt(f32, f32);
-void *Tex_Find(u64, s32 **);
 s32 Fx_DrawSprites(u32, s32, Vec *);
-s16 Tex_Release(void *);
 void Pool_FreeChunk(Pool *, u8 *);
 void Mtx_Lerp(f32 (*)[4], f32 (*)[4], f32 (*)[4], f32);
 
@@ -1970,18 +1963,18 @@ void Mdl_BindTexture(
         if (a2->x28 != (u64)-1) {
             if (a2->x38 == 0) {
                 if (a0->textures) {
-                    a2->x38 = (Tex *)Tex_Find(a2->x28, (s32 **)(a0->textures));
+                    a2->x38 = Tex_Find(a2->x28, (s32 **)(a0->textures));
                 }
                 if (a2->x38 == 0 && a0->b4) {
-                    a2->x38 = (Tex *)Tex_Find(a2->x28, (s32 **)(a0->base_i));
+                    a2->x38 = Tex_Find(a2->x28, (s32 **)(a0->base_i));
                 }
                 if (a2->x38 == 0) {
-                    a2->x38 = (Tex *)Tex_FindByHash(a2->x28);
+                    a2->x38 = Tex_FindByHash(a2->x28);
                 }
             }
             if (a2->x38) {
                 Tex_Bind(a2->x38);
-                if (a2->x38->t == 3) {
+                if (a2->x38->kind == 3) {
                     a2->x38 = 0;
                 }
                 f->b1 = 1;
@@ -2231,7 +2224,7 @@ void Mdl_Free(s32 *a0, MdlRes **a1) {
         }
         for (i = 0; i < (*a1)->unk_1A; i++, p++) {
             if (p->x38) {
-                Tex_Release((void *)(p->x38));
+                Tex_Release(p->x38);
             }
             if (p->x3C) {
                 Tex_Release((void *)(p->x3C));
@@ -2453,7 +2446,7 @@ void Mdl_ReleaseTexAnims(MdlRes **arg0) {
                                    o->unk_1C * 0x50) +
                        o->unk_1E * 4);
     for (; i < o->unk_20; i++) {
-        TexAnim_Release(e->x4, o->base_i);
+        TexAnim_Release(e->x4, (MemPoolBlock *)o->base_w);
         e++;
     }
 }
@@ -2474,9 +2467,9 @@ void Mdl_RegisterTexAnims(MdlRes **arg0) {
                            h->unk_1E * 4);
     for (; i < h->unk_20; i++, e++) {
         if (((u64)((s64) * (u8 *)&h->flags << 0x3B) >> 0x3F) != 0) {
-            TexAnim_Register(e->w, e->h, base + e->a, h->base_w);
+            TexAnim_Register(e->w, e->h, (TexAnimFrame *)(base + e->a), (MemPoolBlock *)h->base_w);
         } else {
-            TexAnim_Register(e->w, e->h, base + e->a, 0);
+            TexAnim_Register(e->w, e->h, (TexAnimFrame *)(base + e->a), NULL);
         }
     }
 }

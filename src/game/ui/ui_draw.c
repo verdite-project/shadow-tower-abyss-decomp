@@ -1,4 +1,5 @@
 #include "game/gfx.h"
+#include "game/texture.h"
 #include "game/data.h"
 #include "sdk/math.h"
 #include "game/ui.h"
@@ -18,7 +19,7 @@ void Ui_BeginSprites(void) {
 
     if (ui_draw_sbss_0020206C > 0) {
         if (ui_draw_sdata_00201CD4 != 0) {
-            Tex_BindFlush(ui_draw_sdata_00201CD4);
+            Tex_BindFlush((Texture *)ui_draw_sdata_00201CD4);
         }
         p = (Qword *)(s32)GsPkt_Alloc(ui_draw_sbss_0020206C * 9 + 3);
         q.q = 0;
