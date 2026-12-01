@@ -28,19 +28,6 @@ typedef struct {
 } BF;
 
 typedef struct {
-    u8 pad0[0x2D];
-    Flags8 f2D;
-} X;
-
-typedef struct {
-    u8 pad0[0xC];
-    s8 *fC;
-    u8 pad10[0x1D];
-    Flags8 f2D;
-    u8 pad2E[0x32];
-} E_Sfx_UpdateInstance;
-
-typedef struct {
     u8 pad[0xBA];
     u16 xBA;
 } T;
@@ -50,20 +37,10 @@ typedef struct {
     T *p158;
 } S_Sfx_UpdateTransforms;
 
-typedef struct {
-    u8 pad[0x2D];
-    Flags8 f2D;
-    Flags8 f2E;
-    u8 pad2[0x30 - 0x2F];
-} M3_Sfx_UpdateAll;
-
-typedef struct {
-    M3_Sfx_UpdateAll m[2];
-} E_Sfx_UpdateAll;
-
+/* Sfx_CullFinished copies a draw record as twelve floats (lwc1/swc1); an FxPrim copy is lq/sq. */
 typedef struct {
     f32 v[12];
-} M3_Sfx_CullFinished;
+} FxPrimWords;
 
 typedef struct Node_Sfx_SpawnFromStam {
     s32 id;
@@ -77,11 +54,8 @@ typedef struct Node_Sfx_SpawnFromStam {
 
 typedef ResNode Node_Sfx_LoadStam;
 
-extern FxParticle *sfx_system_sbss_00201FC0;
 extern FxLink *sfx_system_sbss_00201FD4;
 extern BF D_00222A50[];
-extern FxInstance sfx_system_bss_003407E0[];
-extern E_Sfx_UpdateInstance *sfx_all_sbss_00201FD0;
 extern u8 sfx_all_bss_0042D7E0[0x70];
 extern s8 matrix_from_data_001F2160[];
 extern s8 matrix_from_data_001F2170[];
@@ -143,7 +117,7 @@ void Sfx_DrawAll(void) {
             } else {
                 GsPkt_SetLayerB(5, 0);
             }
-            for (j = 1; j < e->nodeCount; j++) {
+            for (j = 1; j < e->node_count; j++) {
                 FxNode *sub = &e->nodes[j];
                 FxEmitter *m = e->emitters[j];
                 S_Sfx_DrawAll *s = (S_Sfx_DrawAll *)&m->x10;
@@ -169,17 +143,17 @@ void Sfx_DrawAll(void) {
     }
 }
 
-s32 Sfx_UpdateInstance(u16 id, FxParticle *o, X *x) {
+s32 Sfx_UpdateInstance(u16 id, FxParticle *o, FxPrim *x) {
     f32 v[4];
     f32 m[16];
     FxEmitter *d;
     FxNode *ch;
-    E_Sfx_UpdateInstance *e;
+    FxPrim *e;
 
     d = o->inst->emitters[o->node];
-    x->f2D.f.b3 = 0;
+    x->b11 = 0;
     if ((d->x10 & 7) == 2) {
-        sfx_all_sbss_00201FD0[id].f2D.f.b2 = 0;
+        sfx_all_sbss_00201FD0[id][0].b10 = 0;
         fx_spawn_sbss_00201FDC--;
     }
     if (o->dead) {
@@ -209,10 +183,10 @@ s32 Sfx_UpdateInstance(u16 id, FxParticle *o, X *x) {
     o->dead = 1;
     o->life = (u32)(o->b1 = 0);
     if ((d->x10 & 7) == 2) {
-        e = &sfx_all_sbss_00201FD0[id];
-        if (e->fC) {
-            Mdl_DestroyInstance(sfx_all_bss_0042D7E0, e->fC);
-            e->fC = 0;
+        e = sfx_all_sbss_00201FD0[id];
+        if (e->inst) {
+            Mdl_DestroyInstance(sfx_all_bss_0042D7E0, e->inst);
+            e->inst = NULL;
         }
     }
     return 1;
@@ -223,7 +197,7 @@ static inline s32 busy(FxInstance *e) {
     u32 j;
     s32 found = 0;
 
-    n = e->nodeCount;
+    n = e->node_count;
     for (j = 1; j < n; j++) {
         if (0 < e->nodes[j].count) {
             found = 1;
@@ -239,8 +213,8 @@ static inline void reloc(FxInstance *e) {
         s8 *base;
         s32 j;
 
-        n = e->nodeCount;
-        base = *e->xE70 + e->xE7C;
+        n = e->node_count;
+        base = *e->file + e->offset;
         for (j = 0; j < n; j++) {
             e->emitters[j] = (FxEmitter *)(base + e->nodes[j].off);
         }
@@ -302,7 +276,7 @@ s32 Sfx_UpdateTransforms(f32 f) {
             if (Sfx_UpdateNode(e, f)) {
                 e->h3 = 1;
             }
-            sceVu0CopyVector(&e->xEC0, &e->m.m[3]);
+            sceVu0CopyVector(&e->unk_EC0, &e->m.m[3]);
         }
     }
     return n;
@@ -313,7 +287,7 @@ void Sfx_UpdateAll(f32 dt) {
     u16 idx;
     u16 next;
     FxParticle *o;
-    M3_Sfx_UpdateAll *e;
+    FxPrim *e;
     s32 r;
 
     if (sfx_all_sbss_00201FE0 == 1) {
@@ -331,14 +305,14 @@ void Sfx_UpdateAll(f32 dt) {
                 o = &sfx_system_sbss_00201FC0[idx];
                 next = sfx_system_sbss_00201FD4[idx].next;
                 if (o->active) {
-                    e = &((E_Sfx_UpdateAll *)sfx_all_sbss_00201FD0)[idx].m[sfx_all_sbss_00201F2C];
+                    e = &sfx_all_sbss_00201FD0[idx][sfx_all_sbss_00201F2C];
                     if (o->inst->b4 || o->dead) {
                         r = 1;
-                        e->f2D.f.b3 = 0;
+                        e->b11 = 0;
                     } else {
-                        if (e->f2E.f.b1) {
-                            e->f2D.f.b3 = 1;
-                            e->f2E.f.b1 = 0;
+                        if (e->c1) {
+                            e->b11 = 1;
+                            e->c1 = 0;
                         }
                         r = Fx_UpdateEmitter(o, e, dt);
                     }
@@ -368,11 +342,9 @@ void Sfx_CullFinished(void) {
         idx = h[i];
         while (idx != 0xFFFF) {
             next = sfx_system_sbss_00201FD4[idx].next;
-            if (((FxParticle *)sfx_system_sbss_00201FC0)[idx].active) {
-                *(M3_Sfx_CullFinished *)((s32)&sfx_all_sbss_00201FD0[idx] +
-                                         sfx_all_sbss_00201F2C * 0x30) =
-                        *(M3_Sfx_CullFinished *)((s32)&sfx_all_sbss_00201FD0[idx] +
-                                                 !(sfx_all_sbss_00201F2C != 0) * 0x30);
+            if (sfx_system_sbss_00201FC0[idx].active) {
+                *(FxPrimWords *)&sfx_all_sbss_00201FD0[idx][sfx_all_sbss_00201F2C] =
+                        *(FxPrimWords *)&sfx_all_sbss_00201FD0[idx][!(sfx_all_sbss_00201F2C != 0)];
             }
             idx = next;
         }
@@ -446,11 +418,11 @@ void Sfx_ResetTree(FxInstance *t, FxNode *n) {
     }
 }
 
-s32 Sfx_Spawn(s32 id, s32 a1, s32 a2, s32 a3) {
+FxInstance *Sfx_Spawn(s32 id, s32 a1, s32 a2, s32 a3) {
     if (id == 0) {
-        return 0;
+        return NULL;
     }
-    return (s32)Sfx_Create((s8 **)(sfx_system_sbss_00201FE8), sfx_all_bss_0033F6D0[id],
+    return Sfx_Create((s8 **)(sfx_system_sbss_00201FE8), sfx_all_bss_0033F6D0[id],
             (s32 *)((s32)sfx_system_bss_003406E0), a1, a2, a3, id);
 }
 

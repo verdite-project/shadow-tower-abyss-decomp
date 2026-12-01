@@ -146,10 +146,10 @@ void Snd_PlaySe(s32, s32);
 void sceVu0RotMatrixZ(f32, Mtx *, Mtx *);
 void sceVu0RotMatrixX(f32, Mtx *, Mtx *);
 void sceVu0RotMatrixY(f32, Mtx *, Mtx *);
-void Sfx_SetParam17C(s32, f32, MapObjArea *, s32);
-f32 Sfx_GetParam17C(s32);
-void Sfx_SetParam180(f32, s32, MapObjArea *, s32);
-f32 Sfx_GetParam180(s32);
+void Sfx_SetAlpha(s32, f32, MapObjArea *, s32);
+f32 Sfx_GetAlpha(s32);
+void Sfx_SetScale(f32, s32, MapObjArea *, s32);
+f32 Sfx_GetScale(s32);
 
 s32 map_command_sbss_00202038;
 u8 map_command_sbss_00202034;
@@ -2354,7 +2354,7 @@ void MapCmd_SetSfxParamA(ScriptCmd *a) {
     s32 idx = lookup_MapCmd_SetObjectTexture(find_MapCmd_SetObjectTexture(id), key);
 
     if (t != 0 && idx != -1) {
-        Sfx_SetParam17C(((s32 *)t->sfx_slots)[idx * 2], fl, t, key);
+        Sfx_SetAlpha(((s32 *)t->sfx_slots)[idx * 2], fl, t, key);
     }
 }
 
@@ -2410,7 +2410,7 @@ void MapCmd_GetSfxParamA(ScriptCmd *a) {
     } else if (idx == -1) {
         *out = -1.0f;
     } else {
-        *out = Sfx_GetParam17C(((s32 *)t->sfx_slots)[idx * 2]);
+        *out = Sfx_GetAlpha(((s32 *)t->sfx_slots)[idx * 2]);
     }
 }
 
@@ -2462,7 +2462,7 @@ void MapCmd_SetSfxParamB(ScriptCmd *a) {
     s32 idx = lookup_MapCmd_SetFlag2034(find_MapCmd_SetFlag2034(id), key);
 
     if (t != 0 && idx != -1) {
-        Sfx_SetParam180(fl, ((s32 *)t->sfx_slots)[idx * 2], t, key);
+        Sfx_SetScale(fl, ((s32 *)t->sfx_slots)[idx * 2], t, key);
     }
 }
 
@@ -2523,7 +2523,7 @@ void MapCmd_GetSfxParamB(ScriptCmd *a) {
     } else if (idx == -1) {
         *out = -1.0f;
     } else {
-        *out = Sfx_GetParam180(((s32 *)t->sfx_slots)[idx * 2]);
+        *out = Sfx_GetScale(((s32 *)t->sfx_slots)[idx * 2]);
     }
 }
 

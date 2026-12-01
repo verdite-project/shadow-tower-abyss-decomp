@@ -13,7 +13,6 @@ typedef struct {
     f32 v;
 } Key_Fx_EvalCurve;
 
-extern FxParticle *sfx_system_sbss_00201FC0;
 extern FxLink *sfx_system_sbss_00201FD4;
 extern u16 sfx_system_sbss_00201FD8;
 extern u32 game_main_sbss_00201E94;
@@ -58,7 +57,8 @@ void Fx_EvalTrackB(s8 *a0, FxEmitter *a1, f32 f) {
     }
 }
 
-s32 Fx_SpawnBurst(s32 p0, s32 n, s32 p2, FxEmitter *a, s32 p4, FxNode *h, s32 p6) {
+s32 Fx_SpawnBurst(FxParticle *parent, s32 n, FxInstance *inst, FxEmitter *a, FxSample *sample,
+        FxNode *h, s32 node) {
     u16 prev = 0xFFFF;
     s32 m = n;
     s32 rest = 0;
@@ -104,8 +104,7 @@ s32 Fx_SpawnBurst(s32 p0, s32 n, s32 p2, FxEmitter *a, s32 p4, FxNode *h, s32 p6
             rest = m;
             break;
         }
-        if (Fx_SpawnParticle(id, p6, (FxParticle *)(p0), (FxInstance *)(p2), (FxEmitter *)(a),
-                    (FxNode *)(h), (FxSample *)(p4)) == 0) {
+        if (Fx_SpawnParticle(id, node, parent, inst, a, h, sample) == 0) {
             Sfx_ListInsert(h->head, id, a->x14b4);
             rest = m;
             break;

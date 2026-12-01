@@ -1513,7 +1513,7 @@ void Actor_ResolveGround(Actor *a, f32 unused1) {
                 if (r >= 0) {
                     h = actor_data_001F1C10[r];
                     if (h >= 0 && Sfx_IsLoaded(h)) {
-                        h = Sfx_Spawn(h, 0, 0, 0);
+                        h = (s32)Sfx_Spawn(h, 0, 0, 0);
                         if (h != 0) {
                             sceVu0CopyMatrix(&m, &matrix_from_data_001F2170);
                             sceVu0CopyVector(&m.m[3], &p->pos);

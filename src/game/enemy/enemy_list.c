@@ -740,7 +740,7 @@ void Enemy_Draw(Actor *o) {
             continue;
         }
         Seg_Init(&m, p, &p->unk_10, p->unk_0.w);
-        Sfx_SetColor(ee->sfx, &m);
+        Sfx_SetLine((FxInstance *)ee->sfx, &m);
         Sfx_SetTransform((s8 *)(ee->sfx), (s8 *)((r + (i + 1) * 0x140) + 0xC0));
     }
     GsPkt_CloseChain();
@@ -848,7 +848,7 @@ void Enemy_Destroy(s32 a0_in) {
     if (p->body_handle != 0) {
         for (i = 0; i < p->part_count; i++) {
             if (p->parts[i].sfx != 0) {
-                Sfx_Release(p->parts[i].sfx);
+                Sfx_Release((FxInstance *)p->parts[i].sfx);
             }
         }
         if ((*q)->x3C.b4) {
@@ -868,7 +868,7 @@ void Enemy_Destroy(s32 a0_in) {
     if (p->def != NULL && (s = p->body) != NULL && p->def->unk_C_bits.b6) {
         for (i = 0; i < 8; i++) {
             if (s->unk_124[i] != 0) {
-                Sfx_Release(s->unk_124[i]);
+                Sfx_Release((FxInstance *)s->unk_124[i]);
             }
         }
     }
@@ -1010,7 +1010,7 @@ static inline s32 load(Actor *o, u16 id, volatile s32 *flag) {
     r = 0;
     if (id) {
         if (Sfx_IsLoaded(id)) {
-            r = Sfx_Spawn(id, 1, 0, 0);
+            r = (s32)Sfx_Spawn(id, 1, 0, 0);
             *flag = 1;
         } else {
             r = Sfx_SpawnFromStam(id, (*o->model)->base_i, o->unk_580, 1, 0, 0);
@@ -1048,7 +1048,7 @@ void Enemy_LoadSfx(Actor *o) {
 
                 if (id) {
                     if (Sfx_IsLoaded(id)) {
-                        r = Sfx_Spawn(id, 1, 0, 0);
+                        r = (s32)Sfx_Spawn(id, 1, 0, 0);
                         flag = 1;
                     } else {
                         r = Sfx_SpawnFromStam(id, (*o->model)->base_i, o->unk_580, 1, 0, 0);

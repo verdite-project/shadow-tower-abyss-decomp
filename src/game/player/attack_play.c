@@ -79,7 +79,6 @@ typedef struct {
 void Snd_PlaySeAt(s32 a, s32 b, Vec *v);
 s8 *Sfx_SpawnFromStam(s32, s32, void *, s32, s32, s32);
 Src *EnemyType_Get(u16);
-s32 Sfx_GetState(void *, void *);
 
 void Attack_PlaySe(Mdl *m, u8 id, S *s, f32 *tbl, s32 unused) {
     Vec v;
@@ -141,7 +140,7 @@ s8 *Attack_SpawnSfx(A0 *a0, void *a1, s32 a2, u8 a3, E *e, s32 *tbl, s32 unused)
                 d.m = src->m;
                 d.w.w = src->x4;
                 d.w.f.b1 = 1;
-                Sfx_GetState((void *)(obj), (void *)(&d));
+                Sfx_SetAttack((void *)(obj), (void *)(&d));
                 Sfx_AimMatrix(obj, src->x8, src->xC);
             }
         }

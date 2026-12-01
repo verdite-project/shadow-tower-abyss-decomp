@@ -35,6 +35,14 @@ A certainty change without a rename is logged the same way.
 
 | date | address | change | evidence |
 | --- | --- | --- | --- |
+| 2026-12-01 | `00167260` | `Sfx_GetParam180` 1 -> `Sfx_GetScale` 2 | returns FxInstance.scale (0x180), which Fx_UpdateEmitter multiplies the sprites' size by and Sfx_DrawMesh the models' scale |
+| 2026-12-01 | `00167270` | `Sfx_SetParam180` 1 -> `Sfx_SetScale` 2 | sets that FxInstance.scale |
+| 2026-12-01 | `00167280` | `Sfx_GetParam17C` 1 -> `Sfx_GetAlpha` 2 | returns FxInstance.alpha (0x17C), which Fx_UpdateEmitter and Sfx_DrawBillboard multiply the particles' alpha by |
+| 2026-12-01 | `00167290` | `Sfx_SetParam17C` 1 -> `Sfx_SetAlpha` 2 | sets that FxInstance.alpha |
+| 2026-12-01 | `001672A0` | `Sfx_GetDataPtr` 0 -> `Sfx_GetAttack` 1 | returns &FxInstance.attack (0xE80), the record FxProc_AreaDamage hands Combat_ProcessHitWrap as the hit's source while bit b17 is set |
+| 2026-12-01 | `001672B0` | `Sfx_GetState` 0 -> `Sfx_SetAttack` 1 | copies the caller's 0x40-byte record into FxInstance.attack and sets b17; it gets nothing |
+| 2026-12-01 | `00167670` | `Sfx_SetColor` 0 -> `Sfx_SetLine` 1 | copies two points into FxInstance.line (0x150) and sets b15, which makes Fx_SpawnParticle start the particles from that line instead of the instance's shape; no colour involved |
+| 2026-12-01 | `00163C40` | `Fx_GetParentIdx` 0 -> `Fx_GetParent` 3 | returns NULL when the particle's parent index is 0xFFFF, else that particle of the pool sfx_system_sbss_00201FC0; Fx_GetWorldMatrix and Fx_GetWorldPos use the result as a particle |
 | 2026-12-01 | `00178870` | `Display_BuildProjection`, 4 -> 3 | builds a perspective matrix: unit matrix, x/y scale = screen_scale / 1024, z = (f+n)/(f-n), w = -2fn/(f-n); game_main calls it with (640, 1, 65536) |
 | 2026-12-01 | `001D3DA8` | `Mc_SetErrorStatus`, 4 -> 2 | maps an sceMcSync result to an error code in McState (0x4B6450 is McState + 0x98, the field the step functions set); called by the read and write steps after a failed sync |
 | 2026-12-01 | `001D3E30` | `Mc_StepCheck`, 4 -> 3 | state machine over sceMcGetInfo + sceMcSync that fills McState's type, free and format slots of the port/slot; command 3 of Mc_Update |
@@ -856,7 +864,7 @@ A certainty change without a rename is logged the same way.
 | `001631E0` | Fx_EvalCurveVec | 1 |  |
 | `00163700` | Fx_EvalCurve | 1 |  |
 | `00163A10` | Fx_RandomInSphere | 0 |  |
-| `00163C40` | Fx_GetParentIdx | 0 |  |
+| `00163C40` | Fx_GetParent | 3 |  |
 | `00163C80` | Fx_GetWorldMatrix | 1 |  |
 | `00163D90` | Fx_GetWorldPos | 1 |  |
 | `00163FF0` | Fx_DrawSprites | 0 |  |
@@ -908,18 +916,18 @@ A certainty change without a rename is logged the same way.
 | `00167030` | Sfx_Release | 1 |  |
 | `001670E0` | Sfx_Free | 1 |  |
 | `00167240` | Sfx_RequestStop | 1 |  |
-| `00167260` | Sfx_GetParam180 | 1 |  |
-| `00167270` | Sfx_SetParam180 | 1 |  |
-| `00167280` | Sfx_GetParam17C | 1 |  |
-| `00167290` | Sfx_SetParam17C | 1 |  |
-| `001672A0` | Sfx_GetDataPtr | 0 |  |
-| `001672B0` | Sfx_GetState | 0 |  |
+| `00167260` | Sfx_GetScale | 2 |  |
+| `00167270` | Sfx_SetScale | 2 |  |
+| `00167280` | Sfx_GetAlpha | 2 |  |
+| `00167290` | Sfx_SetAlpha | 2 |  |
+| `001672A0` | Sfx_GetAttack | 1 |  |
+| `001672B0` | Sfx_SetAttack | 1 |  |
 | `00167310` | Sfx_AimMatrix | 0 |  |
 | `00167580` | Sfx_ReleaseOwned | 0 |  |
 | `001675D0` | Sfx_GetOwner | 1 |  |
 | `00167600` | Sfx_SetOwner | 1 |  |
 | `00167640` | Sfx_SetFlag | 0 |  |
-| `00167670` | Sfx_SetColor | 0 |  |
+| `00167670` | Sfx_SetLine | 1 |  |
 | `001676E0` | Sfx_GetMatrix | 1 |  |
 | `00167710` | Sfx_SetPosition | 1 |  |
 | `00167740` | Sfx_SetMatrixOrAim | 0 |  |

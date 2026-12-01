@@ -517,7 +517,7 @@ void MapObj_SpawnSfx(s16 arg0, s16 arg1, Vec *arg2_in, Vec *arg3_in) {
     if (arg1 <= 0 || arg1 > 0x3FF) {
         return;
     }
-    h = Sfx_Spawn(arg1, 0, 0, 0);
+    h = (s32)Sfx_Spawn(arg1, 0, 0, 0);
     if (h != 0) {
         if (o != NULL) {
             sceVu0AddVector((void *)arg2, (void *)arg2, o + 0x10);

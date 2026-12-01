@@ -11,46 +11,6 @@ typedef struct {
     Rec24 *obj;
 } Blk;
 
-typedef struct {
-    Rec8 p[8];
-} Q_Sfx_GetState;
-
-typedef struct {
-    u8 pad0[0x10];
-    Vec v;
-    u8 pad20[0x30];
-    f32 x50[3];
-    u8 pad5C[4];
-    f32 x60[3];
-    f32 x6C;
-    u8 pad70[0x40];
-    f32 xB0[3];
-    u8 padBC[4];
-    u8 xC0[0x20];
-    Vec xE0;
-} O_FxProc_RandomSpin;
-
-typedef struct {
-    char pad[0x60];
-    f32 f60;
-    f32 f64;
-    char p68[8];
-    f32 v[4];
-    char p80[0x30];
-    f32 fb0;
-} Obj_FxProc_StopLight;
-
-typedef struct {
-    u8 pad[0x10];
-    f32 pos[3];
-    u8 pad1C[0x14];
-    f32 rot[3];
-    f32 rz;
-    u8 pad40[0x20];
-    f32 range[3];
-    f32 ang;
-} O_FxProc_RandomJitter;
-
 void Attack_TriggerSfxEvent(void *, s32);
 void FxProc_AimAlongGround(FxParticle *);
 void FxProc_AimAtBestTarget(FxParticle *);
@@ -91,7 +51,7 @@ void FxProc_UpdateLight(FxParticle *);
 void Fx_BeginFrame(void);
 void Fx_RandomInSphere(Vec *, f32, f32);
 void Fx_ResetSpriteCount(void);
-s32 Fx_UpdateEmitter(void *, void *, f32);
+s32 Fx_UpdateEmitter(FxParticle *o, FxPrim *r, f32 dt);
 void Lightning_InitAll(void);
 s32 Map_RaycastSegment(void *, Vec *, s32, s32, void *);
 void Sfx_ClearAll(void);
@@ -110,42 +70,46 @@ void Sfx_SortByDepth(u16);
 void Sfx_UpdateAll(f32);
 f32 Vec_Distance(void *, void *);
 /* Declared here by their owner, for the units that call them (the definition's spelling). */
-void FxProc_AreaDamageWrap(u16 *arg0, f32 arg1);
-void FxProc_FollowEnemy(s8 *a0);
-void FxProc_FollowPlayer(Obj_FxProc_StopLight *o);
-void FxProc_RandomJitter(O_FxProc_RandomJitter *o);
-void FxProc_RandomRingPos(f32 *a0);
-void FxProc_RandomSpin(O_FxProc_RandomSpin *o);
-void FxProc_SnapToGround(f32 *o);
-void FxProc_SplashDamage(s8 *a0);
+void FxProc_AreaDamageWrap(FxParticle *o, f32 dt);
+void FxProc_FollowEnemy(FxParticle *o);
+void FxProc_FollowPlayer(FxParticle *o);
+void FxProc_RandomJitter(FxParticle *o);
+void FxProc_RandomRingPos(FxParticle *o);
+void FxProc_RandomSpin(FxParticle *o);
+void FxProc_SnapToGround(FxParticle *o);
+void FxProc_SplashDamage(FxParticle *o);
 s32 FxTable_CallB(u16 i, s32 v);
 s32 Fx_DrawSprites(u32 a0, s32 a1_in, Vec *a2_in);
 void Fx_EvalTrackB(s8 *a0, FxEmitter *a1, f32 f);
 u32 Fx_HashKey(u32 hash, u8 *block_in, s32 tail_in);
-s32 Fx_SpawnBurst(s32 p0, s32 n, s32 p2, FxEmitter *a, s32 p4, FxNode *h, s32 p6);
+s32 Fx_SpawnBurst(FxParticle *parent, s32 n, FxInstance *inst, FxEmitter *a, FxSample *sample,
+        FxNode *h, s32 node);
 s32 Fx_SpawnParticle(
         s32 id0, s32 a1, FxParticle *par, FxInstance *m, FxEmitter *a, FxNode *h, FxSample *v);
 void Fx_UpdateChildrenEx(FxParticle *owner, s32 index, s32 depth, f32 dt);
 void Lightning_Init(void *p_in);
-s32 Sfx_GetDataPtr(s8 *arg0_in);
-f32 Sfx_GetParam17C(s32 arg0);
-f32 Sfx_GetParam180(s32 arg0);
-void Sfx_SetOwner(void *a, void *p);
-void Sfx_SetParam17C(void *arg0, f32 fparg0);
-void Sfx_SetParam180(void *arg0, f32 fparg0);
+Word16 *Sfx_GetAttack(FxInstance *o);
+f32 Sfx_GetAlpha(FxInstance *o);
+f32 Sfx_GetScale(FxInstance *o);
+void Sfx_SetOwner(void *o, struct Actor *p);
+void Sfx_SetAlpha(FxInstance *o, f32 alpha);
+void Sfx_SetScale(FxInstance *o, f32 scale);
 /* Functions the game's units call across files. */
 s32 FxTable_CallA(u16 i, FxParticle *v_in);
 s32 FxTable_CallC(u16 i, FxParticle *v_in);
-s32 Sfx_Release(s32 p_in);
-void Sfx_RequestStop(s32 o_in);
+s32 Sfx_Release(void *o);
+void Sfx_RequestStop(FxInstance *o);
 void Sfx_AimMatrix(s8 *m0, f32 mx, f32 my);
-s32 Sfx_GetOwner(void *arg0);
-void Sfx_SetColor(s32 o_in, Rec20C *q_in);
-void Sfx_GetMatrix(void *src, f32 (*dst)[4]);
-void Sfx_SetPosition(s8 *arg0, void *arg1);
-void Sfx_SetMatrixOrAim(s8 *a, void *b);
-void Sfx_SetTransform(s8 *arg0, s8 *unused);
-s32 Sfx_Spawn(s32 id, s32 a1, s32 a2, s32 a3);
+s32 Sfx_GetOwner(FxInstance *o);
+void Sfx_SetLine(FxInstance *o, FxLine *line);
+s32 Sfx_SetAttack(FxInstance *o, Word16 *attack);
+void Sfx_SetFlag(FxInstance *o, int v);
+void Sfx_ReleaseOwned(struct Actor *p);
+void Sfx_GetMatrix(void *o, Mtx *dst);
+void Sfx_SetPosition(FxInstance *o, Vec *pos);
+void Sfx_SetMatrixOrAim(void *o, void *m);
+void Sfx_SetTransform(FxInstance *o, Mtx *src);
+FxInstance *Sfx_Spawn(s32 id, s32 a1, s32 a2, s32 a3);
 void Sfx_RegisterList(void *p_in, s32 n_in);
 FxInstance *Sfx_Create(s8 **a0, s32 a1, s32 *tbl, s32 a3, s32 f5, s32 f6, u16 f7);
 

@@ -312,7 +312,6 @@ void Player_RecalcStats(s32);
 s32 Item_GetType(s32);
 Obj3D *ItemObj_Spawn(s32);
 void Inventory_ChangeCount(s32, s32, s32);
-s32 Sfx_GetState(void *, void *);
 R *Chest_CheckOpen(void);
 s32 Event_CheckTrigger(Q_Event_FindEnemyByMotion *);
 void Inventory_Give(s32);
@@ -410,7 +409,7 @@ void Player_DrawWeapon(Actor *o) {
             continue;
         }
         Seg_Init(&m, p, &p->unk_10, p->unk_0.w);
-        Sfx_SetColor(e->sfx, &m);
+        Sfx_SetLine((FxInstance *)e->sfx, &m);
         Sfx_SetTransform((s8 *)(e->sfx), (s8 *)(((s1 + (i + 1) * 0x140) + 0xC0)));
     }
     D_00222A50[0].f.b4 = 0;
@@ -1304,7 +1303,7 @@ void Player_FireWeapon(Actor *a) {
                 d.w[4] = tbl[i].armour_ex.spell_inflict[3];
                 d.w[5] = tbl[i].armour_ex.spell_inflict[5];
                 d.f31.b1 = 1;
-                Sfx_GetState((void *)(p->unk_378), (void *)(&d));
+                Sfx_SetAttack((void *)(p->unk_378), (void *)(&d));
                 p->unk_3A2.f.b3 = 1;
             }
         }
@@ -1827,7 +1826,7 @@ void Player_HandleAttackInput(Actor *a0, K *a1) {
                         x.h[4] >>= 2;
                         x.h[5] >>= 2;
                     }
-                    Sfx_GetState((void *)(o), (void *)(&x));
+                    Sfx_SetAttack((void *)(o), (void *)(&x));
                 }
             }
             Player_StartAttackMotion(4);

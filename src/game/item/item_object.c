@@ -169,7 +169,6 @@ void Mdl_DrawMeshesB(s32, s8 *, s8 *, P);
 void Mdl_SetLayerForMesh(void *, Rec4C, s32);
 void Attack_PlaySe(s32, s32, E *, s32, s32);
 s8 *Attack_SpawnSfx(s32, s32, s32, s32, E *, s32, s32);
-s32 Sfx_GetState(void *, void *);
 void Mdl_AnimateWrap(MdlInst *, u16, f32);
 void Mdl_RunMotionEvents(MdlInst *, u16, f32, f32, void *);
 void Seg_Init(Float8 *, f32 *, f32 *, f32);
@@ -801,7 +800,7 @@ void ItemObj_SpawnProjectile(s32 a0, s32 a1, s32 a2, E *e, s32 t0, s32 t1) {
                 Sfx_SetOwner(o, player_sbss_002022E4);
                 if (e->xA == 0xFFFF) {
                     Player_InitAttack(&d);
-                    Sfx_GetState((void *)(o), (void *)(&d));
+                    Sfx_SetAttack((void *)(o), (void *)(&d));
                 }
             }
             break;
@@ -942,7 +941,7 @@ void ItemObj_Animate(Obj3D *o0, f32 dt) {
             sceVu0CopyVector((s32)&d, o->unk_88 + 0x60);
             sceVu0CopyVector((s32)&c, o->unk_88 + 0x70);
             Seg_Init(e, &d, &c, d.w);
-            Sfx_SetColor((s32)o->sfx, e);
+            Sfx_SetLine(o->sfx, e);
         }
         Sfx_SetTransform((void *)o->sfx, o);
     }

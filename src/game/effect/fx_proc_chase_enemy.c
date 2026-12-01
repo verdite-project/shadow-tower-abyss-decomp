@@ -28,12 +28,12 @@ extern Vec zero_vec_003139A0;
 extern Mtx matrix_from_data_001F2170;
 extern s32 **player_sbss_002022BC;
 
-static inline s8 *find(u16 id) {
+static inline Actor *find(u16 id) {
     s32 it = 0;
-    s8 *p;
+    Actor *p;
 
-    for (p = (s8 *)ActorList_Next((void *)(&it)); p; p = (s8 *)ActorList_Next((void *)(&it))) {
-        if (*(u16 *)p != 0 && (u16)Enemy_GetCurrentParamIdx(p) == id) {
+    for (p = ActorList_Next(&it); p; p = ActorList_Next(&it)) {
+        if (p->id != 0 && (u16)Enemy_GetCurrentParamIdx(p) == id) {
             return p;
         }
     }
@@ -55,7 +55,7 @@ static inline f32 wrapAngle(f32 a) {
     return (remainder + bias) - PI;
 }
 
-static inline void orbit(Vec *v, f32 t, s8 *p, FxParticle *o) {
+static inline void orbit(Vec *v, f32 t, Actor *p, FxParticle *o) {
     Mtx m;
     f32 a = PI * t;
 
@@ -65,7 +65,7 @@ static inline void orbit(Vec *v, f32 t, s8 *p, FxParticle *o) {
     sceVu0RotMatrixY(wrapAngle(a), &m, &matrix_from_data_001F2170);
     sceVu0ApplyMatrix(v, &m, v);
     sceVu0AddVector(v, Enemy_Ptr6F0(p), v);
-    v->y += o->x54;
+    v->y += o->unk_50.y;
     v->w = 1.0f;
 }
 
@@ -76,7 +76,7 @@ static inline s32 ok(void) {
 void FxProc_ChaseEnemy(FxParticle *o, f32 dt) {
     ST st;
     u16 id;
-    s8 *p;
+    Actor *p;
     s32 done;
     s32 s;
     f32 sp;
@@ -86,8 +86,8 @@ void FxProc_ChaseEnemy(FxParticle *o, f32 dt) {
     Vec v;
     Vec d;
 
-    st.w = o->xA8;
-    id = (u32)o->xB8;
+    st.w = o->unk_A8;
+    id = (u32)o->unk_B0.z;
     if (id) {
         p = find(id);
     } else {
@@ -104,7 +104,7 @@ void FxProc_ChaseEnemy(FxParticle *o, f32 dt) {
         o->vel.y = -100.0f;
         o->vel.z = 0.0f;
         o->vel.w = 0.0f;
-        done = 2.0f < o->xB4;
+        done = 2.0f < o->unk_B0.y;
         if (done) {
             sceVu0CopyVector(&o->vel, &zero_vec_003139A0);
         }
@@ -113,10 +113,10 @@ void FxProc_ChaseEnemy(FxParticle *o, f32 dt) {
     case 2:
     case 3:
     case 4:
-        sp = o->x60;
-        r = o->x68;
-        h = o->x6C;
-        t = o->xB4;
+        sp = o->unk_60[0];
+        r = o->unk_60[2];
+        h = o->unk_60[3];
+        t = o->unk_B0.y;
         switch (s) {
         case 0:
         case 1:
@@ -141,16 +141,16 @@ void FxProc_ChaseEnemy(FxParticle *o, f32 dt) {
         sceVu0AddVector(&o->pos, &o->pos, &d);
         sceVu0CopyVector(&o->vel, &zero_vec_003139A0);
         if (s == 1) {
-            done = Vec_Distance((Vec *)(&v), (Vec *)(o)) < 300.0f;
+            done = Vec_Distance((Vec *)(&v), &o->pos) < 300.0f;
         }
         if (s == 2) {
-            done = h < o->xB4;
+            done = h < o->unk_B0.y;
         }
         if (s == 3) {
-            done = 1.8f * r < Vec_Distance((Vec *)(Enemy_Ptr6F0(p)), (Vec *)(o));
+            done = 1.8f * r < Vec_Distance((Vec *)(Enemy_Ptr6F0(p)), &o->pos);
         }
         if (s == 4) {
-            done = Vec_Distance((Vec *)(Enemy_Ptr6F0(p)), (Vec *)(o)) < 100.0f;
+            done = Vec_Distance((Vec *)(Enemy_Ptr6F0(p)), &o->pos) < 100.0f;
             if (done) {
                 EnemyScr_Event2015(p, ok() ? **player_sbss_002022BC : 0, 3, 0);
                 o->life = (f32)(u32)(o->b1 = 0);
@@ -160,9 +160,9 @@ void FxProc_ChaseEnemy(FxParticle *o, f32 dt) {
     }
     if (done) {
         st.f.s++;
-        o->xB4 = 0.0f;
+        o->unk_B0.y = 0.0f;
     } else {
-        o->xB4 += dt;
+        o->unk_B0.y += dt;
     }
-    o->xA8 = st.w;
+    o->unk_A8 = st.w;
 }

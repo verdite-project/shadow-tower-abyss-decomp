@@ -97,7 +97,7 @@ void Map_FreeArea(MapObjArea **a0) {
         for (i = 0; i < s->entry_count; i++) {
             e = &s->states[i];
             if (e->sfx) {
-                Sfx_Release((s32)e->sfx);
+                Sfx_Release(e->sfx);
             }
             Mdl_DestroyInstance(map_area_load_sbss_002022D0, e->model);
             if (e->alternate_model) {
@@ -115,7 +115,7 @@ void Map_FreeArea(MapObjArea **a0) {
         ItemObj_FreeOwned(a0);
         for (i = 0; i < s->sfx_count; i++) {
             if (((P8_Map_FreeArea *)s->sfx_slots)[i].p) {
-                Sfx_Release(((P8_Map_FreeArea *)s->sfx_slots)[i].p);
+                Sfx_Release((FxInstance *)((P8_Map_FreeArea *)s->sfx_slots)[i].p);
             }
         }
         Sfx_RegisterList(s->sfx_list, 0x20);

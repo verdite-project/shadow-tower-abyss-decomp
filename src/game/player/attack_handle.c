@@ -47,7 +47,6 @@ typedef struct {
 void Attack_ApplyHit(s8 *a0, s8 *a1, s32 a2, s32 a3, s32 t0, u8 t1);
 void Fx_GetWorldMatrix(FxParticle *, Mtx *);
 s32 Snd_PlaySeAttached(s32, s32, s8 *);
-s32 Sfx_GetState(void *, void *);
 void *EnemyType_Get(s32);
 void Combat_ProcessHitWrap(s32, void *, s32, s32);
 
@@ -97,7 +96,7 @@ void Attack_HandleSfxEvent(s8 *a0, s32 id, E *e, s8 *a3, s32 t0, s32 t1, s32 t2)
                         break;
                     }
                     if (((B8 *)(*(s8 **)(a0 + 0x90) + 0x18A))->b1) {
-                        Sfx_GetState((void *)(h), (void *)(Sfx_GetDataPtr(*(s8 **)(a0 + 0x90))));
+                        Sfx_SetAttack((void *)(h), (void *)(Sfx_GetAttack(*(s8 **)(a0 + 0x90))));
                     }
                     Sfx_SetOwner((void *)(h), (void *)(Sfx_GetOwner(*(s8 **)(a0 + 0x90))));
                 }

@@ -467,14 +467,14 @@ void ItemObj_Free(Obj3D *o) {
     }
     if (o->unk_A8.b & 1) {
         if (o->sfx != 0) {
-            Sfx_Release((s32)o->sfx);
+            Sfx_Release(o->sfx);
         }
         if (o->sfx_weapon != 0) {
-            Sfx_Release((s32)o->sfx_weapon);
+            Sfx_Release(o->sfx_weapon);
         }
         for (k = 0; k < 4; k++) {
             if (o->sfx_armour[k / 2][k % 2] != 0) {
-                Sfx_Release((s32)o->sfx_armour[k / 2][k % 2]);
+                Sfx_Release(o->sfx_armour[k / 2][k % 2]);
             }
         }
         Mdl_DestroyInstance(item_object_sbss_002022A0, o->mdl);

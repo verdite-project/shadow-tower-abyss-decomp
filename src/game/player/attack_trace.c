@@ -112,7 +112,7 @@ s32 Attack_TraceProjectile(FxParticle *o, f32 unused1) {
         sceVu0CopyVector(&pos, &o->pos);
     }
     e = ent(pt, pi);
-    Seg_Init((Float8 *)(&ray), (f32 *)(&o->x100), (f32 *)(&pos),
+    Seg_Init((Float8 *)(&ray), (f32 *)(&o->unk_100), (f32 *)(&pos),
             (&e->mods[e->x4].x4 + e->x5)[1 + e->x6 * 3]);
     m1 = 0;
     for (i1 = 0; i1 < 4; i1++) {
@@ -122,7 +122,7 @@ s32 Attack_TraceProjectile(FxParticle *o, f32 unused1) {
             m1 |= Attack_GetCollFlags((void *)c);
         }
     }
-    r3 = Map_RaycastCapsule(&o->x100, &pos, m1, 0, &h2);
+    r3 = Map_RaycastCapsule(&o->unk_100, &pos, m1, 0, &h2);
     m2 = 0;
     for (i2 = 0; i2 < 4; i2++) {
         C *c = (C *)Attack_GetParams((void *)o) + i2;
@@ -133,8 +133,8 @@ s32 Attack_TraceProjectile(FxParticle *o, f32 unused1) {
     }
     h = Map_RaycastNearest((Rec20E *)(&ray), m2, (s32)(0), (Rec40c *)(&h1));
     if (h && r3) {
-        min = Vec_Distance(&h1, &o->x100);
-        best = *(min < Vec_Distance(&h2, &o->x100) ? &h1 : &h2);
+        min = Vec_Distance(&h1, &o->unk_100);
+        best = *(min < Vec_Distance(&h2, &o->unk_100) ? &h1 : &h2);
     } else if (r3) {
         best = h2;
     } else if (h) {

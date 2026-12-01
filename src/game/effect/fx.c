@@ -31,7 +31,6 @@ typedef union {
     Raw r[2][64];
 } Tbl;
 
-extern s32 sfx_system_sbss_00201FC0;
 extern Tbl vibration_bss_003174F0;
 extern Entry *fx_sbss_00201F94;
 
@@ -45,21 +44,21 @@ s32 fx_sbss_00201F9C;
 s32 fx_sbss_00201F98;
 Entry *fx_sbss_00201F94;
 
-s32 Fx_GetParentIdx(void *arg0) {
-    u16 temp_4;
+FxParticle *Fx_GetParent(FxParticle *o) {
+    u16 i;
 
-    temp_4 = ((FxParticle *)arg0)->parent;
-    if (temp_4 == 0xFFFF) {
-        return 0;
+    i = o->parent;
+    if (i == 0xFFFF) {
+        return NULL;
     }
-    return sfx_system_sbss_00201FC0 + temp_4 * (s32)sizeof(FxParticle);
+    return &sfx_system_sbss_00201FC0[i];
 }
 
 static inline FxParticle *get(u16 id) {
     if (id == 0xFFFF) {
         return 0;
     }
-    return &((FxParticle *)sfx_system_sbss_00201FC0)[id];
+    return &sfx_system_sbss_00201FC0[id];
 }
 
 void Fx_GetWorldMatrix(FxParticle *o, Mtx *out) {
@@ -72,7 +71,7 @@ void Fx_GetWorldMatrix(FxParticle *o, Mtx *out) {
     sceVu0CopyVector(&out->m[3], &o->pos);
     out->m[3].w = 1.0f;
     if (o->angle != 0.0f) {
-        sceVu0CopyVector(&v, &o->v30);
+        sceVu0CopyVector(&v, o->unk_30);
         v.w = 0.0f;
         Mtx_AxisAngle(o->angle, &r, &v);
         sceVu0MulMatrix(out, out, &r);
@@ -94,7 +93,7 @@ static inline FxParticle *parent(FxParticle *o) {
     if (i == 0xFFFF) {
         return 0;
     }
-    return &((FxParticle *)sfx_system_sbss_00201FC0)[i];
+    return &sfx_system_sbss_00201FC0[i];
 }
 
 static inline void G(FxParticle *o, Vec *out) {
@@ -102,7 +101,7 @@ static inline void G(FxParticle *o, Vec *out) {
     Vec v;
     Mtx m4;
 
-    p = (FxParticle *)Fx_GetParentIdx(o);
+    p = Fx_GetParent(o);
     if (o->local && p) {
         Fx_GetWorldMatrix(p, &m4);
         Fx_GetWorldPos(p, &v);

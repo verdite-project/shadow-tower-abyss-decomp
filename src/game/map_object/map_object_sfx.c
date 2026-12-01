@@ -53,8 +53,6 @@ typedef struct {
 extern s32 map_sbss_00201E80;
 extern MapObjArea **player_sbss_002022BC;
 
-void Sfx_SetFlag(void *, int);
-
 static inline s32 isActiveSfxSlot(MapObjArea **slot) {
     s32 active;
 
