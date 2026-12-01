@@ -143,7 +143,6 @@ s32 *Bgm_RpcCallback(u32 cmd, s32 *p, s32 unused, s32 *size);
 void SndDrv_SetCallback(s32, void (*)(void));
 
 /* .bss */
-u8 bgm_bss_004BA000[0x40];
 u8 bgm_bss_004B9FC0[0x40];
 s32 bgm_bss_004B9FB0[0x4];
 U_gBgmBss_004B9FA0 bgm_bss_004B9FA0;

@@ -3,6 +3,7 @@
 #include "game/player.h"
 #include "game/ui.h"
 #include "game/math.h"
+#include "common.h"
 
 typedef struct {
     s32 state;
@@ -152,4 +153,22 @@ void StorageProc_Pos(s32 arg0, void *arg1, void *arg2) {
     M2C_FIELD(arg1, f32 *, 0x14) = (f32)(M2C_FIELD(arg2, f32 *, 8) - (f32)arg0);
 }
 
-/* .rodata */
+const u8 D_001FD830[0x10] = "BUY ITEM\000\000\000\000\000\000\000\000";
+const u8 D_001FD840[0x10] = "SELL ITEM\000\000\000\000\000\000\000";
+const u8 D_001FD850[0x10] = "PUT ITEM\000\000\000\000\000\000\000\000";
+const u8 D_001FD860[0xa] = "DRAW ITEM\000";
+s32 D_001F3280[0x8] = { (s32)D_001FD830, (s32)D_001FD840, (s32)D_001FD850, (s32)D_001FD860 };
+
+s32 Storage_GetEntry(s32 i) {
+    if (i < 0 || i > 4) {
+        return 0;
+    }
+    return D_001F3280[i];
+}
+
+s32 storage_draw_data_001F32A0[0x4] = { 0, 1, 2, 3 };
+
+s32 storage_draw_data_001F32B0[0x10] = { -0x3fc00000, 0xfa6, -0x40000000, 0xfa5, -0x40800000, 0xfa4,
+    0, 0xfa3, 0x3f800000, 0xfa2, 0x40000000, 0xfa1, 0x40400000, 0xfa0, 0, 0 };
+
+f32 storage_draw_sdata_00201D90 = -2.99f;

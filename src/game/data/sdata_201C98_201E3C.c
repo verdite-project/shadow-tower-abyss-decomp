@@ -40,5 +40,4 @@ extern u8 option_mode_bss_004A48A0[0xe0];
 extern u8 save_byte_bss_004A5A60[0x49e0];
 extern u8 map_state_bss_004AA440[0x2160];
 
-s32 se_flush_sdata_00201E3C = 1;
 u16 credits_sdata_00201E40[0x2] = { 2, 0 };

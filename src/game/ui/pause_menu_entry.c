@@ -1,7 +1,51 @@
-#include "game/core.h"
 #include "game/data.h"
-#include "game/sound.h"
 #include "game/ui.h"
+#include "game/core.h"
+#include "game/sound.h"
+
+typedef UiArg Arg;
+
+s32 UiAnim_SetTarget(s32, s32, f32);
+
+extern f32 D_004A32CC[];
+
+/* .bss, from the top down (CodeWarrior writes it in reverse) */
+/* .bss */
+/* .rodata */
+
+f32 D_004A32B0[0xc];
+s32 pause_menu_entry_sbss_00202208;
+s32 pause_menu_entry_sbss_00202204;
+
+void PauseMenu_Open(Word1 *arg0) {
+    Qword2 q;
+    Arg a;
+
+    switch (arg0->x0) {
+    case 0x19:
+        pause_menu_entry_bss_004A32C8[0] = 0;
+        pause_menu_entry_sbss_00202208 = 0;
+        q = pause_menu_open_data_001F31C0;
+        a.p = (s32)pause_menu_open_data_001F3160;
+        a.n = 5;
+        a.fn = PauseMenu_GetEntry;
+        a.f = -3.0f;
+        a.a = 0;
+        a.b = 0;
+        a.cb = 0;
+        UiAnim_SetColor(0, &q, &a);
+        UiAnim_SetVisible(0, 1, 1);
+        UiAnim_SetTarget(0, 1, pause_menu_entry_bss_004A32C8[0]);
+        break;
+    case 0x16:
+        if (!(D_004A32CC[0] <= 0.0f)) {
+            D_004A32CC[0] -= 1.0f;
+        } else {
+            PauseMenu_Update(arg0);
+        }
+        break;
+    }
+}
 
 typedef struct {
     s32 state;
@@ -19,17 +63,8 @@ typedef struct {
     u8 bE;
 } Obj;
 
-extern s32 D_004A32CC[];
-
 void Snd_PlaySe(s32, u8);
-s32 UiAnim_SetTarget(s32, s32, f32);
 void Text_Draw(const void *p, s32 n, Color c, f32 x, f32 y, f32 s);
-
-/* .bss, from the top down (CodeWarrior writes it in reverse) */
-/* .bss */
-/* .rodata */
-
-f32 D_004A32B0[0xc];
 
 void PauseMenu_Update(Word1 *m_in) {
     Menu *m = (Menu *)m_in;
@@ -61,7 +96,7 @@ void PauseMenu_Update(Word1 *m_in) {
             Loading_SetVisible(0);
             break;
         }
-        D_004A32CC[0] = 0;
+        D_004A32CC[0] = 0.0f;
         if (pause_menu_entry_sbss_00202208 == 0) {
             UiAnim_Get(0, &info);
             n = info->x10;
@@ -132,4 +167,7 @@ void Pause_HandleEvent(Obj *o) {
     }
 }
 
-/* .rodata */
+s32 pause_menu_open_data_001F3160[0x8] = { 0, 1, 2, 3, 4, 0, 0, 0 };
+
+s32 pause_menu_open_data_001F3180[0x10] = { -0x3fc00000, 0xfa6, -0x40000000, 0xfa5, -0x40800000,
+    0xfa4, 0, 0xfa3, 0x3f800000, 0xfa2, 0x40000000, 0xfa1, 0x40400000, 0xfa0, 0, 0 };

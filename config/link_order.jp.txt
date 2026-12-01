@@ -229,6 +229,7 @@ src/game/enemy/enemy_6bc.c
 src/game/enemy/enemy_is_on_screen.c
 src/game/data/sdata_201C38.c
 src/game/enemy/enemy_script.c
+src/game/data/sdata_201C38_201C58.c
 src/game/player/player_flag.c
 src/game/gfx/gfx_reset.c
 src/game/map/map_raycast.c
@@ -281,12 +282,9 @@ src/game/gfx/screen_fx_update.c
 src/game/core/file_hash.c
 src/game/core/archive.c
 src/game/core/file.c
-src/game/core/cd.c
 src/game/gfx/light.c
 src/game/gfx/point_light.c
-src/game/data/sdata_201C38_201C58.c
 src/game/core/frame_inc.c
-src/game/data/sbss_201EC0_201F80.c
 src/game/core/iop.c
 src/game/math/matrix_scale.c
 src/game/gfx/fog.c
@@ -423,13 +421,11 @@ src/game/ui/hud_draw.c
 src/game/data/item_menu_draw_bss.c
 src/game/data/sbss_201EC0_2021D0.c
 src/game/ui/item_menu_draw.c
+src/game/data/item_menu_draw_bss_4A3250.c
 src/game/ui/item_menu_reset.c
 src/game/ui/status.c
-src/game/ui/pause_menu_open.c
-src/game/data/item_menu_draw_bss_4A3250.c
 src/game/ui/pause_menu_entry.c
 src/game/data/pause_menu_open_data.c
-src/game/data/sbss_201EC0_202204.c
 src/game/ui/game_over_reset.c
 src/game/ui/game_over_update.c
 src/game/ui/notify.c
@@ -437,11 +433,9 @@ src/game/item/inventory_sort.c
 src/game/ui/shop.c
 src/game/ui/shop_draw.c
 src/game/ui/storage_draw.c
-src/game/ui/storage_entry.c
 src/game/ui/title_nop.c
 src/game/data/title_nop_data.c
 src/game/data/title_rodata.c
-src/game/data/sdata_201C98_201D90.c
 src/game/ui/title.c
 src/game/data/title_rodata_001FD8C8.c
 src/game/enemy/enemy_mgr_update.c
@@ -554,7 +548,6 @@ src/game/sound/sound_driver_call.c
 src/game/sound/stream.c
 src/game/sound/sound_driver_flush.c
 src/game/sound/bgm.c
-src/game/sound/se_flush.c
 src/game/sound/se_update_status.c
 src/game/sound/se.c
 src/game/sound/se_dma.c

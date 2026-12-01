@@ -4,6 +4,7 @@
 #include "sdk/string.h"
 #include "sdk/stdio.h"
 #include "sdk/libgraph.h"
+#include "sdk/libcdvd.h"
 
 typedef struct {
     s32 x0;
@@ -55,19 +56,18 @@ extern s32 D_002F20C8[];
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 /* .bss */
 F_Arc_FindByHash file_bss_0030A0D0[0x10];
+/* .rodata */
+
+/* .bss */
+u8 file_bss_002F20C0[0x18010];
+s32 file_sbss_00201F8C;
+s32 file_sbss_00201F88;
+s32 cd_sbss_00201F84;
+s8 *file_sbss_00201F80;
 
 extern s32 D_002F20C4[];
 
 F_Arc_FindByHash *Arc_FindByHash(s32 key);
-s32 sceClose(s32);
-s32 sceIoctl(s32, s32, s32 *);
-s32 sceCdSync(s32);
-void sceLseek(s32, s32, s32);
-void sceRead(s32, u8 *, s32);
-s32 sceCdRead(u32, s32, void *, u8 *);
-s32 sceCdGetError(void);
-s32 sceOpen(s8 *, s32, s32);
-void sceCdSearchFile(s32 *, s8 *);
 
 void Arc_LoadFileTo(s32 arg0, u8 *arg1) {
     F *f;
@@ -556,7 +556,23 @@ void Arc_Mount(s8 *arg0, s32 arg1, s32 arg2) {
     ((F_Arc_FindByHash *)file_sbss_00201F80)->size = D_002F20C4[0];
 }
 
-/* .rodata */
+void Cd_Init(s32 arg0, s32 arg1) {
+    if ((cd_sbss_00201F84 == 0) || (arg1 != 0)) {
+        if (arg0 != 0) {
+            do {
+            } while (sceCdInit(0) == 0);
+            if (arg0 == 0x100) {
+                sceCdMmode(1);
+            } else if (arg0 == 0x200) {
+                sceCdMmode(2);
+            }
+        }
+        if (cd_sbss_00201F84 == 0) {
+            memset(file_bss_0030A0D0, 0, 0x1C0);
+            memset(file_bss_002F20C0, 0, 0x18010);
+            cd_sbss_00201F84 = 1;
+        }
+    }
+}
 
-/* .bss */
-u8 file_bss_002F20C0[0x18010];
+s32 file_sdata_00201C7C = 3;

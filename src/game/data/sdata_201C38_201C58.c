@@ -49,4 +49,3 @@ f32 gs_packet_sdata_00201C6C[0x1] = { 0.03125f };
 f32 gs_packet_sdata_00201C70[0x1] = { 3.141592f };
 f32 gs_packet_sdata_00201C74[0x1] = { 3.0f };
 f32 gs_packet_sdata_00201C78[0x1] = { 0.03125f };
-s32 file_sdata_00201C7C = 3;
