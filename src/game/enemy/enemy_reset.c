@@ -35,7 +35,7 @@ void Enemy_ResetPartAnim(Actor *a, u8 i) {
 
     h = *a->body->inst;
     v = h->datas;
-    off = (a->partDefs[i]->unk_2A + 1) * 0x140;
+    off = (a->part_defs[i]->unk_2A + 1) * 0x140;
     z = 0;
     ((E_Enemy_ResetPartAnim *)(v + off))->f.f.b4 = z;
     ((E_Enemy_ResetPartAnim *)(v + (h->boneCount * 0x140 + 0x200) + off))->f.f.b4 = z;
@@ -63,8 +63,8 @@ void Enemy_ScatterPart(Actor *a, u8 idx) {
     Vec t2;
     Vec t3;
 
-    e = (ActorPart *)(a->x51C + idx * 0x170);
-    k = a->partDefs[idx]->unk_2A;
+    e = (ActorPart *)(&a->parts[idx]);
+    k = a->part_defs[idx]->unk_2A;
     h = **(Hdr ***)&a->body->inst;
     sz = h->h6 * 0x140 + 0x200;
     na = (u8 *)((s32)h + 0x40) + sfx_all_sbss_00201F2C * sz;
@@ -72,8 +72,8 @@ void Enemy_ScatterPart(Actor *a, u8 idx) {
     off = (k + 1) * 0x140;
     f = (F *)(na + off + 0x1F8);
     if (!f->b6) {
-        a->x520[a->x80] = idx;
-        a->x80++;
+        a->pad_520[a->unk_80] = idx;
+        a->unk_80++;
         b = nb + off;
         p = &((N *)(na + 0x331))[k].b[0];
         pk = *p;
@@ -122,7 +122,7 @@ void Enemy_HidePart(Actor *a, u8 id) {
 
     m = *a->body->inst;
     t = (s8 *)m->data;
-    o = (a->partDefs[id]->unk_2A + 1) * 0x140;
+    o = (a->part_defs[id]->unk_2A + 1) * 0x140;
     ((Flags8 *)(t + o))[0x1F8].f.b4 = 1;
     ((Flags8 *)(t + (m->boneCount * 0x140 + 0x200) + o))[0x1F8].f.b4 = 1;
 }

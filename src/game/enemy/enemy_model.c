@@ -6,51 +6,6 @@
 #include "game/math.h"
 #include "game/enemy.h"
 #include "game/effect.h"
-/* a view of ActorBody, not merged */
-typedef struct {
-    Vec v0;
-    Vec v10;
-    Vec rot;
-    Vec v30;
-    Vec v40;
-    f32 s50, s54, s58, s5C;
-    Mtx m;
-    u8 padA0[0x10];
-    s32 *xB0;
-} N;
-
-/* a view of ActorCtl, not merged */
-typedef struct {
-    f32 x0, x4, x8;
-    s32 xC;
-    N *x10;
-    s32 x14;
-    N *x18;
-    ActorDef *x1C;
-    s32 x20;
-    s32 *x24;
-    s32 x28;
-    s8 *x2C;
-    u8 pad30[0x10];
-    Vec v40;
-    Vec v50;
-    Mtx m;
-    Vec vA0;
-    u8 padB0[0x44];
-    s32 xF4;
-} P;
-
-/* a view of Actor, not merged */
-typedef struct {
-    s32 x0;
-    s32 x4;
-    u8 pad8[0x4A8];
-    ActorDef *x4B0;
-    u8 pad4B4[0x60];
-    s32 x514;
-    s8 *x518;
-    s32 x51C;
-} A;
 
 typedef struct {
     u8 pad[0x204];
@@ -84,48 +39,48 @@ void Arc_LoadFile(s32, s8 *, s8 ***, u32 *);
             PI)
 
 void Enemy_UpdateModelMatrix(Actor *a_in) {
-    A *a = (A *)a_in;
-    P *p;
+    Actor *a = (Actor *)a_in;
+    ActorCtl *p;
     f32 *r;
 
-    if (a == NULL || a->x518 == NULL) {
+    if (a == NULL || a->body == NULL) {
         return;
     }
-    p = (P *)(a->x518 + 0x180);
-    p->xC = a->x4;
-    p->x10 = (N *)a->x518;
-    p->x14 = a->x51C;
-    p->x18 = p->x10;
-    p->x1C = a->x4B0;
-    p->x20 = a->x514;
-    p->x24 = p->x10->xB0;
-    if (p->x24 != NULL) {
-        p->x28 = *p->x24;
+    p = &a->body->ctl;
+    p->model = a->model;
+    p->base = (ActorBody *)a->body;
+    p->parts = a->parts;
+    p->body = p->base;
+    p->def = a->def;
+    p->motions = a->motions;
+    p->inst_handle = p->base->inst;
+    if (p->inst_handle != NULL) {
+        p->inst = *p->inst_handle;
     }
-    p->x2C = (s8 *)Mdl_GetFrameData((void *)(p->x24));
-    r = &p->x10->rot.x;
-    *r = WRAPV(p->x10->rot.x, *r);
-    r = &p->x10->rot.y;
-    *r = WRAPV(p->x10->rot.y, *r);
-    r = &p->x10->rot.z;
-    *r = WRAPV(p->x10->rot.z, *r);
-    sceVu0CopyVector(&p->x10->v10, &p->x10->v0);
-    sceVu0CopyVector(&p->x10->v30, &p->x10->rot);
-    sceVu0CopyMatrix(&p->x18->m, &matrix_from_data_001F2170);
-    p->x0 = (f32)(u32)a->x4B0->unk_244 * p->x18->s50 / 4096.0f;
-    p->x4 = (f32)(u32)a->x4B0->unk_246 * p->x18->s54 / 4096.0f;
-    p->x8 = (f32)(u32)a->x4B0->unk_248 * p->x18->s58 / 4096.0f;
-    p->x18->m.m[0].x = p->x0;
-    p->x18->m.m[1].y = p->x4;
-    p->x18->m.m[2].z = p->x8;
-    sceVu0RotMatrixY(&p->m, &p->x18->m, WRAP(p->x18->rot.y));
-    sceVu0CopyMatrix(&p->x18->m, &p->m);
-    sceVu0CopyVector(&p->x18->m.m[3], &p->x18->v0);
-    p->x18->m.m[3].w = 1.0f;
-    sceVu0CopyVector(&p->v40, &p->x10->v0);
-    sceVu0CopyVector(&p->v50, &p->x10->v40);
-    sceVu0CopyVector(&p->vA0, &zero_vec_003139A0);
-    p->xF4 = 0;
+    p->frame = (s8 *)Mdl_GetFrameData((void *)(p->inst_handle));
+    r = &p->base->rot.x;
+    *r = WRAPV(p->base->rot.x, *r);
+    r = &p->base->rot.y;
+    *r = WRAPV(p->base->rot.y, *r);
+    r = &p->base->rot.z;
+    *r = WRAPV(p->base->rot.z, *r);
+    sceVu0CopyVector(&p->base->unk_10, &p->base->pos);
+    sceVu0CopyVector(&p->base->unk_30, &p->base->rot);
+    sceVu0CopyMatrix(&p->body->m, &matrix_from_data_001F2170);
+    p->scale[0] = (f32)(u32)a->def->unk_244 * p->body->scale.x / 4096.0f;
+    p->scale[1] = (f32)(u32)a->def->unk_246 * p->body->scale.y / 4096.0f;
+    p->scale[2] = (f32)(u32)a->def->unk_248 * p->body->scale.z / 4096.0f;
+    p->body->m.m[0].x = p->scale[0];
+    p->body->m.m[1].y = p->scale[1];
+    p->body->m.m[2].z = p->scale[2];
+    sceVu0RotMatrixY(&p->unk_60, &p->body->m, WRAP(p->body->rot.y));
+    sceVu0CopyMatrix(&p->body->m, &p->unk_60);
+    sceVu0CopyVector(&p->body->m.m[3], &p->body->pos);
+    p->body->m.m[3].w = 1.0f;
+    sceVu0CopyVector(&p->pos, &p->base->pos);
+    sceVu0CopyVector(&p->unk_50, &p->base->unk_40);
+    sceVu0CopyVector(&p->unk_A0, &zero_vec_003139A0);
+    p->unk_D0.hit = 0;
 }
 
 void ActorList_Init(void *arg0_in, s32 arg1) {
@@ -168,15 +123,15 @@ void Enemy_UpdateSfxTransform(Actor *arg0) {
     s8 *e;
     s32 off;
     s32 off4;
-    s8 *base;
+    ActorBody *base;
     ActorCtl *o;
     Hd *h;
 
     if (arg0 != NULL) {
-        base = M2C_FIELD(arg0, s8 **, 0x518);
-        o = (ActorCtl *)(base + 0x180);
-        if (M2C_FIELD(base, Fl **, 0x19C)->en) {
-            h = *M2C_FIELD(base, Hd ***, 0xB0);
+        base = arg0->body;
+        o = &base->ctl;
+        if (((Fl *)base->ctl.def)->en) {
+            h = *base->inst;
             i = 0;
             off = 0;
             off4 = 0;

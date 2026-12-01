@@ -30,9 +30,10 @@ f32 Enemy_CalcSpeedScale(Actor *a) {
     f32 r;
 
     if (D_00222A53[0].b3) {
-        r = (1.0f - (1.0f - a->def->unk_290) * (1.0f - a->unk5D4)) * (a->unk5BC * a->unk5C0);
+        r = (1.0f - (1.0f - a->def->unk_290) * (1.0f - a->unk_5B8[7])) *
+            (a->unk_5B8[1] * a->unk_5B8[2]);
     } else {
-        r = a->unk5BC * a->unk5C0;
+        r = a->unk_5B8[1] * a->unk_5B8[2];
     }
     if (r > 1.0f) {
         r = 1.0f;
@@ -48,17 +49,17 @@ void Enemy_UpdateFade(Actor *o, f32 dt) {
     f32 t;
     f32 d;
 
-    t = o->unk5D8;
-    v = o->unk5D4;
+    t = o->unk_5B8[8];
+    v = o->unk_5B8[7];
     if (t > dt) {
         t -= dt;
     } else {
         t = 0.0f;
     }
-    o->unk5D8 = t;
+    o->unk_5B8[8] = t;
     if (t > 0.0f) {
         v = 1.0f;
-    } else if (o->flags5B4.f.b6 || o->flags5B4.f.b7 || !(u8)EnemyScr_Event2020(o)) {
+    } else if (o->unk_5B4.f.b6 || o->unk_5B4.f.b7 || !(u8)EnemyScr_Event2020(o)) {
         v += dt / 1.5f;
         if (v > 1.0f) {
             v = 1.0f;
@@ -74,5 +75,5 @@ void Enemy_UpdateFade(Actor *o, f32 dt) {
             }
         }
     }
-    o->unk5D4 = v;
+    o->unk_5B8[7] = v;
 }

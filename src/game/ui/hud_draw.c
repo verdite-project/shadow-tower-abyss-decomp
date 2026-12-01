@@ -189,7 +189,7 @@ void Hud_DrawStatus(L *l, T_Hud_DrawStatus *t) {
     for (i = 0; i < l->n; i++) {
         id = l->e[i].x4;
         if (id == 5000) {
-            for (j = 0; j < s->x394; j++) {
+            for (j = 0; j < s->unk_394; j++) {
                 l->e[i].x34 = 1.2f;
                 l->e[i].x38 = 1.2f;
                 l->e[i].x2C = 28 + j * 13;
@@ -197,7 +197,7 @@ void Hud_DrawStatus(L *l, T_Hud_DrawStatus *t) {
                 l->e[i].x3C.x0 = 0x80FFFFFF;
                 Ui_DrawElem(&l->e[i], (&t[j % 3 + 8]));
             }
-            for (j = 0; j < s->x396; j++) {
+            for (j = 0; j < s->unk_396; j++) {
                 l->e[i].x34 = 1.2f;
                 l->e[i].x38 = 1.2f;
                 l->e[i].x2C = 28 + j * 13;
@@ -210,7 +210,7 @@ void Hud_DrawStatus(L *l, T_Hud_DrawStatus *t) {
                 l->e[i].x3C.x3 = (s32)((F *)hud_draw_bss_004A2CE0)[j].x8;
                 Ui_DrawElem(&l->e[i], (&t[j % 3 + 5]));
             }
-            for (; j < s->x394; j++) {
+            for (; j < s->unk_394; j++) {
                 l->e[i].x34 = 1.2f;
                 l->e[i].x38 = 1.2f;
                 l->e[i].x2C = 28 + j * 13;
@@ -225,7 +225,7 @@ void Hud_DrawStatus(L *l, T_Hud_DrawStatus *t) {
             }
         }
         if (id == 6000) {
-            for (j = 0; j < s->x395; j++) {
+            for (j = 0; j < s->unk_395; j++) {
                 l->e[i].x34 = 1.2f;
                 l->e[i].x38 = 1.2f;
                 l->e[i].x2C = 28 + j * 13;
@@ -233,7 +233,7 @@ void Hud_DrawStatus(L *l, T_Hud_DrawStatus *t) {
                 l->e[i].x3C.x0 = 0x80FFFFFF;
                 Ui_DrawElem(&l->e[i], (&t[j % 3 + 14]));
             }
-            for (j = 0; j < s->x397; j++) {
+            for (j = 0; j < s->unk_397; j++) {
                 l->e[i].x34 = 1.2f;
                 l->e[i].x38 = 1.2f;
                 l->e[i].x2C = 28 + j * 13;
@@ -246,7 +246,7 @@ void Hud_DrawStatus(L *l, T_Hud_DrawStatus *t) {
                 l->e[i].x3C.x3 = (s32)((F *)hud_draw_bss_004A28E0)[j].x8;
                 Ui_DrawElem(&l->e[i], (&t[j % 3 + 11]));
             }
-            for (; j < s->x395; j++) {
+            for (; j < s->unk_395; j++) {
                 l->e[i].x34 = 1.2f;
                 l->e[i].x38 = 1.2f;
                 l->e[i].x2C = 28 + j * 13;

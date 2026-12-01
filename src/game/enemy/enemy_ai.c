@@ -4,14 +4,6 @@
 #include "game/data.h"
 #include "sdk/string.h"
 #include "game/core.h"
-/* a view of Actor, not merged */
-typedef struct {
-    u8 pad[0x613];
-    u8 b613;
-    f32 f614;
-    u8 pad2[0xA9];
-    u8 b6C1;
-} Obj613;
 
 typedef struct {
     u8 b0 : 1;
@@ -109,10 +101,10 @@ f32 *Enemy_GetPositionPtr(Actor *);
 void Enemy_CopyRotation(Actor *, Vec *);
 u16 Enemy_GetMaxHp(Actor *);
 
-#define B613(a) ((a)->b613)
-#define F614(a) ((a)->f614)
+#define B613(a) ((a)->unk_613)
+#define F614(a) ((a)->unk_614)
 
-static inline void g(Obj613 *a, s32 k) {
+static inline void g(Actor *a, s32 k) {
     if (Enemy_Get5B0b7(a)) {
         Enemy_ExecMoveCmd(a, k);
     } else {
@@ -123,7 +115,7 @@ static inline void g(Obj613 *a, s32 k) {
 }
 
 void Enemy_UpdateAI(Actor *a_in, f32 dt) {
-    Obj613 *a = (Obj613 *)a_in;
+    Actor *a = (Actor *)a_in;
     f32 x0, y0, z0;
     f32 x1, y1, z1;
     f32 r;
@@ -136,7 +128,7 @@ void Enemy_UpdateAI(Actor *a_in, f32 dt) {
     busy = (u8)Enemy_IsOnScreen((Actor *)a, NULL);
     EnemyScr_Event200F(a, Enemy_SelectAttack(a, &x0, &y0, &z0), x0, y0, z0, dt);
     r = Combat_CalcHitAngle(a, &x1, &y1, &z1);
-    a->b6C1 = EnemyScr_Event2026(a, a->b6C1, Enemy_Get5B6b4(a), r, x1, y1, z1);
+    a->unk_6C1 = EnemyScr_Event2026(a, a->unk_6C1, Enemy_Get5B6b4(a), r, x1, y1, z1);
     F614(a) -= dt;
     if (F614(a) <= 0.0f) {
         if (Enemy_Get5B0b7(a)) {
@@ -169,7 +161,7 @@ void Enemy_InitState(Actor *a0) {
     u32 n;
     u32 k;
 
-    p = (S *)&a0->flags5B0;
+    p = (S *)&a0->unk_5B0;
     memset(p, 0, 0x160);
     Enemy_UpdateModelMatrix(a0);
     p->u.w.w0 = 0;
@@ -299,8 +291,8 @@ void Enemy_InitState(Actor *a0) {
     Enemy_Set5B4b3(a0, 1);
     Enemy_Set5C8(a0, 0.5f);
     Enemy_Set5C0(a0, 0.0f);
-    if (a0->unk4A8 == 0) {
-        a0->unk710 = enemy_ai_sbss_00201F10;
+    if (a0->area == 0) {
+        a0->unk_710 = enemy_ai_sbss_00201F10;
         enemy_ai_sbss_00201F10++;
     }
     EnemyScr_EventInit(a0);

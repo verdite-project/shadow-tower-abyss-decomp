@@ -36,11 +36,6 @@ typedef struct {
     E80 *x180;
 } S;
 
-typedef struct {
-    u8 pad[0x18];
-    Vec *o;
-} P;
-
 extern Mtx matrix_from_data_001F2170;
 
 void *Mdl_GetFrameData(void *);
@@ -56,13 +51,13 @@ s32 MapObj_CheckFacing(S *a, s32 idx) {
     E80 *s5;
     E40 *s4;
     u8 *s2;
-    P *p;
+    ActorCtl *p;
     f32 d;
 
     s5 = &a->x180[idx];
     s4 = &a->x170[*(u16 *)((u8 *)a->x138 + idx * 0x30 + 0x18)];
     s2 = (u8 *)Mdl_GetFrameData((void *)(s5->x40));
-    p = (P *)Player_GetBodyState();
+    p = (ActorCtl *)Player_GetBodyState();
     if (p == 0) {
         return 0;
     }
@@ -92,21 +87,21 @@ s32 MapObj_CheckFacing(S *a, s32 idx) {
     }
     if (!s4->f12.f.b6) {
         sceVu0ScaleVector(v120, v120, -1.0f);
-        d = atan2f(-v120[0], -v120[2]) - WRAP(p->o[2].y);
+        d = atan2f(-v120[0], -v120[2]) - WRAP(p->body->rot.y);
         if (fabsf(WRAP(d)) <= 0.5235988f) {
             return 1;
         }
     } else {
-        sceVu0RotMatrixX(&m, &matrix_from_data_001F2170, WRAP(WRAP(p->o[2].x)));
-        sceVu0RotMatrixZ(&m, &m, WRAP(WRAP(p->o[2].z)));
-        sceVu0RotMatrixY(&m, &m, WRAP(WRAP(PI + p->o[2].y)));
+        sceVu0RotMatrixX(&m, &matrix_from_data_001F2170, WRAP(WRAP(p->body->rot.x)));
+        sceVu0RotMatrixZ(&m, &m, WRAP(WRAP(p->body->rot.z)));
+        sceVu0RotMatrixY(&m, &m, WRAP(WRAP(PI + p->body->rot.y)));
         v130[0] = 0.0f;
         v130[1] = 0.0f;
         v130[2] = u2f(s4->xE);
         v130[3] = 1.0f;
         sceVu0ApplyMatrix(v130, &m, v130);
-        sceVu0CopyVector(ray.a, p->o);
-        sceVu0AddVector(ray.b, p->o, v130);
+        sceVu0CopyVector(ray.a, p->body);
+        sceVu0AddVector(ray.b, p->body, v130);
         memset(&res, 0, 0x40);
         if (MapColl_CapsuleCast((void *)(a), (void *)(&res), (void *)(&ray), idx, 6, 1)) {
             return 1;

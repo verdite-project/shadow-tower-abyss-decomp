@@ -19,18 +19,6 @@ typedef struct {
 } S9BA0;
 
 typedef struct {
-    u8 pad[0x418];
-    u16 max;
-    u16 hp;
-} C;
-
-typedef struct {
-    u8 pad[0x418];
-    u16 x418;
-    u16 x41A;
-} P_Player_GetOverweightStage;
-
-typedef struct {
     s16 x0;
     s16 max;
     s16 x4;
@@ -129,13 +117,6 @@ typedef struct {
 } S_Player_AddHp;
 
 typedef struct {
-    u8 pad[0x3A2];
-    Flags8 x3A2;
-    u8 pad3A3[0x7B];
-    s16 x41E;
-} O_Player_AddHp;
-
-typedef struct {
     char pad[0x70];
     u16 t[6];
 } T;
@@ -169,19 +150,6 @@ typedef struct {
     u8 pad95[0xB];
     Rec4a col[1024];
 } S_Player_CalcAttack;
-
-typedef struct {
-    u8 pad[0x39C];
-    u8 x39C;
-    u8 pad39D[0x418 - 0x39D];
-    s16 x418;
-    u16 x41A;
-    u8 pad41C[0x44];
-    u16 x460[8];
-    u16 x470[8];
-    u8 x480[0x20];
-    u8 x4A0[0x20];
-} Q;
 
 typedef struct {
     u8 pad[4];
@@ -327,15 +295,15 @@ static inline u32 lvl(s32 k) {
 }
 
 static inline s32 hpState_Player_GetWorstStatus(void) {
-    C *c = (void *)Player_GetBodyState();
+    ActorCtl *c = (void *)Player_GetBodyState();
     u16 hp;
     u16 max;
 
     if (c == NULL) {
         return 0;
     }
-    hp = c->hp;
-    max = c->max;
+    hp = c->weight_limit;
+    max = c->weight;
     if (hp < max) {
         if (!(100.0f * (f32)(max - hp) / (f32)(u32)hp < 10.0f)) {
             return 2;
@@ -417,14 +385,14 @@ s32 Player_GetWorstStatus(s8 *out, s8 *lv) {
 }
 
 s32 Player_GetOverweightStage(void) {
-    P_Player_GetOverweightStage *p = (void *)Player_GetBodyState();
+    ActorCtl *p = (void *)Player_GetBodyState();
     u16 a, b;
 
     if (p == NULL) {
         return 0;
     }
-    a = p->x41A;
-    b = p->x418;
+    a = p->weight_limit;
+    b = p->weight;
     if (a < b) {
         if (100.0f * (s32)(b - a) / u2f(a) >= 10.0f) {
             return 2;
@@ -453,15 +421,15 @@ static inline u32 lvlB(void) {
 }
 
 static inline s32 hpState_Player_UpdateStatusDamage(void) {
-    C *c = (void *)Player_GetBodyState();
+    ActorCtl *c = (void *)Player_GetBodyState();
     u16 hp;
     u16 max;
 
     if (c == NULL) {
         return 0;
     }
-    hp = c->hp;
-    max = c->max;
+    hp = c->weight_limit;
+    max = c->weight;
     if (hp < max) {
         if (!(100.0f * (f32)(max - hp) / (f32)(u32)hp < 10.0f)) {
             return 2;
@@ -472,7 +440,7 @@ static inline s32 hpState_Player_UpdateStatusDamage(void) {
 }
 
 void Player_UpdateStatusDamage(void) {
-    C *r;
+    ActorCtl *r;
     s16 n;
     s16 d;
     B_Player_UpdateStatusDamage *b;
@@ -633,24 +601,24 @@ void Player_ApplyEquipVisualB(ActorCtl *a0) {
 
     v = PlayerData_Get();
     t = (u8 *)Item_GetTable();
-    if (cls_Player_ApplyEquipVisualB(a0->x39C) == 0) {
+    if (cls_Player_ApplyEquipVisualB(a0->unk_39C) == 0) {
         idx = v->x80[v->x94 & 1];
         if (idx == -1 || idx == 0) {
             h = (u16)3;
         } else {
             h = t[idx].x4;
         }
-        if (a0->x396 < a0->x394) {
-            if (a0->x398 > (s32)((0.3f + 0.05f * h - 0.00004f * (q[3] * (u16)h)) * 30.0f)) {
-                a0->x396++;
-                a0->x398 = 0;
+        if (a0->unk_396 < a0->unk_394) {
+            if (a0->unk_398 > (s32)((0.3f + 0.05f * h - 0.00004f * (q[3] * (u16)h)) * 30.0f)) {
+                a0->unk_396++;
+                a0->unk_398 = 0;
             }
-            a0->x398++;
+            a0->unk_398++;
         }
     }
 }
 
-void Player_UpdateEquipModelA(O_Player_UpdateEquipModelA *arg0, s32 arg1) {
+void Player_UpdateEquipModelA(ActorCtl *arg0, s32 arg1) {
     s8 *q;
     s8 *a;
     E_Player_UpdateEquipModelA *b;
@@ -658,45 +626,45 @@ void Player_UpdateEquipModelA(O_Player_UpdateEquipModelA *arg0, s32 arg1) {
     s16 idx;
     u16 v;
 
-    q = arg0->sub;
+    q = (s8 *)arg0->stats;
     a = PlayerData_Get();
     b = (u8 *)Item_GetTable();
     idx = M2C_FIELD(a, s16 *, 0x8C);
     if (idx == -1) {
-        arg0->timer = 0;
-        arg0->max = 0;
-        arg0->cnt = 0;
+        arg0->unk_39A = 0;
+        arg0->unk_395 = 0;
+        arg0->unk_397 = 0;
         return;
     }
     e = &b[idx];
     if (e->on == 0) {
-        arg0->timer = 0;
-        arg0->max = 0;
-        arg0->cnt = 0;
+        arg0->unk_39A = 0;
+        arg0->unk_395 = 0;
+        arg0->unk_397 = 0;
         return;
     }
     v = e->v;
     if (v >= 100) {
-        arg0->max = 1;
+        arg0->unk_395 = 1;
     } else if (v >= 50) {
-        arg0->max = 2;
+        arg0->unk_395 = 2;
     } else {
-        arg0->max = 3;
+        arg0->unk_395 = 3;
     }
-    arg0->max += (s8)(M2C_FIELD(q, u16 *, 0xE) / 300);
-    if (arg0->max > 6) {
-        arg0->max = 6;
+    arg0->unk_395 += (s8)(M2C_FIELD(q, u16 *, 0xE) / 300);
+    if (arg0->unk_395 > 6) {
+        arg0->unk_395 = 6;
     }
     if (arg1) {
-        arg0->timer = 0;
-        arg0->cnt = 0;
+        arg0->unk_39A = 0;
+        arg0->unk_397 = 0;
         return;
     }
-    if (arg0->cnt < 0) {
-        arg0->cnt = 0;
+    if (arg0->unk_397 < 0) {
+        arg0->unk_397 = 0;
     }
-    if (arg0->max < arg0->cnt) {
-        arg0->cnt = arg0->max;
+    if (arg0->unk_395 < arg0->unk_397) {
+        arg0->unk_397 = arg0->unk_395;
     }
 }
 
@@ -722,7 +690,7 @@ static inline s32 cls_Player_UpdateEquipModel(s32 x) {
     return 0;
 }
 
-void Player_UpdateEquipModel(Obj_Player_UpdateEquipModel *a0, s32 a1) {
+void Player_UpdateEquipModel(ActorCtl *a0, s32 a1) {
     u16 *q = (u16 *)((u8 *)a0 + 0x460);
     V_Player_UpdateEquipModel *v;
     E_Player_UpdateEquipModel *t;
@@ -735,19 +703,19 @@ void Player_UpdateEquipModel(Obj_Player_UpdateEquipModel *a0, s32 a1) {
     v = PlayerData_Get();
     t = (u8 *)Item_GetTable();
     if (a1) {
-        a0->x398 = 0;
+        a0->unk_398 = 0;
     }
     idx = (v->x94 & 1) ? v->x82 : v->x80;
     if (idx == -1 || idx == 0) {
-        a0->x394 = 1;
+        a0->unk_394 = 1;
         if (a1) {
-            a0->x396 = 0;
+            a0->unk_396 = 0;
         } else {
-            if (a0->x396 < 0) {
-                a0->x396 = 0;
+            if (a0->unk_396 < 0) {
+                a0->unk_396 = 0;
             }
-            if (a0->x394 < a0->x396) {
-                a0->x396 = a0->x394;
+            if (a0->unk_394 < a0->unk_396) {
+                a0->unk_396 = a0->unk_394;
             }
         }
         return;
@@ -759,34 +727,34 @@ void Player_UpdateEquipModel(Obj_Player_UpdateEquipModel *a0, s32 a1) {
     case 0:
         h = e->x4;
         if (h >= 30) {
-            a0->x394 = 1;
+            a0->unk_394 = 1;
         } else if (h >= 15) {
-            a0->x394 = 2;
+            a0->unk_394 = 2;
         } else {
-            a0->x394 = 3;
+            a0->unk_394 = 3;
         }
-        a0->x394 += (s8)(q[1] / 300);
-        if (a0->x394 > 6) {
-            a0->x394 = 6;
+        a0->unk_394 += (s8)(q[1] / 300);
+        if (a0->unk_394 > 6) {
+            a0->unk_394 = 6;
         }
         if (a1) {
-            a0->x396 = 0;
+            a0->unk_396 = 0;
         } else {
-            if (a0->x396 < 0) {
-                a0->x396 = 0;
+            if (a0->unk_396 < 0) {
+                a0->unk_396 = 0;
             }
-            if (a0->x394 < a0->x396) {
-                a0->x396 = a0->x394;
+            if (a0->unk_394 < a0->unk_396) {
+                a0->unk_396 = a0->unk_394;
             }
         }
         break;
     case 1:
-        a0->x394 = e->x3F;
-        a0->x396 = c.a;
+        a0->unk_394 = e->x3F;
+        a0->unk_396 = c.a;
         break;
     case 2:
-        a0->x394 = e->x3F;
-        a0->x396 = 0;
+        a0->unk_394 = e->x3F;
+        a0->unk_396 = 0;
         break;
     }
 }
@@ -803,7 +771,7 @@ void Player_RefreshEquipModel(s32 arg0) {
 
 void Player_AddHp(s32 d) {
     S_Player_AddHp *s;
-    O_Player_AddHp *o;
+    ActorCtl *o;
 
     s = PlayerData_Get();
     o = (void *)Player_GetBodyState();
@@ -818,8 +786,8 @@ void Player_AddHp(s32 d) {
         if (s->x4 <= 0) {
             Menu_SetSubMode(0);
             Snd_PlaySe((u32)Rand_Next() % 3 + 0x128, 0x7F);
-            o->x41E = 0;
-            o->x3A2.f.b4 = 1;
+            o->unk_41E = 0;
+            o->unk_3A2.f.b4 = 1;
         }
     }
 }
@@ -888,7 +856,7 @@ static inline u32 fl(S_Player_CalcAttack *r) {
 
 void Player_RecalcStats(s32 arg) {
     S_Player_CalcAttack *s;
-    Q *q;
+    ActorCtl *q;
     S_Player_CalcAttack *r;
     E_Player_CalcAttack *tbl;
     s32 i;
@@ -914,44 +882,44 @@ void Player_RecalcStats(s32 arg) {
             buf[i] = s->col[k];
         }
     }
-    Stats_CalcBase(q->x460, q->x4A0, s->x80, buf);
+    Stats_CalcBase(q->stats, q->unk_4A0, s->x80, buf);
     h = s->x80;
     if ((h[2] == 0x84 || h[2] == 0x85) && h[3] == 0xEF && (h[4] == 0x14B || h[4] == 0x14C) &&
             (h[5] == 0x1B0 || h[5] == 0x1B1)) {
         for (i = 0; i < 8; i++) {
-            q->x460[i] = *(volatile u16 *)&q->x460[i] + pct(&q->x460[i], 0.1f);
-            if ((s16)q->x460[i] < 0) {
-                q->x460[i] = 0;
+            q->stats[i] = *(volatile u16 *)&q->stats[i] + pct(&q->stats[i], 0.1f);
+            if ((s16)q->stats[i] < 0) {
+                q->stats[i] = 0;
             }
-            if ((s16)q->x460[i] > 999) {
-                q->x460[i] = 999;
+            if ((s16)q->stats[i] > 999) {
+                q->stats[i] = 999;
             }
         }
     }
     r = PlayerData_Get();
     if (fl(r)) {
-        q->x460[0] >>= 1;
-        q->x460[1] >>= 1;
-        q->x460[2] >>= 1;
-        q->x460[3] >>= 1;
-        q->x460[4] >>= 1;
-        q->x460[5] >>= 1;
-        q->x460[6] >>= 1;
-        q->x460[7] >>= 1;
+        q->stats[0] >>= 1;
+        q->stats[1] >>= 1;
+        q->stats[2] >>= 1;
+        q->stats[3] >>= 1;
+        q->stats[4] >>= 1;
+        q->stats[5] >>= 1;
+        q->stats[6] >>= 1;
+        q->stats[7] >>= 1;
     }
-    Stats_CalcDefense(q->x470, q->x480, q->x460, s->x80, buf, arg);
+    Stats_CalcDefense(q->unk_470, q->unk_480, q->stats, s->x80, buf, arg);
     for (i = 0; i < 6; i++) {
         if (s->x70[i] != 0) {
-            q->x470[i] = *(volatile u16 *)&q->x470[i] + pct(&q->x470[i], 0.5f);
-            if ((s16)q->x470[i] < 0) {
-                q->x470[i] = 0;
+            q->unk_470[i] = *(volatile u16 *)&q->unk_470[i] + pct(&q->unk_470[i], 0.5f);
+            if ((s16)q->unk_470[i] < 0) {
+                q->unk_470[i] = 0;
             }
-            if ((s16)q->x470[i] > 999) {
-                q->x470[i] = 999;
+            if ((s16)q->unk_470[i] > 999) {
+                q->unk_470[i] = 999;
             }
         }
     }
-    q->x41A = (u32)(500.0f + 0.04f * u2f((u16)s->x0));
+    q->weight_limit = (u32)(500.0f + 0.04f * u2f((u16)s->x0));
     r = PlayerData_Get();
     tbl = (u8 *)Item_GetTable();
     sum = 0;
@@ -967,8 +935,8 @@ void Player_RecalcStats(s32 arg) {
     if (sum > 999) {
         sum = 999;
     }
-    q->x418 = sum;
-    v = q->x460[0] * 4 + 500 + (q->x460[1] + q->x460[2] + q->x460[3]) * 2;
+    q->weight = sum;
+    v = q->stats[0] * 4 + 500 + (q->stats[1] + q->stats[2] + q->stats[3]) * 2;
     if ((s16)v < 0) {
         v = 0;
     }
@@ -976,7 +944,7 @@ void Player_RecalcStats(s32 arg) {
         v = 9999;
     }
     s->x0 = v;
-    v = q->x460[4] * 4 + 500 + (q->x460[5] + q->x460[6] + q->x460[7]) * 2;
+    v = q->stats[4] * 4 + 500 + (q->stats[5] + q->stats[6] + q->stats[7]) * 2;
     if ((s16)v < 0) {
         v = 0;
     }
@@ -999,7 +967,7 @@ void Player_RecalcStats(s32 arg) {
     id = getid(s->x94_ & 1);
     tbl = (u8 *)Item_GetTable();
     idx = (s16)id;
-    q->x39C = (idx == -1) ? 0 : tbl[idx].x20;
+    q->unk_39C = (idx == -1) ? 0 : tbl[idx].x20;
 }
 
 void Player_CalcStatsFor(s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g) {

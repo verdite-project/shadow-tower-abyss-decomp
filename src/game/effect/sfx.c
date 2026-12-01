@@ -151,7 +151,7 @@ s32 Sfx_GetState(Obj_Sfx_GetState *o, Q_Sfx_GetState *q) {
 inline s32 has(void) {
     s32 r = 0;
 
-    if (player_sbss_002022E4 != NULL && player_sbss_002022E4->unk518 != NULL) {
+    if (player_sbss_002022E4 != NULL && player_sbss_002022E4->body != NULL) {
         r = 1;
     }
     return r;

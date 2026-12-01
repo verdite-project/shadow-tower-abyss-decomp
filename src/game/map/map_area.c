@@ -848,10 +848,10 @@ void Map_UpdateEnemySpawns(O_Map_UpdateEnemySpawns *o) {
         if (a == 0) {
             continue;
         }
-        if (!a->x5A0.f.b0) {
+        if (!a->unk_5A0.f.b0) {
             continue;
         }
-        if (a->x5A0.f.b0 && a->x5A0.f.b2) {
+        if (a->unk_5A0.f.b0 && a->unk_5A0.f.b2) {
             if ((u8)Enemy_Get5B2b3(a) == 1) {
                 Enemy_Despawn(a);
                 if (!e2->x30.b3 && o->xA8) {

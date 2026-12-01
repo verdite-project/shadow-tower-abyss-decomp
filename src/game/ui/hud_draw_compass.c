@@ -11,26 +11,20 @@ typedef struct {
     u8 rgba[4];
 } HudMarker;
 
-/* a view of ActorCtl, not merged */
-typedef struct {
-    u8 pad00[0x448];
-    GsTex0 *x448[2];
-} CompassState;
-
 extern HudMarker hud_marker_bss_004B4BE0[];
 
-static inline CompassState *getCompassState(void) {
+static inline ActorCtl *getCompassState(void) {
     if (player_sbss_002022E4 == 0) {
         return 0;
     }
-    if (player_sbss_002022E4->unk518 == 0) {
+    if (player_sbss_002022E4->body == 0) {
         return 0;
     }
-    return (CompassState *)&player_sbss_002022E4->body->ctl;
+    return (ActorCtl *)&player_sbss_002022E4->body->ctl;
 }
 
 void Hud_DrawCompass(void) {
-    CompassState *state;
+    ActorCtl *state;
     u32 color;
     s32 i;
     HudMarker *marker;
@@ -81,7 +75,7 @@ void Hud_DrawCompass(void) {
                             marker->rgba[1] << 8 | marker->rgba[0],
                     1, 0);
         }
-        texture = state->x448[marker->x24];
+        texture = state->tex[marker->x24];
         halfWidth = (s32)(0.5f * ((1 << texture->tw) * marker->x14));
         halfHeight = (s32)(0.5f * ((1 << texture->th) * marker->x18));
         xOffset = marker->x1C * halfWidth;

@@ -20,7 +20,7 @@ void Player_GetForwardVector(Vec *);
 u16 Enemy_AddPartValue(Actor *a, u8 i, s32 d) {
     ActorPart *e = &a->parts[i];
     s32 v = e->value + d;
-    s32 mx = a->partDefs[i]->value;
+    s32 mx = a->part_defs[i]->value;
 
     if (v < 0) {
         v = 0;
@@ -40,7 +40,7 @@ u32 Enemy_GetHpPercent(s8 *a0) {
 }
 
 u16 Enemy_GetMaxHp(Actor *arg0) {
-    return *M2C_FIELD(arg0, u16 **, 0x4B0);
+    return arg0->def->unk_0;
 }
 
 u16 Enemy_AddHp(s8 *a0, s32 v) {
@@ -63,7 +63,7 @@ u16 Enemy_AddHp(s8 *a0, s32 v) {
 }
 
 u16 Enemy_GetHp(Actor *arg0) {
-    return M2C_FIELD(M2C_FIELD(arg0, void **, 0x518), u16 *, 0x16C);
+    return M2C_FIELD(arg0->body, u16 *, 0x16C);
 }
 
 void Enemy_UpdateParamFlags(s8 *arg0, u8 a1) {
@@ -111,7 +111,7 @@ u64 Enemy_Get5B6b5(void *arg0) {
 /* Bitfield setter on an object's flag byte at 0x5B6. */
 
 void Enemy_Set5B6b5(Actor *o, int v) {
-    o->flags5B6.f.b5 = v;
+    o->unk_5B6.f.b5 = v;
 }
 
 s32 Enemy_CheckReachable(Actor *a) {
@@ -123,28 +123,28 @@ s32 Enemy_CheckReachable(Actor *a) {
     if ((u8)(a->id == 0)) {
         return 0;
     }
-    if ((a->flags5B3.b & 3) < 3) {
+    if ((a->unk_5B3.b & 3) < 3) {
         return 0;
     }
-    if (a->flags5B2.f.b2) {
+    if (a->unk_5B2.f.b2) {
         return 0;
     }
-    if (a->flags5B2.f.b6 == 2) {
+    if (a->unk_5B2.f.b6 == 2) {
         return 0;
     }
-    if (a->flags5B2.f.b6 == 1) {
+    if (a->unk_5B2.f.b6 == 1) {
         return 0;
     }
-    if (a->flags5B2.f.b6 == 0 && !a->flags5B2.f.b5) {
+    if (a->unk_5B2.f.b6 == 0 && !a->unk_5B2.f.b5) {
         return 0;
     }
-    if (a->body->ctl.base->x120 & 1) {
+    if (a->body->ctl.base->unk_120.b & 1) {
         return 0;
     }
     if (EnemyScr_Event2021(a)) {
         return 0;
     }
-    if ((a->flags5B3.b & 3) == 3) {
+    if ((a->unk_5B3.b & 3) == 3) {
         r = 1000.0f;
         if (a->area && *a->area) {
             r = 100.0f * u2f(((Stat *)(*a->area)->x158)->xC3);
@@ -176,12 +176,12 @@ u8 Enemy_GetCollider(Actor *a0, s32 arg1, s32 *arg2, s32 *arg3) {
     u8 r = 0;
     s8 *p;
 
-    if (a0->unk81 == 0) {
+    if (a0->unk_81 == 0) {
         *arg2 = 0;
         *arg3 = 0;
         return r;
     }
-    p = a0->x51C + a0->unk82[arg1 & 0xFF] * 0x170;
+    p = (s8 *)&a0->parts[a0->unk_82[arg1 & 0xFF]];
     *arg2 = (s32)(p + 0x90);
     *arg3 = (s32)(p + 0x80);
     if (!(((u8 *)p)[0x160] & 1)) {

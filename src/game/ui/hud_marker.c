@@ -60,7 +60,7 @@ void Hud_AddMarker(f32 *a0, s32 a1) {
     if (p == 0) {
         return;
     }
-    if (p->x3A1.f.b7) {
+    if (p->unk_3A1.f.b7) {
         return;
     }
     if (!Game_GetFlag54b6()) {

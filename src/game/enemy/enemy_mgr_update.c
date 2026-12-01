@@ -46,13 +46,13 @@ static inline void bindActors(u32 index) {
     actorHandle = ActorList_FindFree();
     while (actorHandle != NULL) {
         actor = *actorHandle;
-        slotNumber = actor->dataSlot;
+        slotNumber = actor->data_slot;
         if (!actor->h1) {
             actorHandle = ActorList_AllocSlot();
             continue;
         }
         if (slotNumber - 1 == index) {
-            actor->dataHandle = enemy_data_tbl_004A43B0.entries[index].dataHandle;
+            actor->data_handle = enemy_data_tbl_004A43B0.entries[index].dataHandle;
             enemy_data_tbl_004A43B0.entries[index].refCount++;
             EnemyData_ParseWrap(actorHandle, enemy_data_tbl_004A43B0.entries[index].textures);
             Enemy_Spawn(actorHandle);
@@ -84,13 +84,13 @@ void EnemyMgr_Update(void) {
                 actorHandle = ActorList_FindFree();
                 while (actorHandle != NULL) {
                     actor = *actorHandle;
-                    slotNumber = actor->dataSlot;
+                    slotNumber = actor->data_slot;
                     if (!actor->h1) {
                         actorHandle = ActorList_AllocSlot();
                         continue;
                     }
                     if (slotNumber - 1 == i) {
-                        actor->dataHandle = entry->dataHandle;
+                        actor->data_handle = entry->dataHandle;
                         entry->refCount++;
                         EnemyData_ParseWrap(actorHandle, entry->textures);
                         Enemy_Spawn(actorHandle);

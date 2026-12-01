@@ -1,40 +1,14 @@
 #include "common.h"
+#include "actor.h"
 #include "sdk/libvu0.h"
 #include "sdk/math.h"
-/* a view of ActorBody, not merged */
-typedef struct {
-    char pad[0x24];
-    f32 yaw;
-} B;
-
-/* a view of Actor, not merged */
-typedef struct {
-    char pad[0x518];
-    B *b;
-} S_Player_GetRightVector;
-
-/* a view of Actor, not merged */
-typedef struct {
-    char pad[0x518];
-    u8 *p;
-} S_Player_CopyRotation;
-
-/* a view of Actor, not merged */
-typedef struct {
-    char pad[0x518];
-    f32 *v;
-} S_Player_CopyVec;
-
-extern void *player_sbss_002022E4;
 
 u64 Player_GetFlag521b5(void) {
-    return (u64)((s64)M2C_FIELD(M2C_FIELD(player_sbss_002022E4, void **, 0x518), u8 *, 0x521)
-                   << 0x3A) >>
-           0x3F;
+    return (u64)((s64)player_sbss_002022E4->body->ctl.unk_3A1.b << 0x3A) >> 0x3F;
 }
 
 void Player_GetRightVector(f32 *v) {
-    f32 a = ((S_Player_GetRightVector *)player_sbss_002022E4)->b->yaw;
+    f32 a = ((Actor *)player_sbss_002022E4)->body->rot.y;
 
     a += 1.5707964f;
     v[0] = -sinf(a);
@@ -47,7 +21,7 @@ void Player_GetRightVector(f32 *v) {
 void Player_GetForwardVector(Vec *arg0) {
     f32 temp_f20;
 
-    temp_f20 = M2C_FIELD(M2C_FIELD(player_sbss_002022E4, void **, 0x518), f32 *, 0x24);
+    temp_f20 = player_sbss_002022E4->body->rot.y;
     M2C_FIELD(arg0, f32 *, 0) = (f32)-sinf(temp_f20);
     M2C_FIELD(arg0, s32 *, 4) = 0;
     M2C_FIELD(arg0, f32 *, 8) = (f32)-cosf(temp_f20);
@@ -58,7 +32,7 @@ s32 Player_GetRotationPtr(void) {
 }
 
 void Player_CopyRotation(f32 *v) {
-    sceVu0CopyVector(v, (f32 *)(((S_Player_CopyRotation *)player_sbss_002022E4)->p + 0x20));
+    sceVu0CopyVector(v, &((Actor *)player_sbss_002022E4)->body->rot.x);
 }
 
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
@@ -78,5 +52,5 @@ s32 Player_GetBody(void) {
 }
 
 void Player_CopyVec(Vec *v) {
-    sceVu0CopyVector(v, ((S_Player_CopyVec *)player_sbss_002022E4)->v);
+    sceVu0CopyVector(v, ((Actor *)player_sbss_002022E4)->body);
 }

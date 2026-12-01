@@ -211,9 +211,9 @@ s32 Attack_TestActor(FxParticle *o, Actor *a, Ray *ray, AttackHit *out) {
     best = 5.0f;
     ret = -1;
     out->s.hit = 0;
-    for (i = 0; i < a->partCount; i++) {
-        seg = a->x51C + i * 0x170;
-        ai = a->partDefs[i];
+    for (i = 0; i < a->part_count; i++) {
+        seg = (s8 *)&a->parts[i];
+        ai = a->part_defs[i];
         if (!ai->unk_2D.f.b5) {
             continue;
         }

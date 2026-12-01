@@ -111,8 +111,8 @@ void Combat_CalcDamage(Actor *o, u8 a1, u8 *pa, u8 *pb, u8 *pc, u8 *pd) {
     f24 = Enemy_GetDistSqToPlayer(o);
     f23 = Enemy_GetAngleToPlayer(o);
     f22 = Enemy_GetYawToPlayer(o);
-    f21 = u2f(o->x6B0);
-    f20 = u2f(o->x6B2);
+    f21 = u2f(o->unk_6B0);
+    f20 = u2f(o->unk_6B2);
     for (i = 0; i < 7; i++) {
         v[i] = (s32)Rand_Range(16) - 8;
     }
@@ -455,16 +455,16 @@ void Combat_RollStatusEffects(Actor *arg0, s8 *arg1, u8 *arg2) {
     if ((s32)Rand_Range(0x63) < t) {
         Enemy_AddStatusFlags(arg0, 8);
     }
-    if (arg2[0x24] < 0x64 && arg0->flags5B7.f.b2) {
+    if (arg2[0x24] < 0x64 && arg0->unk_5B7.f.b2) {
         Enemy_AddStatusFlags(arg0, 1);
     }
-    if (arg2[0x25] < 0x64 && arg0->flags5B7.f.b3) {
+    if (arg2[0x25] < 0x64 && arg0->unk_5B7.f.b3) {
         Enemy_AddStatusFlags(arg0, 2);
     }
-    if (arg2[0x26] < 0x64 && arg0->flags5B7.f.b4) {
+    if (arg2[0x26] < 0x64 && arg0->unk_5B7.f.b4) {
         Enemy_AddStatusFlags(arg0, 4);
     }
-    if (arg2[0x27] < 0x64 && arg0->flags5B7.f.b5) {
+    if (arg2[0x27] < 0x64 && arg0->unk_5B7.f.b5) {
         Enemy_AddStatusFlags(arg0, 8);
     }
 }
@@ -486,7 +486,7 @@ s32 Enemy_TurnTowardTarget(Actor *o, f32 rate) {
 
     sp = Enemy_GetTurnRateRad(o);
     mult = 0.0f;
-    switch (o->x612u) {
+    switch (o->unk_612) {
     case 0:
         mult = 0.0f;
         break;
@@ -500,15 +500,15 @@ s32 Enemy_TurnTowardTarget(Actor *o, f32 rate) {
         mult = 1.5f;
         break;
     }
-    if (o->flags5B5.f.b6 && EnemyScr_Event2020(o)) {
-        sceVu0SubVector(&d, &o->x680, Enemy_GetPositionPtr(o));
+    if (o->unk_5B5.f.b6 && EnemyScr_Event2020(o)) {
+        sceVu0SubVector(&d, &o->unk_620[6], Enemy_GetPositionPtr(o));
     } else {
-        sceVu0SubVector(&d, &o->x640, Enemy_GetPositionPtr(o));
+        sceVu0SubVector(&d, &o->unk_620[2], Enemy_GetPositionPtr(o));
     }
     if (Enemy_Get5B4b1(o)) {
-        if (!(sceVu0InnerProduct(&o->x6A0, &o->x6A0) <= 0.1f)) {
+        if (!(sceVu0InnerProduct(&o->unk_6A0, &o->unk_6A0) <= 0.1f)) {
             sceVu0Normalize(&a, &d);
-            sceVu0Normalize(&b, &o->x6A0);
+            sceVu0Normalize(&b, &o->unk_6A0);
             sceVu0InterVector(0.7f, &a, &a, &b);
             ang = Vec_YawAngle(&a);
         } else {
@@ -541,7 +541,7 @@ s32 Enemy_TurnTowardTarget(Actor *o, f32 rate) {
     }
     diff = WRAP(diff);
     Enemy_GetRotationPtr(o)->y += diff;
-    if (o->x6C0 == 0xFF) {
+    if (o->unk_6C0 == 0xFF) {
         d.y = 0.0f;
         dist = sqrtf(sceVu0InnerProduct(&d, &d));
         if (dist < 100.0f) {
@@ -554,7 +554,7 @@ s32 Enemy_TurnTowardTarget(Actor *o, f32 rate) {
         p = Enemy_GetModelParam174(o);
         q = (s32)Enemy_GetModelData((Actor *)(o));
         if ((u8)(s32)Enemy_IsWaypointReachable((void *)(p), (void *)(q),
-                    (void *)(Enemy_GetPositionPtr(o)), *(volatile u8 *)&o->x6C0)) {
+                    (void *)(Enemy_GetPositionPtr(o)), *(volatile u8 *)&o->unk_6C0)) {
             return 2;
         }
     }

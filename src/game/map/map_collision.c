@@ -28,11 +28,6 @@ typedef struct {
 } Obj_MapObj_CheckActivate;
 
 typedef struct {
-    u8 pad[0x24];
-    f32 x24;
-} H;
-
-typedef struct {
     s32 v;
     u8 pad[0x4C];
 } T;
@@ -271,7 +266,7 @@ s32 MapObj_CheckActivate(Obj_MapObj_CheckActivate *o, s32 idx, s32 a2) {
     MapObjMsg msg;
     s32 k;
     E80_MapObj_CheckActivate *e;
-    s8 *s;
+    ActorCtl *s;
     f32 t, yaw, a, b;
     s32 fl;
     s32 r;
@@ -282,8 +277,8 @@ s32 MapObj_CheckActivate(Obj_MapObj_CheckActivate *o, s32 idx, s32 a2) {
     k = c->v % 100;
     if (k != 0) {
         s = &player_sbss_002022E4->body->ctl;
-        sceVu0CopyVector(&p, s + 0x40);
-        t = PI + (*(H **)(s + 0x18))->x24;
+        sceVu0CopyVector(&p, &s->pos);
+        t = PI + s->body->rot.y;
         yaw = 180.0f * ((t - TWO_PI * (s32)(INV_TWO_PI * t)) + (t < 0.0f ? TWO_PI : 0.0f) - PI) /
               PI;
         sceVu0CopyMatrix(m, (s8 *)Mdl_GetFrameData((void *)(e->x40)) + 0x200);

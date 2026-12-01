@@ -270,7 +270,7 @@ s32 Sfx_UpdateTransforms(f32 f) {
                 v = 1;
             } else {
                 d = Vec_Distance(&e->m.m[3],
-                        (player_sbss_002022E4 != NULL && player_sbss_002022E4->unk518 != NULL)
+                        (player_sbss_002022E4 != NULL && player_sbss_002022E4->body != NULL)
                                 ? &player_sbss_002022E4->body->ctl.pos
                                 : matrix_from_data_001F2160);
                 if (player_sbss_002022BC != NULL && (*player_sbss_002022BC)->p158 != NULL) {

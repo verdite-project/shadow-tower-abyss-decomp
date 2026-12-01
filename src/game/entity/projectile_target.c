@@ -223,7 +223,7 @@ void Proj_UpdateHoming(FxParticle *o, f32 dt) {
     Actor *s0;
     s8 *e;
     s32 id;
-    s8 *s3;
+    ActorPart *s3;
 
     if (!chk(o)) {
         o->life = o->b1 = 0;
@@ -236,7 +236,7 @@ void Proj_UpdateHoming(FxParticle *o, f32 dt) {
     sceVu0AddVector(&o->pos, &o->pos, &v110);
     o->pos.w = 1.0f;
     c = 0;
-    if (player_sbss_002022E4 != 0 && player_sbss_002022E4->unk518 != 0) {
+    if (player_sbss_002022E4 != 0 && player_sbss_002022E4->body != 0) {
         c = 1;
     }
     Vec_GetYawPitchBetween(o, (Vec *)&o->m.m[2],
@@ -279,9 +279,9 @@ void Proj_UpdateHoming(FxParticle *o, f32 dt) {
         if (id != 0) {
             e = (s8 *)Sfx_Spawn(id, 0, 1, 0);
             if (e != 0) {
-                s3 = (s8 *)s0->unk51C + idx * 0x170;
+                s3 = &s0->parts[idx];
                 sceVu0CopyMatrix(&m60, &matrix_from_data_001F2170);
-                sceVu0CopyVector(m60.m[3], s3 + 0xA0);
+                sceVu0CopyVector(m60.m[3], &s3->unk_A0);
                 Sfx_SetTransform(e, s0 ? &s0->body->m : &matrix_from_data_001F2170);
             }
         }

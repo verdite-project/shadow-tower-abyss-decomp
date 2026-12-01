@@ -11,7 +11,7 @@ static inline volatile s32 *slotWord(volatile s32 *firstWord, u32 index) {
 
 void EnemyMgr_ReleaseData(Actor **handle) {
     Actor *data = *handle;
-    s16 key = data->ids;
+    s16 key = data->id;
     s32 i;
 
     for (i = 0; i < ENEMY_DATA_CAPACITY; i++) {
@@ -20,9 +20,9 @@ void EnemyMgr_ReleaseData(Actor **handle) {
         }
     }
     if (i != ENEMY_DATA_CAPACITY) {
-        data->dataHandle = enemy_data_tbl_004A43B0.entries[i].dataHandle;
+        data->data_handle = enemy_data_tbl_004A43B0.entries[i].dataHandle;
         data->h1 = 1;
-        data->dataSlot = i + 1;
+        data->data_slot = i + 1;
         return;
     }
     for (i = 0; i < ENEMY_DATA_CAPACITY; i++) {
@@ -33,7 +33,7 @@ void EnemyMgr_ReleaseData(Actor **handle) {
     *slotWord(&enemy_data_tbl_004A43B0.entries[0].key, i) = key;
     *slotWord(&enemy_data_tbl_004A43B0.entries[0].loaded, i) = 0;
     *slotWord(&enemy_data_tbl_004A43B0.entries[0].transferPending, i) = 0;
-    data->dataHandle = 0;
+    data->data_handle = 0;
     data->h1 = 1;
-    data->dataSlot = i + 1;
+    data->data_slot = i + 1;
 }

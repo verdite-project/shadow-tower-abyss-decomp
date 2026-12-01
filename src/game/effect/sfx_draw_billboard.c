@@ -154,7 +154,7 @@ void Sfx_DrawBillboard(E *e, Sub *sub, M *m, S *s) {
             a0 = r->x28;
             a1 = r->x2C;
             ok = 0;
-            if (player_sbss_002022E4 && player_sbss_002022E4->unk518) {
+            if (player_sbss_002022E4 && player_sbss_002022E4->body) {
                 ok = 1;
             }
             if (ok) {

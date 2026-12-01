@@ -881,7 +881,7 @@ void Loading_Loop(s32 arg0) {
             st++;
             break;
         case 2:
-            if (player_sbss_002022E4 != NULL && ((f = player_sbss_002022E4->x5A0.b) & 1) &&
+            if (player_sbss_002022E4 != NULL && ((f = player_sbss_002022E4->unk_5A0.b) & 1) &&
                     !((f & 1) && ((f << 61) >> 63))) {
                 Player_Respawn();
                 if (game_main_sbss_00201EA4 == 1) {

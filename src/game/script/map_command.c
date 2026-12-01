@@ -126,46 +126,6 @@ typedef struct {
 } X;
 
 typedef struct {
-    char pad[0x20];
-    f32 r[3];
-} R_MapCmd_SetPlayerPos;
-
-typedef struct {
-    char pad[0x18];
-    R_MapCmd_SetPlayerPos *r;
-} T_MapCmd_SetPlayerVar3;
-
-typedef struct {
-    char pad[0x3A1];
-    unsigned int : 5;
-    unsigned int f : 1;
-} T_MapCmd_GetPlayerFlag;
-
-/* a view of ActorBody, not merged */
-typedef struct {
-    u8 pad[0x24];
-    f32 x24;
-} H;
-
-/* a view of ActorCtl, not merged */
-typedef struct {
-    u8 pad[0x18];
-    H *x18;
-} R;
-
-/* a view of ActorBody, not merged */
-typedef struct {
-    u8 pad[0x180];
-    R r;
-} Sub;
-
-/* a view of Actor, not merged */
-typedef struct {
-    u8 pad[0x518];
-    Sub *x518;
-} S_MapCmd_GetEquip;
-
-typedef struct {
     u8 p[0x58];
     f32 x58;
     u8 p5c[0x24];
@@ -1715,7 +1675,7 @@ void MapCmd_AddItem(ScriptCmd *arg0) {
 }
 
 void MapCmd_GetPlayerPos(ScriptCmd *a) {
-    ActorCtl *q = (ActorCtl *)(player_sbss_002022E4->unk518 + 0x180);
+    ActorCtl *q = &player_sbss_002022E4->body->ctl;
     f32 *px = Script_GetArgPtr((void *)a, 0);
     f32 *py = Script_GetArgPtr((void *)a, 1);
     f32 *pz = Script_GetArgPtr((void *)a, 2);
@@ -1728,12 +1688,12 @@ void MapCmd_GetPlayerPos(ScriptCmd *a) {
 }
 
 void MapCmd_SetPlayerPos(ScriptCmd *o) {
-    T_MapCmd_SetPlayerVar3 *t = (T_MapCmd_SetPlayerVar3 *)(player_sbss_002022E4->unk518 + 0x180);
+    ActorCtl *t = &player_sbss_002022E4->body->ctl;
 
     if (t) {
-        t->r->r[0] = PI * o->args[0].v.f / 180.0f;
-        t->r->r[1] = PI * o->args[1].v.f / 180.0f;
-        t->r->r[2] = PI * o->args[2].v.f / 180.0f;
+        t->body->rot.x = PI * o->args[0].v.f / 180.0f;
+        t->body->rot.y = PI * o->args[1].v.f / 180.0f;
+        t->body->rot.z = PI * o->args[2].v.f / 180.0f;
     }
 }
 
@@ -1757,7 +1717,7 @@ void MapCmd_GetDistToObject(ScriptCmd *a0) {
     s8 *o;
     s8 *e;
     s8 *mm;
-    s8 *p;
+    ActorCtl *p;
 
     out = Script_GetArgPtr(a0, 2);
     idx = MapObj_GetNodeIndex(a0->args[0].v.i, a0->args[1].v.i);
@@ -1770,7 +1730,7 @@ void MapCmd_GetDistToObject(ScriptCmd *a0) {
                 if (mm != NULL) {
                     p = &player_sbss_002022E4->body->ctl;
                     if (p != NULL) {
-                        sceVu0CopyVector(&b, p + 0x40);
+                        sceVu0CopyVector(&b, &p->pos);
                         sceVu0CopyMatrix(&m, mm + 0x200);
                         sceVu0SubVector(&a, &m.m[3], &b);
                         *out = sqrtf(sceVu0InnerProduct(&a, &a));
@@ -1783,10 +1743,10 @@ void MapCmd_GetDistToObject(ScriptCmd *a0) {
 
 void MapCmd_GetPlayerFlag(ScriptCmd *a) {
     u8 *p = Script_GetArgPtr((void *)a, 0);
-    T_MapCmd_GetPlayerFlag *t = (T_MapCmd_GetPlayerFlag *)Player_GetBodyState();
+    ActorCtl *t = (ActorCtl *)Player_GetBodyState();
 
     if (t) {
-        *p = t->f;
+        *p = t->unk_3A1.f.b5;
     } else {
         *p = 0;
     }
@@ -1828,12 +1788,12 @@ void MapCmd_CopyVar(ScriptCmd *a0) {
 }
 
 void MapCmd_GetPlayerRot(ScriptCmd *a) {
-    R *s = &((S_MapCmd_GetEquip *)player_sbss_002022E4)->x518->r;
+    ActorCtl *s = &((Actor *)player_sbss_002022E4)->body->ctl;
     f32 *p = (f32 *)Script_GetArgPtr((void *)a, 0);
     f32 t;
 
     if (s != NULL) {
-        t = PI + s->x18->x24;
+        t = PI + s->body->rot.y;
         *p = 180.0f * ((t - TWO_PI * (s32)(INV_TWO_PI * t)) + (t < 0.0f ? TWO_PI : 0.0f) - PI) / PI;
     }
 }

@@ -8,26 +8,6 @@
 #include "actor.h"
 
 typedef struct {
-    u8 pad[0x395];
-    s8 max;
-    u8 p3;
-    s8 cnt;
-    u8 p4[2];
-    s16 timer;
-    u8 p5[0x460 - 0x39C];
-    u8 sub[0x10];
-} O_Player_UpdateEquipModelA;
-
-typedef struct {
-    u8 pad0[0x394];
-    s8 x394;
-    u8 pad1;
-    s8 x396;
-    u8 pad2;
-    s16 x398;
-} Obj_Player_UpdateEquipModel;
-
-typedef struct {
     u8 pad[0x30];
     s32 x30;
 } Rec34;

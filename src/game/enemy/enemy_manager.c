@@ -21,7 +21,7 @@ void EnemyMgr_FreeSlot(Actor **arg0) {
     s16 idx;
     E *p;
 
-    idx = ((Actor *)*arg0)->dataSlot - 1;
+    idx = ((Actor *)*arg0)->data_slot - 1;
     ((E *)enemy_manager_bss_004A43BC)[idx].v--;
     if (((E *)enemy_manager_bss_004A43BC)[idx].v <= 0) {
         if (enemy_mgr_update_sdata_00201DA8 == idx &&

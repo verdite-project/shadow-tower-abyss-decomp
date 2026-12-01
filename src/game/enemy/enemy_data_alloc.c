@@ -27,7 +27,7 @@ Actor **EnemyData_Alloc(u16 id) {
     if (!registerEnemyData(&handle)) {
         return NULL;
     }
-    (*handle)->ids = id;
+    (*handle)->id = id;
     EnemyMgr_ReleaseData(handle);
     return handle;
 }

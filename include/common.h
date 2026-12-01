@@ -307,9 +307,12 @@ typedef struct {
 
 typedef struct {
     Vec p;
-    u8 pad[0x14];
+    Vec unk_10;
+    s32 unk_20;
     s32 hit;
-    u8 pad2[0x18];
+    s32 unk_28;
+    s8 *hit_tri;
+    Vec unk_30;
 } Rec40b;
 
 typedef struct {

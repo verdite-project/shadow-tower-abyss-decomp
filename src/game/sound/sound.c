@@ -301,7 +301,7 @@ static inline s32 init(void) {
 static inline s8 *pick(void) {
     ActorCtl *p = &player_sbss_002022E4->body->ctl;
 
-    return (p->status->x94 & 1) == 0 ? ((s8 *)p->x3C0) : ((s8 *)p->x3C4);
+    return (p->status->x94 & 1) == 0 ? ((s8 *)p->unk_3C0) : ((s8 *)p->unk_3C4);
 }
 
 s32 Snd_UpdateBgm(void) {
@@ -613,7 +613,7 @@ s32 Snd_BindMapSe(void) {
     Ch *d;
     H *h;
 
-    o = s->status->p0 == 0 ? s->x3C0 : s->x3C4;
+    o = s->status->p0 == 0 ? s->unk_3C0 : s->unk_3C4;
     if (o == NULL || (p = (Src ****)o->x84) == NULL || *p == NULL || **p == NULL || ***p == NULL ||
             (***p)->x10 == NULL || (base = *(***p)->x10) == NULL) {
         return -1;

@@ -11,20 +11,20 @@ typedef struct {
 extern B2 hud_warning_sdata_00201E28;
 extern Flags8 D_00222A54[];
 
-static inline s8 *getp(void) {
+static inline ActorCtl *getp(void) {
     if (player_sbss_002022E4 == 0) {
         return 0;
     }
-    if (player_sbss_002022E4->unk518 == 0) {
+    if (player_sbss_002022E4->body == 0) {
         return 0;
     }
-    return player_sbss_002022E4->unk518 + 0x180;
+    return &player_sbss_002022E4->body->ctl;
 }
 
 void Hud_DrawWarning(u32 a0, s32 a1, s32 a2) {
     u8 lo;
     s32 amp;
-    s8 *p;
+    ActorCtl *p;
     u8 r;
     u8 g;
     u8 b;
@@ -34,10 +34,10 @@ void Hud_DrawWarning(u32 a0, s32 a1, s32 a2) {
 
     if (player_sbss_002022E4 == 0) {
         p = 0;
-    } else if (player_sbss_002022E4->unk518 == 0) {
+    } else if (player_sbss_002022E4->body == 0) {
         p = 0;
     } else {
-        p = player_sbss_002022E4->unk518 + 0x180;
+        p = &player_sbss_002022E4->body->ctl;
     }
     if (p == 0) {
         return;
@@ -103,7 +103,7 @@ void Hud_DrawWarning(u32 a0, s32 a1, s32 a2) {
     Hud_DrawQuad(-320, -224.0f + hud_warning_sbss_002022E0, 320, 224.0f - hud_warning_sbss_002022E0,
             a << 24 | b << 16 | g << 8 | r, 1, 0);
     Hud_DrawQuad(-320, -224.0f + hud_warning_sbss_002022E0, 320, 224.0f - hud_warning_sbss_002022E0,
-            (u8)amp << 24 | b << 16 | g << 8 | r, 1, *(void **)(p + 0x3B4));
+            (u8)amp << 24 | b << 16 | g << 8 | r, 1, p->unk_3B4);
 }
 
 void Hud_DrawOverlay(void) {
@@ -127,23 +127,23 @@ void Hud_DrawOverlay(void) {
     Hud_DrawCompass();
     if (p->i5 == 1) {
         q = Player_GetCtl();
-        if (q != 0 && (q->x3D5 == 3 || q->x3D5 == 4) && D_00222A54[0].f.b2) {
+        if (q != 0 && (q->unk_3D5 == 3 || q->unk_3D5 == 4) && D_00222A54[0].f.b2) {
             GsPkt_BeginAD();
             GsPkt_SetReg(0x42, 0x48);
             GsPkt_Flush();
-            Hud_DrawQuad(-8, -8, 8, 8, -0x8000, 1, q->x450);
+            Hud_DrawQuad(-8, -8, 8, 8, -0x8000, 1, q->unk_450);
         }
     } else if (p->i5 == 2) {
         q = Player_GetCtl();
         if (q != 0) {
-            c = (u32)(128.0f * (-1.0f * (q->x3D0 / -0.17453293f))) << 24;
+            c = (u32)(128.0f * (-1.0f * (q->unk_3D0 / -0.17453293f))) << 24;
             GsPkt_BeginAD();
             GsPkt_SetReg(0x42, 0x44);
             GsPkt_Flush();
-            Hud_DrawQuad(-0x140, -0xE0, 0x140, 0xE0, c, 1, q->x3B0);
+            Hud_DrawQuad(-0x140, -0xE0, 0x140, 0xE0, c, 1, q->unk_3B0);
         }
     }
-    i = p->x3BE;
+    i = p->unk_3BE;
     if (i != 0) {
         n = i;
         if (n > 12) {
@@ -167,5 +167,5 @@ void Hud_DrawOverlay(void) {
         Hud_DrawQuad(-0x140, -224.0f + (f32)hud_warning_sbss_002022E0, 0x140,
                 224.0f - (f32)hud_warning_sbss_002022E0, c, 1, 0);
     }
-    Hud_DrawWarning(p->x420, p->x421, p->x422);
+    Hud_DrawWarning(p->unk_420, p->unk_421, p->unk_422);
 }

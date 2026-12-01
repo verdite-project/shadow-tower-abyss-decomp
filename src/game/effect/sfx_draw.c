@@ -1,3 +1,4 @@
+#include "actor.h"
 #include "game/gfx.h"
 #include "game/effect.h"
 #include "game/data.h"
@@ -59,15 +60,10 @@ typedef struct {
     u8 pad[0x20];
     f32 x20, x24, x28, x2C;
 } R;
-/* a view of Actor, not merged */
-typedef struct {
-    u8 pad[0x518];
-    s8 *x518;
-} Act;
 extern N *sfx_all_sbss_00201FD0;
 extern FxParticle *sfx_system_sbss_00201FC0;
 extern FxLink *sfx_system_sbss_00201FD4;
-extern Act *player_sbss_002022E4;
+extern Actor *player_sbss_002022E4;
 extern s8 matrix_from_data_001F2160[];
 extern Vec matrix_from_data_001F2130;
 extern Vec matrix_from_data_001F2140;
@@ -145,9 +141,9 @@ body: {
             hi = r->x24;
             a = r->x28;
             c = r->x2C;
-            d = Vec_Distance((player_sbss_002022E4 != 0 && player_sbss_002022E4->x518 != 0)
-                                     ? player_sbss_002022E4->x518 + 0x1C0
-                                     : matrix_from_data_001F2160,
+            d = Vec_Distance((player_sbss_002022E4 != 0 && player_sbss_002022E4->body != 0)
+                                     ? &player_sbss_002022E4->body->ctl.pos
+                                     : (Vec *)matrix_from_data_001F2160,
                     &q);
             t = (d - lo) / (hi - lo);
             if (1.0f < t) {
