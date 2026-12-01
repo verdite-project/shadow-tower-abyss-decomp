@@ -36,15 +36,12 @@ s32 Enemy_IsDead(Actor *);
 u16 Enemy_GetMaxHp(Actor *);
 void Enemy_Kill(Actor *, s32);
 void EnemyScr_Event200COnHit(Actor *, s32, u8);
-f32 *Enemy_GetPositionPtr(Actor *);
 void Mdl_RunMotionEvents(MdlInst *, u16, f32, f32, void *);
-u8 Enemy_Get81(void *);
 s32 Enemy_GetCollider(void *, u8, void *, void *);
 void Draw_ShadowDisc(ActorPart *);
 u8 Enemy_IsAiDisabled(void);
 s32 Ent_GetTypeByte(Actor *);
 u8 EnemyScr_Event2001(Actor *, s32);
-Actor *ActorList_Next(s32 *it);
 void Mdl_ResetBones(MdlInst *);
 /* Actor_UpdateAttachments__ */
 
@@ -218,9 +215,9 @@ void Actor_UpdatePhysics(Actor *a, f32 g) {
         sceVu0MulMatrix(&M, &M, &e->unk_E0);
         sceVu0AddVector(&M.m[3], &e->unk_A0, &V);
         sceVu0CopyMatrix(S->frame + (n + 1) * 0x140 + 0x100, &M);
-        if (!(e->unk_A0.y - Enemy_GetPositionPtr(a)[1] <= 5000.0f)) {
+        if (!(e->unk_A0.y - Enemy_GetPositionPtr(a)->y <= 5000.0f)) {
             Enemy_HidePart(a, id);
-            e->unk_A0.y = 5000.0f + Enemy_GetPositionPtr(a)[1];
+            e->unk_A0.y = 5000.0f + Enemy_GetPositionPtr(a)->y;
         }
     }
 }
@@ -391,17 +388,16 @@ void Combat_UpdateAttackWrap(
     Combat_UpdateAttack((void *)arg0, arg1, (void *)arg2, arg3, arg4, arg5);
 }
 
-void Actor_Translate(s8 *arg0, s32 arg1_in) {
-    f32 *arg1 = (f32 *)arg1_in;
+void Actor_Translate(Actor *arg0, Vec *arg1) {
     f32 *a[4];
     f32 *b[4];
     u8 i;
     u8 n;
 
-    sceVu0AddVector((f32 *)(arg0 + 0x620), (f32 *)(arg0 + 0x620), arg1);
-    sceVu0AddVector((f32 *)(arg0 + 0x640), (f32 *)(arg0 + 0x640), arg1);
-    sceVu0AddVector((f32 *)(arg0 + 0x660), (f32 *)(arg0 + 0x660), arg1);
-    sceVu0AddVector((f32 *)(arg0 + 0x680), (f32 *)(arg0 + 0x680), arg1);
+    sceVu0AddVector(&arg0->unk_620[0], &arg0->unk_620[0], arg1);
+    sceVu0AddVector(&arg0->unk_620[2], &arg0->unk_620[2], arg1);
+    sceVu0AddVector(&arg0->unk_620[4], &arg0->unk_620[4], arg1);
+    sceVu0AddVector(&arg0->unk_620[6], &arg0->unk_620[6], arg1);
     n = Enemy_Get81(arg0);
     for (i = 0; i < n; i++) {
         a[0] = 0;

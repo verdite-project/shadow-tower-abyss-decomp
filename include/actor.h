@@ -195,7 +195,7 @@ typedef struct {
     };
     u8 unk_3A3;
     f32 unk_3A4;
-    u8 pad_3A8[0x4];
+    s32 **unk_3A8; /* the texture archive Player_LoadModel loads */
     u8 unk_3AC;
     s8 unk_3AD;
     s8 unk_3AE;
@@ -540,7 +540,7 @@ typedef struct Actor {
     s8 unk_60A;
     s8 unk_60B;
     u8 pad_60C[0x4];
-    s8 unk_610;
+    u8 unk_610;
     s8 unk_611;
     u8 unk_612;
     u8 unk_613;

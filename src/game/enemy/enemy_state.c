@@ -124,7 +124,7 @@ f32 *Enemy_GetBoneMatrix(Actor *a, u8 i) {
     return (s8 *)(oth + (a->part_defs[i]->unk_2A * 0x140 + cur)[0x331] * 0x140 + 0xF0);
 }
 
-void Enemy_LoadPartWrap(s32 arg0, u8 arg1) {
+void Enemy_LoadPartWrap(Actor *arg0, u8 arg1) {
     Enemy_HidePart((void *)arg0, arg1);
 }
 

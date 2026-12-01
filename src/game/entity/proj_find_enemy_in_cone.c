@@ -4,11 +4,10 @@
 #include "game/math.h"
 #include "game/enemy.h"
 
-void *ActorList_Next(void *);
-s32 Enemy_IsBusy(u16 *);
+s32 Enemy_IsBusy(Actor *);
 f32 Vec_Distance(Vec *, Vec *);
 
-u16 *Proj_FindEnemyInCone(
+Actor *Proj_FindEnemyInCone(
         Vec *pos, Vec *dir, s32 checkLineOfSight, f32 maxDistance, f32 pitchSpan, f32 yawSpan) {
     f32 yawError;
     f32 pitchError;
@@ -17,8 +16,8 @@ u16 *Proj_FindEnemyInCone(
     Vec normalizedDir;
     Vec enemyPos;
     Vec hitPos;
-    u16 *target;
-    u16 *enemy;
+    Actor *target;
+    Actor *enemy;
     f32 pitchLimit;
     f32 yawLimit;
     f32 range;
@@ -33,11 +32,11 @@ u16 *Proj_FindEnemyInCone(
     target = NULL;
     bestScore = 65535.0f;
     iterator = 0;
-    enemy = (u16 *)ActorList_Next((void *)(&iterator));
+    enemy = ActorList_Next(&iterator);
     sceVu0Normalize(&normalizedDir, dir);
     if (enemy != NULL) {
         do {
-            if (*enemy != 0 && Enemy_IsBusy(enemy) == 0) {
+            if (enemy->id != 0 && Enemy_IsBusy(enemy) == 0) {
                 sceVu0CopyVector(&enemyPos, Enemy_Ptr6F0(enemy));
                 distance = Vec_Distance(&enemyPos, pos);
                 if (!(range < distance)) {
@@ -65,7 +64,7 @@ u16 *Proj_FindEnemyInCone(
                     }
                 }
             }
-            enemy = (u16 *)ActorList_Next((void *)(&iterator));
+            enemy = ActorList_Next(&iterator);
         } while (enemy != NULL);
     }
     return target;

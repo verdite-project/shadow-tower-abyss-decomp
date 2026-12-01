@@ -31,7 +31,7 @@ void Player_AddBaseStats(void *arg0) {
         var_v0 += 2;
     } while (var_a2 < 8);
     Player_RecalcStats(3, temp_a1, var_a2);
-    temp_v0 = Player_GetBodyState();
+    temp_v0 = (s32)Player_GetBodyState();
     if (temp_v0 != 0) {
         Player_UpdateEquipModel(temp_v0, 0);
         Player_UpdateEquipModelA((s8 *)temp_v0, 0);

@@ -5,6 +5,7 @@
 #include "sdk/math.h"
 #include "game/map.h"
 #include "game/entity.h"
+#include "game/enemy.h"
 
 typedef struct {
     u8 p[0xA8];
@@ -36,19 +37,18 @@ typedef struct {
 extern Vec matrix_from_data_001F2160;
 extern Mtx matrix_from_data_001F2170;
 
-Actor *ActorList_Next(s32 *);
-s32 Enemy_IsBusy(s8 *);
+s32 Enemy_IsBusy(Actor *);
 void Proj_SpawnAttack(FxInstance *, Actor *, u8, s32);
 
-static inline Vec *pos(s8 *o) {
-    return o ? (Vec *)(*(s8 **)(o + 0x518) + 0x90) : &matrix_from_data_001F2160;
+static inline Vec *pos(Actor *o) {
+    return o ? &o->body->m.m[3] : &matrix_from_data_001F2160;
 }
 
-s8 *Proj_FindBestTarget(Vec *a0, Vec *a1, f32 best_, f32 ang, f32 k_) {
+Actor *Proj_FindBestTarget(Vec *a0, Vec *a1, f32 best_, f32 ang, f32 k_) {
     s32 it;
     Vec d;
-    s8 *cur;
-    s8 *bestObj;
+    Actor *cur;
+    Actor *bestObj;
     f32 kk;
     f32 bb;
     f32 dist;
@@ -63,7 +63,7 @@ s8 *Proj_FindBestTarget(Vec *a0, Vec *a1, f32 best_, f32 ang, f32 k_) {
     if (cur != NULL) {
         h = 0.5f * ang;
         do {
-            if (*(u16 *)cur != 0 && !Enemy_IsBusy(cur)) {
+            if (cur->id != 0 && !Enemy_IsBusy(cur)) {
                 sceVu0SubVector(&d, pos(cur), a0);
                 d.z = 0.0f;
                 d.w = 1.0f;
@@ -84,19 +84,18 @@ s8 *Proj_FindBestTarget(Vec *a0, Vec *a1, f32 best_, f32 ang, f32 k_) {
     return bestObj;
 }
 
-s8 *Proj_FindNearestEnemy(void *pos, f32 d) {
+Actor *Proj_FindNearestEnemy(Vec *pos, f32 d) {
     s32 it;
-    s8 *e;
-    s8 *r;
+    Actor *e;
+    Actor *r;
     f32 t;
 
     it = 0;
     e = ActorList_Next(&it);
     r = NULL;
     while (e != NULL) {
-        if (*(u16 *)e != 0 && Enemy_IsBusy(e) == 0) {
-            t = Vec_Distance(
-                    e ? (void *)(*(s8 **)(e + 0x518) + 0x90) : &matrix_from_data_001F2160, pos);
+        if (e->id != 0 && Enemy_IsBusy(e) == 0) {
+            t = Vec_Distance(e ? &e->body->m.m[3] : &matrix_from_data_001F2160, pos);
             if (t < d) {
                 d = t;
                 r = e;

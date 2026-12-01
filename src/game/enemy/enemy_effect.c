@@ -41,8 +41,8 @@ void Enemy_AttachEffect(Actor *a, u8 slot, s16 id, s8 dx, s8 dy, u8 flags) {
     if (id >= 1000 && slot != 0xFF) {
         e = Enemy_GetPart(a, slot);
         e->unk_150 = 1.0f;
-        e->id = (*(u8 **)((s8 *)a + 0x514))[id * 4 - 4000];
-        e->unk_148 = scale * (u2f((*(u8 **)((s8 *)a + 0x514))[id * 4 - 3999]) * 0.0078125f);
+        e->id = a->motions[id - 1000].motion;
+        e->unk_148 = scale * (u2f(a->motions[id - 1000].unk_1) * 0.0078125f);
         e->unk_144 = 0;
         return;
     }

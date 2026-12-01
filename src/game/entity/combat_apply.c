@@ -13,13 +13,8 @@ static inline u8 cls(f32 f) {
     return 0;
 }
 
-void Combat_ApplyHitEffect(s32 a0_in, u8 a1_in, s8 *a2_in, s8 *a3_in, s8 *t0_in, s8 *t1_in) {
-    s8 *a0 = (s8 *)a0_in;
+void Combat_ApplyHitEffect(Actor *a0, u8 a1_in, u8 *a2, u8 *a3, u8 *t0, u8 *t1) {
     s32 a1 = (s32)a1_in;
-    u8 *a2 = (u8 *)a2_in;
-    u8 *a3 = (u8 *)a3_in;
-    u8 *t0 = (u8 *)t0_in;
-    u8 *t1 = (u8 *)t1_in;
     u8 c;
     s32 b;
     u16 m;

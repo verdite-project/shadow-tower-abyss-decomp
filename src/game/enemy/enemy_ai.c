@@ -94,11 +94,8 @@ typedef struct {
 s32 Enemy_IsDead(Actor *);
 s32 Enemy_SelectAttack(Actor *, f32 *, f32 *, f32 *);
 void EnemyScr_Event200F(Actor *, u8, f32, f32, f32, f32);
-u32 Enemy_Get5B6b4(Actor *);
 void Enemy_UpdateModelMatrix(Actor *);
 R *Enemy_GetParamPtr290(Actor *);
-f32 *Enemy_GetPositionPtr(Actor *);
-void Enemy_CopyRotation(Actor *, Vec *);
 u16 Enemy_GetMaxHp(Actor *);
 
 #define B613(a) ((a)->unk_613)
@@ -137,8 +134,8 @@ void Enemy_UpdateAI(Actor *a_in, f32 dt) {
             Enemy_ExecMoveCmdInt(a, 0);
         }
         if (!Enemy_IsDead(a) && !(u8)busy) {
-            Enemy_CopyVec660(a, (s8 *)a + 0x620);
-            Enemy_CopyVec670(a, (s8 *)a + 0x630);
+            Enemy_CopyVec660(a, &a->unk_620[0]);
+            Enemy_CopyVec670(a, &a->unk_620[1]);
             B613(a) = 0xFA;
         }
         Enemy_UpdateMovement(a);
@@ -224,7 +221,7 @@ void Enemy_InitState(Actor *a0) {
     p->x8[6] = 0.0f;
     p->x8[7] = 1.0f;
     p->x8[8] = 0.0f;
-    p->x2C = Enemy_GetPositionPtr(a0)[1];
+    p->x2C = Enemy_GetPositionPtr(a0)->y;
     p->x30[0] = 0;
     ((u8 *)&p->x4C)[0] = 0;
     p->x30[1] = 0;

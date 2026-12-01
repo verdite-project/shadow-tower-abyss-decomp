@@ -6,7 +6,6 @@
 #include "game/model.h"
 #include "game/player.h"
 
-Actor *ActorList_Next(s32 *);
 void Enemy_UpdateModelMatrix(Actor *);
 void Actor_UpdateCollision(Actor *, f32, s32);
 

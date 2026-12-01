@@ -110,14 +110,12 @@ extern s32 game_main_sbss_00201E94;
 extern Mtx matrix_from_data_001F2170;
 
 s32 Event_CheckTrigger(Q_Event_FindEnemyByMotion *q);
-s32 Event_IsPlayerFacing(char *a0, f32 *a1, f32 *a2);
+s32 Event_IsPlayerFacing(Actor *a0, f32 *a1, f32 *a2);
 s32 MapCmd_SetObjectTexture(s32 arg0, s32 id, s32 v);
 Rec10a *MapObj_GetNodeFlags(s32, s32);
 s32 Script_SendEvent(s32, s32, s32);
-Actor *ActorList_Next(s32 *);
 void sceVu0SubVector(Vec *, Vec *, Vec *);
 f32 sceVu0InnerProduct(Vec *, Vec *);
-void Player_GetForwardVector(Vec *);
 void ScreenFx_SetFadeTarget(f32, Vec *);
 u8 EnemyScr_Event2015(Actor *, u32, u32, u32);
 void *Script_GetArgPtr(void *, s32);
@@ -127,7 +125,6 @@ void Glow_GetParams(u16, Vec *, Vec *, f32 *, f32 *);
 void Glow_SetParams(u16, Vec *, Vec *, f32, f32);
 s32 Snd_PlaySeAt(s32, s32, Vec *);
 s32 Snd_PlaySeVolPan(s32, s32, void *, s32);
-void Enemy_CopyRotation(void *, Vec *);
 void MapObj_SpawnItem(s32, Vec *, Vec *, Vec *, u16, u16, s32);
 s32 Rand_Next(void);
 void Inventory_ChangeCount(s32, s32, s32);
@@ -300,7 +297,7 @@ s32 Event_CheckTrigger(Q_Event_FindEnemyByMotion *q) {
         f32 d;
         f32 e;
         s32 it = 0;
-        s8 *a;
+        Actor *a;
 
         for (a = ActorList_Next(&it); a; a = ActorList_Next(&it)) {
             ActorList_SetCount(a);
@@ -323,7 +320,7 @@ s32 Event_CheckTrigger(Q_Event_FindEnemyByMotion *q) {
     return r != -1;
 }
 
-s32 Event_IsPlayerFacing(char *a0, f32 *a1, f32 *a2) {
+s32 Event_IsPlayerFacing(Actor *a0, f32 *a1, f32 *a2) {
     f32 bc;
     f32 b8;
     Vec va0;

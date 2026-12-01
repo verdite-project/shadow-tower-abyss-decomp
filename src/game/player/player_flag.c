@@ -1,5 +1,6 @@
 #include "common.h"
 #include "actor.h"
+#include "game/player.h"
 #include "sdk/libvu0.h"
 #include "sdk/math.h"
 
@@ -8,7 +9,7 @@ u64 Player_GetFlag521b5(void) {
 }
 
 void Player_GetRightVector(f32 *v) {
-    f32 a = ((Actor *)player_sbss_002022E4)->body->rot.y;
+    f32 a = player_sbss_002022E4->body->rot.y;
 
     a += 1.5707964f;
     v[0] = -sinf(a);
@@ -27,12 +28,12 @@ void Player_GetForwardVector(Vec *arg0) {
     M2C_FIELD(arg0, f32 *, 8) = (f32)-cosf(temp_f20);
 }
 
-s32 Player_GetRotationPtr(void) {
-    return M2C_FIELD(player_sbss_002022E4, s32 *, 0x518) + 0x20;
+Vec *Player_GetRotationPtr(void) {
+    return &player_sbss_002022E4->body->rot;
 }
 
-void Player_CopyRotation(f32 *v) {
-    sceVu0CopyVector(v, &((Actor *)player_sbss_002022E4)->body->rot.x);
+void Player_CopyRotation(Vec *v) {
+    sceVu0CopyVector(v, &player_sbss_002022E4->body->rot);
 }
 
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
@@ -43,14 +44,14 @@ void *Player_GetPosition(void) {
     return D_00270550;
 }
 
-void Player_CopyPosition(s8 *arg0) {
-    Player_GetPos((void *)arg0);
+void Player_CopyPosition(Vec *arg0) {
+    Player_GetPos(arg0);
 }
 
-s32 Player_GetBody(void) {
-    return M2C_FIELD(player_sbss_002022E4, s32 *, 0x518);
+ActorBody *Player_GetBody(void) {
+    return player_sbss_002022E4->body;
 }
 
 void Player_CopyVec(Vec *v) {
-    sceVu0CopyVector(v, ((Actor *)player_sbss_002022E4)->body);
+    sceVu0CopyVector(v, &player_sbss_002022E4->body->pos);
 }

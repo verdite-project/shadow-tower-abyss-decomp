@@ -38,7 +38,7 @@ typedef struct {
 extern Vec matrix_from_data_001F2140;
 
 s32 Attack_TestActor(FxParticle *o, Actor *a, Ray *ray, AttackHit *out);
-u64 Attack_GetFlagB2(void *arg0);
+u64 Attack_GetFlagB2(Actor *arg0);
 s32 Attack_IsActive(Actor *o);
 s32 Attack_IsNull(u16 *arg0);
 u8 Attack_GetHitMask(FxParticle *o);
@@ -239,8 +239,8 @@ s32 Attack_TestActor(FxParticle *o, Actor *a, Ray *ray, AttackHit *out) {
     return ret;
 }
 
-u64 Attack_GetFlagB2(void *arg0) {
-    return (u64)((s64)M2C_FIELD(M2C_FIELD(arg0, void **, 0x4B0), u8 *, 0x2AD) << 0x3D) >> 0x3F;
+u64 Attack_GetFlagB2(Actor *arg0) {
+    return arg0->def->unk_2AD.b2;
 }
 
 s32 Attack_IsActive(Actor *o) {

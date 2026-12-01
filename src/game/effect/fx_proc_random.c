@@ -3,6 +3,7 @@
 #include "sdk/libvu0.h"
 #include "sdk/math.h"
 #include "actor.h"
+#include "game/enemy.h"
 #include "game/math.h"
 
 extern Mtx matrix_from_data_001F2170;
@@ -10,8 +11,7 @@ extern Vec matrix_from_data_001F2140;
 extern f32 matrix_from_data_001F2160[0x4];
 
 u16 Rand_Next(void);
-Actor *ActorList_Next(s32 *);
-u16 Enemy_GetCurrentParamIdx(s8 *);
+u16 Enemy_GetCurrentParamIdx(Actor *);
 void Fx_GetWorldMatrix(FxParticle *, Mtx *);
 
 Vec D_001F2000 = { 0.0f, 980.0f };
