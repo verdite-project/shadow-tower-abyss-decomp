@@ -5,14 +5,6 @@
 #include "obj3d.h"
 #include "game/math.h"
 
-typedef struct {
-    u8 pad[0x9C];
-    s16 id;
-    u8 pad2[0xA];
-    u8 b0 : 1;
-    u8 b1 : 1;
-} O;
-
 extern s32 game_main_sbss_00201E94;
 
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
@@ -24,10 +16,10 @@ extern s32 player_sbss_002022BC;
 s32 Snd_PlaySe(s32, s32);
 s32 Rand_Next();
 void Mtx_Lerp(f32, void *, void *, void *);
-void ItemObj_GetScale(Obj3D *, Vec *);
-void ItemObj_Free(O *);
+void ItemObj_GetScale(Obj3D *n, Vec *out);
+void ItemObj_Free(Obj3D *o);
 s8 *ItemObj_SpawnAt(s32, s32, s32);
-void ItemObj_GetMatrix(s8 *, s8 *);
+void ItemObj_GetMatrix(Obj3D *n, Mtx *out);
 void Inventory_ChangeCount(s32, s32, s32, s32);
 void Inventory_Give(s32);
 
@@ -213,15 +205,13 @@ void Player_PlayNullSe(void) {
 s8 Player_ThrowItem(void) {
     f32 m[16];
     f32 v[4];
-    u8 f;
 
     if (player_se_sbss_002022F0 == NULL) {
         return -1;
     }
     switch (player_se_sbss_002022F4) {
     case 1:
-        f = M2C_FIELD(player_se_sbss_002022F0, u8 *, 0xA8);
-        if (((u64)((s64)f << 0x3E) >> 0x3F) == 0 && (f & 1)) {
+        if (!player_se_sbss_002022F0->unk_A8.f.b1 && player_se_sbss_002022F0->unk_A8.f.b0) {
             player_se_sbss_002022F4++;
         }
         player_se_sbss_002022F8 = 0;
@@ -269,14 +259,14 @@ s32 Player_HoldItem(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     if (player_se_sbss_002022F0 != NULL) {
         Player_GetHandMatrix(
                 (f32 *)sp50, (s32)player_se_sbss_002022F0, 1, (u32)game_main_sbss_00201E94);
-        sceVu0CopyVector(player_se_sbss_002022F0 + 0x40, sp80);
+        sceVu0CopyVector(&player_se_sbss_002022F0->pos, sp80);
         ItemObj_GetMatrix(player_se_sbss_002022F0, player_se_sbss_002022F0);
         sceVu0CopyVector(D_004B5DB0, (void *)arg2);
         sceVu0CopyVector(D_004B5DC0, (void *)arg3);
         {
             s32 t = player_sbss_002022BC;
 
-            M2C_FIELD(player_se_sbss_002022F0, s32 *, 0x8C) = t;
+            player_se_sbss_002022F0->area = (MapObjArea **)t;
             player_se_sbss_002022F4 = 1;
             player_se_sbss_002022F8 = 0;
             Inventory_ChangeCount(arg0, -arg1, 0, t);
@@ -291,12 +281,12 @@ s32 Player_HoldItem(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
 s32 Player_DropItem(void) {
     u8 buf[0x40];
 
-    if (((O *)player_se_sbss_002022F0) == NULL) {
+    if (player_se_sbss_002022F0 == NULL) {
         return -1;
     }
     switch (player_se_sbss_002022F4) {
     case 1:
-        if (!((O *)player_se_sbss_002022F0)->b1 && ((O *)player_se_sbss_002022F0)->b0) {
+        if (!player_se_sbss_002022F0->unk_A8.f.b1 && player_se_sbss_002022F0->unk_A8.f.b0) {
             player_se_sbss_002022F4++;
         }
         player_se_sbss_002022F8 = 0;
@@ -306,24 +296,24 @@ s32 Player_DropItem(void) {
             player_se_sbss_002022F8++;
         }
         Player_GetHandMatrix(
-                (f32 *)buf, (s32)((O *)player_se_sbss_002022F0), 0, (u32)game_main_sbss_00201E94);
-        Mtx_Lerp(1.0f - (f32)player_se_sbss_002022F8 / 15.0f, ((O *)player_se_sbss_002022F0),
-                ((O *)player_se_sbss_002022F0), buf);
+                (f32 *)buf, (s32)player_se_sbss_002022F0, 0, (u32)game_main_sbss_00201E94);
+        Mtx_Lerp(1.0f - (f32)player_se_sbss_002022F8 / 15.0f, player_se_sbss_002022F0,
+                player_se_sbss_002022F0, buf);
         if (map_command_bss_00317238[0] & 0x2000) {
-            Inventory_Give(((O *)player_se_sbss_002022F0)->id);
+            Inventory_Give(player_se_sbss_002022F0->item_id);
             player_se_sbss_002022F8 = 0;
             player_se_sbss_002022F4++;
         }
         break;
     case 3:
         Player_GetHandMatrix(
-                (f32 *)buf, (s32)((O *)player_se_sbss_002022F0), 1, (u32)game_main_sbss_00201E94);
-        Mtx_Lerp(1.0f - (f32)player_se_sbss_002022F8 / 15.0f, ((O *)player_se_sbss_002022F0),
-                ((O *)player_se_sbss_002022F0), buf);
+                (f32 *)buf, (s32)player_se_sbss_002022F0, 1, (u32)game_main_sbss_00201E94);
+        Mtx_Lerp(1.0f - (f32)player_se_sbss_002022F8 / 15.0f, player_se_sbss_002022F0,
+                player_se_sbss_002022F0, buf);
         player_se_sbss_002022F8++;
         if (player_se_sbss_002022F8 >= 0xF) {
-            ItemObj_Free(((O *)player_se_sbss_002022F0));
-            ((O *)player_se_sbss_002022F0) = NULL;
+            ItemObj_Free(player_se_sbss_002022F0);
+            player_se_sbss_002022F0 = NULL;
             player_se_sbss_002022F4 = 0;
             player_se_sbss_002022F8 = 0;
             return 1;
@@ -341,7 +331,7 @@ s32 Player_PlaceItem(s32 arg0, s32 arg1, s32 arg2) {
     }
     player_se_sbss_002022F0 = ItemObj_SpawnAt(arg0, arg1, arg2);
     if (player_se_sbss_002022F0 != NULL) {
-        M2C_FIELD(player_se_sbss_002022F0, s32 *, 0x8C) = (s32)player_sbss_002022BC;
+        player_se_sbss_002022F0->area = (MapObjArea **)player_sbss_002022BC;
         player_se_sbss_002022F4 = 1;
         player_se_sbss_002022F8 = 0;
         return 0;

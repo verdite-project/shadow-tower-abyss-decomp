@@ -13,12 +13,6 @@ typedef struct {
     u8 x4;
 } Ent4;
 
-typedef struct {
-    u8 pad[6];
-    u8 x6;
-    u8 pad7[0x89];
-} E_Notify_DrawItemGold;
-
 extern s32 shop_bss_004A3328[];
 extern Rec1f shop_bss_004A332C[];
 extern Qword pause_menu_open_data_001F3200[0x1];
@@ -32,7 +26,6 @@ static inline void Notify_DrawText(f32 x, f32 y, f32 z, void *s, s32 k, Rec4d *c
 }
 
 void *Msg_GetText(int);
-ItemDefinition *Item_GetTable(void);
 void *Inventory_GetSlot(s16);
 
 void Notify_DrawBackground(u8 *arg0) {
@@ -82,12 +75,12 @@ void Notify_DrawItemGet(void) {
     if (id == -1) {
         r = -1;
     } else {
-        switch (e[id].xA) {
+        switch (e[id].category) {
         case 1:
-            v = e[id].x3D;
+            v = e[id].unk_3D;
             break;
         case 2:
-            v = e[id].x3D;
+            v = e[id].unk_3D;
             break;
         }
         if (q[0] <= 0) {
@@ -170,20 +163,20 @@ void Notify_DrawGold(void) {
     UiColor col;
     s8 buf[0x100];
     s32 id;
-    u8 *base;
+    ItemDefinition *base;
     s16 v;
 
     col.x0 = 0x80808080;
     col.x0b[3] = (s32)Msg_GetAlpha();
     Notify_DrawText(320.0f, 160.0f, 1.1f, (DbItem_Find(shop_bss_004A3310[0])), 1, (Rec4d *)&col);
     id = shop_bss_004A3310[0];
-    base = (u8 *)Item_GetTable();
+    base = Item_GetTable();
     if (((u8 *)Inventory_GetSlot((s16)id))[5] == 2) {
         v = 5;
     } else if ((s32)Inventory_GetEntry(id)->x0 <= 0) {
         v = 1;
     } else {
-        v = (base + id * 0x90)[7];
+        v = base[id].unk_07;
     }
     sprintf(buf, "\202b %d", v); /* Ｃ %d */
     Notify_DrawText(320.0f, 190.0f, 1.0f, buf, 1, (Rec4d *)&col);
@@ -195,7 +188,7 @@ void Notify_DrawItemGold(void) {
     UiColor c;
     s8 buf[0x100];
     s32 id;
-    E_Notify_DrawItemGold *e;
+    ItemDefinition *e;
     s16 v;
 
     c.x0 = 0x80808080;
@@ -219,7 +212,7 @@ void Notify_DrawItemGold(void) {
     if (((Byte6 *)Inventory_GetSlot((s16)id))->x5 == 2) {
         v = 5;
     } else {
-        v = e[id].x6;
+        v = e[id].unk_06;
     }
     sprintf(buf, "\202b %d", D_004A3312[0] * v); /* Ｃ %d */
     Notify_DrawText(355.0f, 230.0f, 1.0f, buf, 0, (Rec4d *)&c);

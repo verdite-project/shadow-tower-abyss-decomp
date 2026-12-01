@@ -53,19 +53,6 @@ typedef struct {
 } O_ShopMenu_DrawRingB;
 
 typedef struct {
-    u8 p0[4];
-    u16 x4;
-    u8 x6;
-    u8 p7[3];
-    u16 xA;
-    u8 pC[0x14];
-    u16 x20;
-    u8 p22[0x1A];
-    u8 x3C;
-    u8 p3D[0x53];
-} E_ShopProc_DrawItemStats;
-
-typedef struct {
     s32 x0;
     s32 x4;
     u8 p8[8];
@@ -197,7 +184,6 @@ void *MenuLayout_GetSub(s32);
 void Ui_DrawList(void *, void *, void *, s32);
 void Text_Draw(f32, f32, f32, void *, s32, ColorWord);
 void *Inventory_GetSlot(s32);
-ItemDefinition *Item_GetTable(void);
 void *Inventory_GetEntry(s32);
 f64 fptodp(f32);
 void Color_Pulse(f32, void *);
@@ -362,7 +348,7 @@ void ShopProc_DrawItemInfo(O_ShopProc_DrawItemInfo *o, s32 kind, u32 id, s32 a3)
                     strcpy(buf, shop_menu_rodata_001FE750);
                 } else if (Item_GetCategory(n) == 1) {
                     e = &Item_GetTable()[(s16)n];
-                    switch (e->x20) {
+                    switch (e->type) {
                     case 5:
                     case 6:
                         strcpy(buf, shop_menu_rodata_001FE750);
@@ -386,16 +372,16 @@ void ShopProc_DrawItemInfo(O_ShopProc_DrawItemInfo *o, s32 kind, u32 id, s32 a3)
             v = 0;
             if ((s16)n > 0) {
                 e = &Item_GetTable()[a3];
-                if (e->xA == 1) {
-                    v = e->x3C;
-                    switch (e->x20) {
+                if (e->category == 1) {
+                    v = e->max_durability;
+                    switch (e->type) {
                     case 5:
                     case 6:
                         v = 0;
                         break;
                     }
-                } else if (e->xA == 2) {
-                    v = e->x3C;
+                } else if (e->category == 2) {
+                    v = e->max_durability;
                 }
                 col.w = 0x80808080;
                 if (v == 0) {
@@ -422,7 +408,7 @@ void ShopProc_DrawItemInfo(O_ShopProc_DrawItemInfo *o, s32 kind, u32 id, s32 a3)
                     D_004BABC8[kind] += 0x10;
                 }
                 col.w = 0x80808080;
-                sprintf(buf, shop_menu_rodata_001FE768, (double)(u2f(e2->x4) / 10.0f));
+                sprintf(buf, shop_menu_rodata_001FE768, (double)(u2f(e2->weight) / 10.0f));
                 Text_Draw(((volatile O_ShopProc_DrawItemInfo *)o)->x38, o->x3C, 0.9f, buf, 2, col);
             }
             break;
@@ -564,9 +550,9 @@ void ShopProc_DrawItemStats(Rec40k *o, s32 a1, u32 mode, s32 id) {
             if (Item_GetCategory(id) == 0) {
                 strcpy(shop_menu_bss_004BAA70, shop_menu_rodata_001FE750);
             } else if (Item_GetCategory(id) == 1) {
-                E_ShopProc_DrawItemStats *e = &Item_GetTable()[id];
+                ItemDefinition *e = &Item_GetTable()[id];
 
-                switch (e->x20) {
+                switch (e->type) {
                 case 5:
                 case 6:
                     strcpy(shop_menu_bss_004BAA70, shop_menu_rodata_001FE750);
@@ -580,22 +566,22 @@ void ShopProc_DrawItemStats(Rec40k *o, s32 a1, u32 mode, s32 id) {
     case 0x25E:
         if (id > 0) {
             s32 v = 0;
-            E_ShopProc_DrawItemStats *e = &Item_GetTable()[id];
+            ItemDefinition *e = &Item_GetTable()[id];
 
             if (e != NULL && id != -1) {
-                if (e->xA == 1) {
+                if (e->category == 1) {
                     e = &Item_GetTable()[id];
-                    switch (e->x20) {
+                    switch (e->type) {
                     case 5:
                     case 6:
                         v = 0;
                         break;
                     default:
-                        v = e->x3C;
+                        v = e->max_durability;
                         break;
                     }
-                } else if (e->xA == 2) {
-                    v = e->x3C;
+                } else if (e->category == 2) {
+                    v = e->max_durability;
                 }
                 cE.w = 0x80808080;
                 if (v == 0) {
@@ -631,10 +617,11 @@ void ShopProc_DrawItemStats(Rec40k *o, s32 a1, u32 mode, s32 id) {
     }
     case 0x261:
         if (id > 0) {
-            E_ShopProc_DrawItemStats *e = &Item_GetTable()[id];
+            ItemDefinition *e = &Item_GetTable()[id];
 
             c1.w = 0x80808080;
-            sprintf(shop_menu_bss_004BAA70, shop_menu_rodata_001FE768, fptodp(u2f(e->x4) / 10.0f));
+            sprintf(shop_menu_bss_004BAA70, shop_menu_rodata_001FE768,
+                    fptodp(u2f(e->weight) / 10.0f));
             Text_Draw(((volatile Rec40k *)o)->x38, o->x3C, 0.9f, shop_menu_bss_004BAA70, 0,
                     *(ColorWord *)&c1);
             return;
@@ -661,14 +648,14 @@ void ShopProc_DrawItemStats(Rec40k *o, s32 a1, u32 mode, s32 id) {
     }
     case 0x3EA:
         if (id > 0) {
-            E_ShopProc_DrawItemStats *e = &Item_GetTable()[id];
+            ItemDefinition *e = &Item_GetTable()[id];
             u8 *r = Inventory_GetSlot((s16)id);
 
             cA.w = 0x80808080;
             if (r[5] == 2) {
                 sprintf(shop_menu_bss_004BAA70, (void *)D_001FE7A0, 5);
             } else {
-                sprintf(shop_menu_bss_004BAA70, (void *)D_001FE7A0, e->x6);
+                sprintf(shop_menu_bss_004BAA70, (void *)D_001FE7A0, e->unk_06);
             }
             Text_Draw(((volatile Rec40k *)o)->x38, o->x3C, 0.9f, shop_menu_bss_004BAA70, 2,
                     *(ColorWord *)&cA);

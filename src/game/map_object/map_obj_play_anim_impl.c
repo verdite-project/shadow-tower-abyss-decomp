@@ -29,14 +29,14 @@ void MapObj_PlayAnimImpl(s32 areaId, s32 index, s32 reverse) {
     if (area != NULL) {
         entry = &area->entries[index];
         state = &area->states[(s32)index];
-        node = &area->nodes[entry->nodeIndex];
+        node = &area->nodes[entry->node_index];
         if (node->type == 2 && !(state->flags.b & 3)) {
             state->flags.status.value = 1;
             currentState = &area->states[index];
             currentEntry = &area->entries[index];
-            currentNode = &area->nodes[currentEntry->nodeIndex];
+            currentNode = &area->nodes[currentEntry->node_index];
             if ((currentState->flags.b & 3) && currentNode->flags.f.b3) {
-                currentNode = &area->nodes[currentNode->alternateNodeIndex];
+                currentNode = &area->nodes[currentNode->alternate_node_index];
                 handle = currentState->alternateModel;
             } else {
                 handle = currentState->model;
@@ -57,7 +57,7 @@ void MapObj_PlayAnimImpl(s32 areaId, s32 index, s32 reverse) {
             Mdl_UpdateBoneMatricesCur(model, &state->transform);
             state->flags51.value = 2;
             if (MapState_GetField(areaId, index) == 0) {
-                MapObj_SpawnContainedItem(area, index, entry->itemId, entry, 0);
+                MapObj_SpawnContainedItem(area, index, entry->item_id, entry, 0);
             }
             MapState_SetField(areaId, index, 1);
         }

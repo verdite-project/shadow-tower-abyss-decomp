@@ -378,18 +378,6 @@ typedef struct {
 } Byte6;
 
 typedef struct {
-    u8 pad[0x1A];
-    u16 v;
-    u8 pad2[0x14];
-} Rec30a;
-
-typedef struct {
-    u8 pad[0x18];
-    u16 x18;
-    u8 pad1A[0x16];
-} Rec30b;
-
-typedef struct {
     u8 b0 : 1;
     u8 b1 : 1;
     u8 b2 : 1;

@@ -22,7 +22,7 @@ typedef struct {
     u8 pad[0x6A];
     u16 n;
     u8 pad2[0xC8];
-    Rec30a *e30;
+    MapObjEntry *e30;
     u8 pad3[0x44];
     E80_MapObj_CheckActivate *e80;
 } Obj_MapObj_CheckActivate;
@@ -97,7 +97,7 @@ typedef struct {
     u8 pad[0x6E];
     u16 n;
     u8 pad70[0xC8];
-    Rec30b *e30;
+    MapObjEntry *e30;
     u8 pad13C[0x34];
     E40 *e40;
     u8 pad174[4];
@@ -111,7 +111,7 @@ typedef struct {
 typedef struct {
     u8 pad[0x30];
     Obj_MapObj_QueryColliders *o;
-    Rec30b *c;
+    MapObjEntry *c;
     E80_MapObj_QueryColliders *e;
     u8 pad3C[4];
 } Ent_MapObj_CheckActivate;
@@ -121,7 +121,7 @@ typedef struct {
     s32 x24;
     u8 pad28[8];
     Obj_MapObj_QueryColliders *o;
-    Rec30b *c;
+    MapObjEntry *c;
     E80_MapObj_QueryColliders *e;
     u8 pad3C[0xC];
 } Tgt;
@@ -137,12 +137,6 @@ typedef struct {
 } E_MapColl_RayVsObjects;
 
 typedef struct {
-    u8 pad0[0x18];
-    u16 x18;
-    u8 pad1A[0x16];
-} S;
-
-typedef struct {
     u8 pad0[0x1E];
     Flags8 x1E;
     u8 pad1F[0x21];
@@ -152,7 +146,7 @@ typedef struct {
     u8 pad0[0x6E];
     u16 x6E;
     u8 pad70[0xC8];
-    S *x138;
+    MapObjEntry *x138;
     u8 pad13C[0x34];
     T_MapColl_RayVsObjects *x170;
     u8 pad174[4];
@@ -196,14 +190,6 @@ typedef struct {
 } E_MapColl_SphereCast;
 
 typedef struct {
-    u8 pad0[0x12];
-    Flags8 x12;
-    u8 pad13[0xB];
-    Flags8 x1E;
-    u8 pad1F[0x21];
-} T_MapColl_SphereCast;
-
-typedef struct {
     u8 pad0[0x10];
     s32 *x10;
     u16 x14;
@@ -217,9 +203,9 @@ typedef struct {
     u8 pad0[0x6E];
     u16 x6E;
     u8 pad70[0xC8];
-    S *x138;
+    MapObjEntry *x138;
     u8 pad13C[0x34];
-    T_MapColl_SphereCast *x170;
+    MapObjNode *x170;
     u8 pad174[0xC];
     E_MapColl_SphereCast *x180;
     u8 pad184[0x54];
@@ -271,10 +257,10 @@ s32 MapObj_CheckActivate(Obj_MapObj_CheckActivate *o, s32 idx, s32 a2) {
     s32 fl;
     s32 r;
     s32 id;
-    Rec30a *c = &o->e30[idx];
+    MapObjEntry *c = &o->e30[idx];
 
     e = &o->e80[idx];
-    k = c->v % 100;
+    k = c->id % 100;
     if (k != 0) {
         s = &player_sbss_002022E4->body->ctl;
         sceVu0CopyVector(&p, &s->pos);
@@ -353,7 +339,7 @@ void MapObj_QueryColliders(Obj_MapObj_QueryColliders *o, Tgt *t, s32 a2, u8 a3, 
     Tgt buf;
     s32 i;
     E80_MapObj_QueryColliders *e;
-    Rec30b *c;
+    MapObjEntry *c;
     E40 *d;
     Mdl **pp;
     X *x;
@@ -375,7 +361,7 @@ void MapObj_QueryColliders(Obj_MapObj_QueryColliders *o, Tgt *t, s32 a2, u8 a3, 
             for (i = 0; i < o->n; i++) {
                 e = &o->e80[i];
                 c = &o->e30[i];
-                d = &o->e40[c->x18];
+                d = &o->e40[c->node_index];
                 if (!(e->x50 & 3) && !e->x52.f.b4 && e->x52.f.b3) {
                     pp = e->x40;
                     x = **(X ***)*pp;
@@ -421,7 +407,7 @@ s32 MapColl_RayVsObjects(
     Q2 buf;
     s32 i;
     E_MapColl_RayVsObjects *e;
-    S *s;
+    MapObjEntry *s;
     T_MapColl_RayVsObjects *t;
     u8 f;
 
@@ -463,7 +449,7 @@ s32 MapColl_RayVsObjects(
     for (i = 0; i < o->x6E; i++) {
         e = &o->x180[i];
         s = &o->x138[i];
-        t = &o->x170[s->x18];
+        t = &o->x170[s->node_index];
         if (e->x50 & 3) {
             continue;
         }
@@ -662,10 +648,10 @@ s32 MapColl_SphereCast(O_MapColl_SphereCast *o, CollMeshHit *out, Vec *p, u16 id
     s8 *v;
     E_MapColl_SphereCast *e;
     C *c;
-    T_MapColl_SphereCast *t;
+    MapObjNode *t;
     s32 i;
     s32 found;
-    S *s;
+    MapObjEntry *s;
     HH *h;
     CollMeshOffsets *tbl;
     s32 *ent;
@@ -688,8 +674,8 @@ s32 MapColl_SphereCast(O_MapColl_SphereCast *o, CollMeshHit *out, Vec *p, u16 id
     }
     s = &o->x138[idx];
     e = &o->x180[idx];
-    t = &o->x170[s->x18];
-    if (!t->x12.f.b6) {
+    t = &o->x170[s->node_index];
+    if (!t->flags.f.b6) {
         return 0;
     }
     if ((e->x50 & 3) || e->x52.f.b4 || !e->x52.f.b3) {
@@ -711,7 +697,7 @@ s32 MapColl_SphereCast(O_MapColl_SphereCast *o, CollMeshHit *out, Vec *p, u16 id
     if (v == NULL || c->x1C == 0) {
         return 0;
     }
-    for (i = t->x1E.f.b3 != 0; i < h->x6; i++) {
+    for (i = t->unk_1C.f.c.f.b3 != 0; i < h->x6; i++) {
         k = *(u8 *)(v + i * 0x140 + 0x332);
         if (k != 0xFF && k < c->x1C) {
             ent = tbl[k];

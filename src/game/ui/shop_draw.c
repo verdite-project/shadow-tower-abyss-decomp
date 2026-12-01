@@ -44,7 +44,6 @@ void Ui_LoadItemImage(s32);
 s32 UiAnim_SetTarget(f32, s32, s32);
 void Player_RecalcStats(s32);
 void *Inventory_GetSlot(s16);
-ItemDefinition *Item_GetTable(void);
 void Snd_PlaySe(s32, s32);
 s32 MenuStack_Pop(void);
 void Ui_LoadItemImageSmall(s16, s32);
@@ -483,13 +482,13 @@ void Shop_Update(In *in) {
             ok = 0;
             if (mode == 6) {
                 e = &Item_GetTable()[id];
-                if (e->xA == 1) {
-                    k = e->x3C;
+                if (e->category == 1) {
+                    k = e->max_durability;
                     if (k == Inventory_GetEntry(id)->x0) {
                         ok = 1;
                     }
-                } else if (e->xA == 2) {
-                    k = e->x3C;
+                } else if (e->category == 2) {
+                    k = e->max_durability;
                     if (k == Inventory_GetEntry(id)->x0) {
                         ok = 1;
                     }
@@ -549,9 +548,9 @@ void Shop_Update(In *in) {
 }
 
 void Shop_BuildList(s32 a0, s32 a1) {
-    u8 *e;
+    ItemDefinition *e;
     s32 i;
-    u8 *base;
+    ItemDefinition *base;
     u8 *c;
 
     base = Item_GetTable();
@@ -579,10 +578,10 @@ void Shop_BuildList(s32 a0, s32 a1) {
             }
             break;
         }
-        e = base + ItemSort_GetCount(i) * 0x90;
-        if (a0 >= 2 || *(u16 *)(e + 0xA) == 2) {
-            if (a0 < 2 || a0 >= 9 || (*(u16 *)(e + 0xA) == 1 && *(u16 *)(e + 0x20) == a0 - 2)) {
-                if (a0 != 9 || *(u16 *)(e + 0xA) == 0) {
+        e = &base[ItemSort_GetCount(i)];
+        if (a0 >= 2 || e->category == 2) {
+            if (a0 < 2 || a0 >= 9 || (e->category == 1 && e->type == a0 - 2)) {
+                if (a0 != 9 || e->category == 0) {
                     shop_draw_sdata_00201D7C[shop_draw_sbss_00202224] = ItemSort_GetCount(i);
                     shop_draw_sbss_00202224++;
                 }

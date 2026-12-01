@@ -1,3 +1,4 @@
+#include "game/item.h"
 #include "m2c.h"
 #include "game/player.h"
 #include "game/sound.h"
@@ -60,26 +61,10 @@ typedef struct {
 } Menu;
 
 typedef struct {
-    u8 pad[0xA];
-    u16 xA;
-    u8 pc[0x1D];
-    u8 x29;
-    u8 p2a[0x66];
-} E_ItemMenu_BuildList;
-
-typedef struct {
     u8 pad[2];
     u8 x2;
     u8 x3;
 } C_ItemMenu_Open;
-
-typedef struct {
-    char p0[0xA];
-    u16 h;
-    char pc[0x1D];
-    u8 b;
-    char rest[0x66];
-} E_ItemMenu_IsUsable;
 
 extern Fn item_menu_draw_data_001F28D0[];
 extern Qword item_menu_draw_data_001F3120[0x1];
@@ -109,15 +94,14 @@ void Ui_DrawSpriteRotated(s32, f32, Qword *, Qword *, UiColor *, s32);
 E_MenuLayout_Get *MenuLayout_Get(s32);
 void *MenuLayout_GetSub(s32);
 void Ui_DrawList(void *, void *, void *, s32);
+void Inventory_ChangeCount(s16, s32, s32);
 void *PlayerData_Get(void);
 void ItemMenuProc_DrawInfo(s8 *a0, s32 a1, u32 a2, s32 a3);
 s32 UiAnim_SetTarget(f32, s32, s32);
 void Ui_LoadItemImage(s32);
 void Snd_PlaySe(s32, u8);
 void Player_RecalcStats(s32);
-void Inventory_ChangeCount(s16, s32, s32);
 s16 Player_UseItem(s16);
-void *Item_GetTable(void);
 C_ItemMenu_Open *Inventory_GetEntry(s16);
 
 /* func_0019C6D0_ */
@@ -279,16 +263,6 @@ void ItemMenu_DrawRing(f32 ang, s32 arg) {
 }
 
 typedef struct {
-    u8 p0[0x4];
-    u16 weight;
-    u8 p6[4];
-    u16 xA;
-    u8 pC[0x1D];
-    u8 x29;
-    u8 p2A[0x66];
-} E_ItemMenuProc_DrawInfo;
-
-typedef struct {
     u8 p0[0x14];
     f32 x14;
     f32 x18;
@@ -307,8 +281,8 @@ typedef union {
 extern U_gItemMenuProcDrawInfoData_001F30E0 item_menu_proc_draw_info_data_001F30E0;
 extern Win_ItemMenuProc_DrawInfo item_menu_proc_draw_info_bss_004A3250;
 
-static inline s32 isStackable(E_ItemMenuProc_DrawInfo *e) {
-    if (e->xA == 0 && e->x29 == 5) {
+static inline s32 isStackable(ItemDefinition *e) {
+    if (e->category == 0 && e->use.use_type == 5) {
         return 1;
     }
     return 0;
@@ -319,7 +293,7 @@ void ItemMenuProc_DrawInfo(s8 *a0, s32 a1, u32 a2, s32 a3) {
     Color col;
     Color col2;
     s8 *q;
-    E_ItemMenuProc_DrawInfo *e;
+    ItemDefinition *e;
 
     t = item_menu_proc_draw_info_data_001F30E0.v;
     if (a2 < 300) {
@@ -337,7 +311,7 @@ void ItemMenuProc_DrawInfo(s8 *a0, s32 a1, u32 a2, s32 a3) {
     case 300:
         if (a3 > 0) {
             *(u32 *)&col = 0x80808080;
-            if (isStackable(&((E_ItemMenu_BuildList *)Item_GetTable())[a3])) {
+            if (isStackable(&Item_GetTable()[a3])) {
                 sprintf(item_menu_proc_draw_info_bss_004A3150, ("%3d"), Inventory_GetEntry(a3)->x2);
                 Text_Draw(*(f32 *)(a0 + 0x38), *(f32 *)(a0 + 0x3C), 0.9f,
                         item_menu_proc_draw_info_bss_004A3150, 2, col);
@@ -362,7 +336,7 @@ void ItemMenuProc_DrawInfo(s8 *a0, s32 a1, u32 a2, s32 a3) {
         break;
     case 400:
         if (a3 > 0) {
-            e = &((E_ItemMenu_BuildList *)Item_GetTable())[a3];
+            e = &Item_GetTable()[a3];
             *(u32 *)&col2 = 0x80808080;
             /* the float goes to sprintf as a double: an fptodp call that mwccps2
              * generates with the argument registers of the soft-double helpers
@@ -676,9 +650,9 @@ void ItemMenu_UseItem(Menu *m) {
 }
 
 static inline s32 is5(s32 id) {
-    E_ItemMenu_BuildList *e = &((E_ItemMenu_BuildList *)Item_GetTable())[id];
+    ItemDefinition *e = &Item_GetTable()[id];
 
-    if (e->xA == 0 && e->x29 == 5) {
+    if (e->category == 0 && e->use.use_type == 5) {
         return 1;
     }
     return 0;
@@ -686,7 +660,7 @@ static inline s32 is5(s32 id) {
 
 void ItemMenu_BuildList(void) {
     s32 i;
-    E_ItemMenu_BuildList *t;
+    ItemDefinition *t;
     C_ItemMenu_Open *c;
 
     t = Item_GetTable();
@@ -695,7 +669,7 @@ void ItemMenu_BuildList(void) {
     for (i = 0; i < 0x400; i++) {
         c = Inventory_GetEntry(ItemSort_GetCount(i));
         if (c->x2 > 0 || (is5(ItemSort_GetCount(i)) && c->x3 > 0)) {
-            if (t[ItemSort_GetCount(i)].xA == 0) {
+            if (t[ItemSort_GetCount(i)].category == 0) {
                 item_menu_draw_sdata_00201D68[item_menu_draw_sbss_002021F8] = ItemSort_GetCount(i);
                 item_menu_draw_sbss_002021F8++;
             }
@@ -704,10 +678,10 @@ void ItemMenu_BuildList(void) {
 }
 
 s32 ItemMenu_IsUsable(s32 i) {
-    E_ItemMenu_IsUsable *e = Item_GetTable();
-    E_ItemMenu_IsUsable *p = &e[i];
+    ItemDefinition *e = Item_GetTable();
+    ItemDefinition *p = &e[i];
 
-    if (p->h == 0 && p->b == 5) {
+    if (p->category == 0 && p->use.use_type == 5) {
         return 1;
     }
     return 0;

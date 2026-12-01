@@ -2,23 +2,6 @@
 #include "game/item.h"
 #include "sdk/string.h"
 
-typedef struct {
-    u8 p0[0xA];
-    u16 xA;
-    u8 pC[0x14];
-    u16 x20;
-    u8 p22[0xA];
-    u16 x2C[8];
-    u8 x3C;
-    u8 p3D[3];
-    union {
-        struct {
-            f32 x40, x44, x48, x4C;
-        } f;
-        u16 h[0x28];
-    } u;
-} __attribute__((aligned(16))) E;
-ItemDefinition *Item_GetTable(void);
 static inline u16 sc(u16 v, u8 k, u8 n) {
     s32 b;
 
@@ -29,44 +12,44 @@ static inline u16 sc(u16 v, u8 k, u8 n) {
     return b + (v - b) * k / n;
 }
 
-void Item_GetStatBlock(void *d_in, s16 idx, u8 k) {
-    E *d = (E *)d_in;
-    E *src;
+void Item_GetStatBlock(ItemDefinition *d, s16 idx, u8 k) {
+    ItemDefinition *src;
 
     src = Item_GetTable();
-    memset(d, 0, 0x90);
+    memset(d, 0, sizeof(ItemDefinition));
     if (idx <= 0 || idx >= 800) {
-        d->u.f.x40 = d->u.f.x44 = d->u.f.x48 = d->u.f.x4C = 1.0f;
+        d->weapon_ex.unk_40[0] = d->weapon_ex.unk_40[1] = d->weapon_ex.unk_40[2] =
+                d->weapon_ex.unk_40[3] = 1.0f;
     }
     if (idx <= 0 || k == 0) {
         return;
     }
     {
         *d = src[idx];
-        if (d->xA == 1) {
-            d->x2C[0] = sc(d->x2C[0], k, d->x3C);
-            d->x2C[1] = sc(d->x2C[1], k, d->x3C);
-            d->x2C[2] = sc(d->x2C[2], k, d->x3C);
-            d->x2C[3] = sc(d->x2C[3], k, d->x3C);
-            d->x2C[4] = sc(d->x2C[4], k, d->x3C);
-            d->x2C[5] = sc(d->x2C[5], k, d->x3C);
-            d->x2C[6] = sc(d->x2C[6], k, d->x3C);
-            d->x2C[7] = sc(d->x2C[7], k, d->x3C);
-            if (d->x20 == 4) {
-                d->u.h[5] = sc(d->u.h[5], k, d->x3C);
-                d->u.h[6] = sc(d->u.h[6], k, d->x3C);
-                d->u.h[7] = sc(d->u.h[7], k, d->x3C);
-                d->u.h[8] = sc(d->u.h[8], k, d->x3C);
-                d->u.h[9] = sc(d->u.h[9], k, d->x3C);
-                d->u.h[10] = sc(d->u.h[10], k, d->x3C);
+        if (d->category == 1) {
+            d->armour.stat_bonus[0] = sc(d->armour.stat_bonus[0], k, d->max_durability);
+            d->armour.stat_bonus[1] = sc(d->armour.stat_bonus[1], k, d->max_durability);
+            d->armour.stat_bonus[2] = sc(d->armour.stat_bonus[2], k, d->max_durability);
+            d->armour.stat_bonus[3] = sc(d->armour.stat_bonus[3], k, d->max_durability);
+            d->armour.stat_bonus[4] = sc(d->armour.stat_bonus[4], k, d->max_durability);
+            d->armour.stat_bonus[5] = sc(d->armour.stat_bonus[5], k, d->max_durability);
+            d->armour.stat_bonus[6] = sc(d->armour.stat_bonus[6], k, d->max_durability);
+            d->armour.stat_bonus[7] = sc(d->armour.stat_bonus[7], k, d->max_durability);
+            if (d->type == 4) {
+                d->armour_ex.defense[0] = sc(d->armour_ex.defense[0], k, d->max_durability);
+                d->armour_ex.defense[1] = sc(d->armour_ex.defense[1], k, d->max_durability);
+                d->armour_ex.defense[2] = sc(d->armour_ex.defense[2], k, d->max_durability);
+                d->armour_ex.defense[3] = sc(d->armour_ex.defense[3], k, d->max_durability);
+                d->armour_ex.defense[4] = sc(d->armour_ex.defense[4], k, d->max_durability);
+                d->armour_ex.defense[5] = sc(d->armour_ex.defense[5], k, d->max_durability);
             }
-        } else if (d->xA == 2) {
-            d->x2C[2] = sc(d->x2C[2], k, d->x3C);
-            d->x2C[3] = sc(d->x2C[3], k, d->x3C);
-            d->x2C[4] = sc(d->x2C[4], k, d->x3C);
-            d->x2C[5] = sc(d->x2C[5], k, d->x3C);
-            d->x2C[6] = sc(d->x2C[6], k, d->x3C);
-            d->x2C[7] = sc(d->x2C[7], k, d->x3C);
+        } else if (d->category == 2) {
+            d->weapon.attack[0] = sc(d->weapon.attack[0], k, d->max_durability);
+            d->weapon.attack[1] = sc(d->weapon.attack[1], k, d->max_durability);
+            d->weapon.attack[2] = sc(d->weapon.attack[2], k, d->max_durability);
+            d->weapon.attack[3] = sc(d->weapon.attack[3], k, d->max_durability);
+            d->weapon.attack[4] = sc(d->weapon.attack[4], k, d->max_durability);
+            d->weapon.attack[5] = sc(d->weapon.attack[5], k, d->max_durability);
         }
     }
 }

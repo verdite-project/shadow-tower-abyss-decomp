@@ -1,3 +1,4 @@
+#include "game/item.h"
 #include "m2c.h"
 #include "game/data.h"
 #include "game/save.h"
@@ -6,10 +7,6 @@
 #include "sdk/string.h"
 #include "sdk/stdio.h"
 #include "sdk/math.h"
-
-typedef struct {
-    u8 x0, x1, x2, x3;
-} InventoryEntry;
 
 InventoryEntry *Inventory_GetEntry(s16);
 
@@ -88,7 +85,6 @@ s8 *DbMap_GetListName(s32 a);
 void DbMap_BuildList(void);
 void DbMapProc_Pos(s32 arg0, void *arg1, void *arg2);
 s32 UiAnim_SetTarget(f32, s32, s32);
-void *Item_GetTable(void);
 void Text_Draw(f32, void *, f32, f32, s32, u32);
 void Menu_DrawFrame(f32, s32, s32, s32);
 O *MenuLayout_Get(s32);
@@ -153,19 +149,19 @@ char *DbItem_GetListName(s32 i) {
 
 void DbItem_LoadEntry(s32 a0) {
     s32 r;
-    u8 *e;
+    ItemDefinition *e;
     s32 i;
-    u8 *base;
+    ItemDefinition *base;
     s32 v;
 
-    base = (u8 *)Item_GetTable();
+    base = Item_GetTable();
     databook_item_draw_sbss_00202198 = 0;
     memset(((s32 *)databook_item_draw_sdata_00201D3C), -1, 4);
     for (i = 100; i < 0x400; i++) {
         Inventory_GetEntry(ItemSort_GetCount(i));
-        e = base + ItemSort_GetCount(i) * 0x90;
-        if (*(u16 *)(e + 4) > 0 && (a0 >= 2 || *(u16 *)(e + 0xA) == 2)) {
-            if (a0 < 2 || a0 >= 9 || (*(u16 *)(e + 0xA) == 1 && *(u16 *)(e + 0x20) == a0 - 2)) {
+        e = &base[ItemSort_GetCount(i)];
+        if (e->weight > 0 && (a0 >= 2 || e->category == 2)) {
+            if (a0 < 2 || a0 >= 9 || (e->category == 1 && e->type == a0 - 2)) {
                 v = ItemSort_GetCount(i);
                 if (v < 0) {
                     r = 0;

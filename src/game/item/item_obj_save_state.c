@@ -24,8 +24,8 @@ void ItemObj_SaveState(void) {
             for (index = 0; index < item_object_spawn_bss_004AC5A0.counts[bank]; index++) {
                 Obj3D *item = item_object_spawn_bss_004AC5A0.objects[bank][index];
 
-                if (item->x9C != -1) {
-                    MapState_SetObjectPos(map->id, index, item->x9C, &item->x40, &item->x50);
+                if (item->item_id != -1) {
+                    MapState_SetObjectPos(map->id, index, item->item_id, &item->pos, &item->rot);
                 }
             }
         }

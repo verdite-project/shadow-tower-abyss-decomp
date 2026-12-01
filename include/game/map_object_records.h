@@ -4,26 +4,64 @@
 #include "common.h"
 #include "game/mdl.h"
 
+/* One placed object of an area (MapObjArea.entries). */
+/* One placed object of an area (MapObjArea.entries). */
+/* One placed object of an area (MapObjArea.entries). */
+/* One placed object of an area (MapObjArea.entries). */
 typedef struct {
-    u8 pad0[0x18];
-    u16 nodeIndex;
+    u8 pad_00[0xC];
+    s16 unk_0C;
+    s16 unk_0E;
+    s16 unk_10;
+    u16 scale_x;
+    u16 scale_y;
+    u16 scale_z;
+    u16 node_index;
     u16 id;
-    u8 pad1C[0xC];
-    s16 itemId;
-    u8 pad2A[6];
+    u8 pad_1C[4];
+    u8 unk_20;
+    s8 unk_21;
+    s8 unk_22;
+    u8 pad_23;
+    struct {
+        u8 b0 : 1;
+        u8 b1 : 1;
+        u8 mode : 2;
+        u8 b4 : 1;
+        u8 b5 : 1;
+        u8 b6 : 2;
+    } flags;
+    Flags8 unk_25;
+    u8 pad_26[2];
+    s16 item_id;
+    u16 unk_2A;
+    u8 pad_2C[4];
 } MapObjEntry;
 
+/* The definition a placed object refers to (MapObjArea.nodes, by MapObjEntry.node_index). */
 typedef struct {
     u16 id;
-    u8 pad2[2];
+    u8 unk_02;
+    u8 pad_03;
     u16 type;
-    u16 alternateNodeIndex;
-    u8 pad8[0xA];
+    u16 alternate_node_index;
+    u16 unk_08;
+    u8 pad_0A[2];
+    u16 unk_0C;
+    u16 unk_0E;
+    u8 pad_10[2];
     Flags8 flags;
-    u8 pad13;
+    Flags8 unk_13;
     u16 threshold;
     u8 resistance[6];
-    u8 pad1C[0x24];
+    union {
+        u32 w;
+        struct {
+            Flags8 a, b, c, d;
+        } f;
+    } unk_1C; /* passed on as the draw key (MapObj_DrawAll) */
+    Vec unk_20;
+    u8 pad_30[0x10];
 } MapObjNode;
 
 typedef struct {
@@ -66,7 +104,7 @@ typedef struct {
     u8 x2E[0x26];
 } MapSpawn;
 
-typedef struct {
+typedef struct MapObjArea {
     s32 id;
     union {
         MdlRes **res;

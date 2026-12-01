@@ -39,11 +39,6 @@ typedef struct {
 } Mdl;
 
 typedef struct {
-    u8 pad[0x1A];
-    u16 x1A;
-} E2;
-
-typedef struct {
     u8 pad[0xC];
     s32 *xC;
 } E3;
@@ -199,7 +194,6 @@ s32 Event_CheckTrigger(Q_Event_FindEnemyByMotion *q);
 s32 Event_IsPlayerFacing(char *a0, f32 *a1, f32 *a2);
 s32 MapCmd_SetObjectTexture(s32 arg0, s32 id, s32 v);
 Rec10a *MapObj_GetNodeFlags(s32, s32);
-E2 *MapObj_GetNode(s32, s32);
 s32 Script_SendEvent(s32, s32, s32);
 Actor *ActorList_Next(s32 *);
 void sceVu0SubVector(Vec *, Vec *, Vec *);
@@ -218,6 +212,7 @@ s32 Snd_PlaySeVolPan(s32, s32, void *, s32);
 void Enemy_CopyRotation(void *, Vec *);
 void MapObj_SpawnItem(s32, Vec *, Vec *, Vec *, u16, u16, s32);
 s32 Rand_Next(void);
+void Inventory_ChangeCount(s32, s32, s32);
 void *PlayerData_Get(void);
 void sceVu0CopyVector(Vec *, void *);
 void sceVu0CopyMatrix(Mtx *, void *);
@@ -321,7 +316,7 @@ static inline s32 lt(f32 a, u32 b) {
 static inline s32 chk(s32 b, s32 a, s32 bit, s32 off) {
     s32 r = -1;
 
-    if ((MapObj_GetNode(b, a)->x1A / 100) & bit) {
+    if ((MapObj_GetNode(b, a)->id / 100) & bit) {
         r = Script_SendEvent(*((E3 *)MapObj_Find(b))->xC, a + off, 0);
     }
     return r;

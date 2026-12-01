@@ -148,7 +148,6 @@ extern s32 databook_item_reset_sbss_00202190;
 extern u8 db_item_proc_draw_info_bss_004A13F0[0x40];
 
 void Text_Draw(f32, f32, f32, s8 *, s32, u32);
-ItemDefinition *Item_GetTable(void);
 
 void DbItemProc_DrawInfo(s8 *o, s32 sel, u32 id, s32 n) {
     s32 k = (s16)n;
@@ -222,15 +221,15 @@ void DbItemProc_DrawInfo(s8 *o, s32 sel, u32 id, s32 n) {
                     strcpy(buf, "---");
                 } else if (Item_GetCategory((s16)k) == 1) {
                     r = Item_GetTable() + (s16)k;
-                    sprintf(buf, "%d", r->x3C);
-                    switch (r->x20) {
+                    sprintf(buf, "%d", r->max_durability);
+                    switch (r->type) {
                     case 5:
                     case 6:
                         strcpy(buf, "---");
                         break;
                     }
                 } else {
-                    sprintf(buf, "%d", e->x3C);
+                    sprintf(buf, "%d", e->max_durability);
                 }
                 col.w = 0x80808080;
                 Text_Draw(
@@ -249,7 +248,7 @@ void DbItemProc_DrawInfo(s8 *o, s32 sel, u32 id, s32 n) {
                 col.w = 0x80808080;
                 /* float to double: an fptodp call generated with stale argument
                  * registers (tools/mwcc_state.py, config/game_cflags.txt) */
-                sprintf(buf, "%3.1f", e->x4 / 10.0f);
+                sprintf(buf, "%3.1f", e->weight / 10.0f);
                 Text_Draw(
                         *(f32 *)(o + 0x38) - 20.0f, *(f32 *)(o + 0x3C) - 4.0f, 0.9f, buf, 2, col.w);
             } else {

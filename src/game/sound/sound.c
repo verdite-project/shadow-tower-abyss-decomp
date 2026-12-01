@@ -614,7 +614,7 @@ s32 Snd_BindMapSe(void) {
     H *h;
 
     o = s->status->p0 == 0 ? s->unk_3C0 : s->unk_3C4;
-    if (o == NULL || (p = (Src ****)o->x84) == NULL || *p == NULL || **p == NULL || ***p == NULL ||
+    if (o == NULL || (p = (Src ****)o->mdl) == NULL || *p == NULL || **p == NULL || ***p == NULL ||
             (***p)->x10 == NULL || (base = *(***p)->x10) == NULL) {
         return -1;
     }

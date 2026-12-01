@@ -1,37 +1,48 @@
-/* 0xD0-byte scene objects kept in three pools: item_object_bss_004AE370 (2x64, type 0), item_object_bss_004AC970 (2x16, type 1)
- * and item_object_spawn_bss_004AC630 (4, type 2); ItemObj_ClearTables clears and initialises them. Fields are named by offset
- * until known. Merged from the local copies in src/game_001A*.c; some files read xAE as u16. */
+/* 0xD0-byte item objects (models of items in the world), kept in three pools:
+ * item_object_bss_004AE370 (2x64, pool 0), item_object_bss_004AC970 (2x16, pool 1) and
+ * item_object_spawn_bss_004AC630 (4, pool 2). */
 #ifndef OBJ3D_H
 #define OBJ3D_H
 
 #include "common.h"
+#include "game/fx.h"
+#include "game/mdl.h"
+#include "game/model.h"
 
 typedef struct Obj3D {
-    Mtx m; /* 0x00 world matrix; m.m[3] is the position */
-    Vec x40; /* 0x40..0x7F: transform inputs to Mtx_Compose (x40/x50/x60), x70 an offset */
-    Vec x50;
-    Vec x60;
-    Vec x70;
-    s32 x80;
-    s8 *x84; /* passed to Mdl_ResetBones when xA8.f.b0 is set */
-    s32 x88;
-    s32 **x8C; /* **x8C is an owner id (ItemObj_OffsetAll) */
-    u8 pad90[0xC];
-    s16 x9C; /* bone/entry index into item_object_sbss_002022B0; -1 = slot free */
-    s16 x9E; /* pool type set by ItemObj_ClearTables */
-    u8 padA0[4];
-    s8 xA4;
-    s8 xA5;
-    s8 xA6;
-    s8 xA7; /* -1 after init */
-    Flags8 xA8;
-    Flags8 xA9; /* b0, b1 = local, b2 = hidden */
-    u16 xAA; /* id */
-    s16 xAC;
-    s16 xAE; /* -1 after init */
-    s32 xB0;
-    f32 xB4; /* 1.0f after init */
-    u8 padB8[0x18];
+    Mtx m; /* world matrix; m.m[3] is the position */
+    Vec pos; /* Mtx_Compose's translate, rotate and scale */
+    Vec rot;
+    Vec scale;
+    Vec offset; /* added to the position (ItemObj_OffsetAll, ItemMdl_SetTransform) */
+    MdlDrawMode draw_mode;
+    MdlInst **mdl;
+    s8 *unk_88;
+    struct MapObjArea **area;
+    s32 tex_anim;
+    u8 pad_94[8];
+    s16 item_id; /* -1 = slot free */
+    s16 pool; /* set by ItemObj_ClearTables */
+    f32 unk_A0;
+    u8 unk_A4;
+    s8 unk_A5;
+    s8 unk_A6;
+    s8 unk_A7; /* -1 after init */
+    union {
+        struct {
+            Flags8 unk_A8;
+            Flags8 unk_A9; /* b1 = no parent transform, b2 = hidden */
+        };
+        u16 flags;
+    };
+    u16 unk_AA;
+    s16 unk_AC;
+    s16 unk_AE; /* -1 after init */
+    f32 unk_B0;
+    f32 alpha;
+    FxInstance *sfx;
+    FxInstance *sfx_weapon;
+    FxInstance *sfx_armour[2][2];
 } Obj3D;
 
 extern Obj3D item_object_spawn_bss_004AC630[4];

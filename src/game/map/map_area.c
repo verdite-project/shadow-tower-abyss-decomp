@@ -1089,7 +1089,7 @@ void Map_ResetArea(MapObjArea *a_in) {
     }
 }
 
-void Map_CopyOrigin(s32 obj_in, void *v_in) {
+void Map_CopyOrigin(MapObjArea *obj_in, void *v_in) {
     u8 *obj = (u8 *)obj_in;
     f32 *v = (f32 *)v_in;
 

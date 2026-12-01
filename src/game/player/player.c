@@ -82,11 +82,6 @@ typedef struct {
 } D;
 
 typedef struct {
-    u8 pad[0x9C];
-    s16 x9C;
-} R_Player_DrawWeapon;
-
-typedef struct {
     s32 w[9];
     s32 hit;
     s32 pad;
@@ -122,12 +117,6 @@ typedef struct {
     Tri *x2C;
     u8 pad30[0x10];
 } Hit;
-
-typedef struct {
-    u8 pad[0x54];
-    s16 x54;
-    s16 x56;
-} T;
 
 typedef struct {
     u8 pad[3];
@@ -344,17 +333,13 @@ u8 Enemy_GetAttachMatrix(u16 *, void *, Mtx *);
 void Player_GetForwardVector(Vec *);
 void Player_RecalcStats(s32);
 s32 Item_GetType(s32);
-void ItemObj_Free(void *);
 Obj3D *ItemObj_Spawn(s32);
-ItemDefinition *Item_GetTable(void);
+void Inventory_ChangeCount(s32, s32, s32);
 s32 Sfx_GetState(void *, void *);
 R *Chest_CheckOpen(void);
-void ItemObj_GetScale(Obj3D *, Vec *);
-void ItemObj_GetMatrix(s8 *, s8 *);
 s32 Event_CheckTrigger(Q_Event_FindEnemyByMotion *);
 void Inventory_Give(s32);
 s16 Player_UseItem(s32);
-void *Item_GetData(s16);
 void Player_CalcAttack(void *, u8 *, s8);
 s32 Player_PlayMoveSe(u8, u8);
 s32 MapColl_SphereCastAll(void *, void *, void *, u8, u8);
@@ -1153,32 +1138,32 @@ void Player_UpdateEquipSounds(Actor *a0) {
         p = s->unk_3C4;
     }
     if (p != NULL) {
-        p->xA8.f.b7 = 0;
-        p->xA8.f.b2 = 1;
-        p->xA9.f.b3 = 0;
+        p->unk_A8.f.b7 = 0;
+        p->unk_A8.f.b2 = 1;
+        p->unk_A9.f.b3 = 0;
     }
     if (s->status->p0) {
         o = s->unk_3C4;
     } else {
         o = s->unk_3C0;
     }
-    if (o != NULL && o->xA8.f.b0) {
+    if (o != NULL && o->unk_A8.f.b0) {
         if (s->unk_3D5 == 0) {
-            o->xA8.f.b7 = 0;
+            o->unk_A8.f.b7 = 0;
         } else {
-            o->xA8.f.b7 = 1;
+            o->unk_A8.f.b7 = 1;
         }
-        o->xA8.f.b2 = 1;
-        if (!o->xA9.f.b3 && !Snd_BindMapSe()) {
-            o->xA9.f.b3 = 1;
+        o->unk_A8.f.b2 = 1;
+        if (!o->unk_A9.f.b3 && !Snd_BindMapSe()) {
+            o->unk_A9.f.b3 = 1;
         }
     }
     p = s->unk_3C8;
     if (p != NULL) {
-        p->xA8.f.b7 = 1;
-        p->xA8.f.b2 = 1;
-        p->xA9.f.b0 = 1;
-        p->xA9.f.b3 = 0;
+        p->unk_A8.f.b7 = 1;
+        p->unk_A8.f.b2 = 1;
+        p->unk_A9.f.b0 = 1;
+        p->unk_A9.f.b3 = 0;
     }
     s->unk_39C = Item_GetType(Equip_GetSlotItem(s->status->p0));
     if (ItemType_GetRangedKind(s->unk_39C)) {
@@ -1313,15 +1298,15 @@ void Player_FireWeapon(Actor *a) {
     tbl = Item_GetTable();
     j = i = (s16)Equip_GetSlotItem(6);
     if (i != -1 && p->unk_397 > 0) {
-        c = &((u16(*)[0x48]) & tbl->x42)[j][0];
+        c = &((u16(*)[0x48]) & tbl->armour_ex.mp_cost)[j][0];
         if (*c <= p->status->x6 && p->unk_374 <= 0.0f) {
-            p->unk_378 = (void *)Sfx_Spawn(tbl[j].x40uh, 0, 0, 0);
+            p->unk_378 = (void *)Sfx_Spawn(tbl[j].armour_ex.spell, 0, 0, 0);
             if (p->unk_378 != NULL) {
                 Equip_WearRing(p->stats[5]);
                 p->status->x6 -= *c;
                 p->unk_397--;
                 p->unk_39A = 0;
-                p->unk_374 = u2f(tbl[i].x56);
+                p->unk_374 = u2f(tbl[i].armour_ex.cast_delay);
                 sceVu0CopyMatrix(&m, &matrix_from_data_001F2170);
                 sceVu0RotMatrixX(&m, &m, WRAP(-WRAP(((f32 *)p->body)[8])));
                 sceVu0RotMatrixY(&m, &m, WRAP(WRAP(((f32 *)p->body)[9])));
@@ -1330,18 +1315,18 @@ void Player_FireWeapon(Actor *a) {
                 Sfx_SetTransform((s8 *)((s32)p->unk_378), (s8 *)(&m));
                 Sfx_SetOwner(p->unk_378, a);
                 memset(&d, 0, 0x40);
-                d.h[0] = p->unk_470[0] / tbl[i].x57;
-                d.h[1] = p->unk_470[1] / tbl[i].x57;
-                d.h[2] = p->unk_470[2] / tbl[i].x57;
-                d.h[3] = p->unk_470[3] / tbl[i].x57;
-                d.h[4] = p->unk_470[4] / tbl[i].x57;
-                d.h[5] = p->unk_470[5] / tbl[i].x57;
-                d.w[0] = tbl[i].x44b;
-                d.w[1] = tbl[i].x45;
-                d.w[2] = tbl[i].x46;
-                d.w[3] = tbl[i].x48b;
-                d.w[4] = tbl[i].x47;
-                d.w[5] = tbl[i].x49;
+                d.h[0] = p->unk_470[0] / tbl[i].armour_ex.unk_57;
+                d.h[1] = p->unk_470[1] / tbl[i].armour_ex.unk_57;
+                d.h[2] = p->unk_470[2] / tbl[i].armour_ex.unk_57;
+                d.h[3] = p->unk_470[3] / tbl[i].armour_ex.unk_57;
+                d.h[4] = p->unk_470[4] / tbl[i].armour_ex.unk_57;
+                d.h[5] = p->unk_470[5] / tbl[i].armour_ex.unk_57;
+                d.w[0] = tbl[i].armour_ex.spell_inflict[0];
+                d.w[1] = tbl[i].armour_ex.spell_inflict[1];
+                d.w[2] = tbl[i].armour_ex.spell_inflict[2];
+                d.w[3] = tbl[i].armour_ex.spell_inflict[4];
+                d.w[4] = tbl[i].armour_ex.spell_inflict[3];
+                d.w[5] = tbl[i].armour_ex.spell_inflict[5];
                 d.f31.b1 = 1;
                 Sfx_GetState((void *)(p->unk_378), (void *)(&d));
                 p->unk_3A2.f.b3 = 1;
@@ -1352,13 +1337,13 @@ void Player_FireWeapon(Actor *a) {
 
 s32 Player_TryPickup(Actor *a0) {
     ActorCtl *s;
-    R_Player_DrawWeapon *r;
+    Obj3D *r;
 
     s = &a0->body->ctl;
     ((void *)s->unk_414) = 0;
     r = ItemObj_FindPickTarget();
     if (r) {
-        if (Inventory_CanCarry(r->x9C)) {
+        if (Inventory_CanCarry(r->item_id)) {
             s->w14 = 1;
             s->w18 = 0;
             ((void *)s->unk_414) = r;
@@ -1458,10 +1443,10 @@ void Player_UpdatePickup(Actor *a, Rec34 *p) {
     if (o == NULL) {
         return;
     }
-    if (o->xA8.f.b1) {
+    if (o->unk_A8.f.b1) {
         goto ret;
     }
-    if (o->xA8.f.b0) {
+    if (o->unk_A8.f.b0) {
         goto go;
     }
 ret:
@@ -1480,14 +1465,14 @@ go:
         if (s->w18 < 15) {
             return;
         }
-        if (o->x9E == 2 && o->xA9.f.b2) {
+        if (o->pool == 2 && o->unk_A9.f.b2) {
             if (!s->w13) {
-                id = *(s32 **)o->x8C;
-                MapState_SetField(*id, o->xAC, MapState_GetField(*id, o->xAC) | 2);
+                id = *(s32 **)o->area;
+                MapState_SetField(*id, o->unk_AC, MapState_GetField(*id, o->unk_AC) | 2);
             }
             ItemObj_Free((void *)(o));
         } else if (!s->w13) {
-            if (o->x9E == 0 && (k = o->xAA) != 0 &&
+            if (o->pool == 0 && (k = o->unk_AA) != 0 &&
                     ((s32 **)(*(MapObjArea ***)&player_sbss_002022BC)) != NULL &&
                     *((s32 **)(*(MapObjArea ***)&player_sbss_002022BC)) != NULL) {
                 memset(&msg, 0, 0x30);
@@ -1511,7 +1496,7 @@ go:
     q = s->w14 / 15.0f;
     Player_BlendHandMatrix(o, (s32)o, player_sbss_002022EC, 0, q * (2.0f - q));
     if (p->x30 & 0x2000) {
-        Inventory_Give(o->x9C);
+        Inventory_Give(o->item_id);
         s->w13 = 0;
         s->w18 = 1;
         s->w14 = 0;
@@ -1756,10 +1741,10 @@ void Player_UpdateInput(s8 *arg0, s8 *arg1) {
         } else {
             v = s->unk_3C0;
         }
-        if (v->xA8.f.b1) {
+        if (v->unk_A8.f.b1) {
             goto ret;
         }
-        if (v->xA8.f.b0) {
+        if (v->unk_A8.f.b0) {
             goto go;
         }
 ret:
@@ -1783,7 +1768,7 @@ go: {
 void Player_HandleAttackInput(Actor *a0, K *a1) {
     ActorCtl *s3;
     u32 m1;
-    T *t;
+    ItemDefinition *t;
     s16 r;
     u32 m2;
     s16 idx;
@@ -1812,7 +1797,7 @@ void Player_HandleAttackInput(Actor *a0, K *a1) {
         return;
     }
     t = Item_GetData(Equip_GetSlotItem(s3->status->x94 & 1));
-    idx = t->x54;
+    idx = t->weapon_ex.unk_54;
     r = Inventory_HasItem(idx);
     if (s3->unk_3D5 == 0) {
         if (((PlayerEquipEntry *)PlayerData_GetEquipEntry())->x3 > 0 || r > 0) {
@@ -1841,7 +1826,7 @@ void Player_HandleAttackInput(Actor *a0, K *a1) {
             m2 = 0;
         }
         if ((a1->x30 & m2) || (ItemType_IsFullAuto(s3->unk_39C) && (a1->x34 & m2))) {
-            k = t->x56;
+            k = t->weapon_ex.unk_56;
             if (k != 0) {
                 o = (void *)Sfx_Spawn((s16)k, 0, 1, 0);
                 if (o != 0) {

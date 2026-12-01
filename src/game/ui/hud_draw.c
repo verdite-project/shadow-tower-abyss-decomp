@@ -79,20 +79,6 @@ typedef struct {
 } K;
 
 typedef struct {
-    u8 pad[0x20];
-    u16 x20;
-    u8 pad22[0x6E];
-} E_Hud_UpdateShortcuts;
-
-typedef struct {
-    u8 pad0[0xA];
-    u16 type;
-    u8 pad1[0x30];
-    u8 max;
-    u8 pad2[0x53];
-} Rec;
-
-typedef struct {
     u8 pad[8];
     s8 st;
     u8 pad2[7];
@@ -119,7 +105,6 @@ void Text_Draw(f32, s8 *, f32, f32, s32, u32);
 void Text_DrawCentered(f32, s8 *, f32, f32, s32, s32, u32);
 void Snd_PlaySe(s32, u8);
 s16 Equip_GetSlotItem(s32);
-ItemDefinition *Item_GetTable(void);
 void Color_Pulse(f32, UiColor *);
 void Color_Double(f32, UiColor *);
 
@@ -496,7 +481,7 @@ static inline s32 kind(s32 idx, ItemDefinition *e) {
         return -1;
     }
     Item_GetCategory(idx);
-    switch (e->x20) {
+    switch (e->type) {
     case 1:
     case 3:
     case 5:
@@ -595,8 +580,8 @@ void Hud_DrawShortcuts(Buf *src, s32 a1, s32 key) {
 }
 
 /* MATCH only with MWCC=mwcps2-3.0b38-030307 (b52 emits addiu at the switch range check) */
-static inline void sub5(E_Hud_UpdateShortcuts *e1) {
-    switch (e1->x20) {
+static inline void sub5(ItemDefinition *e1) {
+    switch (e1->type) {
     case 5:
         item_menu_proc_draw_info_bss_004A30E0[4].k4 = 0x2717;
         break;
@@ -628,9 +613,9 @@ void Hud_UpdateShortcuts(void) {
     s32 i1;
     u8 *c1;
     u8 *c0;
-    E_Hud_UpdateShortcuts *e0;
+    ItemDefinition *e0;
     s32 i0;
-    E_Hud_UpdateShortcuts *e1;
+    ItemDefinition *e1;
 
     item_menu_proc_draw_info_bss_004A30E0[0].k0 = 0x2715;
     item_menu_proc_draw_info_bss_004A30E0[1].k0 = 0x2716;
@@ -660,12 +645,12 @@ void Hud_UpdateShortcuts(void) {
         return;
     }
     item_menu_proc_draw_info_bss_004A30E0[3].k0 = 0x2714;
-    if (e1 != 0 && e1->x20 == 10) {
+    if (e1 != 0 && e1->type == 10) {
         item_menu_proc_draw_info_bss_004A30E0[3].k0 = 0x2711;
     }
     item_menu_proc_draw_info_bss_004A30E0[4].k0 = 0x271B;
     if (e1 != 0) {
-        switch (e1->x20) {
+        switch (e1->type) {
         case 7:
         case 8:
         case 9:
@@ -700,10 +685,10 @@ void Hud_UpdateShortcuts(void) {
     }
     item_menu_proc_draw_info_bss_004A30E0[4].k4 = 0x271F;
     if (e0 != 0) {
-        switch (e0->x20) {
+        switch (e0->type) {
         case 1:
             if (e1 != 0) {
-                if (e1->x20 == 1) {
+                if (e1->type == 1) {
                     item_menu_proc_draw_info_bss_004A30E0[4].k4 = 0x2726;
                 } else {
                     item_menu_proc_draw_info_bss_004A30E0[4].k4 = 0x2717;
@@ -737,7 +722,7 @@ void Hud_UpdateShortcuts(void) {
     item_menu_proc_draw_info_bss_004A30E0[6].k0 = -1;
     item_menu_proc_draw_info_bss_004A30E0[6].k4 = -1;
     if (e1 != 0) {
-        switch (e1->x20) {
+        switch (e1->type) {
         case 0:
             break;
         case 7:
@@ -790,7 +775,7 @@ void Hud_UpdateShortcuts(void) {
     item_menu_proc_draw_info_bss_004A30E0[5].k0 = -1;
     item_menu_proc_draw_info_bss_004A30E0[5].k4 = -1;
     if (e0 != 0) {
-        switch (e0->x20) {
+        switch (e0->type) {
         case 14:
         case 7:
         case 8:
@@ -823,7 +808,7 @@ void Hud_UpdateWeaponSlots(void) {
     u8 *cur;
     s16 *id;
     Out *o;
-    Rec *r;
+    ItemDefinition *r;
     u8 v;
 
     i = 0;
@@ -834,12 +819,12 @@ void Hud_UpdateWeaponSlots(void) {
         idx = (s16)Equip_GetSlotItem(*id);
         cur = Equip_GetSlotEntry(*id);
         r = &Item_GetTable()[idx];
-        switch (r->type) {
+        switch (r->category) {
         case 1:
-            max = r->max;
+            max = r->max_durability;
             break;
         case 2:
-            max = r->max;
+            max = r->max_durability;
             break;
         }
         if (cur != NULL) {

@@ -49,24 +49,17 @@ typedef struct {
 } BF3;
 
 typedef struct {
-    u8 pad[0x18];
-    u16 x18;
-    u16 x1A;
-    u8 pad2[0x30 - 0x1C];
-} E_MapObj_GetNodeFlags;
-
-typedef struct {
     char pad[0x6E];
     u16 n;
     char p70[0xC8];
-    Rec30c *e;
+    MapObjEntry *e;
 } T_MapObj_GetNode;
 
 typedef struct {
     char pad[0x6E];
     u16 n;
     char p70[0xC8];
-    Rec30c *e;
+    MapObjEntry *e;
 } T_MapObj_GetNodeIndex;
 
 typedef struct {
@@ -141,16 +134,10 @@ typedef struct {
 } Obj_MapObj_StopAnim;
 
 typedef struct {
-    u8 pad[0x1A];
-    u16 x1A;
-    u8 pad2[0x14];
-} E_MapObj_PlayAnim;
-
-typedef struct {
     u8 pad[0x6E];
     u16 n;
     u8 pad2[0xC8];
-    E_MapObj_PlayAnim *e;
+    MapObjEntry *e;
 } P;
 
 typedef struct {
@@ -172,24 +159,9 @@ typedef struct {
 } Obj_MapObj_SetAnimState;
 
 typedef struct {
-    u8 pad[0x13];
-    u8 b0 : 1;
-    u8 b1 : 1;
-    u8 b2 : 1;
-    u8 b3 : 1;
-    u8 pad14[0x2C];
-} E_MapObj_CheckProximity;
-
-typedef struct {
     u8 pad[0x170];
-    E_MapObj_CheckProximity *e;
+    MapObjNode *e;
 } V;
-
-typedef struct {
-    u8 pad[0x18];
-    u16 x18;
-    u16 x1A;
-} A;
 
 typedef struct {
     s32 x0;
@@ -356,12 +328,12 @@ f32 MapObj_GetAnimFrameB(s32 arg0, s32 arg1, s32 arg2) {
     return 0.0f;
 }
 
-static inline E_MapObj_GetNodeFlags *find_MapObj_GetNodeFlags(s32 a0, s32 a1) {
+static inline MapObjEntry *find_MapObj_GetNodeFlags(s32 a0, s32 a1) {
     s32 i;
     u16 n;
-    E_MapObj_GetNodeFlags *q;
+    MapObjEntry *q;
     s8 *p;
-    E_MapObj_GetNodeFlags *e;
+    MapObjEntry *e;
 
     p = MapObj_Find(a0);
     if (p == NULL) {
@@ -370,10 +342,10 @@ static inline E_MapObj_GetNodeFlags *find_MapObj_GetNodeFlags(s32 a0, s32 a1) {
     n = M2C_FIELD(p, u16 *, 0x6E);
     i = 0;
     if (i < n) {
-        e = M2C_FIELD(p, E_MapObj_GetNodeFlags **, 0x138);
+        e = M2C_FIELD(p, MapObjEntry **, 0x138);
         q = e;
         do {
-            if (a1 == q->x1A % 100) {
+            if (a1 == q->id % 100) {
                 return &e[i];
             }
             i++;
@@ -385,17 +357,17 @@ static inline E_MapObj_GetNodeFlags *find_MapObj_GetNodeFlags(s32 a0, s32 a1) {
 
 s32 MapObj_GetNodeFlags(s32 a0, s32 a1) {
     s8 *s;
-    E_MapObj_GetNodeFlags *r;
+    MapObjEntry *r;
 
     s = MapObj_Find(a0);
     r = find_MapObj_GetNodeFlags(a0, a1);
     if (s == NULL || r == NULL) {
         return 0;
     }
-    return M2C_FIELD(s, s32 *, 0x170) + (r->x18 << 6);
+    return M2C_FIELD(s, s32 *, 0x170) + (r->node_index << 6);
 }
 
-Rec30c *MapObj_GetNode(s32 a, s32 k) {
+MapObjEntry *MapObj_GetNode(s32 a, s32 k) {
     T_MapObj_GetNode *t = MapObj_Find(a);
     s32 i;
 
@@ -537,7 +509,7 @@ void MapObj_PlayAnimWrap(s32 arg0, s32 arg1) {
 
 static inline s32 find_MapObj_PlayAnim(s32 a, s32 k) {
     P *p;
-    E_MapObj_PlayAnim *e;
+    MapObjEntry *e;
     s32 n;
     s32 i;
 
@@ -550,7 +522,7 @@ static inline s32 find_MapObj_PlayAnim(s32 a, s32 k) {
     if (i < n) {
         e = p->e;
         do {
-            if (k == e->x1A % 100) {
+            if (k == e->id % 100) {
                 return i;
             }
             i++;
@@ -619,9 +591,9 @@ void MapObj_SetAnimState(s32 arg0, s32 arg1, s32 arg2) {
     }
 }
 
-void MapObj_CheckProximity(A *a0, s32 *a1, s32 a2, s32 a3) {
+void MapObj_CheckProximity(MapObjEntry *a0, s32 *a1, s32 a2, s32 a3) {
     V *v;
-    E_MapObj_CheckProximity *e;
+    MapObjNode *e;
     s8 *r;
     S_MapObj_GetAnimFrame s;
     Vec d;
@@ -630,19 +602,19 @@ void MapObj_CheckProximity(A *a0, s32 *a1, s32 a2, s32 a3) {
     if (v == NULL) {
         return;
     }
-    if (a0->x1A % 100 == 0) {
+    if (a0->id % 100 == 0) {
         return;
     }
-    e = &v->e[a0->x18];
+    e = &v->e[a0->node_index];
     r = Mdl_GetFrameData((void *)((void *)a1[0x10]));
     Player_GetPos(&d);
     sceVu0SubVector(&d, &d, (Vec *)(r + 0x230));
-    if (!e->b3) {
+    if (!e->unk_13.f.b3) {
         d.y = 0.0f;
     }
     memset(&s, 0, 0x30);
     s.x0 = 0;
-    s.x4 = a0->x1A % 100;
+    s.x4 = a0->id % 100;
     s.x8 = a2;
     s.xC = a3;
     s.x1C = sqrtf(sceVu0InnerProduct(&d, &d));

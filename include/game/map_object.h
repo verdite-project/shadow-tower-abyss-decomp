@@ -8,28 +8,17 @@
 #include "game/map_object_records.h"
 
 typedef struct {
-    char p[0x1A];
-    u16 id;
-    char rest[0x14];
-} Rec30c;
-
-typedef struct {
     u8 pad0[0x30];
     MapObjArea *object;
     MapObjEntry *entry;
     MapObjState *state;
 } MapObjHit;
 
-typedef struct {
-    u8 pad[4];
-    u16 x4;
-    u8 pad6[0x3A];
-} Rec40d;
-
 s32 Door_CheckOpen(s16 arg0);
 s32 Door_UpdateLocked(void);
 u16 MapObj_GetAnimState(s32 arg0, s32 arg1);
 s32 MapObj_GetCountB(s32 *out);
+MapObjEntry *MapObj_GetNode(s32 a, s32 k);
 s32 MapObj_GetNodeIndex(s32 a, s32 k);
 void MapObj_GetSfxMatrix(s32, s32, Mtx *);
 void MapObj_PlayAnimWrap(s32, s32);

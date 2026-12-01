@@ -7,17 +7,8 @@ typedef struct {
     char sub[1];
 } T;
 
-typedef struct {
-    u8 pad0[0xA];
-    u16 xA;
-    u8 pad1[0x1A];
-    u8 s[6];
-    u8 pad2[0x90 - 0x2C];
-} E_Equip_IsStatusImmune;
-
 void *PlayerData_Get(void);
 void Player_RecalcStats(s32 v);
-ItemDefinition *Item_GetTable(void);
 
 void Equip_SetSlot(s32 a, s16 b) {
     T *t = PlayerData_Get();
@@ -27,7 +18,7 @@ void Equip_SetSlot(s32 a, s16 b) {
 }
 
 static inline s32 two(ItemDefinition *e) {
-    switch (e->x20) {
+    switch (e->type) {
     case 2:
     case 4:
     case 6:
@@ -101,41 +92,41 @@ static inline s16 slot(s32 arg0) {
 }
 
 s32 Equip_IsStatusImmune(s32 a0) {
-    E_Equip_IsStatusImmune *base = (E_Equip_IsStatusImmune *)Item_GetTable();
+    ItemDefinition *base = (ItemDefinition *)Item_GetTable();
     s32 i;
     s16 idx;
 
     for (i = 2; i <= 8; i++) {
         idx = slot(i);
-        if (idx > 0 && base[idx].xA == 1) {
+        if (idx > 0 && base[idx].category == 1) {
             switch (a0) {
             case 0:
-                if (base[idx].s[0] >= 100) {
+                if (base[idx].armour.resist[0] >= 100) {
                     return 1;
                 }
                 break;
             case 1:
-                if (base[idx].s[1] >= 100) {
+                if (base[idx].armour.resist[1] >= 100) {
                     return 1;
                 }
                 break;
             case 2:
-                if (base[idx].s[2] >= 100) {
+                if (base[idx].armour.resist[2] >= 100) {
                     return 1;
                 }
                 break;
             case 3:
-                if (base[idx].s[4] >= 100) {
+                if (base[idx].armour.resist[4] >= 100) {
                     return 1;
                 }
                 break;
             case 4:
-                if (base[idx].s[3] >= 100) {
+                if (base[idx].armour.resist[3] >= 100) {
                     return 1;
                 }
                 break;
             case 5:
-                if (base[idx].s[5] >= 100) {
+                if (base[idx].armour.resist[5] >= 100) {
                     return 1;
                 }
                 break;

@@ -19,10 +19,10 @@ static inline MapObjNode *getHitNode(MapObjArea *object, s32 index) {
     MapObjState *state = &states[index];
     MapObjEntry *entry = &entries[index];
     u8 flags = state->flags.b;
-    MapObjNode *node = &nodes[entry->nodeIndex];
+    MapObjNode *node = &nodes[entry->node_index];
 
     if ((flags & 3) && node->flags.f.b3) {
-        return &nodes[node->alternateNodeIndex];
+        return &nodes[node->alternate_node_index];
     }
     return node;
 }

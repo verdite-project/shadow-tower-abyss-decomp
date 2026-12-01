@@ -11,7 +11,6 @@ typedef struct {
     s16 h6;
 } PlayerVitals;
 
-ItemDefinition *Item_GetTable(void);
 Byte6 *Inventory_GetSlot(s16);
 void Save_SetItemBit(s16);
 void Player_RecalcStats(s32);
@@ -28,12 +27,12 @@ static inline s16 equipmentCost(u32 id) {
     if (id == -1) {
         return -1;
     }
-    switch (e[id].xA) {
+    switch (e[id].category) {
     case 1:
-        v = e[id].x3D;
+        v = e[id].unk_3D;
         break;
     case 2:
-        v = e[id].x3D;
+        v = e[id].unk_3D;
         break;
     }
     if (q->x0 <= 0) {
@@ -70,7 +69,7 @@ void Inventory_Sort(void) {
         Inventory_GetEntry(id)->x3 = Inventory_GetSlot(id)->x3;
         Inventory_GetEntry(id)->x1 = Inventory_GetSlot(id)->x1;
         Save_SetItemBit(id);
-        Inventory_RemoveOne(-e->x6 * quantity);
+        Inventory_RemoveOne(-e->unk_06 * quantity);
         k = -quantity;
         q = Inventory_GetSlot(id);
         if (k > 0) {
@@ -105,7 +104,7 @@ void Inventory_Sort(void) {
         } else if (Inventory_GetEntry(id)->x0 <= 0) {
             v = 1;
         } else {
-            v = e[id].x7;
+            v = e[id].unk_07;
         }
         Inventory_RemoveOne(v);
         break;
@@ -151,10 +150,10 @@ void Inventory_Sort(void) {
         u = shop_bss_004A3310[0];
         e3 = &Item_GetTable()[id = u];
         PlayerData_Get()->h4 -= equipmentCost(id);
-        if (e3->xA == 1) {
-            p->x0 = e3->x3C;
-        } else if (e3->xA == 2) {
-            p->x0 = e3->x3C;
+        if (e3->category == 1) {
+            p->x0 = e3->max_durability;
+        } else if (e3->category == 2) {
+            p->x0 = e3->max_durability;
         }
         Equip_SelectBest(0);
         break;

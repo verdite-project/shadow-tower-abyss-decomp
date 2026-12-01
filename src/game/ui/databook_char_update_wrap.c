@@ -43,7 +43,6 @@ typedef struct {
 
 void Text_Draw(f32, f32, f32, s8 *, s32, u32);
 Sub_DbCharProc_DrawInfo *MenuLayout_GetSub(s32);
-ItemDefinition *Item_GetTable(void);
 
 extern u8 db_char_proc_draw_info_bss_004A13A0[0x40];
 extern s32 db_char_proc_draw_info_sbss_00202188;
@@ -132,7 +131,7 @@ void DbCharProc_DrawInfo(Rec40h *o, s32 a1, u32 mode, s32 a3) {
                 if (Item_GetCategory(a3) == 0) {
                     strcpy(buf, "---");
                 } else if (Item_GetCategory(a3) == 1) {
-                    u16 k = Item_GetTable()[a3].x20;
+                    u16 k = Item_GetTable()[a3].type;
 
                     switch (k) {
                     case 5:
@@ -156,7 +155,7 @@ void DbCharProc_DrawInfo(Rec40h *o, s32 a1, u32 mode, s32 a3) {
                 col.w = 0x80808080;
                 /* float to double: an fptodp call generated with stale argument
                  * registers (tools/mwcc_state.py, config/game_cflags.txt) */
-                sprintf(buf, "%3.1f", e->x4 / 10.0f);
+                sprintf(buf, "%3.1f", e->weight / 10.0f);
                 Text_Draw(o->x38 - 20.0f, o->x3C - 4.0f, 0.9f, buf, 2, col.w);
             } else {
                 col.w = 0x80808080;

@@ -163,8 +163,6 @@ typedef union {
 
 extern U_gSaveByteSdata_00201DC4 save_byte_sdata_00201DC4;
 
-ItemDefinition *Item_GetTable(void);
-
 void Inventory_AddItem(s16 id, u8 n) {
     ItemDefinition *base;
     Slot *slot;
@@ -182,7 +180,7 @@ void Inventory_AddItem(s16 id, u8 n) {
     if (n == 0 || slot == NULL) {
         return;
     }
-    if (base[id].xA != 0) {
+    if (base[id].category != 0) {
         if (Inventory_GetFlag(id) != 0) {
             return;
         }
@@ -207,7 +205,7 @@ void Inventory_AddItem(s16 id, u8 n) {
             return;
         }
     }
-    switch (base[id].xA) {
+    switch (base[id].category) {
     case 0:
         slot->b2 += n;
         if (slot->b2 > 99) {
@@ -216,7 +214,7 @@ void Inventory_AddItem(s16 id, u8 n) {
         slot->b5 = 3;
         break;
     case 1:
-        slot->b0 = base[id].x3C;
+        slot->b0 = base[id].max_durability;
         slot->b1 = 0;
         slot->b2 = 1;
         slot->b3 = 0;
@@ -224,14 +222,14 @@ void Inventory_AddItem(s16 id, u8 n) {
         slot->b5 = 3;
         break;
     case 2:
-        slot->b0 = base[id].x3C;
+        slot->b0 = base[id].max_durability;
         slot->b1 = 0;
         slot->b2 = 1;
         slot->b3 = 0;
         slot->b4 = 0;
         slot->b5 = 3;
-        if (ItemType_GetRangedKind(base[id].x20) == 1) {
-            slot->b3 = base[id].x3F;
+        if (ItemType_GetRangedKind(base[id].type) == 1) {
+            slot->b3 = base[id].magazine_size;
         }
         break;
     }

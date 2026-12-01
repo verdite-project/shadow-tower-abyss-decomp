@@ -230,7 +230,6 @@ s32 Tex_HashName(void *);
 E_MenuLayout_Get *MenuLayout_Get(s32);
 void Ui_DrawList(void *, void *, void *, s32);
 void MenuProc_DrawItemStats(Rec40h *o, s32 a1, u32 mode, s32 id);
-ItemDefinition *Item_GetTable(void);
 void TextParam_Init(void *, void *, u64);
 s32 Text_Render(void *, Color);
 
@@ -792,14 +791,6 @@ typedef struct {
     Sprites_MenuProc_DrawItemStats *x5C;
 } Sub_MenuProc_DrawItemStats;
 
-typedef struct {
-    u8 pad0[4];
-    u16 weight;
-    u8 pad6[0x1A];
-    u16 x20;
-    u8 pad22[0x6E];
-} E_MenuProc_DrawItemStats;
-
 extern s8 ui_gauge_bss_0048D0A0[0x30];
 extern f32 ui_gauge_bss_0048D0CC[];
 extern f32 ui_gauge_bss_0048D0D0[0x4];
@@ -831,7 +822,7 @@ void MenuProc_DrawItemStats(Rec40h *o, s32 a1, u32 mode, s32 id) {
     Color c3;
     Color c2;
     Rec30d *r;
-    E_MenuProc_DrawItemStats *e;
+    ItemDefinition *e;
     s32 k;
 
     buf = menu_proc_draw_item_stats_data_001F2720.v;
@@ -877,8 +868,7 @@ void MenuProc_DrawItemStats(Rec40h *o, s32 a1, u32 mode, s32 id) {
             if (Item_GetCategory(k) == 0) {
                 strcpy(ui_gauge_bss_0048CE40, ("---"));
             } else if (Item_GetCategory(k) == 1) {
-                e = Item_GetTable();
-                switch (((E_MenuProc_DrawItemStats *)((s32)e + id * 0x90))->x20) {
+                switch (Item_GetTable()[id].type) {
                 case 5:
                 case 6:
                     strcpy(ui_gauge_bss_0048CE40, ("---"));
@@ -939,18 +929,18 @@ s32 Item_GetDurability(s32 a) {
     if (e == NULL || a == -1) {
         return -1;
     }
-    if (e->xA == 1) {
-        switch (e->x20) {
+    if (e->category == 1) {
+        switch (e->type) {
         case 5:
         case 6:
             r = 0;
             break;
         default:
-            r = e->x3C;
+            r = e->max_durability;
             break;
         }
-    } else if (e->xA == 2) {
-        r = e->x3C;
+    } else if (e->category == 2) {
+        r = e->max_durability;
     }
     return r;
 }

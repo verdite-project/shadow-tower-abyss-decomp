@@ -1,15 +1,9 @@
+#include "game/item.h"
 #include "m2c.h"
 #include "game/player.h"
 #include "sdk/string.h"
 #include "game/core.h"
 #include "game/ui.h"
-
-typedef struct {
-    u8 pad0[0x22];
-    u8 k[2];
-    u8 v[2];
-    u8 pad2[0x90 - 0x26];
-} E_Player_GetEquipEffect;
 
 typedef struct {
     s16 x0;
@@ -52,12 +46,6 @@ typedef struct {
 } B_PlayerData_GetStatusLevel;
 
 typedef struct {
-    u8 pad[0x42];
-    u16 v;
-    u8 pad2[0x90 - 0x44];
-} E_Player_ApplyEquipVisualA;
-
-typedef struct {
     u8 pad[0x374];
     f32 f;
     u8 pad2[0x395 - 0x378];
@@ -78,19 +66,6 @@ typedef struct {
 } V_Player_ApplyEquipVisualB;
 
 typedef struct {
-    u8 pad0[4];
-    u16 x4;
-    u8 pad1[0x8A];
-} E_Player_ApplyEquipVisualB;
-
-typedef struct {
-    u8 pad[0x40];
-    u16 on;
-    u16 v;
-    u8 pad2[0x90 - 0x44];
-} E_Player_UpdateEquipModelA;
-
-typedef struct {
     u8 pad0[0x80];
     s16 x80;
     s16 x82;
@@ -99,16 +74,6 @@ typedef struct {
     u8 pad2[0xB];
     u8 col[10][4];
 } V_Player_UpdateEquipModel;
-
-typedef struct {
-    u8 pad0[4];
-    u16 x4;
-    u8 pad1[0x1A];
-    u16 x20;
-    u8 pad2[0x1D];
-    u8 x3F;
-    u8 pad3[0x50];
-} E_Player_UpdateEquipModel;
 
 typedef struct {
     s16 x0;
@@ -151,26 +116,17 @@ typedef struct {
     Rec4a col[1024];
 } S_Player_CalcAttack;
 
-typedef struct {
-    u8 pad[4];
-    u16 x4;
-    u8 pad6[0x1A];
-    u16 x20;
-    u8 pad22[0x6E];
-} E_Player_CalcAttack;
-
 extern u32 game_main_sbss_00201E94;
 extern u8 D_00222A54[];
 
 void *PlayerData_Get(void);
-void *Item_GetTable(void);
 s32 Rand_Next(void);
 s32 Snd_PlaySe(s32, s8);
 void Stats_CalcAttack(u16 *, s32, s8 *, s16 *, BE *, s32, s32);
 
 s32 Player_GetEquipEffect(s32 a0, u8 *out, s32 a2, s32 a3) {
     u8 *p = (u8 *)PlayerData_Get();
-    E_Player_GetEquipEffect *base = (E_Player_GetEquipEffect *)(u8 *)Item_GetTable();
+    ItemDefinition *base = Item_GetTable();
     s16 idx;
     s16 *slots;
     s32 found;
@@ -184,11 +140,11 @@ s32 Player_GetEquipEffect(s32 a0, u8 *out, s32 a2, s32 a3) {
         idx = slots[p[0x94] & 1];
         if (idx > 0) {
             for (j = 0; j < 2; j++) {
-                if ((u8)a0 == base[idx].k[j]) {
+                if ((u8)a0 == base[idx].effect_id[j]) {
                     if (a3) {
-                        val = (base[idx].v[j] < val) ? val : base[idx].v[j];
+                        val = (base[idx].effect_value[j] < val) ? val : base[idx].effect_value[j];
                     } else {
-                        val = (val < base[idx].v[j]) ? val : base[idx].v[j];
+                        val = (val < base[idx].effect_value[j]) ? val : base[idx].effect_value[j];
                     }
                     found = 1;
                 }
@@ -203,11 +159,11 @@ s32 Player_GetEquipEffect(s32 a0, u8 *out, s32 a2, s32 a3) {
         idx = slots[i];
         if (idx > 0) {
             for (j = 0; j < 2; j++) {
-                if ((u8)a0 == base[idx].k[j]) {
+                if ((u8)a0 == base[idx].effect_id[j]) {
                     if (a3) {
-                        val = (base[idx].v[j] < val) ? val : base[idx].v[j];
+                        val = (base[idx].effect_value[j] < val) ? val : base[idx].effect_value[j];
                     } else {
-                        val = (val < base[idx].v[j]) ? val : base[idx].v[j];
+                        val = (val < base[idx].effect_value[j]) ? val : base[idx].effect_value[j];
                     }
                     found = 1;
                 }
@@ -218,11 +174,11 @@ s32 Player_GetEquipEffect(s32 a0, u8 *out, s32 a2, s32 a3) {
         idx = slots[i];
         if (idx > 0) {
             for (j = 0; j < 2; j++) {
-                if ((u8)a0 == base[idx].k[j]) {
+                if ((u8)a0 == base[idx].effect_id[j]) {
                     if (a3) {
-                        val = (base[idx].v[j] < val) ? val : base[idx].v[j];
+                        val = (base[idx].effect_value[j] < val) ? val : base[idx].effect_value[j];
                     } else {
-                        val = (val < base[idx].v[j]) ? val : base[idx].v[j];
+                        val = (val < base[idx].effect_value[j]) ? val : base[idx].effect_value[j];
                     }
                     found = 1;
                 }
@@ -545,8 +501,8 @@ void Player_ApplyEquipVisualA(ActorCtl *arg0_in) {
     O_Player_ApplyEquipVisualA *arg0 = (O_Player_ApplyEquipVisualA *)arg0_in;
     s8 *q;
     s8 *a;
-    E_Player_ApplyEquipVisualA *b;
-    E_Player_ApplyEquipVisualA *e;
+    ItemDefinition *b;
+    ItemDefinition *e;
     s16 idx;
     s16 t;
     u16 v;
@@ -554,14 +510,14 @@ void Player_ApplyEquipVisualA(ActorCtl *arg0_in) {
 
     q = arg0->sub;
     a = PlayerData_Get();
-    b = (u8 *)Item_GetTable();
+    b = Item_GetTable();
     idx = M2C_FIELD(a, s16 *, 0x8C);
     if (idx != -1) {
         e = &b[idx];
         if (arg0->cnt < arg0->max && arg0->f <= 0.0f) {
-            if (arg0->timer >
-                    (s32)(30.0f * (0.03f * (f32)e->v -
-                                          0.00003f * (f32)(M2C_FIELD(q, u16 *, 0xA) * e->v)))) {
+            if (arg0->timer > (s32)(30.0f * (0.03f * (f32)e->armour_ex.mp_cost -
+                                                    0.00003f * (f32)(M2C_FIELD(q, u16 *, 0xA) *
+                                                                       e->armour_ex.mp_cost)))) {
                 arg0->cnt++;
                 arg0->timer = 0;
             }
@@ -595,18 +551,18 @@ static inline s32 cls_Player_ApplyEquipVisualB(s32 x) {
 void Player_ApplyEquipVisualB(ActorCtl *a0) {
     u16 *q = (u16 *)((u8 *)a0 + 0x460);
     V_Player_ApplyEquipVisualB *v;
-    E_Player_ApplyEquipVisualB *t;
+    ItemDefinition *t;
     s32 idx;
     u16 h;
 
     v = PlayerData_Get();
-    t = (u8 *)Item_GetTable();
+    t = Item_GetTable();
     if (cls_Player_ApplyEquipVisualB(a0->unk_39C) == 0) {
         idx = v->x80[v->x94 & 1];
         if (idx == -1 || idx == 0) {
             h = (u16)3;
         } else {
-            h = t[idx].x4;
+            h = t[idx].weight;
         }
         if (a0->unk_396 < a0->unk_394) {
             if (a0->unk_398 > (s32)((0.3f + 0.05f * h - 0.00004f * (q[3] * (u16)h)) * 30.0f)) {
@@ -621,14 +577,14 @@ void Player_ApplyEquipVisualB(ActorCtl *a0) {
 void Player_UpdateEquipModelA(ActorCtl *arg0, s32 arg1) {
     s8 *q;
     s8 *a;
-    E_Player_UpdateEquipModelA *b;
-    E_Player_UpdateEquipModelA *e;
+    ItemDefinition *b;
+    ItemDefinition *e;
     s16 idx;
     u16 v;
 
     q = (s8 *)arg0->stats;
     a = PlayerData_Get();
-    b = (u8 *)Item_GetTable();
+    b = Item_GetTable();
     idx = M2C_FIELD(a, s16 *, 0x8C);
     if (idx == -1) {
         arg0->unk_39A = 0;
@@ -637,13 +593,13 @@ void Player_UpdateEquipModelA(ActorCtl *arg0, s32 arg1) {
         return;
     }
     e = &b[idx];
-    if (e->on == 0) {
+    if (e->armour_ex.spell == 0) {
         arg0->unk_39A = 0;
         arg0->unk_395 = 0;
         arg0->unk_397 = 0;
         return;
     }
-    v = e->v;
+    v = e->armour_ex.mp_cost;
     if (v >= 100) {
         arg0->unk_395 = 1;
     } else if (v >= 50) {
@@ -693,15 +649,15 @@ static inline s32 cls_Player_UpdateEquipModel(s32 x) {
 void Player_UpdateEquipModel(ActorCtl *a0, s32 a1) {
     u16 *q = (u16 *)((u8 *)a0 + 0x460);
     V_Player_UpdateEquipModel *v;
-    E_Player_UpdateEquipModel *t;
-    E_Player_UpdateEquipModel *e;
+    ItemDefinition *t;
+    ItemDefinition *e;
     s32 idx;
     s32 m;
     u16 h;
     Color c;
 
     v = PlayerData_Get();
-    t = (u8 *)Item_GetTable();
+    t = Item_GetTable();
     if (a1) {
         a0->unk_398 = 0;
     }
@@ -722,10 +678,10 @@ void Player_UpdateEquipModel(ActorCtl *a0, s32 a1) {
     }
     e = &t[idx];
     c = ((Color *)((u8 *)v + 0xA0))[idx];
-    m = cls_Player_UpdateEquipModel(e->x20);
+    m = cls_Player_UpdateEquipModel(e->type);
     switch (m) {
     case 0:
-        h = e->x4;
+        h = e->weight;
         if (h >= 30) {
             a0->unk_394 = 1;
         } else if (h >= 15) {
@@ -749,11 +705,11 @@ void Player_UpdateEquipModel(ActorCtl *a0, s32 a1) {
         }
         break;
     case 1:
-        a0->unk_394 = e->x3F;
+        a0->unk_394 = e->magazine_size;
         a0->unk_396 = c.a;
         break;
     case 2:
-        a0->unk_394 = e->x3F;
+        a0->unk_394 = e->magazine_size;
         a0->unk_396 = 0;
         break;
     }
@@ -858,7 +814,7 @@ void Player_RecalcStats(s32 arg) {
     S_Player_CalcAttack *s;
     ActorCtl *q;
     S_Player_CalcAttack *r;
-    E_Player_CalcAttack *tbl;
+    ItemDefinition *tbl;
     s32 i;
     s32 k;
     s32 sum;
@@ -921,10 +877,10 @@ void Player_RecalcStats(s32 arg) {
     }
     q->weight_limit = (u32)(500.0f + 0.04f * u2f((u16)s->x0));
     r = PlayerData_Get();
-    tbl = (u8 *)Item_GetTable();
+    tbl = Item_GetTable();
     sum = 0;
     for (n = 0; n < 0x400; n++) {
-        sum += r->col[n].c * tbl[n].x4;
+        sum += r->col[n].c * tbl[n].weight;
     }
     if (Player_GetEquipEffect(0xF, &c, 0, 1)) {
         sum -= sum * c / 100;
@@ -965,9 +921,9 @@ void Player_RecalcStats(s32 arg) {
         s->x6 = s->x2;
     }
     id = getid(s->x94_ & 1);
-    tbl = (u8 *)Item_GetTable();
+    tbl = Item_GetTable();
     idx = (s16)id;
-    q->unk_39C = (idx == -1) ? 0 : tbl[idx].x20;
+    q->unk_39C = (idx == -1) ? 0 : tbl[idx].type;
 }
 
 void Player_CalcStatsFor(s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g) {

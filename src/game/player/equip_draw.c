@@ -31,14 +31,6 @@ typedef struct {
 } P;
 
 typedef struct {
-    u8 pad[0xA];
-    u16 xA;
-    u8 padC[0x14];
-    u16 x20;
-    u8 pad22[0x6E];
-} E_Equip_BuildList;
-
-typedef struct {
     s16 v[10];
 } Ids;
 
@@ -74,7 +66,6 @@ void Ui_LoadItemImage(s32 *);
 void Ui_LoadItemImageSmall(s32, s32);
 void Player_RecalcStats(s32);
 void Snd_PlaySe(s32, u8);
-ItemDefinition *Item_GetTable(void);
 void *Inventory_GetSlot(s16);
 void Player_CalcStatsFor(s32, s32, s32, s32, Ids *, Byte4 *, s32);
 
@@ -401,9 +392,9 @@ void Equip_SelectBest(s32 arg0) {
 
 void Equip_BuildList(s32 arg0) {
     s32 i;
-    E_Equip_BuildList *base;
+    ItemDefinition *base;
     P *p;
-    E_Equip_BuildList *e;
+    ItemDefinition *e;
     s32 v;
 
     base = Item_GetTable();
@@ -420,19 +411,19 @@ void Equip_BuildList(s32 arg0) {
             }
         }
         e = &base[ItemSort_GetCount(i)];
-        if (arg0 < 2 && e->xA != 2) {
+        if (arg0 < 2 && e->category != 2) {
             continue;
         }
         if (!(arg0 < 2) && arg0 < 9) {
-            if (e->xA != 1) {
+            if (e->category != 1) {
                 continue;
             }
-            if (e->x20 != arg0 - 2) {
+            if (e->type != arg0 - 2) {
                 continue;
             }
         }
         if (arg0 == 9) {
-            if (e->xA != 0) {
+            if (e->category != 0) {
                 continue;
             }
             if (ItemSort_GetCount(i) == 0) {
@@ -449,7 +440,7 @@ void Equip_BuildList(s32 arg0) {
 }
 
 void Equip_CalcStatBars(u16 *a0, u16 *a1, void *a2, Half8 *a3, s32 t0) {
-    u8 *e = (u8 *)Item_GetTable() + t0 * 0x90;
+    ItemDefinition *e = &Item_GetTable()[t0];
 
     memset(a1, 0, 0x10);
     memset(a0, 0, 0x10);
@@ -458,28 +449,28 @@ void Equip_CalcStatBars(u16 *a0, u16 *a1, void *a2, Half8 *a3, s32 t0) {
     if (t0 >= 0) {
         switch (Item_GetCategory(t0)) {
         case 1:
-            a0[0] = *(u16 *)(e + 0x2C);
-            a0[1] = *(u16 *)(e + 0x2E);
-            a0[2] = *(u16 *)(e + 0x30);
-            a0[3] = *(u16 *)(e + 0x32);
-            a0[4] = *(u16 *)(e + 0x34);
-            a0[5] = *(u16 *)(e + 0x36);
-            a0[6] = *(u16 *)(e + 0x38);
-            a0[7] = *(u16 *)(e + 0x3A);
-            a1[0] = *(u16 *)(e + 0x4A);
-            a1[1] = *(u16 *)(e + 0x4C);
-            a1[2] = *(u16 *)(e + 0x4E);
-            a1[3] = *(u16 *)(e + 0x50);
-            a1[4] = *(u16 *)(e + 0x52);
-            a1[5] = *(u16 *)(e + 0x54);
+            a0[0] = e->armour.stat_bonus[0];
+            a0[1] = e->armour.stat_bonus[1];
+            a0[2] = e->armour.stat_bonus[2];
+            a0[3] = e->armour.stat_bonus[3];
+            a0[4] = e->armour.stat_bonus[4];
+            a0[5] = e->armour.stat_bonus[5];
+            a0[6] = e->armour.stat_bonus[6];
+            a0[7] = e->armour.stat_bonus[7];
+            a1[0] = e->armour_ex.defense[0];
+            a1[1] = e->armour_ex.defense[1];
+            a1[2] = e->armour_ex.defense[2];
+            a1[3] = e->armour_ex.defense[3];
+            a1[4] = e->armour_ex.defense[4];
+            a1[5] = e->armour_ex.defense[5];
             break;
         case 2:
-            a1[0] = *(u16 *)(e + 0x30);
-            a1[1] = *(u16 *)(e + 0x32);
-            a1[2] = *(u16 *)(e + 0x34);
-            a1[3] = *(u16 *)(e + 0x36);
-            a1[4] = *(u16 *)(e + 0x38);
-            a1[5] = *(u16 *)(e + 0x3A);
+            a1[0] = e->weapon.attack[0];
+            a1[1] = e->weapon.attack[1];
+            a1[2] = e->weapon.attack[2];
+            a1[3] = e->weapon.attack[3];
+            a1[4] = e->weapon.attack[4];
+            a1[5] = e->weapon.attack[5];
             break;
         }
     }

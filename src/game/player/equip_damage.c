@@ -59,14 +59,6 @@ typedef struct {
 } X_Equip_DamageArmor;
 
 typedef struct {
-    u8 pad[0xA];
-    u16 a;
-    u8 pad2[0x32];
-    u8 div;
-    u8 pad3[0x90 - 0x3F];
-} S_Equip_AddWear;
-
-typedef struct {
     u8 pad[0xA0];
     Byte4a t[1];
 } X_Equip_AddWear;
@@ -89,7 +81,6 @@ typedef struct {
 
 s32 Equip_AddWear(s16 id, s32 arg1);
 X_Equip_WearRing *PlayerData_Get(void);
-ItemDefinition *Item_GetTable(void);
 void Player_RecalcStats(s32);
 s32 Snd_PlaySe(s32, s8);
 
@@ -111,7 +102,7 @@ void Equip_WearRing(u32 a0) {
     s = Item_GetTable();
     n = PlayerData_Get()->h8C;
     if (n > 0) {
-        if (Equip_AddWear(n, (1.0f - 0.0007f * u2f(a0)) * u2f(s[n].x3F))) {
+        if (Equip_AddWear(n, (1.0f - 0.0007f * u2f(a0)) * u2f(s[n].magazine_size))) {
             Snd_PlaySe(0x141, 0x7F);
         }
         for (i = 0; i <= 6; i++) {
@@ -284,7 +275,7 @@ void Equip_DamageArmor(s32 a0, u32 a1, s32 a2, s32 a3) {
 
 s32 Equip_AddWear(s16 id, s32 arg1) {
     X_Equip_AddWear *x;
-    S_Equip_AddWear *s;
+    ItemDefinition *s;
     s32 sum;
     s32 d;
     s32 q;
@@ -294,13 +285,13 @@ s32 Equip_AddWear(s16 id, s32 arg1) {
     if (id < 0 || id >= 0x400) {
         return 0;
     }
-    if (s[id].a == 0) {
+    if (s[id].category == 0) {
         return 0;
     }
     if (x->t[id].c <= 0) {
         return 0;
     }
-    d = s[id].div;
+    d = s[id].wear_divisor;
     sum = x->t[id].rem + arg1;
     if (d <= 0) {
         d = 1;

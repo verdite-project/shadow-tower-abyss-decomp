@@ -4,42 +4,13 @@
 #include "game/player.h"
 
 typedef struct {
-    u8 pad[0x20];
-    u16 type;
-    u8 pad22[8];
-    u8 b[6];
-    u16 v[6];
-    f32 f[0x15];
-} E_Stats_CalcAttack;
-
-typedef struct {
-    u8 pad[0x4A];
-    u16 v[6];
-} E2;
-
-typedef struct {
     u16 v[6];
     f32 f;
 } R;
 
 typedef struct {
-    u8 pad[0x20];
-    u16 type;
-    u8 pad22[8];
-    u8 b[6];
-    u16 v[6];
-} E_Stats_CalcDefense;
-
-typedef struct {
     u16 v[6];
 } A;
-
-typedef struct {
-    u8 pad[0x26];
-    u8 b[6];
-    u16 h[8];
-    u8 pad3C[0x54];
-} E_Stats_CalcBase;
 
 typedef struct {
     u8 v;
@@ -66,18 +37,10 @@ typedef struct {
     C c[1024];
 } S_Stats_CalcWeight;
 
-typedef union {
-    u8 raw[0x90];
-    E_Stats_CalcAttack atk;
-    E_Stats_CalcDefense def;
-    E_Stats_CalcBase base;
-} U_StatBlock;
-
-extern U_StatBlock stats_bss_004B5DD0[];
+extern ItemDefinition stats_bss_004B5DD0[];
 
 void Stats_AddWeighted(A *a, Half8 *b);
 void *PlayerData_Get(void);
-ItemDefinition *Item_GetTable(void);
 
 static inline s32 isType_Stats_CalcAttack(u16 t) {
     switch (t) {
@@ -98,48 +61,48 @@ static inline s32 isType_Stats_CalcAttack(u16 t) {
     return 0;
 }
 
-static inline void addv(R *a0, E_Stats_CalcAttack *e, f32 k) {
-    a0->v[0] = a0->v[0] + (s32)(u32)(k * u2f(e->v[0]));
-    a0->v[1] = a0->v[1] + (s32)(u32)(k * u2f(e->v[1]));
-    a0->v[2] = a0->v[2] + (s32)(u32)(k * u2f(e->v[2]));
-    a0->v[3] = a0->v[3] + (s32)(u32)(k * u2f(e->v[3]));
-    a0->v[4] = a0->v[4] + (s32)(u32)(k * u2f(e->v[4]));
-    a0->v[5] = a0->v[5] + (s32)(u32)(k * u2f(e->v[5]));
+static inline void addv(R *a0, ItemDefinition *e, f32 k) {
+    a0->v[0] = a0->v[0] + (s32)(u32)(k * u2f(e->weapon.attack[0]));
+    a0->v[1] = a0->v[1] + (s32)(u32)(k * u2f(e->weapon.attack[1]));
+    a0->v[2] = a0->v[2] + (s32)(u32)(k * u2f(e->weapon.attack[2]));
+    a0->v[3] = a0->v[3] + (s32)(u32)(k * u2f(e->weapon.attack[3]));
+    a0->v[4] = a0->v[4] + (s32)(u32)(k * u2f(e->weapon.attack[4]));
+    a0->v[5] = a0->v[5] + (s32)(u32)(k * u2f(e->weapon.attack[5]));
 }
 
 void Stats_CalcAttack(R *a0, s32 *a1, s32 a2, s16 *a3, u8 *t0, s32 sel, s32 k) {
-    E_Stats_CalcAttack *e;
+    ItemDefinition *e;
     s32 t;
 
     memset(a0, 0, 0x10);
     memset(a1, 0, 0x20);
-    Item_GetStatBlock(&stats_bss_004B5DD0[0].atk, a3[0], t0[0]);
-    Item_GetStatBlock(&stats_bss_004B5DD0[1].atk, a3[1], t0[4]);
-    Item_GetStatBlock((E2 *)&stats_bss_004B5DD0[6], a3[6], t0[0x18]);
-    a0->f = stats_bss_004B5DD0[sel].atk.f[k];
-    addv(a0, &stats_bss_004B5DD0[sel].atk, 1.0f);
-    a1[0] += stats_bss_004B5DD0[sel].atk.b[0];
-    a1[1] += stats_bss_004B5DD0[sel].atk.b[1];
-    a1[2] += stats_bss_004B5DD0[sel].atk.b[2];
-    a1[3] += stats_bss_004B5DD0[sel].atk.b[4];
-    a1[4] += stats_bss_004B5DD0[sel].atk.b[3];
-    a1[5] += stats_bss_004B5DD0[sel].atk.b[5];
-    if (!isType_Stats_CalcAttack(stats_bss_004B5DD0[sel].atk.type)) {
+    Item_GetStatBlock(&stats_bss_004B5DD0[0], a3[0], t0[0]);
+    Item_GetStatBlock(&stats_bss_004B5DD0[1], a3[1], t0[4]);
+    Item_GetStatBlock(&stats_bss_004B5DD0[6], a3[6], t0[0x18]);
+    a0->f = stats_bss_004B5DD0[sel].weapon_ex.unk_40[k - 1];
+    addv(a0, &stats_bss_004B5DD0[sel], 1.0f);
+    a1[0] += stats_bss_004B5DD0[sel].weapon.inflict[0];
+    a1[1] += stats_bss_004B5DD0[sel].weapon.inflict[1];
+    a1[2] += stats_bss_004B5DD0[sel].weapon.inflict[2];
+    a1[3] += stats_bss_004B5DD0[sel].weapon.inflict[4];
+    a1[4] += stats_bss_004B5DD0[sel].weapon.inflict[3];
+    a1[5] += stats_bss_004B5DD0[sel].weapon.inflict[5];
+    if (!isType_Stats_CalcAttack(stats_bss_004B5DD0[sel].type)) {
         sel = !sel;
-        addv(a0, &stats_bss_004B5DD0[sel].atk, 0.1f);
+        addv(a0, &stats_bss_004B5DD0[sel], 0.1f);
     }
     if (a3[6] != -1) {
-        t = ((E2 *)&stats_bss_004B5DD0[6])->v[0];
+        t = stats_bss_004B5DD0[6].armour_ex.defense[0];
         a0->v[0] += t;
-        t = ((E2 *)&stats_bss_004B5DD0[6])->v[1];
+        t = stats_bss_004B5DD0[6].armour_ex.defense[1];
         a0->v[1] += t;
-        t = ((E2 *)&stats_bss_004B5DD0[6])->v[2];
+        t = stats_bss_004B5DD0[6].armour_ex.defense[2];
         a0->v[2] += t;
-        t = ((E2 *)&stats_bss_004B5DD0[6])->v[3];
+        t = stats_bss_004B5DD0[6].armour_ex.defense[3];
         a0->v[3] += t;
-        t = ((E2 *)&stats_bss_004B5DD0[6])->v[4];
+        t = stats_bss_004B5DD0[6].armour_ex.defense[4];
         a0->v[4] += t;
-        t = ((E2 *)&stats_bss_004B5DD0[6])->v[5];
+        t = stats_bss_004B5DD0[6].armour_ex.defense[5];
         a0->v[5] += t;
     }
     Stats_AddWeighted(a0, (void *)a2);
@@ -206,87 +169,87 @@ void Stats_CalcDefense(u16 *a0, s32 *a1, void *a2, s16 *a3, u8 *t0, u32 f) {
     s32 t;
 
     memset(a0, 0, 0x10);
-    Item_GetStatBlock(&stats_bss_004B5DD0[0].def, a3[0], t0[0]);
-    Item_GetStatBlock((E_Stats_CalcDefense *)&stats_bss_004B5DD0[1], a3[1], t0[4]);
-    Item_GetStatBlock((E2 *)&stats_bss_004B5DD0[6], a3[6], t0[0x18]);
+    Item_GetStatBlock(&stats_bss_004B5DD0[0], a3[0], t0[0]);
+    Item_GetStatBlock(&stats_bss_004B5DD0[1], a3[1], t0[4]);
+    Item_GetStatBlock(&stats_bss_004B5DD0[6], a3[6], t0[0x18]);
     f1 = f & 1;
     if (f1) {
-        t = stats_bss_004B5DD0[0].def.v[0];
+        t = stats_bss_004B5DD0[0].weapon.attack[0];
         a0[0] += t;
-        t = stats_bss_004B5DD0[0].def.v[1];
+        t = stats_bss_004B5DD0[0].weapon.attack[1];
         a0[1] += t;
-        t = stats_bss_004B5DD0[0].def.v[2];
+        t = stats_bss_004B5DD0[0].weapon.attack[2];
         a0[2] += t;
-        t = stats_bss_004B5DD0[0].def.v[3];
+        t = stats_bss_004B5DD0[0].weapon.attack[3];
         a0[3] += t;
-        t = stats_bss_004B5DD0[0].def.v[4];
+        t = stats_bss_004B5DD0[0].weapon.attack[4];
         a0[4] += t;
-        t = stats_bss_004B5DD0[0].def.v[5];
+        t = stats_bss_004B5DD0[0].weapon.attack[5];
         a0[5] += t;
     }
     f2 = f & 2;
     if (f2) {
-        t = ((E_Stats_CalcDefense *)&stats_bss_004B5DD0[1])->v[0];
+        t = stats_bss_004B5DD0[1].weapon.attack[0];
         a0[0] += t;
-        t = ((E_Stats_CalcDefense *)&stats_bss_004B5DD0[1])->v[1];
+        t = stats_bss_004B5DD0[1].weapon.attack[1];
         a0[1] += t;
-        t = ((E_Stats_CalcDefense *)&stats_bss_004B5DD0[1])->v[2];
+        t = stats_bss_004B5DD0[1].weapon.attack[2];
         a0[2] += t;
-        t = ((E_Stats_CalcDefense *)&stats_bss_004B5DD0[1])->v[3];
+        t = stats_bss_004B5DD0[1].weapon.attack[3];
         a0[3] += t;
-        t = ((E_Stats_CalcDefense *)&stats_bss_004B5DD0[1])->v[4];
+        t = stats_bss_004B5DD0[1].weapon.attack[4];
         a0[4] += t;
-        t = ((E_Stats_CalcDefense *)&stats_bss_004B5DD0[1])->v[5];
+        t = stats_bss_004B5DD0[1].weapon.attack[5];
         a0[5] += t;
     }
-    if (isType_Stats_CalcDefense(stats_bss_004B5DD0[0].def.type)) {
-        a0[0] = stats_bss_004B5DD0[0].def.v[0];
-        a0[1] = stats_bss_004B5DD0[0].def.v[1];
-        a0[2] = stats_bss_004B5DD0[0].def.v[2];
-        a0[3] = stats_bss_004B5DD0[0].def.v[3];
-        a0[4] = stats_bss_004B5DD0[0].def.v[4];
-        a0[5] = stats_bss_004B5DD0[0].def.v[5];
+    if (isType_Stats_CalcDefense(stats_bss_004B5DD0[0].type)) {
+        a0[0] = stats_bss_004B5DD0[0].weapon.attack[0];
+        a0[1] = stats_bss_004B5DD0[0].weapon.attack[1];
+        a0[2] = stats_bss_004B5DD0[0].weapon.attack[2];
+        a0[3] = stats_bss_004B5DD0[0].weapon.attack[3];
+        a0[4] = stats_bss_004B5DD0[0].weapon.attack[4];
+        a0[5] = stats_bss_004B5DD0[0].weapon.attack[5];
     }
     if (a3[6] != -1) {
-        t = ((E2 *)&stats_bss_004B5DD0[6])->v[0];
+        t = stats_bss_004B5DD0[6].armour_ex.defense[0];
         a0[0] += t;
-        t = ((E2 *)&stats_bss_004B5DD0[6])->v[1];
+        t = stats_bss_004B5DD0[6].armour_ex.defense[1];
         a0[1] += t;
-        t = ((E2 *)&stats_bss_004B5DD0[6])->v[2];
+        t = stats_bss_004B5DD0[6].armour_ex.defense[2];
         a0[2] += t;
-        t = ((E2 *)&stats_bss_004B5DD0[6])->v[3];
+        t = stats_bss_004B5DD0[6].armour_ex.defense[3];
         a0[3] += t;
-        t = ((E2 *)&stats_bss_004B5DD0[6])->v[4];
+        t = stats_bss_004B5DD0[6].armour_ex.defense[4];
         a0[4] += t;
-        t = ((E2 *)&stats_bss_004B5DD0[6])->v[5];
+        t = stats_bss_004B5DD0[6].armour_ex.defense[5];
         a0[5] += t;
     }
     Stats_AddWeighted(a0, (void *)a2);
     if (a1 != NULL) {
         memset(a1, 0, 0x20);
         if (f1) {
-            a1[0] += stats_bss_004B5DD0[0].def.b[0];
-            a1[1] += stats_bss_004B5DD0[0].def.b[1];
-            a1[2] += stats_bss_004B5DD0[0].def.b[2];
-            a1[3] += stats_bss_004B5DD0[0].def.b[4];
-            a1[4] += stats_bss_004B5DD0[0].def.b[3];
-            a1[5] += stats_bss_004B5DD0[0].def.b[5];
+            a1[0] += stats_bss_004B5DD0[0].weapon.inflict[0];
+            a1[1] += stats_bss_004B5DD0[0].weapon.inflict[1];
+            a1[2] += stats_bss_004B5DD0[0].weapon.inflict[2];
+            a1[3] += stats_bss_004B5DD0[0].weapon.inflict[4];
+            a1[4] += stats_bss_004B5DD0[0].weapon.inflict[3];
+            a1[5] += stats_bss_004B5DD0[0].weapon.inflict[5];
         }
         if (f2) {
-            a1[0] += ((E_Stats_CalcDefense *)&stats_bss_004B5DD0[1])->b[0];
-            a1[1] += ((E_Stats_CalcDefense *)&stats_bss_004B5DD0[1])->b[1];
-            a1[2] += ((E_Stats_CalcDefense *)&stats_bss_004B5DD0[1])->b[2];
-            a1[3] += ((E_Stats_CalcDefense *)&stats_bss_004B5DD0[1])->b[4];
-            a1[4] += ((E_Stats_CalcDefense *)&stats_bss_004B5DD0[1])->b[3];
-            a1[5] += ((E_Stats_CalcDefense *)&stats_bss_004B5DD0[1])->b[5];
+            a1[0] += stats_bss_004B5DD0[1].weapon.inflict[0];
+            a1[1] += stats_bss_004B5DD0[1].weapon.inflict[1];
+            a1[2] += stats_bss_004B5DD0[1].weapon.inflict[2];
+            a1[3] += stats_bss_004B5DD0[1].weapon.inflict[4];
+            a1[4] += stats_bss_004B5DD0[1].weapon.inflict[3];
+            a1[5] += stats_bss_004B5DD0[1].weapon.inflict[5];
         }
-        if (isType_Stats_CalcDefense(stats_bss_004B5DD0[0].def.type)) {
-            a1[0] = stats_bss_004B5DD0[0].def.b[0];
-            a1[1] = stats_bss_004B5DD0[0].def.b[1];
-            a1[2] = stats_bss_004B5DD0[0].def.b[2];
-            a1[3] = stats_bss_004B5DD0[0].def.b[4];
-            a1[4] = stats_bss_004B5DD0[0].def.b[3];
-            a1[5] = stats_bss_004B5DD0[0].def.b[5];
+        if (isType_Stats_CalcDefense(stats_bss_004B5DD0[0].type)) {
+            a1[0] = stats_bss_004B5DD0[0].weapon.inflict[0];
+            a1[1] = stats_bss_004B5DD0[0].weapon.inflict[1];
+            a1[2] = stats_bss_004B5DD0[0].weapon.inflict[2];
+            a1[3] = stats_bss_004B5DD0[0].weapon.inflict[4];
+            a1[4] = stats_bss_004B5DD0[0].weapon.inflict[3];
+            a1[5] = stats_bss_004B5DD0[0].weapon.inflict[5];
         }
         if ((s16)a1[0] < 0) {
             a1[0] = 0;
@@ -372,22 +335,19 @@ void Stats_AddWeighted(A *a, Half8 *b) {
     }
 }
 
-#define SH(i)                                                                         \
-    out[i] = base[i] + (((E_Stats_CalcBase *)&stats_bss_004B5DD0[2])[0].h[i] +        \
-                               ((E_Stats_CalcBase *)&stats_bss_004B5DD0[2])[1].h[i] + \
-                               ((E_Stats_CalcBase *)&stats_bss_004B5DD0[2])[2].h[i] + \
-                               ((E_Stats_CalcBase *)&stats_bss_004B5DD0[2])[3].h[i] + \
-                               ((E_Stats_CalcBase *)&stats_bss_004B5DD0[2])[4].h[i] + \
-                               ((E_Stats_CalcBase *)&stats_bss_004B5DD0[2])[5].h[i] + \
-                               ((E_Stats_CalcBase *)&stats_bss_004B5DD0[2])[6].h[i])
-#define SB(i, k)                                                   \
-    st[i] = ((E_Stats_CalcBase *)&stats_bss_004B5DD0[2])[0].b[k] + \
-            ((E_Stats_CalcBase *)&stats_bss_004B5DD0[2])[1].b[k] + \
-            ((E_Stats_CalcBase *)&stats_bss_004B5DD0[2])[2].b[k] + \
-            ((E_Stats_CalcBase *)&stats_bss_004B5DD0[2])[3].b[k] + \
-            ((E_Stats_CalcBase *)&stats_bss_004B5DD0[2])[4].b[k] + \
-            ((E_Stats_CalcBase *)&stats_bss_004B5DD0[2])[5].b[k] + \
-            ((E_Stats_CalcBase *)&stats_bss_004B5DD0[2])[6].b[k]
+#define SH(i)                                                               \
+    out[i] = base[i] + (stats_bss_004B5DD0[2].armour.stat_bonus[i] +        \
+                               stats_bss_004B5DD0[3].armour.stat_bonus[i] + \
+                               stats_bss_004B5DD0[4].armour.stat_bonus[i] + \
+                               stats_bss_004B5DD0[5].armour.stat_bonus[i] + \
+                               stats_bss_004B5DD0[6].armour.stat_bonus[i] + \
+                               stats_bss_004B5DD0[7].armour.stat_bonus[i] + \
+                               stats_bss_004B5DD0[8].armour.stat_bonus[i])
+#define SB(i, k)                                                                              \
+    st[i] = stats_bss_004B5DD0[2].armour.resist[k] + stats_bss_004B5DD0[3].armour.resist[k] + \
+            stats_bss_004B5DD0[4].armour.resist[k] + stats_bss_004B5DD0[5].armour.resist[k] + \
+            stats_bss_004B5DD0[6].armour.resist[k] + stats_bss_004B5DD0[7].armour.resist[k] + \
+            stats_bss_004B5DD0[8].armour.resist[k]
 #define CH(i)         \
     if (out[i] < 0)   \
         out[i] = 0;   \
@@ -410,7 +370,7 @@ void Stats_CalcBase(void *out_in, void *st_in, void *a_in, void *b_in) {
     base = (u16 *)((u8 *)PlayerData_Get() + 0x20);
     memset(out, 0, 0x10);
     for (i = 2; i < 9; i++) {
-        Item_GetStatBlock(&stats_bss_004B5DD0[i].base, a[i], b[i].v);
+        Item_GetStatBlock(&stats_bss_004B5DD0[i], a[i], b[i].v);
     }
     SH(0);
     SH(1);
@@ -481,11 +441,11 @@ s32 Stats_CalcWeight(void) {
     e = Item_GetTable();
     sum = 0;
     for (i = 0; i < 1024; i++) {
-        sum += s->c[i].x2 * e[i].x4;
+        sum += s->c[i].x2 * e[i].weight;
     }
     return sum;
 }
 
 /* .bss */
 u8 stats_bss_004B62E0[0xa0];
-U_StatBlock stats_bss_004B5DD0[9];
+ItemDefinition stats_bss_004B5DD0[9];

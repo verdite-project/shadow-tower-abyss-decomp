@@ -23,18 +23,6 @@ typedef struct {
 } K_Shop_WithdrawQuantity;
 
 typedef struct {
-    u8 pad[7];
-    u8 lv;
-    u8 pad8[0x88];
-} E_Shop_ConfirmSell;
-
-typedef struct {
-    u8 pad[6];
-    u8 lv;
-    u8 pad7[0x89];
-} E_Shop_BuyQuantity;
-
-typedef struct {
     u8 pad[2];
     u8 n;
     u8 p3[2];
@@ -56,7 +44,6 @@ extern B shop_bss_004A332C[];
 
 void ShopProc_BackA(Rec10g *o);
 void ShopProc_BackB(Rec10g *o);
-ItemDefinition *Item_GetTable(void);
 void *PlayerData_Get(void);
 void MenuProc_Set(void *, s32, s32, void *, s32, f32);
 void Snd_PlaySe(s32, u8);
@@ -88,12 +75,12 @@ void Shop_ConfirmRepair(s32 arg0_in) {
         if (id == -1) {
             r = -1;
         } else {
-            switch (e[id].xA) {
+            switch (e[id].category) {
             case 1:
-                v = e[id].x3D;
+                v = e[id].unk_3D;
                 break;
             case 2:
-                v = e[id].x3D;
+                v = e[id].unk_3D;
                 break;
             }
             if (q[0] <= 0) {
@@ -281,7 +268,7 @@ void Shop_DepositQuantity(s32 a0_in) {
 void Shop_ConfirmSell(s32 a0_in) {
     s8 *a0 = (s8 *)a0_in;
     s32 id;
-    E_Shop_ConfirmSell *t;
+    ItemDefinition *t;
     s16 m;
     s16 r;
 
@@ -305,7 +292,7 @@ void Shop_ConfirmSell(s32 a0_in) {
         } else if (Inventory_GetEntry(id)->x0 <= 0) {
             m = 1;
         } else {
-            m = t[id].lv;
+            m = t[id].unk_07;
         }
         r = PlayerData_GetCunes();
         if (r + D_004A3312[0] * m > 99) {
@@ -331,7 +318,7 @@ void Shop_BuyQuantity(s32 a0_in) {
     s8 *a0 = (s8 *)a0_in;
     s32 m;
     s32 id;
-    E_Shop_BuyQuantity *t;
+    ItemDefinition *t;
     s16 k;
     s16 r;
 
@@ -381,7 +368,7 @@ void Shop_BuyQuantity(s32 a0_in) {
         if (((K_Shop_BuyQuantity *)Inventory_GetSlot(id))->kind == 2) {
             k = 5;
         } else {
-            k = t[id].lv;
+            k = t[id].unk_06;
         }
         r = PlayerData_GetCunes();
         if (!(r < D_004A3312[0] * k)) {

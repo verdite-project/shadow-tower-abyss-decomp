@@ -102,7 +102,7 @@ u8 sound_driver_call_sbss_00202300[0x8];
 s32 sound_driver_call_sbss_002022FC;
 s32 player_se_sbss_002022F8;
 s32 player_se_sbss_002022F4;
-u8 player_se_sbss_002022F0[0x4];
+struct Obj3D *player_se_sbss_002022F0;
 s32 player_sbss_002022EC;
 f32 player_sbss_002022E8;
 u8 player_sbss_002022E4[0x4];
@@ -115,7 +115,7 @@ u8 gfx_build_view_matrices_sbss_002022C0[0x10]; /* also D_002022C4 */
 u8 player_sbss_002022BC[0x4];
 u8 sound_sbss_002022B8[0x4];
 s32 map_area_load_sbss_002022B4;
-u8 item_object_sbss_002022B0[0x4];
+struct ItemDefinition *item_object_sbss_002022B0;
 u8 item_object_sbss_002022A0[0x10]; /* also D_002022A4 */
 u8 item_object_sbss_00202290[0x10];
 s32 item_object_spawn_sbss_0020228C;
