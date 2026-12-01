@@ -189,8 +189,6 @@ extern f32 map_sheet_sbss_00202404;
 extern s32 map_sheet_sdata_00201E78;
 extern Vec matrix_from_data_001F2100[];
 extern Vec matrix_from_data_001F2120;
-extern s32 mc_get_result_bss_004B644C[];
-extern s32 mc_set_error_status_bss_004B6450[];
 extern s32 mc_step_copy_file_bss_004B63A4[];
 extern s32 mc_step_copy_file_bss_004B63A8[];
 extern s32 mc_step_copy_file_bss_004B63AC[];

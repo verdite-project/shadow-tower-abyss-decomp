@@ -2,8 +2,6 @@
 #include "sdk/string.h"
 #include "sdk/libmc.h"
 
-extern s32 mc_step_read_bss_004B63B4[];
-
 s32 Mc_StepRead(void) {
     s32 step = mc_state_004B63B8.step;
     s32 j = mc_state_004B63B8.slot;
@@ -18,19 +16,19 @@ s32 Mc_StepRead(void) {
         mc_state_004B63B8.step++;
         mc_state_004B63B8.retry = 0;
     case 1:
-        mc_state_004B63B8.x90 = Mc_StepGetInfo(i, j, &mc_state_004B63B8.type[i * 4 + j],
-                &mc_state_004B63B8.free[i * 4 + j], &mc_state_004B63B8.format[i * 4 + j],
-                mc_state_004B63B8.x90);
-        if (mc_state_004B63B8.x90 > 0) {
+        mc_state_004B63B8.status =
+                Mc_StepGetInfo(i, j, &mc_state_004B63B8.type[i][j], &mc_state_004B63B8.free[i][j],
+                        &mc_state_004B63B8.format[i][j], mc_state_004B63B8.status);
+        if (mc_state_004B63B8.status > 0) {
             break;
         }
-        e = Mc_GetInfoStatus(mc_state_004B63B8.x90);
+        e = Mc_GetInfoStatus(mc_state_004B63B8.status);
         mc_state_004B63B8.err = e;
         if (e != 0) {
             mc_state_004B63B8.cmd = 0;
             return -10;
         }
-        if (mc_state_004B63B8.type[i * 4 + j] != 2) {
+        if (mc_state_004B63B8.type[i][j] != 2) {
             mc_state_004B63B8.step = 100;
             break;
         }
@@ -58,7 +56,7 @@ s32 Mc_StepRead(void) {
                     mc_state_004B63B8.err = 0x47;
                 }
                 mc_state_004B63B8.step = 100;
-                mc_state_004B63B8.x90 = -1;
+                mc_state_004B63B8.status = -1;
                 mc_state_004B63B8.cmd = 0;
                 return r;
             }
@@ -91,7 +89,7 @@ s32 Mc_StepRead(void) {
         }
         if (r < 0) {
             if (mc_state_004B63B8.retry == 2) {
-                mc_state_004B63B8.x90 = r;
+                mc_state_004B63B8.status = r;
                 mc_state_004B63B8.step = 100;
                 break;
             }
@@ -146,7 +144,7 @@ s32 Mc_StepRead(void) {
         if (mc_step_read_checked_bss_004B6474[0] < 0) {
             mc_state_004B63B8.err = 0x47;
             mc_state_004B63B8.cmd = 0;
-            return mc_state_004B63B8.x90;
+            return mc_state_004B63B8.status;
         }
         mc_state_004B63B8.retry = 0;
         mc_state_004B63B8.step++;

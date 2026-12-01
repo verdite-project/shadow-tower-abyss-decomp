@@ -11,7 +11,7 @@ s32 Mc_StartReadChecked(u32 a, u32 b, s32 c, s32 d, s32 e) {
         return -1;
     }
     mc_state_004B63B8.cmd = 6;
-    mc_state_004B63B8.x90 = 0;
+    mc_state_004B63B8.status = 0;
     mc_state_004B63B8.step = 0;
     mc_state_004B63B8.port = a;
     mc_state_004B63B8.slot = b;

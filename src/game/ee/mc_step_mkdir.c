@@ -3,54 +3,42 @@
 
 s32 sceMcMkdir(s32, s32, s32);
 
-typedef struct {
-    char pad[0x80];
-    s32 a;
-    s32 b;
-    s32 x88;
-    s32 state;
-    s32 p90[2];
-    s32 x98;
-    s32 retry;
-    s32 xa0;
-} MC;
-
 s32 Mc_StepMkdir(void) {
-    MC *m = &mc_state_004B63B8;
+    McState *m = &mc_state_004B63B8;
     s32 res;
-    s32 a = m->a;
-    s32 b = m->b;
+    s32 a = m->port;
+    s32 b = m->slot;
 
-    switch (m->state) {
+    switch (m->step) {
     case 0:
-        m->state = 1;
+        m->step = 1;
         m->retry = 0;
         break;
     case 1:
-        if (sceMcMkdir(a, b, m->xa0) != 0) {
+        if (sceMcMkdir(a, b, m->name) != 0) {
             if (m->retry == 2) {
-                m->x98 = 100;
+                m->err = 100;
                 return -10;
             }
             m->retry++;
         } else {
-            m->state++;
+            m->step++;
         }
         break;
     case 2:
         if (sceMcSync(1, 0, &res) != 0) {
             if (res == 0) {
-                m->x98 = 0;
-                m->x88 = 0;
+                m->err = 0;
+                m->cmd = 0;
                 return 1;
             }
             if (m->retry == 2) {
-                m->x88 = 0;
-                m->x98 = 100;
+                m->cmd = 0;
+                m->err = 100;
                 return res;
             }
             m->retry++;
-            m->state--;
+            m->step--;
         }
         break;
     }

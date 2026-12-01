@@ -17,7 +17,7 @@ s32 Mc_StartWrite(s32 a_in, s32 b_in, char *c_in, void *d_in, u32 e_in) {
         return -1;
     }
     mc_state_004B63B8.cmd = 7;
-    mc_state_004B63B8.x90 = 0;
+    mc_state_004B63B8.status = 0;
     mc_state_004B63B8.step = 0;
     mc_state_004B63B8.port = a;
     mc_state_004B63B8.slot = b;

@@ -34,13 +34,13 @@ s32 Mc_StepCopyFile(void) {
         mc_state_004B63B8.retry = 0;
         break;
     case 1:
-        mc_state_004B63B8.x90 = Mc_StepGetInfo(i, j, &mc_state_004B63B8.type[i * 4 + j],
-                &mc_state_004B63B8.free[i * 4 + j], &mc_state_004B63B8.format[i * 4 + j],
-                mc_state_004B63B8.x90);
-        if (mc_state_004B63B8.x90 > 0) {
+        mc_state_004B63B8.status =
+                Mc_StepGetInfo(i, j, &mc_state_004B63B8.type[i][j], &mc_state_004B63B8.free[i][j],
+                        &mc_state_004B63B8.format[i][j], mc_state_004B63B8.status);
+        if (mc_state_004B63B8.status > 0) {
             break;
         }
-        e = Mc_GetInfoStatus(mc_state_004B63B8.x90);
+        e = Mc_GetInfoStatus(mc_state_004B63B8.status);
         mc_state_004B63B8.err = e;
         if (e != 0) {
             mc_state_004B63B8.cmd = 0;
@@ -49,7 +49,7 @@ s32 Mc_StepCopyFile(void) {
         mc_state_004B63B8.step++;
         break;
     case 2:
-        if (mc_state_004B63B8.type[i * 4 + j] != 2) {
+        if (mc_state_004B63B8.type[i][j] != 2) {
             mc_state_004B63B8.cmd = 0;
             mc_state_004B63B8.err = 0x3D;
             return -4;
@@ -95,7 +95,7 @@ s32 Mc_StepCopyFile(void) {
         mc_state_004B63B8.step++;
         break;
     case 5:
-        n = (mc_dir_buf_004B68C0[0].x10 + 0x3FF) / 1024 + mc_state_004B63B8.free[i * 4 + j];
+        n = (mc_dir_buf_004B68C0[0].x10 + 0x3FF) / 1024 + mc_state_004B63B8.free[i][j];
         if (mc_dir_buf_004B68C0[0].x10 == 0 && n < 3) {
             mc_state_004B63B8.cmd = 0;
             mc_state_004B63B8.err = 0x1F;
@@ -148,7 +148,7 @@ s32 Mc_StepCopyFile(void) {
                     mc_state_004B63B8.err = 0x3D;
                 }
                 mc_state_004B63B8.step = 100;
-                mc_state_004B63B8.x90 = -1;
+                mc_state_004B63B8.status = -1;
                 break;
             }
             mc_state_004B63B8.retry++;
@@ -172,7 +172,7 @@ s32 Mc_StepCopyFile(void) {
                 mc_step_copy_file_bss_004B63A8[0]);
         if (w != 0) {
             if (mc_state_004B63B8.retry == 2) {
-                mc_state_004B63B8.x90 = -1;
+                mc_state_004B63B8.status = -1;
                 mc_state_004B63B8.step = 100;
                 break;
             }
@@ -191,7 +191,7 @@ s32 Mc_StepCopyFile(void) {
                 mc_state_004B63B8.step--;
                 break;
             }
-            mc_state_004B63B8.x90 = -1;
+            mc_state_004B63B8.status = -1;
             mc_state_004B63B8.step = 100;
             break;
         }
@@ -211,7 +211,7 @@ s32 Mc_StepCopyFile(void) {
         w = sceMcClose(mc_step_read_checked_bss_004B6474[0]);
         if (w != 0) {
             if (mc_state_004B63B8.retry == 2) {
-                mc_state_004B63B8.x90 = -1;
+                mc_state_004B63B8.status = -1;
                 mc_state_004B63B8.step = 100;
                 break;
             }

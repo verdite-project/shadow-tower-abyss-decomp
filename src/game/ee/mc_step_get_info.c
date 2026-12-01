@@ -31,7 +31,7 @@ s32 Mc_StepGetInfo(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, u32 st) {
         break;
     case 5:
         if (sceMcSync(1, 0, &v) != 0) {
-            D_004B6418[a0][a1] = v;
+            mc_state_004B63B8.res[a0][a1] = v;
             return v;
         }
         break;

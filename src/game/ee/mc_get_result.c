@@ -1,5 +1,5 @@
-#include "game/data.h"
+#include "game/ee.h"
 
 s32 Mc_GetResult(void) {
-    return (*mc_get_result_bss_004B644C);
+    return mc_state_004B63B8.result;
 }

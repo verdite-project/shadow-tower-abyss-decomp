@@ -28,10 +28,9 @@ s32 Mc_StepWrite(void) {
         s32 e;
         s32 e2;
 
-        e = Mc_StepGetInfo(i, j, &mc_state_004B63B8.type[i * 4 + j],
-                &mc_state_004B63B8.free[i * 4 + j], &mc_state_004B63B8.format[i * 4 + j],
-                mc_state_004B63B8.x90);
-        mc_state_004B63B8.x90 = e;
+        e = Mc_StepGetInfo(i, j, &mc_state_004B63B8.type[i][j], &mc_state_004B63B8.free[i][j],
+                &mc_state_004B63B8.format[i][j], mc_state_004B63B8.status);
+        mc_state_004B63B8.status = e;
         if (e > 0) {
             break;
         }
@@ -48,7 +47,7 @@ s32 Mc_StepWrite(void) {
         break;
     }
     case 2:
-        if (mc_state_004B63B8.type[i * 4 + j] != 2) {
+        if (mc_state_004B63B8.type[i][j] != 2) {
             mc_state_004B63B8.cmd = 0;
             mc_state_004B63B8.err = 0x3D;
             return -4;
@@ -95,7 +94,7 @@ s32 Mc_StepWrite(void) {
         mc_state_004B63B8.step++;
         break;
     case 5:
-        n = ((mc_dir_buf_004B68C0[0].fsize + 0x3FF) >> 10) + mc_state_004B63B8.free[i * 4 + j];
+        n = ((mc_dir_buf_004B68C0[0].fsize + 0x3FF) >> 10) + mc_state_004B63B8.free[i][j];
         if (mc_dir_buf_004B68C0[0].fsize == 0 && n < 3) {
             mc_state_004B63B8.cmd = 0;
             mc_state_004B63B8.err = 0x1F;
@@ -137,7 +136,7 @@ s32 Mc_StepWrite(void) {
                     mc_state_004B63B8.err = 0x3D;
                 }
                 mc_state_004B63B8.step = 100;
-                mc_state_004B63B8.x90 = -1;
+                mc_state_004B63B8.status = -1;
             } else {
                 mc_state_004B63B8.retry++;
                 mc_state_004B63B8.step--;
@@ -160,7 +159,7 @@ s32 Mc_StepWrite(void) {
                     mc_state_004B63B8.xB8 + mc_step_write_bss_004B639C[0],
                     mc_step_write_bss_004B63A0[0]) != 0) {
             if (mc_state_004B63B8.retry == 2) {
-                mc_state_004B63B8.x90 = -1;
+                mc_state_004B63B8.status = -1;
                 mc_state_004B63B8.step = 100;
             } else {
                 mc_state_004B63B8.retry++;
@@ -175,7 +174,7 @@ s32 Mc_StepWrite(void) {
         }
         if (r < 0) {
             if (mc_state_004B63B8.retry == 2 || r == -8) {
-                mc_state_004B63B8.x90 = -1;
+                mc_state_004B63B8.status = -1;
                 mc_state_004B63B8.step = 100;
             } else {
                 mc_state_004B63B8.retry++;
@@ -194,7 +193,7 @@ s32 Mc_StepWrite(void) {
     case 13:
         if (sceMcClose(mc_step_read_checked_bss_004B6474[0]) != 0) {
             if (mc_state_004B63B8.retry == 2) {
-                mc_state_004B63B8.x90 = -1;
+                mc_state_004B63B8.status = -1;
                 mc_state_004B63B8.step = 100;
             } else {
                 mc_state_004B63B8.retry++;

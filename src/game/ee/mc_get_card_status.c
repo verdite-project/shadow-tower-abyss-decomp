@@ -5,12 +5,12 @@ s32 Mc_GetCardStatus(s32 a, s32 b) {
     s32 r;
     s32 n;
 
-    s = mc_state_004B63B8.type[a * 4 + b];
+    s = mc_state_004B63B8.type[a][b];
     if (s == 1) {
         mc_state_004B63B8.err = 1;
         return -1;
     }
-    r = mc_state_004B63B8.res[a * 4 + b];
+    r = mc_state_004B63B8.res[a][b];
     if (r < -2) {
         mc_state_004B63B8.err = 1;
         return -2;
