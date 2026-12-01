@@ -1,13 +1,6 @@
 #include "game/map.h"
 
 typedef struct {
-    s32 reserved;
-    s32 size;
-    s32 count;
-    s32 headerSize;
-} MapChunkData;
-
-typedef struct {
     u8 pad00[0xBA];
     u16 fieldBA;
 } SystemChunk;
@@ -15,31 +8,33 @@ typedef struct {
 #define CHUNK_ID(a, b, c, d) ((a) | ((b) << 8) | ((c) << 16) | ((d) << 24))
 #define CHUNK_TAG(s) CHUNK_ID((s)[0], (s)[1], (s)[2], (s)[3])
 
-static inline s32 payloadOffset(MapChunkData *data, s32 base) {
-    return (s32)((u8 *)((u32)data + sizeof(*data)) + ((data->headerSize + 15) & ~15)) - base;
+static inline s32 payloadOffset(StamBlock *data, s32 base) {
+    return (s32)Stam_GetData(data) - base;
 }
 
-MapChunk *Map_FindChunk(MapObjArea *index, s32 root_in, s32 base) {
-    MapChunk *root = (MapChunk *)root_in;
+StamChunk *Map_FindChunk(MapObjArea *index, s32 root_in, s32 base) {
+    StamChunk *root = (StamChunk *)root_in;
     u32 i;
     u32 j;
-    MapChunk *section;
-    MapChunk *objects = NULL;
+    StamChunk *section;
+    StamChunk *objects = NULL;
 
-    if (root->id != CHUNK_ID('S', 'T', 'A', 'M')) {
+    if (root->tag != CHUNK_ID('S', 'T', 'A', 'M')) {
         return NULL;
     }
-    section = (MapChunk *)((u8 *)root + root->childOffset);
-    for (i = 0; i < root->childCount; section = (MapChunk *)((u8 *)section + section->size), i++) {
-        if (section->id == CHUNK_TAG("STMI")) {
-            MapChunk *chunk;
+    section = (StamChunk *)((u8 *)root + root->child_offset);
+    for (i = 0; i < root->child_count;
+            section = (StamChunk *)((u8 *)section + section->size), i++) {
+        if (section->tag == CHUNK_TAG("STMI")) {
+            StamChunk *chunk;
 
             j = 0;
-            chunk = (MapChunk *)((u8 *)section + section->childOffset);
-            for (; j < section->childCount; j++, chunk = (MapChunk *)((u8 *)chunk + chunk->size)) {
-                MapChunkData *data = (MapChunkData *)(chunk + 1);
+            chunk = (StamChunk *)((u8 *)section + section->child_offset);
+            for (; j < section->child_count;
+                    j++, chunk = (StamChunk *)((u8 *)chunk + chunk->size)) {
+                StamBlock *data = &chunk->block;
 
-                switch (chunk->id) {
+                switch (chunk->tag) {
                 case CHUNK_ID('P', 'A', 'R', 'a'):
                     index->par_offset = payloadOffset(data, base);
                     index->part_count = data->count;
@@ -108,31 +103,33 @@ MapChunk *Map_FindChunk(MapObjArea *index, s32 root_in, s32 base) {
                 }
             }
         }
-        if (section->id == CHUNK_TAG("STEM")) {
-            MapChunk *chunk;
+        if (section->tag == CHUNK_TAG("STEM")) {
+            StamChunk *chunk;
 
             j = 0;
-            chunk = (MapChunk *)((u8 *)section + section->childOffset);
-            for (; j < section->childCount; j++, chunk = (MapChunk *)((u8 *)chunk + chunk->size)) {
-                MapChunkData *data = (MapChunkData *)(chunk + 1);
+            chunk = (StamChunk *)((u8 *)section + section->child_offset);
+            for (; j < section->child_count;
+                    j++, chunk = (StamChunk *)((u8 *)chunk + chunk->size)) {
+                StamBlock *data = &chunk->block;
 
-                switch (chunk->id) {
+                switch (chunk->tag) {
                 case CHUNK_ID('M', 'S', 'G', 'a'):
                     index->msg_offset = payloadOffset(data, base);
                     break;
                 }
             }
         }
-        if (section->id == CHUNK_TAG("STOI")) {
-            MapChunk *chunk;
+        if (section->tag == CHUNK_TAG("STOI")) {
+            StamChunk *chunk;
 
             objects = section;
             j = 0;
-            chunk = (MapChunk *)((u8 *)section + section->childOffset);
-            for (; j < section->childCount; j++, chunk = (MapChunk *)((u8 *)chunk + chunk->size)) {
-                MapChunkData *data = (MapChunkData *)(chunk + 1);
+            chunk = (StamChunk *)((u8 *)section + section->child_offset);
+            for (; j < section->child_count;
+                    j++, chunk = (StamChunk *)((u8 *)chunk + chunk->size)) {
+                StamBlock *data = &chunk->block;
 
-                switch (chunk->id) {
+                switch (chunk->tag) {
                 case CHUNK_ID('O', 'M', 'D', 'a'):
                     index->node_offset = payloadOffset(data, base);
                     index->animation_count = data->count;

@@ -8,32 +8,6 @@
 #include "sdk/string.h"
 #include "game/model.h"
 
-typedef struct Node {
-    s32 id;
-    s32 next;
-    u32 lo : 8;
-    u32 child : 24;
-    u16 pC;
-    u16 cnt;
-    s32 p10[3];
-    s32 size;
-} Node;
-
-typedef struct {
-    s32 a, b, c, size;
-} Hdr;
-
-typedef struct {
-    s32 x0;
-    s32 x4;
-    u32 lo : 8;
-    u32 off : 24;
-    u16 xC;
-    u16 xE;
-    u8 pad10[8];
-    s32 x18;
-} Chk;
-
 extern FxLink *sfx_system_sbss_00201FD4;
 extern u16 sfx_system_sbss_00201FD8;
 extern u8 sfx_bss_003406D0[0x10];
@@ -47,29 +21,25 @@ void Pool_Init(void *, void *, void *, u32);
 void Arc_LoadFile(s32, s8 *, s8 ***, u32 *);
 s32 Sfx_LoadStam(s32 *, Blk **, u32);
 
-static inline s32 hend(Hdr *h) {
-    return (s32)h + 0x10 + ((h->size + 0xF) & ~0xF);
-}
-
-s8 Sfx_BuildNodeTree(s8 *base, Node *n, s8 idx, FxNode *tbl) {
-    Node *c = (Node *)((s8 *)n + n->child);
+s8 Sfx_BuildNodeTree(s8 *base, StamChunk *n, s8 idx, FxNode *tbl) {
+    StamChunk *c = (StamChunk *)((s8 *)n + n->child_offset);
     s32 i;
     s8 cur;
 
-    if (n->id != sfx_create_sdata_00201CAC && n->id != sfx_system_sdata_00201CB0) {
+    if (n->tag != sfx_create_sdata_00201CAC && n->tag != sfx_system_sdata_00201CB0) {
         return idx;
     }
-    if (n->cnt != 0) {
+    if (n->child_count != 0) {
         tbl[idx].child = idx + 1;
     }
-    tbl[idx].off = hend((Hdr *)((s8 *)n + 0x10)) - (s32)base;
+    tbl[idx].off = (s32)Stam_GetChunkData(n) - (s32)base;
     idx++;
-    for (i = 0; i < n->cnt; i++) {
+    for (i = 0; i < n->child_count; i++) {
         cur = idx;
         idx = Sfx_BuildNodeTree(base, c, idx, tbl);
-        if (i != n->cnt - 1) {
-            c = (Node *)((s8 *)c + c->next);
-            if (c->id != sfx_system_sdata_00201CB0) {
+        if (i != n->child_count - 1) {
+            c = (StamChunk *)((s8 *)c + c->size);
+            if (c->tag != sfx_system_sdata_00201CB0) {
                 return idx;
             }
             tbl[cur].next = idx;
@@ -130,29 +100,30 @@ s32 Sfx_InitSystem(s32 a0, u32 a1, s32 a2) {
 }
 
 void Sfx_LoadSystemStam(void) {
-    Chk *b;
-    Chk *p;
+    StamChunk *b;
+    StamChunk *p;
     u32 i;
     u32 j;
 
-    b = *((Chk **)sfx_system_sbss_00201FE8);
+    b = *((StamChunk **)sfx_system_sbss_00201FE8);
     memset(sfx_all_bss_0033F6D0, 0, 0x1000);
-    p = (Chk *)((u8 *)b + b->off);
-    for (i = 0; i < b->xE; i++) {
-        if (p->x0 == sfx_all_sdata_00201CA8) {
+    p = (StamChunk *)((u8 *)b + b->child_offset);
+    for (i = 0; i < b->child_count; i++) {
+        if (p->tag == sfx_all_sdata_00201CA8) {
             break;
         }
-        p = (Chk *)((u8 *)p + p->x4);
+        p = (StamChunk *)((u8 *)p + p->size);
     }
-    b = (Chk *)((u8 *)p + p->off);
-    for (j = 0; j < p->xE; j++) {
-        if (b->x0 == sfx_create_sdata_00201CAC) {
-            sfx_all_bss_0033F6D0[b->x18] = (u8 *)b - (u8 *)*((Chk **)sfx_system_sbss_00201FE8);
+    b = (StamChunk *)((u8 *)p + p->child_offset);
+    for (j = 0; j < p->child_count; j++) {
+        if (b->tag == sfx_create_sdata_00201CAC) {
+            sfx_all_bss_0033F6D0[b->block.count] =
+                    (u8 *)b - (u8 *)*((StamChunk **)sfx_system_sbss_00201FE8);
         }
-        b = (Chk *)((u8 *)b + b->x4);
+        b = (StamChunk *)((u8 *)b + b->size);
     }
-    Sfx_LoadStam(((Chk **)sfx_system_sbss_00201FE8), sfx_system_bss_003406E0, 0x40);
-    Tex_RegisterTtix(((Chk **)sfx_system_sbss_00201FE8));
+    Sfx_LoadStam(((StamChunk **)sfx_system_sbss_00201FE8), sfx_system_bss_003406E0, 0x40);
+    Tex_RegisterTtix(((StamChunk **)sfx_system_sbss_00201FE8));
 }
 
 void Sfx_ListInsert(u16 a0, u16 id, s32 which) {

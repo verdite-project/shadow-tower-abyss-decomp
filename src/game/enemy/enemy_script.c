@@ -1990,7 +1990,7 @@ void EnemyCmd_PlaySe(ScriptCmd *a) {
     b = a->args[1].v.uc;
     p = enemy_script_sdata_00201C50;
     sceVu0CopyVector(v, (f32 *)Enemy_Ptr6F0((void *)k));
-    SndCh_GetPosition(Snd_PlaySeAt(h, b, v), &p);
+    SndCh_SetRadius(Snd_PlaySeAt(h, b, v), &p);
 }
 
 void EnemyCmd_GetModelPos(ScriptCmd *a0) {

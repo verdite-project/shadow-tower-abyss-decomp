@@ -3,8 +3,6 @@
 #include "sdk/sifdev.h"
 #include "sdk/libcdvd.h"
 
-typedef CdRMode RMode;
-
 const char D_00201870[0x28] = "sceCdStRead Error count=%d err=%d\012\000\000\000\000\000\000";
 const char D_00201898[0x18] __attribute__((aligned(8))) =
         "sceCdStStop\012\000\000\000\000\000\000\000\000\000\000\000\000";
@@ -17,7 +15,7 @@ const char D_00201900[0x15] = "read error retry %d\012\000";
 
 s32 MovieFile_Read(s32 *a0, void *buf, s32 size, u32 lsn) {
     u32 err;
-    RMode mode;
+    sceCdRMode mode;
     s32 r;
 
     if (a0[0] != 0) {

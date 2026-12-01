@@ -14,8 +14,7 @@ typedef struct {
 #include "sdk/stdio.h"
 #include "sdk/eekernel.h"
 #include "sdk/sifdev.h"
-
-typedef CdRMode RMode;
+#include "sdk/libcdvd.h"
 
 typedef struct {
     u32 x, y, w, h;
@@ -231,11 +230,6 @@ void MovieVideo_GetSpace(S_MovieVideo_GetSpace *s, s32 *a1, s32 *a2, s32 *a3, s3
 s32 MovieVideo_Clear(S_MovieVideo_Clear *p);
 s32 MovieAudio_Send(S_MovieAudio_Send *s);
 char *index(const char *, s32);
-s32 sceCdSearchFile(void *, char *);
-s32 sceCdDiskReady(s32);
-s32 sceCdStInit(u32, u32, u32);
-s32 sceCdStStart(u32, RMode *);
-s32 sceCdStStop(void);
 s32 sceGsSyncPath(s32, s32);
 s32 sceGsSyncV(s32);
 void sceGsResetGraph(s16, s16, s16, s16);
@@ -301,7 +295,7 @@ extern s32 D_004BDF28[];
 extern s32 D_004BDF14[];
 
 s32 MovieFile_Open(s32 *a0, char *name) {
-    RMode mode;
+    sceCdRMode mode;
     char path[0x10C];
     char dev[0x40];
     char *colon;
@@ -343,7 +337,7 @@ s32 MovieFile_Open(s32 *a0, char *name) {
             printf("SifAllocIopHeap Error\n");
             return 0;
         }
-        if (sceCdStInit(0x50, 5, (a0[11] + 0xF) & ~0xF) != 1) {
+        if (sceCdStInit(0x50, 5, (void *)((a0[11] + 0xF) & ~0xF)) != 1) {
             printf("sceCdStInit Error \n");
             if (sceSifFreeSysMemory(a0[11]) < 0) {
                 printf(movie_rodata_00201920, movie_rodata_00201940, 0xF1A);

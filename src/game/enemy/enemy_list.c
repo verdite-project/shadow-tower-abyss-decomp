@@ -109,23 +109,6 @@ typedef struct {
 typedef void (*Fn)(Actor *, f32);
 
 typedef struct {
-    s32 a;
-    s32 b;
-    s32 c8;
-    s32 c;
-} H_EnemyData_Parse;
-
-typedef struct Ch {
-    s32 x0;
-    s32 x4;
-    u32 type : 8;
-    u32 off : 24;
-    u16 xC;
-    u16 xE;
-    Word4 h;
-} Ch;
-
-typedef struct {
     u8 pad0[0x20];
     u16 x20;
     u8 pad22[8];
@@ -1139,8 +1122,6 @@ void Enemy_Spawn(Actor **pp) {
     a->unk_5A0.f.b0 = 1;
 }
 
-#define DATA(h) ((u8 *)((s32)(h) + 0x10) + (((h)->c + 15) & ~15))
-
 void EnemyData_Parse(Obj_EnemyData_Parse **a0, Src **a1) {
     s32 dbc1;
     s32 dbc2;
@@ -1148,9 +1129,9 @@ void EnemyData_Parse(Obj_EnemyData_Parse **a0, Src **a1) {
     Obj_EnemyData_Parse *o;
     s32 n;
     s32 rcs;
-    Ch *c;
-    Ch *d;
-    H_EnemyData_Parse *h;
+    StamChunk *c;
+    StamChunk *d;
+    StamBlock *h;
     u32 i;
     u32 j;
     u32 cnt;
@@ -1167,36 +1148,36 @@ void EnemyData_Parse(Obj_EnemyData_Parse **a0, Src **a1) {
     base = *(*a1)->x10;
     switch (*(s32 *)base) {
     case 0x4D415453:
-        c = (Ch *)(base + ((Ch *)base)->off);
-        cnt = ((Ch *)base)->xE;
+        c = (StamChunk *)(base + ((StamChunk *)base)->child_offset);
+        cnt = ((StamChunk *)base)->child_count;
         for (i = 0; i < cnt; i++) {
-            if (c->x0 == ("STCI"[0] | ("STCI"[1] << 8) | ("STCI"[2] << 16) | ("STCI"[3] << 24))) {
+            if (c->tag == ("STCI"[0] | ("STCI"[1] << 8) | ("STCI"[2] << 16) | ("STCI"[3] << 24))) {
                 break;
             }
-            c = (Ch *)((u8 *)c + c->x4);
+            c = (StamChunk *)((u8 *)c + c->size);
         }
-        d = (Ch *)((u8 *)c + c->off);
-        for (i = 0; i < c->xE; i++) {
-            switch (d->x0) {
+        d = (StamChunk *)((u8 *)c + c->child_offset);
+        for (i = 0; i < c->child_count; i++) {
+            switch (d->tag) {
             case 0x61444243:
-                h = &d->h;
-                dbc1 = DATA(h) - base;
-                h = (H_EnemyData_Parse *)((u8 *)h + h->a);
-                dbc2 = DATA(h) - base;
+                h = &d->block;
+                dbc1 = Stam_GetData(h) - base;
+                h = (StamBlock *)((u8 *)h + h->next);
+                dbc2 = Stam_GetData(h) - base;
                 break;
             case 0x61545043:
-                h = &d->h;
-                tbl[n++] = DATA(h) - base;
+                h = &d->block;
+                tbl[n++] = Stam_GetData(h) - base;
                 break;
             case 0x61524353:
-                h = &d->h;
-                rcs = DATA(h) - base;
-                if (h->b == 0) {
+                h = &d->block;
+                rcs = Stam_GetData(h) - base;
+                if (h->size == 0) {
                     rcs = 0;
                 }
                 break;
             }
-            d = (Ch *)((u8 *)d + d->x4);
+            d = (StamChunk *)((u8 *)d + d->size);
         }
         break;
     }

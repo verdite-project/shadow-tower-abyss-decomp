@@ -912,7 +912,7 @@ void MapCmd_PlaySeOnObject(ScriptCmd *o) {
                     v.x = o->args[5].v.f;
                     v.z = o->args[6].v.f;
                     if (o->args[5].v.f != -1.0f) {
-                        SndCh_GetPosition(k, &v);
+                        SndCh_SetRadius(k, &v);
                     }
                 }
             }
@@ -978,7 +978,7 @@ void MapCmd_PlaySeOnObjectB(ScriptCmd *a) {
     p.a = a->args[4].v.f;
     p.b = a->args[5].v.f;
     if (a->args[4].v.f != -1.0f) {
-        SndCh_GetPosition(q, &p);
+        SndCh_SetRadius(q, &p);
     }
 }
 

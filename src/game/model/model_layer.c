@@ -274,32 +274,6 @@ typedef struct {
 } A2_Mdl_BindTexture;
 
 typedef struct {
-    u16 f0;
-    u16 f2;
-    u16 f4;
-    u16 f6;
-    u16 f8;
-    u8 fA;
-    u8 fB;
-    struct {
-        u8 x : 3;
-        u8 type : 3;
-        u8 y : 2;
-    } fC;
-    struct {
-        u8 a : 2;
-        u8 b : 1;
-        u8 c : 5;
-    } fD;
-    u8 fE;
-} Hdr_texture_load;
-
-typedef struct {
-    u8 pad0[0x1C];
-    s32 f1C;
-} Res;
-
-typedef struct {
     MdlRes *obj;
 } Blk;
 
@@ -316,22 +290,6 @@ typedef struct {
 } Info;
 
 typedef struct {
-    u8 pad[0x8];
-    s32 x8;
-    s32 size;
-} Sub_tex_load_animated;
-
-typedef struct {
-    u32 magic;
-    s32 next;
-    u32 lo : 8;
-    u32 off : 24;
-    u16 xC;
-    u16 cnt;
-    Sub_tex_load_animated sub;
-} Hdr_tex_load_animated;
-
-typedef struct {
     s32 poolId;
     s32 textures[0x30 / sizeof(s32)];
     s32 instances[0x30 / sizeof(s32)];
@@ -346,38 +304,10 @@ typedef struct {
 } S;
 
 typedef struct {
-    u8 pad[0xC];
-    s32 size;
-} Sub_model_load;
-
-typedef struct {
-    s32 magic;
-    u8 pad4[0xC];
-    Sub_model_load sub;
-} Hdr_Mdl_LoadChunk;
-
-typedef struct {
     u8 pad[0x38];
     void *x38;
     void *x3C;
 } El;
-
-typedef struct {
-    s32 a;
-    s32 b;
-    s32 c8;
-    s32 c;
-} H_Mdl_Relocate;
-
-typedef struct Ch {
-    s32 x0;
-    s32 x4;
-    u32 type : 8;
-    u32 off : 24;
-    u16 xC;
-    u16 xE;
-    H_Mdl_Relocate h;
-} Ch;
 
 typedef struct {
     s32 x0;
@@ -458,13 +388,12 @@ void Mdl_EmitMeshVu1B(
 void Mdl_EmitPolys(Obj_Mdl_EmitPolys *a0, E16 *a1, u8 *a2, u32 cnt, s32 off, MdlDrawFlags f);
 void Mdl_SetBlendMode(MdlDrawMode a);
 void Mdl_BindTexture(MdlRes *a0, MdlInst *a1, A2_Mdl_BindTexture *a2, s32 a3, F_Mdl_BindTexture *f);
-s32 Mdl_Relocate(Ch *c, MdlRes *o);
+s32 Mdl_Relocate(StamChunk *c, MdlRes *o);
 s32 Glow_FindNear(s64, u8, s32 *, Vec *, s32);
 f32 __rsqrt(f32, f32);
 void *Tex_Find(u64, s32 **);
 s32 Fx_DrawSprites(u32, s32, Vec *);
 void *Pool_Alloc(void *, s32);
-void *Node_FindById(void *, s32);
 void Pool_Free(void *, void *);
 s16 Tex_Release(void *);
 void Pool_FreeChunk(Pool *, u8 *);
@@ -2108,35 +2037,34 @@ void Mdl_BindTexture(
 
 MdlRes **Tex_LoadArchive(s32 p_in, s32 *r_in) {
     Pool *p = (Pool *)p_in;
-    Res **r = (Res **)r_in;
+    StamChunk **r = (StamChunk **)r_in;
     s32 size;
     MdlRes **h;
-    Hdr_texture_load *hdr;
+    Info *hdr;
 
-    hdr = (Hdr_texture_load *)((s8 *)*r + 0x10);
-    hdr = (Hdr_texture_load *)((s32)hdr + 0x10 + ((*r)->f1C + 0xF & ~0xF));
-    size = hdr->fB * 8 +
-           (hdr->fE * 4 + (hdr->fA * 0x50 + (hdr->f6 * 4 + (hdr->f0 * 16 + 0x40 + hdr->f2 * 8))));
+    hdr = (Info *)Stam_GetChunkData(*r);
+    size = hdr->xB * 8 +
+           (hdr->xE * 4 + (hdr->xA * 0x50 + (hdr->x6 * 4 + (hdr->x0 * 16 + 0x40 + hdr->x2 * 8))));
     h = (MdlRes **)Pool_Alloc((void *)(p->f0), size);
     if (h == 0) {
         return 0;
     }
     Pool_ArrayAppend(p->f4, h);
     memset(*h, 0, size);
-    ((Res **)(*h)->base) = r;
-    (*h)->mesh_count = hdr->f0;
-    (*h)->motion_count = hdr->f2;
-    (*h)->unk_18 = hdr->f6;
-    (*h)->unk_1C = hdr->fA;
-    (*h)->unk_1E = hdr->fE;
-    (*h)->unk_20 = hdr->fB;
-    (*h)->unk_1A = hdr->f8;
+    ((StamChunk **)(*h)->base) = r;
+    (*h)->mesh_count = hdr->x0;
+    (*h)->motion_count = hdr->x2;
+    (*h)->unk_18 = hdr->x6;
+    (*h)->unk_1C = hdr->xA;
+    (*h)->unk_1E = hdr->xE;
+    (*h)->unk_20 = hdr->xB;
+    (*h)->unk_1A = hdr->x8;
     (*h)->ref_count = 0;
     (*h)->textures = 0;
     (*h)->flags = 0;
-    (*h)->kind = hdr->fC.type;
+    (*h)->kind = hdr->xC_3;
     (*h)->b6 = 0;
-    if (hdr->fC.type == 1 && !hdr->fD.a && !hdr->fD.b) {
+    if (hdr->xC_3 == 1 && !hdr->xD_0 && !hdr->xD_2) {
         (*h)->b6 = 1;
     }
     (*h)->b3 = 0;
@@ -2146,24 +2074,17 @@ MdlRes **Tex_LoadArchive(s32 p_in, s32 *r_in) {
 
 /* tex_load_animated */
 
-static inline void *chunkData(Hdr_tex_load_animated *h) {
-    Sub_tex_load_animated *s = &h->sub;
-
-    return (void *)((s32)(s + 1) + ((s->size + 15) & ~15));
-}
-
-void Tex_LoadAnimated(
-        PoolContext pool, Hdr_tex_load_animated **sourceHandle, Blk ***a2, s32 **a3, s32 **a4) {
+void Tex_LoadAnimated(PoolContext pool, StamChunk **sourceHandle, Blk ***a2, s32 **a3, s32 **a4) {
     s8 *entry;
     s32 sourceAddress;
     u32 i;
     u32 j;
-    Hdr_tex_load_animated *chunk;
-    Hdr_tex_load_animated *child;
+    StamChunk *chunk;
+    StamChunk *child;
     Blk *texture;
     Info *info;
-    Hdr_tex_load_animated *animation;
-    Hdr_tex_load_animated *root;
+    StamChunk *animation;
+    StamChunk *root;
     s32 **o1;
     s32 **o2;
     Blk ***o0;
@@ -2174,9 +2095,9 @@ void Tex_LoadAnimated(
 
     sourceAddress = (s32)sourceHandle;
     i = 0;
-    root = *(Hdr_tex_load_animated **)sourceAddress;
-    chunk = (Hdr_tex_load_animated *)((s8 *)root + root->off);
-    if (i < root->cnt) {
+    root = *(StamChunk **)sourceAddress;
+    chunk = (StamChunk *)((s8 *)root + root->child_offset);
+    if (i < root->child_count) {
         o0 = a2;
         o1 = a3;
         o2 = a4;
@@ -2184,17 +2105,17 @@ void Tex_LoadAnimated(
         d2 = texture_find_rodata_001FB902;
         d3 = texture_find_rodata_001FB903;
         do {
-            switch (chunk->magic) {
+            switch (chunk->tag) {
             case 0x494F5453: /* STOI */
-                child = (Hdr_tex_load_animated *)((s8 *)chunk + chunk->off);
-                for (j = 0; j < chunk->cnt;
-                        j++, child = (Hdr_tex_load_animated *)((s8 *)child + child->next)) {
-                    switch (child->magic) {
+                child = (StamChunk *)((s8 *)chunk + chunk->child_offset);
+                for (j = 0; j < chunk->child_count;
+                        j++, child = (StamChunk *)((s8 *)child + child->size)) {
+                    switch (child->tag) {
                     case 0x4D415453: /* STAM */
-                        animation = (Hdr_tex_load_animated *)Node_FindById(
-                                (void *)(child), (s32)(texture_find_rodata_001FB900[0] |
-                                                         (*d1 << 8) | (*d2 << 16) | (*d3 << 24)));
-                        info = (Info *)chunkData(child);
+                        animation = Stam_FindChunk(
+                                child, (s32)(texture_find_rodata_001FB900[0] | (*d1 << 8) |
+                                               (*d2 << 16) | (*d3 << 24)));
+                        info = (Info *)Stam_GetChunkData(child);
                         size = info->x0 * 16 + 0x40 + info->x2 * 8 + info->x6 * 4 +
                                info->xA * 0x50 + info->xE * 4;
                         texture = (MdlRes **)Pool_Alloc((void *)(pool->poolId), size);
@@ -2221,9 +2142,9 @@ void Tex_LoadAnimated(
                         Mdl_Relocate(child, texture->obj);
                         **o0 = texture;
                         if (animation != NULL) {
-                            **o1 = animation->sub.x8;
-                            **o2 = (s32)chunkData(animation) -
-                                   (s32) * (Hdr_tex_load_animated **)sourceAddress;
+                            **o1 = animation->block.count;
+                            **o2 = (s32)Stam_GetChunkData(animation) -
+                                   (s32) * (StamChunk **)sourceAddress;
                         } else {
                             **o1 = 0;
                             **o2 = 0;
@@ -2235,8 +2156,8 @@ void Tex_LoadAnimated(
                 }
             }
             i++;
-            chunk = (Hdr_tex_load_animated *)((s8 *)chunk + chunk->next);
-        } while (i < root->cnt);
+            chunk = (StamChunk *)((s8 *)chunk + chunk->size);
+        } while (i < root->child_count);
     }
 }
 
@@ -2244,7 +2165,7 @@ void Tex_LoadAnimated(
 
 s32 Tex_FindAnim(s32 arg0_in) {
     S *arg0 = (S *)arg0_in;
-    s32 v = (s32)(Hdr_tex_load_animated *)Node_FindById((void *)((void *)*arg0->p),
+    s32 v = (s32)Stam_FindChunk((StamChunk *)*arg0->p,
             (s32)(texture_find_rodata_001FB900[0] | (texture_find_rodata_001FB901[0] << 8) |
                     (texture_find_rodata_001FB902[0] << 0x10) |
                     (texture_find_rodata_001FB903[0] << 0x18)));
@@ -2274,17 +2195,15 @@ typedef union {
     } f;
 } F;
 
-Blk *Mdl_LoadChunk(s32 *a0, s32 a1, Hdr_Mdl_LoadChunk *hdr) {
+Blk *Mdl_LoadChunk(s32 *a0, s32 a1, StamChunk *hdr) {
     Blk *b;
     Info *info;
     s32 size;
-    Sub_model_load *sub;
 
     b = NULL;
-    switch (hdr->magic) {
+    switch (hdr->tag) {
     case 0x4D415453:
-        sub = &hdr->sub;
-        info = (Info *)((s32)(sub + 1) + ((sub->size + 15) & ~15));
+        info = (Info *)Stam_GetChunkData(hdr);
         size = info->x0 * 16 + 0x40 + info->x2 * 8 + info->x6 * 4 + info->xA * 0x50 + info->xE * 4;
         b = (MdlRes **)Pool_Alloc((void *)(*a0), size);
         Pool_ArrayAppend(a0 + 1, b);
@@ -2340,25 +2259,23 @@ void Mdl_Free(s32 *a0, MdlRes **a1) {
     }
 }
 
-#define DATA(h) ((u8 *)((s32)(h) + 0x10) + (((h)->c + 15) & ~15))
-
-s32 Mdl_Relocate(Ch *c, MdlRes *o) {
+s32 Mdl_Relocate(StamChunk *c, MdlRes *o) {
     u16 *q;
     u32 j;
-    Ch *sub;
+    StamChunk *sub;
     u32 i;
-    H_Mdl_Relocate *h;
+    StamBlock *h;
     u8 *d;
     u16 *p;
     u32 k;
-    H_Mdl_Relocate *h2;
+    StamBlock *h2;
     u8 *d2;
 
-    switch (c->x0) {
+    switch (c->tag) {
     case 0x4D415453:
-        h = &c->h;
-        sub = (Ch *)((u8 *)c + c->off);
-        sceVu0CopyVector(&o->center, (Vec *)(DATA(h) + 0x10));
+        h = &c->block;
+        sub = (StamChunk *)((u8 *)c + c->child_offset);
+        sceVu0CopyVector(&o->center, (Vec *)(Stam_GetData(h) + 0x10));
         model_load_bss_0042D8B4[0] = *o->base_w;
         model_load_bss_0042D89C[0] = (MdlMesh *)((s32)o + 0x40);
         model_load_bss_0042D880[0] = 0;
@@ -2375,45 +2292,45 @@ s32 Mdl_Relocate(Ch *c, MdlRes *o) {
         d = (u8 *)(model_load_bss_0042D8AC[0] + o->unk_1E);
         model_load_bss_0042D8B8[0] = 0;
         model_load_bss_0042D8B0[0] = (E8 *)d;
-        for (i = 0; i < c->xE; i++) {
+        for (i = 0; i < c->child_count; i++) {
             Mdl_Relocate(sub, o);
-            sub = (Ch *)((u8 *)sub + sub->x4);
+            sub = (StamChunk *)((u8 *)sub + sub->size);
         }
         break;
     case 0x4C54414D:
-        h = &c->h;
-        o->materials = (s32)DATA(h) - model_load_bss_0042D8B4[0];
+        h = &c->block;
+        o->materials = (s32)Stam_GetData(h) - model_load_bss_0042D8B4[0];
         break;
     case 0x4C444F4D:
-        sub = (Ch *)((u8 *)c + c->off);
+        sub = (StamChunk *)((u8 *)c + c->child_offset);
         model_load_bss_0042D8B8[0] = 1;
-        for (i = 0; i < c->xE; i++) {
+        for (i = 0; i < c->child_count; i++) {
             Mdl_Relocate(sub, o);
-            sub = (Ch *)((u8 *)sub + sub->x4);
+            sub = (StamChunk *)((u8 *)sub + sub->size);
         }
         model_load_bss_0042D8B8[0] = 0;
         break;
     case 0x58524D57:
-        h = &c->h;
-        d = DATA(h);
+        h = &c->block;
+        d = Stam_GetData(h);
         if (model_load_bss_0042D8B8[0]) {
             (&model_load_bss_0042D89C[0][model_load_bss_0042D880[0]])->worldMtx =
                     (s32)d - model_load_bss_0042D8B4[0];
         }
         break;
     case 0x58524D4C:
-        h = &c->h;
-        d = DATA(h);
+        h = &c->block;
+        d = Stam_GetData(h);
         if (model_load_bss_0042D8B8[0]) {
             (&model_load_bss_0042D89C[0][model_load_bss_0042D880[0]])->localMtx =
                     (s32)d - model_load_bss_0042D8B4[0];
         }
         break;
     case 0x4D4F4547:
-        h = &c->h;
-        h2 = (H_Mdl_Relocate *)((u8 *)h + h->a);
-        d = DATA(h);
-        d2 = DATA(h2);
+        h = &c->block;
+        h2 = (StamBlock *)((u8 *)h + h->next);
+        d = Stam_GetData(h);
+        d2 = Stam_GetData(h2);
         (*(MdlMesh **)model_load_bss_0042D89C)[model_load_bss_0042D880[0]].geom =
                 (s32)d - model_load_bss_0042D8B4[0];
         (&model_load_bss_0042D89C[0][model_load_bss_0042D880[0]])->material =
@@ -2421,33 +2338,33 @@ s32 Mdl_Relocate(Ch *c, MdlRes *o) {
         model_load_bss_0042D880[0]++;
         break;
     case 0x4D494E41:
-        sub = (Ch *)((u8 *)c + c->off);
-        for (i = 0; i < c->xE; i++) {
+        sub = (StamChunk *)((u8 *)c + c->child_offset);
+        for (i = 0; i < c->child_count; i++) {
             Mdl_Relocate(sub, o);
-            sub = (Ch *)((u8 *)sub + sub->x4);
+            sub = (StamChunk *)((u8 *)sub + sub->size);
         }
         break;
     case 0x51455341:
-        h = &c->h;
-        sub = (Ch *)((u8 *)c + c->off);
+        h = &c->block;
+        sub = (StamChunk *)((u8 *)c + c->child_offset);
         (*(E8 **)model_load_bss_0042D8A0)[model_load_bss_0042D884[0]].x0 =
-                (s32)DATA(h) - model_load_bss_0042D8B4[0];
+                (s32)Stam_GetData(h) - model_load_bss_0042D8B4[0];
         (&model_load_bss_0042D8A0[0][model_load_bss_0042D884[0]])->x4 = model_load_bss_0042D888[0];
-        for (i = 0; i < c->xE; i++) {
+        for (i = 0; i < c->child_count; i++) {
             Mdl_Relocate(sub, o);
-            sub = (Ch *)((u8 *)sub + sub->x4);
+            sub = (StamChunk *)((u8 *)sub + sub->size);
         }
         model_load_bss_0042D884[0]++;
         break;
     case 0x5F4B5254:
-        h = &c->h;
+        h = &c->block;
         (*(s32 **)model_load_bss_0042D8A4)[model_load_bss_0042D888[0]] =
-                (s32)DATA(h) - model_load_bss_0042D8B4[0];
+                (s32)Stam_GetData(h) - model_load_bss_0042D8B4[0];
         model_load_bss_0042D888[0]++;
         break;
     case 0x4C425441:
-        h = &c->h;
-        o->unk_28 = (s32)DATA(h) - model_load_bss_0042D8B4[0];
+        h = &c->block;
+        o->unk_28 = (s32)Stam_GetData(h) - model_load_bss_0042D8B4[0];
         break;
     case 0x494D5453:
     case 0x49435453:
@@ -2458,37 +2375,37 @@ s32 Mdl_Relocate(Ch *c, MdlRes *o) {
     case 0x4D584653:
         break;
     case 0x45545453:
-        sub = (Ch *)((u8 *)c + c->off);
-        for (i = 0; i < c->xE; i++) {
-            if (sub->xC) {
+        sub = (StamChunk *)((u8 *)c + c->child_offset);
+        for (i = 0; i < c->child_count; i++) {
+            if (sub->unk_0C) {
                 Mdl_Relocate(sub, o);
             }
-            sub = (Ch *)((u8 *)sub + sub->x4);
+            sub = (StamChunk *)((u8 *)sub + sub->size);
         }
         break;
     case 0x6154584D:
-        h = &c->h;
+        h = &c->block;
         (*(E8 **)model_load_bss_0042D8B0)[model_load_bss_0042D898[0]].x0 =
-                (s32)DATA(h) - model_load_bss_0042D8B4[0];
-        (&model_load_bss_0042D8B0[0][model_load_bss_0042D898[0]])->x4 = (u32)c->h.c8 >> 16;
-        (&model_load_bss_0042D8B0[0][model_load_bss_0042D898[0]])->x6 = c->h.c8 & 0xFFF;
+                (s32)Stam_GetData(h) - model_load_bss_0042D8B4[0];
+        (&model_load_bss_0042D8B0[0][model_load_bss_0042D898[0]])->x4 = (u32)c->block.count >> 16;
+        (&model_load_bss_0042D8B0[0][model_load_bss_0042D898[0]])->x6 = c->block.count & 0xFFF;
         model_load_bss_0042D898[0]++;
         break;
     case 0x43494454:
         o->b4 = 1;
         break;
     case 0x4D544948:
-        sub = (Ch *)((u8 *)c + c->off);
-        for (i = 0; i < c->xE; i++) {
+        sub = (StamChunk *)((u8 *)c + c->child_offset);
+        for (i = 0; i < c->child_count; i++) {
             Mdl_Relocate(sub, o);
-            sub = (Ch *)((u8 *)sub + sub->x4);
+            sub = (StamChunk *)((u8 *)sub + sub->size);
         }
         break;
     case 0x47544948:
-        h = &c->h;
-        d = DATA(h);
-        h2 = (H_Mdl_Relocate *)((u8 *)h + h->a);
-        d2 = DATA(h2);
+        h = &c->block;
+        d = Stam_GetData(h);
+        h2 = (StamBlock *)((u8 *)h + h->next);
+        d2 = Stam_GetData(h2);
         (*(E50 **)model_load_bss_0042D8A8)[model_load_bss_0042D88C[0]].x0 =
                 (s32)d - model_load_bss_0042D8B4[0];
         (&model_load_bss_0042D8A8[0][model_load_bss_0042D88C[0]])->x4 =
@@ -2506,8 +2423,8 @@ s32 Mdl_Relocate(Ch *c, MdlRes *o) {
         model_load_bss_0042D88C[0]++;
         break;
     case 0x58424248:
-        h = &c->h;
-        d = DATA(h);
+        h = &c->block;
+        d = Stam_GetData(h);
         (&model_load_bss_0042D8A8[0][model_load_bss_0042D890[0]])->x8 =
                 (s32)d - model_load_bss_0042D8B4[0];
         q = (u16 *)d;
@@ -2524,16 +2441,16 @@ s32 Mdl_Relocate(Ch *c, MdlRes *o) {
         break;
     case 0x4547414B:
     case 0x4D47414B:
-        sub = (Ch *)((u8 *)c + c->off);
-        for (i = 0; i < c->xE; i++) {
+        sub = (StamChunk *)((u8 *)c + c->child_offset);
+        for (i = 0; i < c->child_count; i++) {
             Mdl_Relocate(sub, o);
-            sub = (Ch *)((u8 *)sub + sub->x4);
+            sub = (StamChunk *)((u8 *)sub + sub->size);
         }
         break;
     case 0x4747414B:
-        h = &c->h;
+        h = &c->block;
         (*(s32 **)model_load_bss_0042D8AC)[model_load_bss_0042D894[0]] =
-                (s32)DATA(h) - model_load_bss_0042D8B4[0];
+                (s32)Stam_GetData(h) - model_load_bss_0042D8B4[0];
         model_load_bss_0042D894[0]++;
         break;
     }

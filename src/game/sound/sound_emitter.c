@@ -1,4 +1,5 @@
 #include "m2c.h"
+#include "game/core.h"
 #include "game/data.h"
 #include "game/sound.h"
 #include "game/map_object_records.h"
@@ -8,14 +9,6 @@
 #include "sdk/math.h"
 #include "sdk/eekernel.h"
 #include "sdk/libcdvd.h"
-
-typedef struct {
-    s32 a;
-    u32 size;
-    s32 b;
-    s32 c;
-    s8 data[1];
-} H;
 
 typedef struct {
     u8 b0 : 1;
@@ -62,7 +55,7 @@ s32 Snd_StartRequest(void);
 s32 Se_UploadBankB(s8, void *, u32);
 s32 Rand_Next(void);
 
-s32 SndBank_IopTransferC(H *arg0, u32 arg1) {
+s32 SndBank_IopTransferC(StamBlock *arg0, u32 arg1) {
     s32 r = -1;
     s32 ret;
     s8 *p;
@@ -77,7 +70,7 @@ s32 SndBank_IopTransferC(H *arg0, u32 arg1) {
         if (*p == -1) {
             break;
         }
-        if (arg0->size > 0x40000) {
+        if ((u32)arg0->size > 0x40000) {
             break;
         }
         sound_bank_load_bss_0022F08C[0] = arg0->size;
@@ -85,7 +78,7 @@ s32 SndBank_IopTransferC(H *arg0, u32 arg1) {
         sound_bank_load_bss_0022F080[0] = 0;
         sound_bank_load_bss_0022F088[0] = 0;
     case 1: {
-        s8 *p = (s8 *)((s32)arg0->data + ((arg0->c + 0xF) & ~0xF));
+        s8 *p = (s8 *)Stam_GetData(arg0);
 
         sound_bank_load_bss_0022F088[0] = sound_bank_load_bss_0022F08C[0];
         memcpy(sound_bank_load_bss_0022F090, p, sound_bank_load_bss_0022F088[0]);
@@ -457,11 +450,11 @@ void SndEmit_UpdateLooping(SndEmitter *o) {
             o->ch = Snd_PlaySeAttached(o->sound_id, o->volume, o->pos);
             if (o->ch != -1) {
                 SndCh_SetFalloff(o->ch, o->unk_14);
-                SndCh_SetRange(o->ch, o->unk_18);
+                SndCh_SetDirPower(o->ch, o->unk_18);
                 t[0] = o->radius;
                 t[1] = o->falloff;
-                SndCh_GetPosition(o->ch, t);
-                SndCh_SetPosition(o->ch, o->unk_30);
+                SndCh_SetRadius(o->ch, t);
+                SndCh_SetDir(o->ch, o->unk_30);
             }
         }
     }
@@ -775,7 +768,7 @@ s32 SndCh_SetPitch(s32 i, s16 v) {
     return 0;
 }
 
-s32 SndCh_GetPosition(s32 arg0, f32 *arg1) {
+s32 SndCh_SetRadius(s32 arg0, f32 *arg1) {
     SndCh *s = SndCh_Get(arg0);
 
     if (s == 0) {
@@ -786,7 +779,7 @@ s32 SndCh_GetPosition(s32 arg0, f32 *arg1) {
     return 0;
 }
 
-s32 SndCh_SetPosition(s32 a, Vec *b) {
+s32 SndCh_SetDir(s32 a, Vec *b) {
     SndCh *s = SndCh_Get(a);
 
     if (s == 0) {
@@ -796,7 +789,7 @@ s32 SndCh_SetPosition(s32 a, Vec *b) {
     return 0;
 }
 
-s32 SndCh_SetRange(s32 arg0, f32 f) {
+s32 SndCh_SetDirPower(s32 arg0, f32 f) {
     SndCh *s = SndCh_Get(arg0);
 
     if (s == 0) {

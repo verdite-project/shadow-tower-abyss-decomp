@@ -1,4 +1,5 @@
 #include "game/fx.h"
+#include "game/core.h"
 #include "sdk/libvu0.h"
 #include "sdk/string.h"
 #include "game/gfx.h"
@@ -15,7 +16,6 @@ typedef struct {
     u16 x10, x12, x14, x16;
 } Hd;
 
-void *Node_FindById(void *, s32);
 s8 Sfx_BuildNodeTree(void *, void *, s8, void *);
 void *Tex_Find(u64, s32 **);
 
@@ -109,9 +109,9 @@ FxInstance *Sfx_Create(s8 **a0, s32 a1, s32 *tbl, s32 a3, s32 f5, s32 f6, u16 f7
     FxPrim l;
 
     e = alloc();
-    a = (s32)Node_FindById((void *)(*a0 + a1), sfx_create_sdata_00201CAC);
-    b = (s32)Node_FindById((void *)(*a0), sfx_all_sdata_00201CB8);
-    c = (s32)Node_FindById((void *)(*a0), texture_hash_sdata_00201CB4);
+    a = (s32)Stam_FindChunk((StamChunk *)(*a0 + a1), sfx_create_sdata_00201CAC);
+    b = (s32)Stam_FindChunk((StamChunk *)*a0, sfx_all_sdata_00201CB8);
+    c = (s32)Stam_FindChunk((StamChunk *)*a0, texture_hash_sdata_00201CB4);
     if (a == 0) {
         return NULL;
     }

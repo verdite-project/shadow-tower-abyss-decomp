@@ -22,7 +22,7 @@ typedef struct {
 
 extern Ld sound_bank_load_bss_0022F080;
 
-s32 SndBank_IopTransferB(s8 *arg0, u32 arg1) {
+s32 SndBank_IopTransferB(StamBlock *arg0, u32 arg1) {
     s32 r;
     s32 ret;
     u32 n;
@@ -34,13 +34,12 @@ s32 SndBank_IopTransferB(s8 *arg0, u32 arg1) {
         if (arg1 >= 4 || sound_bank_load_bss_0022EBC0.ch[arg1] == -1) {
             break;
         }
-        sound_bank_load_bss_0022F080.left = *(u32 *)(arg0 + 4);
+        sound_bank_load_bss_0022F080.left = arg0->size;
         sound_bank_load_bss_0022F080.state = 1;
         sound_bank_load_bss_0022F080.off = 0;
         sound_bank_load_bss_0022F080.n = 0;
     case 1:
-        p = (s8 *)((s32)arg0 + 0x10) + ((*(s32 *)(arg0 + 0xC) + 0xF) & ~0xF) +
-            sound_bank_load_bss_0022F080.off;
+        p = (s8 *)Stam_GetData(arg0) + sound_bank_load_bss_0022F080.off;
         sound_bank_load_bss_0022F080.n = (sound_bank_load_bss_0022F080.left > 0x40000)
                                                  ? 0x40000
                                                  : sound_bank_load_bss_0022F080.left;

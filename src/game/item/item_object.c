@@ -94,19 +94,6 @@ typedef struct {
     MdlInst *a;
 } M84_ItemObj_Animate;
 
-/* a view of Obj3D, not merged */
-typedef struct {
-    s32 a;
-    s32 b;
-    s32 c8;
-    s32 c;
-} H_ItemObj_BindCaps;
-
-typedef struct {
-    u8 pad[0x10];
-    Word4 h;
-} Ch;
-
 typedef struct {
     f32 p0[4];
     f32 p1[4];
@@ -172,7 +159,6 @@ void Mdl_AnimateWrap(MdlInst *, u16, f32);
 void Mdl_RunMotionEvents(MdlInst *, u16, f32, f32, void *);
 void Seg_Init(Float8 *, f32 *, f32 *, f32);
 void sceVu0MulVector(Vec *, Vec *, Vec *);
-Obj3D *Node_FindById(Obj3D *, s32);
 s32 MapColl_RayVsObjects(void *, void *, void *, void *, s32);
 
 /* .rodata */
@@ -1033,18 +1019,15 @@ void ItemObj_GetMatrix(Obj3D *n, Mtx *out) {
     }
 }
 
-/* the FOURCC literal lives in .rodata */
-#define DATA(h) ((u8 *)((s32)(h) + 0x10) + (((h)->c + 15) & ~15))
-
 static inline void fix(Obj3D *o) {
-    Ch *c;
+    StamChunk *c;
 
     if (o->item_id != -1 && o->unk_A8.f.b0) {
         o->unk_88 = 0;
-        c = (Ch *)Node_FindById((Obj3D *)(*((s32 **)***(s32 ****)o->mdl)[4]),
+        c = Stam_FindChunk((StamChunk *)(*((s32 **)***(s32 ****)o->mdl)[4]),
                 (s32)("CAPS"[0] | ("CAPS"[1] << 8) | ("CAPS"[2] << 16) | ("CAPS"[3] << 24)));
         if (c != NULL) {
-            o->unk_88 = (s8 *)DATA((H_ItemObj_BindCaps *)((s32)c + 0x10));
+            o->unk_88 = (s8 *)Stam_GetChunkData(c);
         }
     }
 }

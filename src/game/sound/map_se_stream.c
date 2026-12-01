@@ -43,15 +43,6 @@ typedef struct {
     char p8[0x114];
 } E_ImageLoader_Init;
 
-typedef struct Ch {
-    s32 x0;
-    s32 x4;
-    u32 type : 8;
-    u32 off : 24;
-    u16 xC;
-    u16 xE;
-} Ch;
-
 extern E map_se_stream_bss_004BB110[16];
 extern S map_se_stream_bss_004BB050[];
 extern P *map_se_stream_sbss_002023B0;
@@ -190,21 +181,21 @@ void ImageLoader_Init(void) {
     }
 }
 
-void MapSe_BindBank(Ch *a0, s32 a1) {
+void MapSe_BindBank(StamChunk *a0, s32 a1) {
     u32 i;
     u32 j;
-    Ch *c;
-    Ch *d;
+    StamChunk *c;
+    StamChunk *d;
 
-    switch (a0->x0) {
+    switch (a0->tag) {
     case 0x4D415453:
-        c = (Ch *)((u8 *)a0 + a0->off);
-        for (i = 0; i < a0->xE; i++) {
-            if (c->x0 ==
+        c = (StamChunk *)((u8 *)a0 + a0->child_offset);
+        for (i = 0; i < a0->child_count; i++) {
+            if (c->tag ==
                     ("STSE"[0] | (("STSE")[1] << 8) | (("STSE")[2] << 16) | (("STSE")[3] << 24))) {
-                d = (Ch *)((u8 *)c + c->off);
-                for (j = 0; j < c->xE; j++) {
-                    switch (d->x0) {
+                d = (StamChunk *)((u8 *)c + c->child_offset);
+                for (j = 0; j < c->child_count; j++) {
+                    switch (d->tag) {
                     case 0x61444E53:
                         Snd_SetStreamParamF054((u8 *)d - (u8 *)a1, 0);
                         break;
@@ -212,10 +203,10 @@ void MapSe_BindBank(Ch *a0, s32 a1) {
                         Snd_SetStreamParamF064((u8 *)d - (u8 *)a1, 0);
                         break;
                     }
-                    d = (Ch *)((u8 *)d + d->x4);
+                    d = (StamChunk *)((u8 *)d + d->size);
                 }
             }
-            c = (Ch *)((u8 *)c + c->x4);
+            c = (StamChunk *)((u8 *)c + c->size);
         }
     }
 }

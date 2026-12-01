@@ -4,28 +4,47 @@
 
 #include "common.h"
 
-typedef struct Blk_Pool_Realloc {
-    s32 a;
-    s32 b;
-    u32 size;
-    struct Blk_Pool_Realloc *next;
-    s32 x10;
-    union {
-        s32 w;
-        struct {
-            u32 st : 2;
-        } f;
-    } x14;
-} Blk_Pool_Realloc;
-
-typedef struct Blk_Pool_Alloc {
+/* A block of a MemPool (0x30, Pool_Init's stride). addr is the data a handle (a pointer to the
+   block) reaches; dest is where Pool_PlanCompact moves it and Pool_Compact copies it. state: 0 in
+   use, 1 freed (Pool_Free), 2 dropped at the next compaction. */
+typedef struct MemPoolBlock {
     s32 addr;
-    s32 cur;
+    s32 dest;
     u32 size;
-    struct Blk_Pool_Alloc *next;
-    s32 pad;
-    u8 bf : 2;
-} Blk_Pool_Alloc;
+    struct MemPoolBlock *next;
+    s32 unk_10;
+    union {
+        u8 state : 2;
+        s32 word_14;
+    };
+    u8 pad_18[0x18];
+} MemPoolBlock;
+
+/* A memory pool (Pool_Init): an array of block_count blocks, then the data area. free_block
+   covers the unallocated rest; freed blocks wait on the list for Pool_PlanCompact and
+   Pool_Compact, which only run by themselves (Pool_Alloc) when compactable is set. */
+typedef struct MemPool {
+    MemPoolBlock *blocks;
+    s32 size;
+    s32 free;
+    s32 block_count;
+    s32 free_count;
+    s32 dead_count;
+    union {
+        u8 flags;
+        struct {
+            u8 compactable : 1;
+            u8 planned : 1;
+            u8 plan_done : 1;
+            u8 unk_18_3 : 1;
+            u8 unk_18_4 : 1;
+        };
+    };
+    MemPoolBlock *head;
+    MemPoolBlock *tail;
+    MemPoolBlock *dead;
+    MemPoolBlock *free_block;
+} MemPool;
 
 typedef struct {
     u8 stat, second, minute, hour, pad, day, month, year;
@@ -255,23 +274,37 @@ typedef struct {
     s32 size;
 } F_Arc_FindByHash;
 
-/* The SDK's sceCdRMode. */
+/* The data block of a STAM chunk: the payload follows it after header_size bytes rounded up to
+   16 (Stam_GetData). next is the offset of a second block (GEOM, HITG); count the payload's
+   record count (Map_FindChunk), an id in some chunks. */
 typedef struct {
-    u8 trycount;
-    u8 spindlctrl;
-    u8 datapattern;
-    u8 pad;
-} CdRMode;
-
-/* Resource tree node: off is the offset of the first child, size the step to the next sibling (Node_FindById). */
-typedef struct {
-    s32 id;
+    s32 next;
     s32 size;
-    u32 lo : 8;
-    u32 off : 24;
-    u16 pad;
-    u16 count;
-} ResNode;
+    s32 count;
+    s32 header_size;
+} StamBlock;
+
+/* A chunk of a STAM file: a four-character tag, size the step to the next sibling, child_offset
+   the offset of the first of child_count children; leaf chunks carry a data block. */
+typedef struct {
+    s32 tag;
+    s32 size;
+    u32 flags : 8;
+    u32 child_offset : 24;
+    u16 unk_0C;
+    u16 child_count;
+    StamBlock block;
+} StamChunk;
+
+static inline u8 *Stam_GetData(StamBlock *b) {
+    return (u8 *)((s32)(b + 1) + ((b->header_size + 15) & ~15));
+}
+
+static inline u8 *Stam_GetChunkData(StamChunk *c) {
+    StamBlock *b = &c->block;
+
+    return Stam_GetData(b);
+}
 
 /* The SDK's struct ThreadParam (eekernel.h). */
 typedef struct {
@@ -369,7 +402,7 @@ void Movie_SetParams(s8 arg0, s8 arg1, s8 arg2, s32 arg3);
 void PlayTime_CopyClock(u8 *p_in);
 void PlayTime_Load(u8 *a_in);
 void Pool_ArrayAppend(void *c_in, void *a1_in);
-s32 Pool_Compact(void *p_in);
+s32 Pool_Compact(MemPool *p);
 void Pool_MarkDead(s32 x, u8 *o_in);
 u32 Rand_Range(s32 arg0);
 void Res_Read(void *arg0);
@@ -385,13 +418,14 @@ extern volatile s32 task_callback_bss_004BAC3C[];
 extern s32 task_callback_bss_004BAC48[];
 
 /* Functions the game's units call across files. */
-void Pool_PlanCompact(s32 *o_in, s32 limit_in);
-u32 Pool_GetBlockUsable(void *arg0);
+void Pool_PlanCompact(MemPool *o, u32 limit);
+u32 Pool_GetBlockUsable(MemPool *pool);
 s32 Game_GetBusy(void);
 s32 Obj_FreeTimer(s32 arg0);
 s32 Obj_SetTimer(s32 arg0, s32 arg1);
 void Task_FlushWrap(s32 unused0, s32 unused1);
 u32 File_HashName(s8 *s);
+StamChunk *Stam_FindChunk(StamChunk *n, s32 tag);
 s32 File_GetSectorOrSize(void *arg0);
 void Task_SetCallback(s32 *arg0_in, s32 arg1);
 

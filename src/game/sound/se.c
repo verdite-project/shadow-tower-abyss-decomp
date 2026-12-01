@@ -163,7 +163,7 @@ s32 Se_SetPortVolume(s32 i) {
     return SndDrv_CallWithData(4, 1, 0x20, 4, 0x400800, &se_state_004BA500.sfx[4]);
 }
 
-s32 Se_RegisterBank(s32 i) {
+s32 Se_FreeSfx(s32 i) {
     SeSfx *e;
 
     if (i < 0 || i > 4) {

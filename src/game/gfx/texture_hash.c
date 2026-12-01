@@ -1,4 +1,5 @@
 #include "game/gfx_types.h"
+#include "game/core.h"
 #include "game/data.h"
 #include "game/gfx.h"
 #include "game/model.h"
@@ -7,16 +8,6 @@ typedef struct {
     void *p;
     s32 x;
 } E;
-
-typedef struct {
-    s32 x[4];
-} H;
-
-typedef struct {
-    s32 h[3];
-    s32 size;
-    s8 data[1];
-} B;
 
 typedef struct {
     u64 key;
@@ -68,7 +59,6 @@ typedef union {
 extern U_gTextureHashBss_0047F080 texture_hash_bss_0047F080[8];
 
 TexHashNode *Tex_Lookup(u64 key, s32 **r, s32 off);
-void *Node_FindById(void *, s32);
 void Tex_SetTex0(TexHashNode *, Tbl *, Ent_Tex_Lookup *);
 s32 toupper(s32);
 
@@ -99,18 +89,16 @@ void *Tex_FindByHash(u64 a) {
 }
 
 static inline s32 getsz_Tex_Lookup(s32 *s) {
-    H *v;
-    B *b;
+    StamChunk *v;
 
     if (*s == (texture_find_rodata_001FB908[0] | (texture_find_rodata_001FB909[0] << 8) |
                       (texture_find_rodata_001FB90A[0] << 16) |
                       (texture_hash_rodata_001FB90B[0] << 24))) {
         return 0;
     }
-    v = (H *)Node_FindById((void *)(s), texture_hash_sdata_00201CB4);
+    v = Stam_FindChunk((StamChunk *)s, texture_hash_sdata_00201CB4);
     if (v != NULL) {
-        b = (B *)(v + 1);
-        return ((s32)b->data + ((b->size + 0xF) & ~0xF)) - (s32)s;
+        return (s32)Stam_GetChunkData(v) - (s32)s;
     }
     return -1;
 }
@@ -245,19 +233,17 @@ void Tex_ReleaseList(s32 p_in) {
 }
 
 static inline s32 getsz_Tex_RegisterTtix(s32 *s) {
-    H *v;
+    StamChunk *v;
     s8 *p;
-    B *b;
 
     if (*s == (texture_find_rodata_001FB908[0] | (texture_find_rodata_001FB909[0] << 8) |
                       (texture_find_rodata_001FB90A[0] << 16) |
                       (texture_hash_rodata_001FB90B[0] << 24))) {
         return 0;
     }
-    v = (H *)Node_FindById((void *)(s), texture_hash_sdata_00201CB4);
+    v = Stam_FindChunk((StamChunk *)s, texture_hash_sdata_00201CB4);
     if (v != NULL) {
-        b = (B *)(v + 1);
-        return ((s32)b->data + ((b->size + 0xF) & ~0xF)) - (s32)s;
+        return (s32)Stam_GetChunkData(v) - (s32)s;
     }
     return -1;
 }

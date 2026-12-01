@@ -340,7 +340,7 @@ s32 Snd_UpdateBgm(void) {
         if (d == NULL) {
             FAIL(D_0022EC43);
         }
-        r = SndBank_LoadStep((Word2B *)((s32)d), 3);
+        r = SndBank_LoadStep((StamBlock *)d, 3);
         if (r == 1) {
             DONE(D_0022EC43);
             D_00201ED7 = 1;
@@ -381,7 +381,7 @@ s32 Snd_UpdateBgm(void) {
         if (d == NULL) {
             FAIL(D_0022EC41);
         }
-        r = SndBank_LoadStep((Word2B *)((s32)d), 1);
+        r = SndBank_LoadStep((StamBlock *)d, 1);
         if (r == 1) {
             DONE(D_0022EC41);
             D_00201ED5 = 1;
@@ -440,23 +440,6 @@ s32 Snd_UpdateBgm(void) {
     }
     return 1;
 }
-
-typedef struct {
-    s32 a;
-    s32 b;
-    s32 c8;
-    s32 c;
-} H;
-
-typedef struct Ch {
-    s32 x0;
-    s32 x4;
-    u32 type : 8;
-    u32 off : 24;
-    u16 xC;
-    u16 xE;
-    Word4 h;
-} Ch;
 
 typedef struct {
     u8 pad0[0x10];
@@ -585,19 +568,17 @@ void Snd_StopStream3(void) {
     Snd_StopStream(3);
 }
 
-#define DATA(h) ((u8 *)((s32)(h) + 0x10) + (((h)->c + 15) & ~15))
-
 s32 Snd_BindMapSe(void) {
     ActorCtl *s = &player_sbss_002022E4->body->ctl;
     Obj3D *o;
     Src ****p;
     u8 *base;
-    Ch *c;
+    StamChunk *c;
     s32 cnt;
     s32 i;
     s32 j;
-    Ch *d;
-    H *h;
+    StamChunk *d;
+    StamBlock *h;
 
     o = s->status->flags.f.b0 == 0 ? s->unk_3C0 : s->unk_3C4;
     if (o == NULL || (p = (Src ****)o->mdl) == NULL || *p == NULL || **p == NULL || ***p == NULL ||
@@ -606,27 +587,27 @@ s32 Snd_BindMapSe(void) {
     }
     switch (*(s32 *)base) {
     case 0x4D415453:
-        c = (Ch *)(base + ((Ch *)base)->off);
-        cnt = ((Ch *)base)->xE;
+        c = (StamChunk *)(base + ((StamChunk *)base)->child_offset);
+        cnt = ((StamChunk *)base)->child_count;
         for (i = 0; i < cnt; i++) {
-            if (c->x0 == ("STSE"[0] | ("STSE"[1] << 8) | ("STSE"[2] << 16) | ("STSE"[3] << 24))) {
-                d = (Ch *)((u8 *)c + c->off);
-                for (j = 0; j < c->xE; j++) {
-                    switch (d->x0) {
+            if (c->tag == ("STSE"[0] | ("STSE"[1] << 8) | ("STSE"[2] << 16) | ("STSE"[3] << 24))) {
+                d = (StamChunk *)((u8 *)c + c->child_offset);
+                for (j = 0; j < c->child_count; j++) {
+                    switch (d->tag) {
                     case 0x61444E53:
-                        h = (H *)d;
-                        if (*(s32 *)(DATA(h) + 4) != 0) {
+                        h = (StamBlock *)d;
+                        if (*(s32 *)(Stam_GetData(h) + 4) != 0) {
                             D_0022F074[0] = (u8 *)d - base;
                         } else {
                             D_0022F074[0] = 0;
                         }
                         break;
                     }
-                    d = (Ch *)((u8 *)d + d->x4);
+                    d = (StamChunk *)((u8 *)d + d->size);
                 }
                 break;
             }
-            c = (Ch *)((u8 *)c + c->x4);
+            c = (StamChunk *)((u8 *)c + c->size);
         }
         break;
     }
@@ -693,13 +674,6 @@ s32 Snd_LoadSystemBank(s32 a) {
 }
 
 typedef struct {
-    u8 pad[0xC];
-    u16 xC;
-    u8 pad2[2];
-    s32 x10;
-} H_SndBank_LoadStam;
-
-typedef struct {
     u8 b0 : 1;
     u8 b1 : 7;
 } F;
@@ -709,13 +683,6 @@ typedef struct {
     F f;
     u8 p[3];
 } S_SndBank_UploadIndexed;
-
-typedef struct {
-    s32 a;
-    s32 b;
-    s32 c8;
-    s32 c;
-} H_SndBank_ParseHeader;
 
 typedef struct {
     s32 st;
@@ -741,7 +708,7 @@ extern s8 D_00222BC1[];
 extern s8 sound_bank_load_bss_00222BC4[];
 extern s8 D_00222BC5[];
 
-s32 SndBank_ParseHeader(Word4 *a0, s32 idx);
+s32 SndBank_ParseHeader(StamBlock *a0, s32 idx);
 s32 Bgm_Play(void *, void *, void *, s32, s8, s8, Rec10b *);
 void Dma_SprCopy(void *, s32, s32);
 
@@ -850,22 +817,6 @@ s32 Snd_Init(void) {
 }
 
 typedef struct {
-    s32 id;
-    s32 size;
-    u32 flags : 8;
-    u32 childOffset : 24;
-    u16 headerSize;
-    u16 childCount;
-} SoundBankChunk;
-
-typedef struct {
-    s32 reserved;
-    s32 size;
-    u8 pad[4];
-    s32 headerSize;
-} SoundBankData;
-
-typedef struct {
     s32 active;
     s32 bank;
     s16 param2;
@@ -876,7 +827,7 @@ typedef struct {
 
 typedef struct {
     u8 pad[0x10];
-    SoundBankChunk **chunks;
+    StamChunk **chunks;
 } SoundBankSource;
 
 typedef struct {
@@ -890,41 +841,41 @@ extern SoundBankParams D_0022EC28 __attribute__((aligned(4)));
 
 void Snd_LoadBank(void *request_in) {
     SoundBankRequest *request = (SoundBankRequest *)request_in;
-    SoundBankData *data;
-    SoundBankChunk *root;
+    StamBlock *data;
+    StamChunk *root;
     u32 i;
     u32 j;
-    SoundBankChunk *section;
+    StamChunk *section;
     SoundBankParams params;
 
     if (request == NULL) {
         return;
     }
     root = *(*request->source)->chunks;
-    if (root->id != BANK_TAG("STAM")) {
+    if (root->tag != BANK_TAG("STAM")) {
         return;
     }
-    section = (SoundBankChunk *)((u8 *)root + root->childOffset);
-    for (i = 0; i < root->childCount; i++) {
-        if (section->id == BANK_TAG("STMI")) {
-            SoundBankChunk *chunk;
+    section = (StamChunk *)((u8 *)root + root->child_offset);
+    for (i = 0; i < root->child_count; i++) {
+        if (section->tag == BANK_TAG("STMI")) {
+            StamChunk *chunk;
             s32 result;
 
-            chunk = (SoundBankChunk *)((u8 *)section + section->childOffset);
-            for (j = 0; j < section->childCount; j++) {
-                data = (SoundBankData *)(chunk + 1);
-                if (chunk->id == BANK_TAG("SEEa")) {
+            chunk = (StamChunk *)((u8 *)section + section->child_offset);
+            for (j = 0; j < section->child_count; j++) {
+                data = &chunk->block;
+                if (chunk->tag == BANK_TAG("SEEa")) {
                     if (data->size != 0) {
                         u8 *payload;
 
-                        payload = (u8 *)((u32)data + 0x10) + ((data->headerSize + 15) & ~15);
+                        payload = Stam_GetData(data);
                         params.active = 1;
                         params.bank = *(u16 *)payload;
                         params.param2 = *(s16 *)(payload + 2);
                         params.param4 = *(s16 *)(payload + 4);
                         params.param6 = (s8)payload[6];
                         params.param7 = (s8)payload[7];
-                        Se_RegisterBank(sound_bank_load_bss_0022EC3C[0]);
+                        Se_FreeSfx(sound_bank_load_bss_0022EC3C[0]);
                         result = Se_RegisterSfx(params.bank, params.param2, params.param4,
                                 params.param6, params.param7, params.active);
                         if (result < 0) {
@@ -936,40 +887,40 @@ void Snd_LoadBank(void *request_in) {
                     }
                     return;
                 }
-                chunk = (SoundBankChunk *)((u8 *)chunk + chunk->size);
+                chunk = (StamChunk *)((u8 *)chunk + chunk->size);
             }
         }
-        section = (SoundBankChunk *)((u8 *)section + section->size);
+        section = (StamChunk *)((u8 *)section + section->size);
     }
 }
 
 #undef BANK_TAG
 
 s32 SndBank_RegisterSet(s32 arg0_in, s32 arg1) {
-    s8 *arg0 = (s8 *)arg0_in;
-    s8 *temp_v1;
+    StamChunk *chunk = (StamChunk *)arg0_in;
+    StamBlock *block;
 
-    temp_v1 = arg0 + 0x10;
-    if ((s32)M2C_FIELD(arg0, u16 *, 0xC) < 4) {
+    block = &chunk->block;
+    if ((s32)chunk->unk_0C < 4) {
         return -1;
     }
-    if (M2C_FIELD(temp_v1, s32 *, 4) == 0) {
+    if (block->size == 0) {
         return -1;
     }
-    SndBank_ParseHeader(temp_v1, arg1);
+    SndBank_ParseHeader(block, arg1);
     sound_bank_load_bss_0022F040[arg1 * 4] = 0;
     return 0;
 }
 
 s32 SndBank_LoadStam(u8 *a_in) {
-    H_SndBank_LoadStam *a = (H_SndBank_LoadStam *)a_in;
-    u8 *p = (u8 *)&a->x10;
+    StamChunk *a = (StamChunk *)a_in;
+    StamBlock *p = &a->block;
 
-    if (a->xC != 4) {
+    if (a->unk_0C != 4) {
         return -1;
     }
     SndBank_ParseHeader(p, 0);
-    p += *(s32 *)p;
+    p = (StamBlock *)((u8 *)p + p->next);
     sound_bank_load_bss_0022F040[0] = 0;
     while (SndBank_LoadStep(p, 0) == 0) {
     }
@@ -1035,16 +986,16 @@ s32 SndBank_UploadIndexed(s32 arg0_in, s32 arg1) {
     return 0;
 }
 
-s32 SndBank_ParseHeader(Word4 *a0, s32 idx) {
+s32 SndBank_ParseHeader(StamBlock *a0, s32 idx) {
     s32 i;
     s32 *p;
     s32 *end;
     s32 n;
     s32 k;
 
-    p = (s32 *)((u8 *)((s32)a0 + 0x10) + ((a0->c + 15) & ~15));
-    end = (s32 *)((u8 *)p + a0->b);
-    if (a0->b == 0) {
+    p = (s32 *)Stam_GetData(a0);
+    end = (s32 *)((u8 *)p + a0->size);
+    if (a0->size == 0) {
         return -1;
     }
     n = *p++;
@@ -1067,13 +1018,11 @@ s32 SndBank_ParseHeader(Word4 *a0, s32 idx) {
     return 0;
 }
 
-#define DATA(h) ((u8 *)((s32)(h) + 0x10) + (((h)->c + 15) & ~15))
-
 s32 SndBank_TransferStep(s32 a0_in, s32 idx_in) {
-    H_SndBank_ParseHeader *a0 = (H_SndBank_ParseHeader *)a0_in;
+    StamBlock *a0 = (StamBlock *)a0_in;
     u32 idx = (u32)idx_in;
-    H_SndBank_ParseHeader *s3;
-    H_SndBank_ParseHeader *s2;
+    StamBlock *s3;
+    StamBlock *s2;
     s32 ret;
     Word4C *s0;
     s32 x0, x1, x2;
@@ -1081,19 +1030,19 @@ s32 SndBank_TransferStep(s32 a0_in, s32 idx_in) {
     u16 v;
 
     s0 = &((Word4C *)sound_bank_load_bss_0022F040)[idx];
-    s3 = (H_SndBank_ParseHeader *)((u8 *)a0 + a0->a);
-    s2 = (H_SndBank_ParseHeader *)((u8 *)s3 + s3->a);
-    x0 = a0->b;
-    x1 = s3->b;
-    x2 = s2->b;
+    s3 = (StamBlock *)((u8 *)a0 + a0->next);
+    s2 = (StamBlock *)((u8 *)s3 + s3->next);
+    x0 = a0->size;
+    x1 = s3->size;
+    x2 = s2->size;
     if (x0 == 0 || x1 == 0 || x2 == 0) {
         return -1;
     }
     ret = -1;
     switch (s0->st) {
     case 0:
-        if (Bgm_Play(DATA(s2), DATA(a0), DATA(s3), x1, sound_bank_load_bss_00222BC0[0],
-                    D_00222BC1[0], &b) == 0) {
+        if (Bgm_Play(Stam_GetData(s2), Stam_GetData(a0), Stam_GetData(s3), x1,
+                    sound_bank_load_bss_00222BC0[0], D_00222BC1[0], &b) == 0) {
             s0->st = 0;
             break;
         }
@@ -1122,8 +1071,8 @@ s32 SndBank_TransferStep(s32 a0_in, s32 idx_in) {
             break;
         }
     case 3:
-        if (Bgm_Play(DATA(s2), DATA(a0), DATA(s3), x1, sound_bank_load_bss_00222BC4[0],
-                    D_00222BC5[0], &b) == 0) {
+        if (Bgm_Play(Stam_GetData(s2), Stam_GetData(a0), Stam_GetData(s3), x1,
+                    sound_bank_load_bss_00222BC4[0], D_00222BC5[0], &b) == 0) {
             s0->st = 0;
             break;
         }
