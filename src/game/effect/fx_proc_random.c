@@ -122,7 +122,7 @@ void FxProc_FollowEnemy(FxParticle *o) {
     Mtx_LookDir(&o->m, c.x, c.y, c.z);
 }
 
-void FxProc_SpawnRandomChild(FxParticle *o) {
+void FxProc_SpawnRandomChild(FxParticle *o, f32 dt) {
     Mtx m;
     s32 spawn;
     FxEmitter *e;

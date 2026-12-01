@@ -148,8 +148,6 @@ void sceVu0CopyVector(s32, void *);
 void sceVu0InterVector(f32, f32 *, f32 *, f32 *);
 void sceVu0ApplyMatrix(f32 *, void *, f32 *);
 void Sfx_SetFlag(FxInstance *, int);
-void Mdl_DrawLit(void *, void *, void *, void *, s32, s32, s32);
-void Mdl_DrawLitWrap(s8 *, void *, s32, s8 *, s32, s32);
 void Mdl_DrawMeshes(s32, s8 *, s8 *, P);
 void Mdl_DrawMeshesB(s32, s8 *, s8 *, P);
 void Mdl_SetLayerForMesh(void *, Rec4C, s32);
@@ -629,7 +627,7 @@ void ItemObj_DrawAll(Obj3D *o, s32 (*cb)(MdlInst **, P), s32 chk) {
                 Mdl_DrawLit((void *)(r), (void *)(buf2), (void *)(id), (void *)(r + 0x200),
                         (s32)(0), (s32)(2), (s32)(1));
             } else {
-                Mdl_DrawLitWrap(r, v, id, r + 0x200, 0, 2);
+                Mdl_DrawLitWrap(r, v, (Vec *)id, r + 0x200, 0, 2);
             }
             if (((P *)&o->draw_mode)->s.b1.f.b7) {
                 Mdl_DrawMeshes(id, *h, r, p);

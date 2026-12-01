@@ -45,7 +45,7 @@ void Actor_OffsetColliders(Actor *a, Vec *m);
 void Actor_ProcessHitEvents(Actor *a);
 void Actor_UpdateAllVisibility(void);
 s32 Enemy_TurnTowardTarget(Actor *, f32);
-void Proj_AttachToBone(FxParticle *);
+void Proj_AttachToBone(FxParticle *, f32);
 void Proj_UpdateHoming(FxParticle *, f32);
 void Proj_Update(FxParticle *);
 /* Declared here by their owner, for the units that call them (the definition's spelling). */
@@ -82,5 +82,6 @@ Actor *Proj_FindBestTarget(Vec *a0, Vec *a1, f32 best_, f32 ang, f32 k_, s32 unu
 Actor *Proj_FindNearestEnemy(Vec *pos, f32 d);
 Actor *Proj_FindEnemyInCone(
         Vec *pos, Vec *dir, s32 checkLineOfSight, f32 maxDistance, f32 pitchSpan, f32 yawSpan);
-void Proj_AttachToBoneB(s8 *o);
+void Proj_AttachToBoneB(FxParticle *o);
+void Proj_ReleaseEffect(FxParticle *o);
 #endif

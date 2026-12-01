@@ -100,7 +100,6 @@ void sceVu0CopyVector(void *, void *);
 void sceVu0CopyMatrix(void *, void *);
 void sceVu0AddVector(Vec *, Vec *, Vec *);
 void sceVu0ApplyMatrix(Vec *, f32 *, Vec *);
-void Mdl_DrawLitWrap(s8 *, MdlLights *, Vec *, f32 *, s32, s32);
 void Mdl_DrawMeshesD(s32, s32 *, s8 *, s32, Key);
 void MapObj_DrawAll(MapObjArea *, s32 (*)(s32 **, Key), u32, u32, s16);
 void Mdl_SetLayerForMesh(void *, Rec4D, s32);

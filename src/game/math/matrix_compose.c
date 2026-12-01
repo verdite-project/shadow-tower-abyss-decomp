@@ -1,10 +1,9 @@
 #include "common.h"
+#include "game/mdl.h"
 #include "sdk/libvu0.h"
 
-extern Mtx mdl_create_instance_data_001F2340[];
-
 void Mtx_Compose(Mtx *m, Vec *t, Vec *r, Vec *s) {
-    sceVu0CopyMatrix(m, &mdl_create_instance_data_001F2340);
+    sceVu0CopyMatrix(m, &mtx_identity_001F2340);
     m->m[0].x = s->x;
     m->m[1].y = s->y;
     m->m[2].z = s->z;

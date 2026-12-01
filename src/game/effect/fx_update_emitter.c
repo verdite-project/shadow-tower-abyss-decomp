@@ -3,17 +3,10 @@
 #include "sdk/math.h"
 #include "game/math.h"
 
-typedef union {
-    s16 h;
-    Flags8 f;
-} S;
-
 extern Vec matrix_from_data_001F2140;
 extern Vec matrix_from_data_001F2150;
 extern Vec matrix_from_data_001F2160;
 
-S FxTable_GetEntry(u16);
-void FxTable_CallB(u16, FxParticle *, f32);
 void Fx_GetWorldMatrix(FxParticle *, Mtx *);
 void Fx_GetWorldPos(FxParticle *, Vec *);
 void Fx_EvalCurveVec(f32, void *, void *, FxMod *, s8 *, f32, s32);
@@ -73,8 +66,8 @@ s32 Fx_UpdateEmitter(FxParticle *o, FxPrim *r, f32 dt) {
     Vec pos;
     Mtx m3;
     Mtx m4;
-    S fl;
-    S tmp;
+    FxProcFlags fl;
+    FxProcFlags tmp;
     FxInstance *t;
     u16 bits;
     FxMod *base;
@@ -104,7 +97,7 @@ s32 Fx_UpdateEmitter(FxParticle *o, FxPrim *r, f32 dt) {
 
     a = o->inst->emitters[o->node];
     t = *(FxInstance *volatile *)&o->inst;
-    tmp = FxTable_GetEntry(a->proc);
+    tmp = FxTable_GetFlags(a->proc);
     fl = tmp;
     if (o->dead) {
         return 1;
@@ -194,16 +187,16 @@ s32 Fx_UpdateEmitter(FxParticle *o, FxPrim *r, f32 dt) {
         Fx_EvalCurve(tm, &o->unk_30[3], &a->x94, base, fr, tot, neg);
         o->unk_30[3] = DegToRad(o->unk_30[3]);
     }
-    FxTable_CallB(a->proc, o, dt);
+    FxTable_CallUpdate(a->proc, o, dt);
     if (!t->b16) {
         return 0;
     }
-    if (!fl.f.f.b1 && a->type != 2) {
+    if (!fl.sizes && a->type != 2) {
         c = t->scale;
         r->size[0] = o->scale.x * c;
         r->size[1] = o->scale.y * c;
     }
-    k = fl.f.f.b0;
+    k = fl.moves;
     if (!k && o->unk_30[3] != 0.0f) {
         o->angle += o->unk_30[3] * dt;
         o->angle = Angle_Wrap2Pi(o->angle);
@@ -228,7 +221,7 @@ s32 Fx_UpdateEmitter(FxParticle *o, FxPrim *r, f32 dt) {
         sceVu0ScaleVector(&v140, &o->vel, dt);
         sceVu0AddVector(&o->pos, &v140, &o->pos);
     }
-    if (!fl.f.f.b2 && a->b3) {
+    if (!fl.faces && a->b3) {
         sceVu0SubVector(&v130, &o->pos, &prev);
         if (sqrtf(sceVu0InnerProduct(&v130, &v130)) != 0.0f) {
             Mtx_LookDir(&o->m, v130.x, v130.y, v130.z);

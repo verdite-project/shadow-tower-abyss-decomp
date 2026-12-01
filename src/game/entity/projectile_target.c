@@ -8,11 +8,6 @@
 #include "game/enemy.h"
 
 typedef struct {
-    u8 p[0xA8];
-    s32 xA8;
-} S;
-
-typedef struct {
     u8 pad[0x138];
     u8 b0 : 1;
     u8 b1 : 1;
@@ -112,7 +107,7 @@ static inline s32 cur_Proj_AttachToBone(FxParticle *o) {
     return p ? *p : 0;
 }
 
-void Proj_AttachToBone(FxParticle *o) {
+void Proj_AttachToBone(FxParticle *o, f32 dt) {
     Vec v;
     s32 c;
     u8 f = o->unk_60[0];
@@ -126,32 +121,32 @@ void Proj_AttachToBone(FxParticle *o) {
     }
 }
 
-void Proj_AttachToBoneB(s8 *o) {
+void Proj_AttachToBoneB(FxParticle *o) {
     Vec v;
     u8 b;
     s32 *p;
     s32 q;
 
-    b = (u32) * (f32 *)(o + 0x60);
-    p = *(s32 **)(*(s8 **)(o + 0x90) + 0x170);
+    b = o->unk_60[0];
+    p = o->inst->owner;
     q = p ? *p : 0;
-    if (q && Actor_GetBoneWorldMatrix(q, b, o + 0xC0)) {
-        sceVu0CopyVector(&v, *(s8 **)(o + 0x90) + *(u16 *)(o + 0x94) * 0x80 + 0x2C0);
+    if (q && Actor_GetBoneWorldMatrix(q, b, &o->m)) {
+        sceVu0CopyVector(&v, &o->inst->nodes[o->node].sample.v[0]);
         v.w = 1.0f;
-        sceVu0ApplyMatrix(o, o + 0xC0, &v);
-        sceVu0CopyVector(o + 0xF0, &matrix_from_data_001F2160);
+        sceVu0ApplyMatrix(&o->pos, &o->m, &v);
+        sceVu0CopyVector(&o->m.m[3], &matrix_from_data_001F2160);
     }
 }
 
-void Proj_ReleaseEffect(S *a) {
+void Proj_ReleaseEffect(FxParticle *o) {
     volatile s32 t;
     s32 x;
 
-    t = a->xA8;
+    t = o->unk_A8;
     x = t;
     if (x != 0) {
         Sfx_RequestStop((FxInstance *)x);
-        a->xA8 = 0;
+        o->unk_A8 = 0;
     }
 }
 

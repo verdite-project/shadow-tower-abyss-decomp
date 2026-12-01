@@ -6,7 +6,6 @@
    hud_warning, lightning, mdl_clip_frustum, model_layer, player, screen_fx,
    sound_emitter, text_0016C350.s */
 
-u8 game_main_bss_002F1940[0x10];
 Mtx game_main_bss_002F1900;
 Mtx game_main_bss_002F18C0;
 Mtx game_main_bss_002F1880;

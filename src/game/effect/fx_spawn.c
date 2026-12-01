@@ -250,7 +250,7 @@ s32 Fx_SpawnParticle(
         o->angle = 0.0f;
     }
     if (a->proc) {
-        FxTable_CallC(a->proc, o);
+        FxTable_CallInit(a->proc, o);
     }
     if (o->local) {
         Fx_GetWorldMatrix(o, &m2F0);

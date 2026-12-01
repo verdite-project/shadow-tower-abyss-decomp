@@ -233,7 +233,6 @@ void Player_SetArmMotion(f32 t, f32 b, u16 idx, s32 flags, f32 c);
 s32 Player_ApplyDamage(s32 n, s32 a1, s32 a2, s32 a3);
 void Camera_LookAt(Vec *dir, f32 t);
 void Mdl_SetLayerTex(s32, ActorColor, s32, s32);
-void Mdl_DrawLitWrap(void *, s32, s32, void *, s32, s32);
 void Mdl_DrawMeshesC(void *, MdlInst *, s8 *, s32, ActorColor, s32);
 void Seg_Init(Float8 *, f32 *, f32 *, f32);
 void Map_LoadArea(void *, void *, s32);
@@ -308,7 +307,7 @@ void Player_DrawWeapon(Actor *o) {
     GsPkt_SetReg(0x40, gs_packet_bss_002F1420[0]);
     GsPkt_SetReg(0x41, gs_packet_bss_002F1420[0]);
     GsPkt_Flush();
-    Mdl_DrawLitWrap(s1, 0, x, s1 + 0x280, 0, 2);
+    Mdl_DrawLitWrap(s1, NULL, (Vec *)x, s1 + 0x280, 0, 2);
     Fog_ApplyDefault();
     for (i = 0; i < o->unk_78; i++) {
         v = o->unk_9A[1][i];

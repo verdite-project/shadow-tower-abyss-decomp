@@ -39,6 +39,10 @@ A certainty change without a rename is logged the same way.
 
 | date | address | change | evidence |
 | --- | --- | --- | --- |
+| 2026-12-01 | `0014D8A0` | `FxTable_GetEntry` 0 -> `FxTable_GetFlags` 2 | returns entry i of fx_proc_flags_001F1E60, the FxProcFlags that tell Fx_UpdateEmitter which of its own steps proc i does instead |
+| 2026-12-01 | `0014D8E0` | `FxTable_CallA` 0 -> `FxTable_CallEnd` 2 | calls fx_proc_table_001F1EA0[i].end, the third slot (FxProc_NopA, FxProc_ReleaseChild, FxProc_StopLight, Proj_ReleaseEffect); Sfx_UpdateInstance calls it when it lets a particle go |
+| 2026-12-01 | `0014D940` | `FxTable_CallB` 0 -> `FxTable_CallUpdate` 2 | calls the second slot with the particle and the frame time; Fx_UpdateEmitter calls it every frame |
+| 2026-12-01 | `0014D9A0` | `FxTable_CallC` 0 -> `FxTable_CallInit` 2 | calls the first slot; Fx_SpawnParticle calls it on the new particle |
 | 2026-12-01 | `0017F890` | `UiAnim_SetColor` 0 -> `UiAnim_Set` 2 | copies a draw record and a list record into list animation i (UiAnim.draw, UiAnim.list) and sets its target to the list's position; no colour involved |
 | 2026-12-01 | `00167260` | `Sfx_GetParam180` 1 -> `Sfx_GetScale` 2 | returns FxInstance.scale (0x180), which Fx_UpdateEmitter multiplies the sprites' size by and Sfx_DrawMesh the models' scale |
 | 2026-12-01 | `00167270` | `Sfx_SetParam180` 1 -> `Sfx_SetScale` 2 | sets that FxInstance.scale |
@@ -680,10 +684,10 @@ A certainty change without a rename is logged the same way.
 | `0014D410` | FxProc_InitTowardEnemy | 0 |  |
 | `0014D4A0` | FxProc_SeekEnemyInCone | 0 |  |
 | `0014D700` | FxProc_InitSeekCone | 0 |  |
-| `0014D8A0` | FxTable_GetEntry | 0 |  |
-| `0014D8E0` | FxTable_CallA | 0 |  |
-| `0014D940` | FxTable_CallB | 0 |  |
-| `0014D9A0` | FxTable_CallC | 0 |  |
+| `0014D8A0` | FxTable_GetFlags | 2 |  |
+| `0014D8E0` | FxTable_CallEnd | 2 |  |
+| `0014D940` | FxTable_CallUpdate | 2 |  |
+| `0014D9A0` | FxTable_CallInit | 2 |  |
 | `0014DA00` | FxProc_NopA | 2 |  |
 | `0014DA10` | FxProc_NopB | 2 |  |
 | `0014DA20` | FxProc_NopC | 2 |  |

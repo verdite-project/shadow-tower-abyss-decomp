@@ -273,9 +273,7 @@ typedef struct FxInstance {
     Attack attack; /* 0xE80 what its hits do, while b17 (FxProc_AreaDamage) */
     Vec unk_EC0;
 } FxInstance;
-/* One array of 0x100, carved in two at the .bss split of sfx.c (config/sta.jp.yaml). */
-extern FxInstance sfx_system_bss_003407E0[0xFF];
-extern char D_0042C910[0xED0];
+extern FxInstance sfx_system_bss_003407E0[0x100];
 /* One particle of the pool sfx_system_sbss_00201FC0 (Fx_SpawnParticle fills one). 0x20..0x87 are
  * its emitter's curves, which Fx_UpdateEmitter evaluates every frame; the FxTable procs read
  * unk_50 and unk_60 as their parameters and keep their own state from 0xA8. */
@@ -319,6 +317,28 @@ typedef struct {
     u8 pad_115[0xB];
 } FxParticle;
 extern FxParticle *sfx_system_sbss_00201FC0;
+/* What a particle does (FxEmitter.proc picks one): init when Fx_SpawnParticle makes it, update
+ * every frame from Fx_UpdateEmitter, end when Sfx_UpdateInstance lets it go. */
+typedef struct {
+    void (*init)(FxParticle *o);
+    void (*update)(FxParticle *o, f32 dt);
+    void (*end)(FxParticle *o);
+} FxProc;
+/* Per proc, which of Fx_UpdateEmitter's own steps the proc does instead. */
+typedef union {
+    u16 bits;
+    struct {
+        u8 moves : 1; /* spin and the velocity, acceleration and drag step */
+        u8 sizes : 1; /* the draw record's size from the particle's scale */
+        u8 faces : 1; /* turning the particle to its direction of travel */
+    };
+} FxProcFlags;
+extern FxProcFlags fx_proc_flags_001F1E60[0x20];
+extern FxProc fx_proc_table_001F1EA0[29];
+FxProcFlags FxTable_GetFlags(u16 i);
+s32 FxTable_CallInit(u16 i, FxParticle *o);
+s32 FxTable_CallUpdate(u16 i, FxParticle *o, f32 dt);
+s32 FxTable_CallEnd(u16 i, FxParticle *o);
 extern FxPrim (*sfx_all_sbss_00201FD0)[2];
 /* The particle pool's lists (sfx_system_sbss_00201FD4), by particle index; 0xFFFF ends one. */
 typedef struct {

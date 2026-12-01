@@ -9,7 +9,6 @@
 
 void Sfx_SetFlag(FxInstance *, int);
 void Map_BuildNodeMatrix(void *, void *);
-void Mdl_DrawLitWrap(s8 *, MdlLights *, Vec *, s8 *, s32, s32);
 void Mdl_DrawMeshes(s32 *, s32 *, s8 *, Key);
 void Mdl_DrawMeshesB(s32 *, s32 *, s8 *, Key);
 

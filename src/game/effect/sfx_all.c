@@ -155,7 +155,7 @@ s32 Sfx_UpdateInstance(u16 id, FxParticle *o, FxPrim *x) {
         Sfx_ListInsert(ch->head, id, d->x14b4);
         return 0;
     }
-    FxTable_CallA(d->proc, o);
+    FxTable_CallEnd(d->proc, o);
     if (o->sound != -1) {
         if (o->local) {
             Fx_GetWorldMatrix(o, m);

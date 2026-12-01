@@ -6,8 +6,6 @@
 
 void *Pool_Alloc(void *, s32);
 
-extern Mtx mdl_create_instance_data_001F2340[];
-
 MdlInst **Mdl_CreateInstance(s32 *pool, MdlRes **sourceHandle, s32 firstNode, s32 count) {
     s8 *entry;
     s32 nodeCount;
@@ -68,8 +66,8 @@ MdlInst **Mdl_CreateInstance(s32 *pool, MdlRes **sourceHandle, s32 firstNode, s3
             blk = (MdlFrame *)((s32)instance->data + (u32)i * (nodeCount * 0x140 + 0x200));
             base = *src->base;
             entries = (s32)src->meshes;
-            sceVu0CopyMatrix(&blk->bones[0].base, mdl_create_instance_data_001F2340);
-            sceVu0CopyMatrix(&blk->bones[0].m, mdl_create_instance_data_001F2340);
+            sceVu0CopyMatrix(&blk->bones[0].base, &mtx_identity_001F2340);
+            sceVu0CopyMatrix(&blk->bones[0].m, &mtx_identity_001F2340);
             blk->bones[0].index = 0xFF;
             blk->bones[0].x132 = 0xFF;
             blk->bones[0].scale = 1.0f;
@@ -78,8 +76,8 @@ MdlInst **Mdl_CreateInstance(s32 *pool, MdlRes **sourceHandle, s32 firstNode, s3
             for (j = 0; j < nodeCount; j++) {
                 e = (MdlMesh *)(entries + (firstNode + j) * 16);
                 if (e->worldMtx == 0) {
-                    sceVu0CopyMatrix(&blk->bones[j + 1].m, mdl_create_instance_data_001F2340);
-                    sceVu0CopyMatrix(&blk->bones[j + 1].base, mdl_create_instance_data_001F2340);
+                    sceVu0CopyMatrix(&blk->bones[j + 1].m, &mtx_identity_001F2340);
+                    sceVu0CopyMatrix(&blk->bones[j + 1].base, &mtx_identity_001F2340);
                 } else {
                     sceVu0CopyMatrix(&blk->bones[j + 1].m, (Mtx *)(base + e->worldMtx));
                     sceVu0CopyMatrix(&blk->bones[j + 1].base, (Mtx *)(base + e->localMtx));

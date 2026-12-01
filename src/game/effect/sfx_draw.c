@@ -44,7 +44,6 @@ void Mdl_SetLayerForBounds(Vec *, u32, s32);
 void Mdl_AnimateWrap(Rec18 ***, f32, s32);
 void Fx_GetWorldMatrix(FxParticle *, Mtx *);
 void Mdl_UpdateBoneMatricesCur(void *, void *);
-void Mdl_DrawLitWrap(MdlFrame *, s32, Rec18 *, u8 *, s32, s32);
 void Mdl_DrawMeshesB(Rec18 *, Rec18 ***, MdlFrame *, u32);
 
 static inline MdlFrame *getO(FxPrim *n) {
@@ -172,7 +171,7 @@ body: {
         Fx_GetWorldMatrix(b, &m2);
         sceVu0MulMatrix(&m2, &m2, &m1);
         Mdl_UpdateBoneMatricesCur(*n->inst, &m2);
-        Mdl_DrawLitWrap(o, 0, *(*n->inst)->res, o->bones, 0, 0);
+        Mdl_DrawLitWrap(o, NULL, &(*(*n->inst)->res)->center, &o->bones[0].m, 0, 0);
         Mdl_DrawMeshesB(*(*n->inst)->res, *n->inst, o, *(u32 *)&s->x4);
         GsPkt_CloseChain();
     }

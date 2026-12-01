@@ -273,7 +273,6 @@ src/game/gfx/gs_packet.c
 src/game/gfx/gfx_upload.c
 src/game/data/gs_packet_bss.c
 src/game/gfx/gs_packet_end.c
-src/game/data/gs_packet_bss_002F1990.c
 src/game/gfx/draw.c
 src/game/gfx/screen_fx_flash.c
 src/game/data/sbss_201EC0_201F28.c

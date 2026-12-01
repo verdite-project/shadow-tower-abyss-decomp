@@ -1025,8 +1025,7 @@ segments:
       - { start: 0x101E80, type: .bss, vram: 0x002F0F60, name: game/core/task_all }
       - { start: 0x101E80, type: .bss, vram: 0x002F1120, name: game/gfx/gs_packet }
       - { start: 0x101E80, type: .bss, vram: 0x002F1700, name: game/data/gs_packet_bss }
-      - { start: 0x101E80, type: .bss, vram: 0x002F1950, name: game/gfx/gs_packet_end }
-      - { start: 0x101E80, type: .bss, vram: 0x002F1990, name: game/data/gs_packet_bss_002F1990 }
+      - { start: 0x101E80, type: .bss, vram: 0x002F1940, name: game/gfx/gs_packet_end }
       - { start: 0x101E80, type: .bss, vram: 0x002F19B0, name: game/gfx/screen_fx }
       - { start: 0x101E80, type: .bss, vram: 0x002F20C0, name: game/core/file }
       - { start: 0x101E80, type: .bss, vram: 0x0030A290, name: game/gfx/light }

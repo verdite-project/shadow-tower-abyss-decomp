@@ -16,8 +16,7 @@ void Mtx_RotateToward(void *, f32, f32);
 void Mtx_FromTransform(Mtx *, Mtx *);
 
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
-char D_0042C910[0xED0];
-FxInstance sfx_system_bss_003407E0[0xFF];
+FxInstance sfx_system_bss_003407E0[0x100];
 u8 sfx_system_bss_003406E0[0x100];
 u8 sfx_bss_003406D0[0x10];
 u32 sfx_system_sbss_00201FAC;
@@ -25,7 +24,7 @@ u32 sfx_system_sbss_00201FAC;
 s32 Sfx_Release(void *p) {
     FxInstance *o = p;
 
-    if (p < (void *)sfx_system_bss_003407E0 || p > (void *)D_0042C910) {
+    if (p < (void *)sfx_system_bss_003407E0 || p > (void *)&sfx_system_bss_003407E0[0xFF]) {
         return 0;
     }
     Sfx_Free(o);
