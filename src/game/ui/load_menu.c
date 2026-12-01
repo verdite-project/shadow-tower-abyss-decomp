@@ -33,7 +33,7 @@ typedef struct {
     Rec4b e[1];
 } Menu193E80;
 
-extern Rec18a load_menu_data_001F2DA0;
+extern UiXform load_menu_data_001F2DA0;
 extern Row D_004A0900[];
 
 extern const s8 load_menu_rodata_001FD128[0x10] __attribute__((aligned(8)));
@@ -61,12 +61,7 @@ extern s32 load_menu_bss_004A1124[];
 s32 load_menu_bss_004A1120[0x4];
 s32 D_004A10F0[0xc];
 
-typedef union {
-    f32 raw[0x8];
-    Float6 v;
-} U_gLoadMenuData_001F2DE0;
-
-extern U_gLoadMenuData_001F2DE0 load_menu_data_001F2DE0;
+extern UiXform load_menu_data_001F2DE0;
 
 void LoadMenu_SelectSlot(Rec10e *o);
 void LoadMenu_CheckCard(Rec10e *o, s32 a1);
@@ -87,7 +82,7 @@ void LoadMenu_BackB(void);
 /* MATCH only with MWCC=mwcps2-3.0b38-030307 (b52 emits addiu at the switch range check) */
 
 void LoadMenu_DrawSlotInfo(UiSpriteDraw *o, s32 unused, u32 kind, s32 idx) {
-    Rec18a s;
+    UiXform s;
     UiColor col;
     Rec10d *e;
     s32 c;
@@ -552,10 +547,10 @@ void LoadMenu_DrawSlot(UiSpriteDraw *o, s32 idx, u32 kind) {
     f32 *px;
     UiSprite *e;
     f32 f;
-    Float6 s;
+    UiXform s;
     UiColor col;
 
-    s = load_menu_data_001F2DE0.v;
+    s = load_menu_data_001F2DE0;
     if (kind < 500) {
         s.x = o->x;
         s.y = o->y;
@@ -781,5 +776,4 @@ void LoadMenu_WaitCard(s8 *arg0) {
 }
 
 /* .data */
-U_gLoadMenuData_001F2DE0 load_menu_data_001F2DE0 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f,
-    0.0f };
+UiXform load_menu_data_001F2DE0 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };

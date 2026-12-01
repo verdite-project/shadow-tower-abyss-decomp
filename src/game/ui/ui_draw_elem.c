@@ -1,12 +1,7 @@
 #include "game/math.h"
 #include "game/ui.h"
 
-typedef struct {
-    M2 matrix;
-    f32 padding[2];
-} UiIdentityData;
-
-extern UiIdentityData ui_draw_elem_data_001F2790;
+extern M2 ui_draw_elem_data_001F2790;
 
 #define PACK_CHANNEL(channel, index)                          \
     do {                                                      \
@@ -60,7 +55,7 @@ void Ui_DrawElem(UiElem *e, UiSpriteGroup *g) {
                 pos[2] = scaledRight + e->ofs_x;
                 pos[3] = scaledBottom + e->ofs_y;
             }
-            identity = ui_draw_elem_data_001F2790.matrix;
+            identity = ui_draw_elem_data_001F2790;
             Mtx2_Rotate(&rotation, e->angle);
             Mtx2_Mul(&transform, &identity, &rotation);
             transform.a[4] = e->x;

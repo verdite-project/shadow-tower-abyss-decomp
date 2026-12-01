@@ -25,13 +25,7 @@ typedef struct {
 
 extern M_SaveMenu_DrawSlot option_bss_004A1050;
 extern s32 option_bss_004A105C[];
-
-typedef union {
-    f32 raw[0x8];
-    SpriteRect v[1];
-} U_gSaveMenuData_001F2A50;
-
-extern U_gSaveMenuData_001F2A50 save_menu_data_001F2A50;
+extern UiXform save_menu_data_001F2A50;
 
 void SaveMenu_DrawSlot(UiSpriteDraw *o, s32 sel, u32 id);
 void SaveMenu_SelectDevice(s8 *arg0);
@@ -111,14 +105,14 @@ void SaveMenu_Open(Word2 *a) {
 }
 
 void SaveMenu_DrawSlot(UiSpriteDraw *o, s32 sel, u32 id) {
-    SpriteRect t;
+    UiXform t;
     UiColor col;
     UiSprite *p;
 
-    t = save_menu_data_001F2A50.v[0];
+    t = save_menu_data_001F2A50;
     if (id < 500) {
-        t.x10 = o->x;
-        t.x14 = o->y;
+        t.x = o->x;
+        t.y = o->y;
         Ui_DrawSprite(o->tex, &o->rect, &o->uv, &o->color, &t, id);
         return;
     }
@@ -135,18 +129,18 @@ void SaveMenu_DrawSlot(UiSpriteDraw *o, s32 sel, u32 id) {
             o->color.b[3] = 0x40;
         }
         if (option_bss_004A1050.e[sel].b0) {
-            t.x10 = o->x;
-            t.x14 = o->y;
+            t.x = o->x;
+            t.y = o->y;
             Ui_DrawSprite(o->tex, &o->rect, &o->uv, &o->color, &t, id);
         }
         break;
     case 0x226:
         p = MenuLayout_GetGroups(0)[21].sprites;
         col.w = 0x30808080;
-        t.x0[0] = 1.0f;
-        t.x0[3] = 1.0f;
-        t.x10 = o->left;
-        t.x14 = o->top;
+        t.m[0] = 1.0f;
+        t.m[3] = 1.0f;
+        t.x = o->left;
+        t.y = o->top;
         col.w = (sel == option_bss_004A1050.sel) ? 0x40808000 : 0x30808080;
         Ui_DrawSprite(p->tex, p->rect, p->uv.v, &col, &t, id);
         {
@@ -159,7 +153,7 @@ void SaveMenu_DrawSlot(UiSpriteDraw *o, s32 sel, u32 id) {
                 col.b[3] = col.b[3] * (s32)option_bss_004A1050.xC / 128.0f;
             }
             sprintf(buf, "SLOT %d", sel + 1);
-            Text_Draw(8.0f + t.x10, 4.0f + t.x14, buf, 0, col, 1.0f);
+            Text_Draw(8.0f + t.x, 4.0f + t.y, buf, 0, col, 1.0f);
         }
         break;
     }
@@ -221,7 +215,5 @@ void SaveMenu_SelectDevice(s8 *arg0) {
 
 /* .bss */
 s32 save_menu_bss_004A1020[0xc];
-
 /* .data */
-U_gSaveMenuData_001F2A50 save_menu_data_001F2A50 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f,
-    0.0f };
+UiXform save_menu_data_001F2A50 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };

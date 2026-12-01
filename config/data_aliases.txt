@@ -106,9 +106,6 @@ D_004A0B2B = menu_bss_004A0B20 + 0xB;
 D_004A0B2E = menu_bss_004A0B20 + 0xE;
 D_004A0B2F = menu_bss_004A0B20 + 0xF;
 D_004A0B34 = menu_bss_004A0B30 + 0x4;
-D_004A0F6C = message_bss_004A0F60 + 0xC;
-D_004A0F74 = message_bss_004A0F60 + 0x14;
-D_004A0F84 = message_bss_004A0F80 + 0x4;
 D_004A0F9C = menu_proc_bss_004A0F90 + 0xC;
 D_004A0FAC = menu_proc_bss_004A0F90 + 0x1C;
 D_004A1071 = option_bss_004A1070 + 0x1;
@@ -385,11 +382,7 @@ D_004880B6 = ui_gauge_bss_004880B0 + 0x6;
 D_004880B7 = ui_gauge_bss_004880B0 + 0x7;
 D_0048D078 = ui_gauge_bss_0048D060 + 0x18;
 D_0048D0B8 = ui_gauge_bss_0048D0A0 + 0x18;
-D_0048D0E4 = ui_gauge_bss_0048D0E0 + 0x4;
 /* ui_gauge */
-D_0048D141 = D_0048D140 + 0x1;
-D_0048D142 = D_0048D140 + 0x2;
-D_0048D143 = D_0048D140 + 0x3;
 /* vibration_bss */
 D_00317258 = menu_bss_00317230 + 0x28;
 D_00317278 = menu_bss_00317230 + 0x48;
@@ -488,9 +481,6 @@ ui_anim_bss_00486988 = ui_anim_bss_00486980 + 0x8;
 /* font_load_bss_0048D350 */
 font_load_bss_0048D354 = font_load_bss_0048D350 + 0x4;
 font_load_bss_0048D358 = font_load_bss_0048D350 + 0x8;
-/* message_bss_004A0F60 */
-message_bss_004A0F64 = message_bss_004A0F60 + 0x4;
-message_bss_004A0F68 = message_bss_004A0F60 + 0x8;
 /* menu_proc_bss_004A0F90 */
 menu_proc_bss_004A0F98 = menu_proc_bss_004A0F90 + 0x8;
 /* option_bss_004A1050 */
@@ -727,14 +717,6 @@ texture_bss_004830C8 = texture_bss_004830C0 + 0x8;
 texture_bss_004830CC = texture_bss_004830C0 + 0xC;
 /* texture_hash_bss_004800D0 */
 texture_hash_bss_004800DC = texture_hash_bss_004800D0 + 0xC;
-/* ui_gauge_bss_0048D100 */
-ui_gauge_bss_0048D104 = ui_gauge_bss_0048D100 + 0x4;
-ui_gauge_bss_0048D108 = ui_gauge_bss_0048D100 + 0x8;
-ui_gauge_bss_0048D10C = ui_gauge_bss_0048D100 + 0xC;
-/* ui_gauge_bss_0048D0F0 */
-ui_gauge_bss_0048D0F4 = ui_gauge_bss_0048D0F0 + 0x4;
-ui_gauge_bss_0048D0F8 = ui_gauge_bss_0048D0F0 + 0x8;
-ui_gauge_bss_0048D0FC = ui_gauge_bss_0048D0F0 + 0xC;
 /* ui_gauge_bss_0048D0D0 */
 ui_gauge_bss_0048D0DC = ui_gauge_bss_0048D0D0 + 0xC;
 /* ui_gauge_bss_0048D0A0 */

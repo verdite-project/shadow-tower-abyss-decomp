@@ -40,7 +40,7 @@ extern f32 databook_item_draw_sbss_0020219C;
 extern f32 databook_item_draw_sbss_002021A0;
 extern s32 databook_item_draw_sdata_00201D38;
 extern UiAnimDraw databook_item_reset_data_001F2FC0;
-extern SpriteRect databook_item_reset_data_001F2FE0;
+extern UiXform databook_item_reset_data_001F2FE0;
 extern u32 databook_item_reset_sbss_002021A4;
 extern s32 databook_item_reset_sbss_002021A8;
 extern f32 databook_item_reset_sdata_00201D44;
@@ -450,7 +450,7 @@ extern Vec zero_vec_003139A0;
 
 void EnemyMgr_Update(void);
 s32 Mc_StepWriteChecked(void);
-extern SpriteRect db_item_proc_draw_info_data_001F2F60[] __attribute__((aligned(16)));
+extern UiXform db_item_proc_draw_info_data_001F2F60 __attribute__((aligned(16)));
 extern void (*menu_data_001F27D0[])(void *);
 extern void (*menu_data_001F2880[])(void *);
 #endif

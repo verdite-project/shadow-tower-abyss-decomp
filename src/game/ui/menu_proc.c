@@ -94,7 +94,7 @@ void MenuProc_Run(s32 *m_in) {
     }
 }
 
-SpriteRect D_001F29F0 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f };
+UiXform D_001F29F0 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
 
 static inline void cat(s8 *d, s8 *s) {
     s32 n = strlen(s);
@@ -104,7 +104,7 @@ static inline void cat(s8 *d, s8 *s) {
 
 void MenuProc_DrawConfirm(UiSpriteDraw *a0, s32 a1, u32 a2, P *a3) {
     s8 buf[0x400];
-    SpriteRect t;
+    UiXform t;
     UiColor col;
     s8 *s;
 
@@ -112,8 +112,8 @@ void MenuProc_DrawConfirm(UiSpriteDraw *a0, s32 a1, u32 a2, P *a3) {
     col.b[3] = col.b[3] * a3->x1C / 127;
     if (a2 < 500) {
         t = D_001F29F0;
-        t.x10 = a0->x;
-        t.x14 = a0->y;
+        t.x = a0->x;
+        t.y = a0->y;
         col = a0->color;
         col.b[3] = col.b[3] * a3->x1C / 127;
         Ui_DrawSprite(a0->tex, &a0->rect, &a0->uv, &col, &t, a2);

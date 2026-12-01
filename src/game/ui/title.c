@@ -647,9 +647,8 @@ void Title_StartNewGame(Obj_Title_CheckSaveData *o) {
 /* .data */
 Vec title_data_001F3310 = { 0.0f, 0.0f, 639.0f, 447.0f };
 
-u8 title_data_001F3320[0x40] = { 0, 0, 0x40, 0xc0, 0xa6, 0xf, 0, 0, 0, 0, 0, 0xc0, 0xa5, 0xf, 0, 0,
-    0, 0, 0x80, 0xbf, 0xa4, 0xf, 0, 0, 0, 0, 0, 0, 0xa3, 0xf, 0, 0, 0, 0, 0x80, 0x3f, 0xa2, 0xf, 0,
-    0, 0, 0, 0, 0x40, 0xa1, 0xf, 0, 0, 0, 0, 0x40, 0x40, 0xa0, 0xf, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+UiAnimKey title_data_001F3320[8] = { { -3.0f, 4006 }, { -2.0f, 4005 }, { -1.0f, 4004 },
+    { 0.0f, 4003 }, { 1.0f, 4002 }, { 2.0f, 4001 }, { 3.0f, 4000 }, { 0.0f, 0 } };
 
 UiAnimDraw title_data_001F3360 = { 0, 5, 0, title_data_001F3320, 7, -3.0f, 0, 0 };
 char str_new_game_001F3380[0x10] = "NEW GAME";

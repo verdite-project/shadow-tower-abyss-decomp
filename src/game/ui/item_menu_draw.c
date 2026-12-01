@@ -29,13 +29,7 @@ typedef struct {
 extern Fn item_menu_draw_data_001F28D0[];
 extern Qword item_menu_draw_data_001F3120[0x1];
 extern Qword item_menu_draw_data_001F3130[0x1];
-
-typedef union {
-    f32 raw[0x8];
-    SpriteRect v[1];
-} U_gItemMenuDrawData_001F3100;
-
-extern U_gItemMenuDrawData_001F3100 item_menu_draw_data_001F3100;
+extern UiXform item_menu_draw_data_001F3100;
 extern u8 item_menu_draw_bss_004A329C[];
 extern UiAnimDraw item_menu_draw_data_001F30C0;
 extern s32 item_menu_draw_bss_004A3294[];
@@ -168,13 +162,13 @@ void ItemMenu_DrawStats(u8 *unused, f32 f) {
 }
 
 void ItemMenuProc_DrawGauge(UiSpriteDraw *a0, s32 a1, u32 a2) {
-    SpriteRect t;
+    UiXform t;
     UiColor col;
 
     if (a2 < 300) {
-        t = item_menu_draw_data_001F3100.v[0];
-        t.x10 = a0->x;
-        t.x14 = a0->y;
+        t = item_menu_draw_data_001F3100;
+        t.x = a0->x;
+        t.y = a0->y;
         Ui_DrawSprite(a0->tex, &a0->rect, &a0->uv, &a0->color, &t, a2);
         return;
     }
@@ -220,12 +214,7 @@ void ItemMenu_DrawRing(f32 ang, s32 arg) {
     }
 }
 
-typedef union {
-    f32 raw[0x8];
-    SpriteRect v;
-} U_gItemMenuProcDrawInfoData_001F30E0;
-
-extern U_gItemMenuProcDrawInfoData_001F30E0 item_menu_proc_draw_info_data_001F30E0;
+extern UiXform item_menu_proc_draw_info_data_001F30E0;
 extern UiElem item_menu_proc_draw_info_bss_004A3250;
 
 static inline s32 isStackable(ItemDefinition *e) {
@@ -236,16 +225,16 @@ static inline s32 isStackable(ItemDefinition *e) {
 }
 
 void ItemMenuProc_DrawInfo(UiSpriteDraw *a0, s32 a1, u32 a2, s32 a3) {
-    SpriteRect t;
+    UiXform t;
     UiColor col;
     UiColor col2;
     s8 *q;
     ItemDefinition *e;
 
-    t = item_menu_proc_draw_info_data_001F30E0.v;
+    t = item_menu_proc_draw_info_data_001F30E0;
     if (a2 < 300) {
-        t.x10 = a0->x;
-        t.x14 = a0->y;
+        t.x = a0->x;
+        t.y = a0->y;
         if (a2 == 0) {
             a0->color.b[0] = 0x40;
             a0->color.b[1] = 0x40;
@@ -295,8 +284,8 @@ void ItemMenuProc_DrawInfo(UiSpriteDraw *a0, s32 a1, u32 a2, s32 a3) {
         break;
     case 500:
         q = *(s8 **)((s32)MenuLayout_GetGroups(0) + 0x54) + 0x330;
-        t.x10 = a0->left;
-        t.x14 = a0->top;
+        t.x = a0->left;
+        t.y = a0->top;
         Ui_DrawSprite(*(s32 *)(q + 4), q + 0x10, q + 0x20, &a0->color, &t, 0);
         break;
     }
@@ -652,19 +641,12 @@ void ItemMenuProc_Pos(s32 i, UiAnimDraw *a1, UiAnimList *a2) {
 }
 
 /* .data */
-u8 item_menu_draw_data_001F3080[0x40] = { 0, 0, 0x40, 0xc0, 0xa6, 0xf, 0, 0, 0, 0, 0, 0xc0, 0xa5,
-    0xf, 0, 0, 0, 0, 0x80, 0xbf, 0xa4, 0xf, 0, 0, 0, 0, 0, 0, 0xa3, 0xf, 0, 0, 0, 0, 0x80, 0x3f,
-    0xa2, 0xf, 0, 0, 0, 0, 0, 0x40, 0xa1, 0xf, 0, 0, 0, 0, 0x40, 0x40, 0xa0, 0xf, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0 };
+UiAnimKey item_menu_draw_data_001F3080[8] = { { -3.0f, 4006 }, { -2.0f, 4005 }, { -1.0f, 4004 },
+    { 0.0f, 4003 }, { 1.0f, 4002 }, { 2.0f, 4001 }, { 3.0f, 4000 }, { 0.0f, 0 } };
 
 UiAnimDraw item_menu_draw_data_001F30C0 = { 0, 5, 0, item_menu_draw_data_001F3080, 7, -3.0f, 0, 0 };
-
-U_gItemMenuProcDrawInfoData_001F30E0 item_menu_proc_draw_info_data_001F30E0 = { 1.0f, 0.0f, 0.0f,
-    1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
-
-U_gItemMenuDrawData_001F3100 item_menu_draw_data_001F3100 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f,
-    0.0f, 0.0f };
-
+UiXform item_menu_proc_draw_info_data_001F30E0 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
+UiXform item_menu_draw_data_001F3100 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
 Qword item_menu_draw_data_001F3120[0x1] = { { .w = { 0, 0, 0x44200000, 0x43f00000 } } };
 Qword item_menu_draw_data_001F3130[0x1] = { { .w = { 0, 0, 0x44200000, 0x43f00000 } } };
 /* .bss */

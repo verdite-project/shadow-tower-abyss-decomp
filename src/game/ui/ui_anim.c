@@ -23,13 +23,7 @@ extern f32 ui_anim_bss_00486984[];
 extern f32 ui_anim_bss_00486988[];
 extern Qword ui_anim_data_001F25E0[0x1];
 extern Qword ui_anim_data_001F25D0[0x1];
-
-typedef union {
-    f32 raw[0x8];
-    SpriteRect v[1];
-} U_gUiAnimData_001F25B0;
-
-extern U_gUiAnimData_001F25B0 ui_anim_data_001F25B0;
+extern UiXform ui_anim_data_001F25B0;
 extern Float2 *ui_gauge_bss_0048699C[];
 extern s32 ui_gauge_bss_004869B4[];
 extern f32 D_004869B8[];
@@ -502,18 +496,18 @@ void Ui_SetOffset(s32 arg0, s32 arg1) {
 }
 
 void UiProc_DrawIcon(UiSpriteDraw *o, s32 unused, u32 id, s32 up) {
-    SpriteRect t;
+    UiXform t;
     Color col;
     s8 *p;
 
-    t = ui_anim_data_001F25B0.v[0];
+    t = ui_anim_data_001F25B0;
     col.b = 0x80;
     col.g = 0x80;
     col.r = 0x80;
     col.a = 0x40;
     if (id < 200) {
-        t.x10 = o->x;
-        t.x14 = o->y;
+        t.x = o->x;
+        t.y = o->y;
         Ui_DrawSprite(o->tex, &o->rect, &o->uv, &o->color, &t, id);
         return;
     }
@@ -532,14 +526,14 @@ void UiProc_DrawIcon(UiSpriteDraw *o, s32 unused, u32 id, s32 up) {
     switch (id) {
     case 200:
         p = *(s8 **)((s32)MenuLayout_GetGroups(0) + 0x8C) + 0x30;
-        t.x10 = o->left;
-        t.x14 = o->top + ui_anim_bss_00486988[0];
+        t.x = o->left;
+        t.y = o->top + ui_anim_bss_00486988[0];
         Ui_DrawSprite(*(s32 *)(p + 4), p + 0x10, p + 0x20, &col, &t, 1);
         break;
     case 201:
         p = *(s8 **)((s32)MenuLayout_GetGroups(0) + 0x8C);
-        t.x10 = o->left;
-        t.x14 = o->top + ui_anim_bss_00486984[0];
+        t.x = o->left;
+        t.y = o->top + ui_anim_bss_00486984[0];
         Ui_DrawSprite(*(s32 *)(p + 4), p + 0x10, p + 0x20, &col, &t, 1);
         break;
     }
@@ -679,7 +673,7 @@ void UiAnim_Step(s32 i) {
     }
 }
 
-SpriteRect D_001F2590 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f };
+UiXform D_001F2590 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
 
 static inline s32 get(s32 *tbl, s32 i) {
     if (tbl != 0 && i > 0) {
@@ -689,7 +683,7 @@ static inline s32 get(s32 *tbl, s32 i) {
 }
 
 void UiProc_DrawText(UiSpriteDraw *o, s32 a1, u32 mode, UiAnimEntry *p) {
-    SpriteRect buf;
+    UiXform buf;
     UiColor col;
     s8 *str;
     UiSprite *r;
@@ -700,15 +694,15 @@ void UiProc_DrawText(UiSpriteDraw *o, s32 a1, u32 mode, UiAnimEntry *p) {
         return;
     }
     if (mode < 200) {
-        buf.x10 = o->x;
-        buf.x14 = o->y;
+        buf.x = o->x;
+        buf.y = o->y;
         Ui_DrawSprite(o->tex, &o->rect, &o->uv, &o->color, &buf, mode);
         if (get(((s32 *)ui_anim_sbss_00202040), p->key) == 0) {
             return;
         }
         r = MenuLayout_GetGroups(0)[24].sprites;
-        buf.x10 = o->left;
-        buf.x14 = o->top - 4.0f;
+        buf.x = o->left;
+        buf.y = o->top - 4.0f;
         o->color.b[0] = 0x50;
         o->color.b[1] = 0x80;
         o->color.b[2] = 0x40;
@@ -720,8 +714,8 @@ void UiProc_DrawText(UiSpriteDraw *o, s32 a1, u32 mode, UiAnimEntry *p) {
     case 200:
         if (p->key == ui_anim_sdata_00201CC8 || p->key == ui_anim_sdata_00201CCC) {
             r = MenuLayout_GetGroups(0)[19].sprites;
-            buf.x10 = o->left;
-            buf.x14 = o->top;
+            buf.x = o->left;
+            buf.y = o->top;
             Ui_DrawSprite(r->tex, r->rect, r->uv.v, &o->color.b[0], &buf, mode);
         }
         break;
@@ -739,7 +733,7 @@ void UiProc_DrawText(UiSpriteDraw *o, s32 a1, u32 mode, UiAnimEntry *p) {
 }
 
 /* .data */
-U_gUiAnimData_001F25B0 ui_anim_data_001F25B0 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
+UiXform ui_anim_data_001F25B0 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
 Qword ui_anim_data_001F25D0[0x1] = { { .f = { 40.0f, 83.0f, 52.0f, 157.0f } } };
 Qword ui_anim_data_001F25E0[0x1] = { { .f = { 40.0f, 180.0f, 52.0f, 254.0f } } };
 s32 ui_anim_sdata_00201CC8 = -2;

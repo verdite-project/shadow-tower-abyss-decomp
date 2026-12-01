@@ -240,7 +240,7 @@ static inline s32 any(u32 k) {
 }
 
 void DbMapProc_DrawInfo(UiSpriteDraw *o, s32 mode, u32 kind) {
-    SpriteRect s;
+    UiXform s;
     UiColor col;
     s32 n;
     s32 k;
@@ -257,8 +257,8 @@ void DbMapProc_DrawInfo(UiSpriteDraw *o, s32 mode, u32 kind) {
             if (PlayerData_Get()->unk_E == 0 && mode == 200) {
                 return;
             }
-            s.x10 = o->x;
-            s.x14 = o->y;
+            s.x = o->x;
+            s.y = o->y;
             if (kind == 0) {
                 o->color.b[0] = 0x40;
                 o->color.b[1] = 0x40;
@@ -270,8 +270,8 @@ void DbMapProc_DrawInfo(UiSpriteDraw *o, s32 mode, u32 kind) {
         if (kind == 500) {
             b = &MenuLayout_GetGroups(0)[10].sprites[19];
             col.w = 0x30808080;
-            s.x10 = o->left;
-            s.x14 = o->top;
+            s.x = o->left;
+            s.y = o->top;
             Ui_DrawSprite(b->tex, &b->rect, &b->uv.v, &col, &s, kind);
         }
         if (kind == 501) {
@@ -490,10 +490,8 @@ void DbMapProc_Pos(s32 arg0, UiAnimDraw *arg1, UiAnimList *arg2) {
 }
 
 /* .data */
-u8 databook_item_reset_data_001F2F00[0x40] = { 0, 0, 0x40, 0xc0, 0xa6, 0xf, 0, 0, 0, 0, 0, 0xc0,
-    0xa5, 0xf, 0, 0, 0, 0, 0x80, 0xbf, 0xa4, 0xf, 0, 0, 0, 0, 0, 0, 0xa3, 0xf, 0, 0, 0, 0, 0x80,
-    0x3f, 0xa2, 0xf, 0, 0, 0, 0, 0, 0x40, 0xa1, 0xf, 0, 0, 0, 0, 0x40, 0x40, 0xa0, 0xf, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0 };
+UiAnimKey databook_item_reset_data_001F2F00[8] = { { -3.0f, 4006 }, { -2.0f, 4005 },
+    { -1.0f, 4004 }, { 0.0f, 4003 }, { 1.0f, 4002 }, { 2.0f, 4001 }, { 3.0f, 4000 }, { 0.0f, 0 } };
 
 UiAnimDraw databook_item_reset_data_001F2F40 = { 0, 5, 0, databook_item_reset_data_001F2F00, 7,
     -3.0f, 0, 0 };

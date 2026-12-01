@@ -68,7 +68,7 @@ void CreditsCb_DrawText(CreditsNode *node) {
         break;
     }
     GsText_SetAlign((p->x4->x5 >> 4) ? m : (m | 4));
-    GsText_SetSpacing(p->x4->x28);
+    GsText_SetLineSpacing(p->x4->x28);
     s = p->x18;
     if (*s != 10) {
         h = w = 0.0f;
@@ -81,7 +81,7 @@ void CreditsCb_DrawText(CreditsNode *node) {
             a = col.b[3];
             if (credits_load_bss_004BC2F0.x78 != 0) {
                 col.b[3] = a / (u8)(credits_load_bss_004BC2F0.x78 + 1);
-                GsText_SetColorIdx(*(s32 *)&col);
+                GsText_SetColor(*(s32 *)&col);
                 i = credits_load_bss_004BC2F0.x78 - 1;
                 if (i >= 0) {
                     f = credits_cb_draw_text_sdata_00201B90;
@@ -107,7 +107,7 @@ void CreditsCb_DrawText(CreditsNode *node) {
                 }
                 col.b[3] = a - col.b[3] * credits_load_bss_004BC2F0.x78;
             }
-            GsText_SetColorIdx(*(s32 *)&col);
+            GsText_SetColor(*(s32 *)&col);
             GsText_DrawString(&pos, s);
         }
         for (i = credits_load_bss_004BC2F0.x78 - 1; i >= 0; i--) {

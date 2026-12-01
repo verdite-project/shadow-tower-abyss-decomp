@@ -180,11 +180,6 @@ typedef union {
 } Rec4d;
 
 typedef struct {
-    u64 a, b;
-    f32 x, y;
-} Rec18a;
-
-typedef struct {
     s16 x0, x2, x4, x6;
     u16 x8;
     u8 xA, xB;
@@ -234,12 +229,6 @@ typedef struct {
 } Recca;
 
 typedef struct {
-    f32 m[4];
-    f32 x;
-    f32 y;
-} Float6;
-
-typedef struct {
     s32 x0;
     s32 x4;
     u8 x8;
@@ -272,11 +261,6 @@ typedef struct {
 } Reccb;
 
 typedef struct {
-    u8 a : 3;
-    u8 b : 5;
-} Rec1g;
-
-typedef struct {
     u8 b[256];
 } Byte256;
 
@@ -293,13 +277,6 @@ typedef struct {
     u8 pad[5];
     u8 kind;
 } Byte6a;
-
-typedef struct {
-    u8 a : 3;
-    u8 c : 1;
-    u8 d : 1;
-    u8 e : 3;
-} Rec1h;
 
 extern u8 D_004A0950[];
 extern s32 D_004A0FAC[];
@@ -394,7 +371,6 @@ void Shop_RecalcPrices(void);
 void Shop_ResetPrices(void);
 s32 Storage_GetEntry(s32);
 TextColourSlot *TextColour_Get(int);
-u16 *Text_ParseEscape(u16 *s, u8 *out);
 void Title_DrawLogo(void);
 void Title_Draw(void);
 void Title_Nop(void);
@@ -446,6 +422,8 @@ void Status_Draw(Byte9 *e);
 void Storage_Draw(u8 *arg0);
 void Storage_Open(Word1 *p);
 TextColourSlot *TextColour_Get(int colour);
+void TextParam_Init(TextParam *t, void *text, u64 len);
+s32 Text_Render(TextParam *t, UiColor col);
 void Text_Draw(f32 x, f32 y, char *str, s32 mode, UiColor color, f32 scale);
 void Text_DrawCentered(f32 x, f32 y, char *str, u32 mode, s32 h, UiColor color, f32 scale);
 void Text_DrawScaledH(f32 x, f32 y, s32 h, char *str, u32 mode, UiColor color, f32 scale);
@@ -485,7 +463,7 @@ void Ui_SetOffset(s32 arg0, s32 arg1);
 void Ui_DrawSprite(s32 id, void *r_in, void *uv_in, void *col_in, void *m_in, s32 mode);
 void Ui_SetGlobalFlag(s32 *arg0_in);
 void Ui_DrawElemWrap(UiElem *e, UiSpriteGroup *g);
-void Ui_DrawWindow(void *arg0_in);
+void Ui_DrawWindow(UiElem *e);
 void Menu_DrawRingB(s8 *a0_in, f32 ang);
 u32 Menu_CalcStatBar(s32 a0, u16 *a1, u16 *a2, u16 *a3, u16 *t0);
 void MenuProc_DrawStatValue(UiSpriteDraw *o, s32 id, u32 mode, u32 p);

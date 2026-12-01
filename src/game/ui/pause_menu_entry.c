@@ -164,5 +164,5 @@ void Pause_HandleEvent(Obj *o) {
 
 s32 pause_menu_open_data_001F3160[0x8] = { 0, 1, 2, 3, 4, 0, 0, 0 };
 
-s32 pause_menu_open_data_001F3180[0x10] = { -0x3fc00000, 0xfa6, -0x40000000, 0xfa5, -0x40800000,
-    0xfa4, 0, 0xfa3, 0x3f800000, 0xfa2, 0x40000000, 0xfa1, 0x40400000, 0xfa0, 0, 0 };
+UiAnimKey pause_menu_open_data_001F3180[8] = { { -3.0f, 4006 }, { -2.0f, 4005 }, { -1.0f, 4004 },
+    { 0.0f, 4003 }, { 1.0f, 4002 }, { 2.0f, 4001 }, { 3.0f, 4000 }, { 0.0f, 0 } };

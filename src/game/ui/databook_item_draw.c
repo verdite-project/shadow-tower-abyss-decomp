@@ -123,7 +123,7 @@ extern u8 db_item_proc_draw_info_bss_004A13F0[0x40];
 
 void DbItemProc_DrawInfo(UiSpriteDraw *o, s32 sel, u32 id, s32 n) {
     s32 k = (s16)n;
-    SpriteRect t = db_item_proc_draw_info_data_001F2F60[0];
+    UiXform t = db_item_proc_draw_info_data_001F2F60;
     s8 buf[0x100] = { 0 };
     UiColor col;
     UiSprite *q;
@@ -131,8 +131,8 @@ void DbItemProc_DrawInfo(UiSpriteDraw *o, s32 sel, u32 id, s32 n) {
     ItemDefinition *r;
 
     if (id < 300) {
-        t.x10 = o->x;
-        t.x14 = o->y;
+        t.x = o->x;
+        t.y = o->y;
         if (id == 0) {
             o->color.b[0] = 0x40;
             o->color.b[1] = 0x40;
@@ -144,8 +144,8 @@ void DbItemProc_DrawInfo(UiSpriteDraw *o, s32 sel, u32 id, s32 n) {
     if (id == 500) {
         q = &MenuLayout_GetGroups(0)[10].sprites[19];
         col.w = 0x30808080;
-        t.x10 = o->left;
-        t.x14 = o->top;
+        t.x = o->left;
+        t.y = o->top;
         Ui_DrawSprite(q->tex, q->rect, q->uv.v, &col, &t, id);
     }
     if (id == 0x1F5) {
@@ -157,17 +157,17 @@ void DbItemProc_DrawInfo(UiSpriteDraw *o, s32 sel, u32 id, s32 n) {
     case 0x12C:
         q = &MenuLayout_GetGroups(0)[10].sprites[sel + 15];
         col.w = 0x30808080;
-        t.x10 = o->left;
-        t.x14 = o->top;
+        t.x = o->left;
+        t.y = o->top;
         Ui_DrawSprite(q->tex, q->rect, q->uv.v, &col, &t, id);
         break;
     case 0x12D:
         q = &MenuLayout_GetGroups(0)[11].sprites[sel + 15];
         col.w = 0x30808080;
-        t.x0[0] = 1.1f;
-        t.x0[3] = 1.0f;
-        t.x10 = o->left - 5.0f;
-        t.x14 = o->top - 4.0f;
+        t.m[0] = 1.1f;
+        t.m[3] = 1.0f;
+        t.x = o->left - 5.0f;
+        t.y = o->top - 4.0f;
         Ui_DrawSprite(q->tex, q->rect, q->uv.v, &col, &t, id);
         break;
     }

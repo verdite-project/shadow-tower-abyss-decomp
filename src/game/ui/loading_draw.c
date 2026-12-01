@@ -2,7 +2,7 @@
 #include "game/data.h"
 #include "game/ui.h"
 
-SpriteRect loading_draw_data_001F2A70[0x1] = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f };
+UiXform loading_draw_data_001F2A70 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
 
 void Loading_DrawText(UiSpriteDraw *a0, s32 a1, s32 a2);
 void Color_Pulse(f32, UiColor *);
@@ -22,12 +22,12 @@ void Loading_DrawFrame(void) {
 }
 
 void Loading_DrawText(UiSpriteDraw *a0, s32 a1, s32 a2) {
-    SpriteRect t;
+    UiXform t;
     UiColor col;
 
-    t = loading_draw_data_001F2A70[0];
-    t.x10 = a0->x;
-    t.x14 = a0->y;
+    t = loading_draw_data_001F2A70;
+    t.x = a0->x;
+    t.y = a0->y;
     a0->color.w = 0xA0A0A0A0;
     a0->color.b[3] = 0x80;
     if (a2 == 100) {

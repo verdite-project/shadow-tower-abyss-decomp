@@ -7,7 +7,7 @@ typedef union {
     s32 w[4];
 } Q;
 
-void GsText_EmitTag(V *v) {
+void GsText_EmitTag(GsTextVertex *v) {
     s32 i;
     Q q;
     f32 y;
@@ -16,8 +16,8 @@ void GsText_EmitTag(V *v) {
     GsTextState *g;
 
     for (i = 0; i < 4; i++, v++) {
-        gs_text_00201E5C->cursor.w[0] = v->x10;
-        gs_text_00201E5C->cursor.w[1] = v->x14;
+        gs_text_00201E5C->cursor.w[0] = v->uv.w[0];
+        gs_text_00201E5C->cursor.w[1] = v->uv.w[1];
         gs_text_00201E5C->cursor.w[2] = 0x3F800000;
         {
             s32 **a = &gs_text_00201E5C->cursor.w;
@@ -27,8 +27,8 @@ void GsText_EmitTag(V *v) {
             b += 4;
             *a = b;
         }
-        q.w[0] = (v->x + 1728.0f) * 16.0f;
-        y = 224.0f - v->y;
+        q.w[0] = (v->pos[0] + 1728.0f) * 16.0f;
+        y = 224.0f - v->pos[1];
         g = gs_text_00201E5C;
         if (g->u.flags & (0x8000ULL << 36)) {
             y *= 0.5f;

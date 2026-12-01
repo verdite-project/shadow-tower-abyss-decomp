@@ -1,3 +1,4 @@
+#include "game/math.h"
 #include "game/core.h"
 #include "game/ui.h"
 #include "game/player.h"
@@ -14,7 +15,7 @@ void Credits_Update(void);
 void Ending_Update(void);
 void Ending_HandleEvent(void);
 
-f32 ui_draw_elem_data_001F2790[0x8] = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
+M2 ui_draw_elem_data_001F2790 = { { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f } };
 f32 menu_data_001F27B0[0x4] = { 0.0f, 0.0f, 640.0f, 448.0f };
 f32 menu_data_001F27C0[0x4] = { 0.0f, 0.0f, 256.0f, 256.0f };
 

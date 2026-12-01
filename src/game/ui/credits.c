@@ -17,8 +17,8 @@ typedef struct {
 extern s16 D_00202352;
 extern s16 D_00202356;
 
-SpriteRect credits_data_001F39F0[0x1] = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f };
-SpriteRect credits_data_001F3A10 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f };
+UiXform credits_data_001F39F0 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
+UiXform credits_data_001F3A10 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
 
 extern const s32 credits_rodata_001FE730[0x6] __attribute__((aligned(4)));
 void TitleProc_DrawPushStart(UiSpriteDraw *a0, s32 a1, s32 a2);
@@ -177,13 +177,13 @@ static inline f32 mu(u32 x, f32 k) {
 
 void CreditsProc_DrawText(UiSpriteDraw *o, s32 idx, u32 kind) {
     f32 f;
-    SpriteRect s;
+    UiXform s;
     UiColor col;
 
     s = credits_data_001F3A10;
     f = credits_sdata_00201E44;
-    s.x10 = o->x;
-    s.x14 = o->y;
+    s.x = o->x;
+    s.y = o->y;
     col.w = 0x80808080;
     f = f < 0.0f ? 0.0f : f;
     if (kind < 100) {
@@ -240,13 +240,13 @@ void CreditsProc_DrawText(UiSpriteDraw *o, s32 idx, u32 kind) {
 }
 
 void TitleProc_DrawPushStart(UiSpriteDraw *a0, s32 a1, s32 a2) {
-    SpriteRect t;
+    UiXform t;
     Vec v;
     UiColor col;
 
-    t = credits_data_001F39F0[0];
-    t.x10 = a0->x;
-    t.x14 = a0->y;
+    t = credits_data_001F39F0;
+    t.x = a0->x;
+    t.y = a0->y;
     col.w = 0x80808080;
     switch (a2) {
     case 0xC8:

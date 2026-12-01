@@ -21,13 +21,7 @@ void Snd_PlaySe(s32, u8);
 
 extern u8 db_char_proc_draw_info_bss_004A13A0[0x40];
 extern s32 db_char_proc_draw_info_sbss_00202188;
-
-typedef union {
-    f32 raw[0x8];
-    SpriteRect v;
-} U_gDbCharProcDrawInfoData_001F2EE0;
-
-extern U_gDbCharProcDrawInfoData_001F2EE0 db_char_proc_draw_info_data_001F2EE0;
+extern UiXform db_char_proc_draw_info_data_001F2EE0;
 
 /* .bss */
 s32 databook_char_update_wrap_bss_004A13E0[0x4];
@@ -38,15 +32,15 @@ s32 db_char_proc_draw_info_sbss_00202188;
 u32 databook_char_update_wrap_sbss_00202184;
 
 void DbCharProc_DrawInfo(UiSpriteDraw *o, s32 a1, u32 mode, s32 a3) {
-    SpriteRect t = db_char_proc_draw_info_data_001F2EE0.v;
+    UiXform t = db_char_proc_draw_info_data_001F2EE0;
     s8 buf[0x100] = { 0 };
     UiColor col;
     UiSprite *r;
     ItemDefinition *e;
 
     if (mode < 300) {
-        t.x10 = o->x;
-        t.x14 = o->y;
+        t.x = o->x;
+        t.y = o->y;
         if (mode == 0) {
             o->color.b[2] = o->color.b[1] = o->color.b[0] = 0x40;
         }
@@ -56,8 +50,8 @@ void DbCharProc_DrawInfo(UiSpriteDraw *o, s32 a1, u32 mode, s32 a3) {
     if (mode == 500) {
         r = &MenuLayout_GetGroups(0)[10].sprites[19];
         col.w = 0x30808080;
-        t.x10 = o->left;
-        t.x14 = o->top;
+        t.x = o->left;
+        t.y = o->top;
         Ui_DrawSprite(r->tex, r->rect, r->uv.v, &col, &t, mode);
     }
     if (mode == 501) {
@@ -78,17 +72,17 @@ void DbCharProc_DrawInfo(UiSpriteDraw *o, s32 a1, u32 mode, s32 a3) {
     case 300:
         r = &MenuLayout_GetGroups(0)[10].sprites[a1 + 15];
         col.w = 0x30808080;
-        t.x10 = o->left;
-        t.x14 = o->top;
+        t.x = o->left;
+        t.y = o->top;
         Ui_DrawSprite(r->tex, r->rect, r->uv.v, &col, &t, mode);
         break;
     case 301:
         r = &MenuLayout_GetGroups(0)[11].sprites[a1 + 15];
         col.w = 0x30808080;
-        t.x0[0] = 1.1f;
-        t.x0[3] = 1.0f;
-        t.x10 = o->left - 5.0f;
-        t.x14 = o->top - 4.0f;
+        t.m[0] = 1.1f;
+        t.m[3] = 1.0f;
+        t.x = o->left - 5.0f;
+        t.y = o->top - 4.0f;
         Ui_DrawSprite(r->tex, r->rect, r->uv.v, &col, &t, mode);
         break;
     }
@@ -246,13 +240,10 @@ void DbChar_Update(Rec10c *arg0) {
 /* .rodata */
 
 /* .data */
-u8 databook_char_update_wrap_data_001F2E80[0x40] = { 0, 0, 0x40, 0xc0, 0xa6, 0xf, 0, 0, 0, 0, 0,
-    0xc0, 0xa5, 0xf, 0, 0, 0, 0, 0x80, 0xbf, 0xa4, 0xf, 0, 0, 0, 0, 0, 0, 0xa3, 0xf, 0, 0, 0, 0,
-    0x80, 0x3f, 0xa2, 0xf, 0, 0, 0, 0, 0, 0x40, 0xa1, 0xf, 0, 0, 0, 0, 0x40, 0x40, 0xa0, 0xf, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0 };
+UiAnimKey databook_char_update_wrap_data_001F2E80[8] = { { -3.0f, 4006 }, { -2.0f, 4005 },
+    { -1.0f, 4004 }, { 0.0f, 4003 }, { 1.0f, 4002 }, { 2.0f, 4001 }, { 3.0f, 4000 }, { 0.0f, 0 } };
 
 UiAnimDraw databook_char_update_wrap_data_001F2EC0 = { 0, 5, 0,
     databook_char_update_wrap_data_001F2E80, 7, -3.0f, 0, 0 };
 
-U_gDbCharProcDrawInfoData_001F2EE0 db_char_proc_draw_info_data_001F2EE0 = { 1.0f, 0.0f, 0.0f, 1.0f,
-    0.0f, 0.0f, 0.0f, 0.0f };
+UiXform db_char_proc_draw_info_data_001F2EE0 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };

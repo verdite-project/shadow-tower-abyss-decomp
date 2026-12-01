@@ -1,11 +1,12 @@
 #include "common.h"
+#include "game/ui_types.h"
 
 f32 ui_gauge_sbss_002020BC;
 f32 ui_gauge_sbss_002020B8;
 f32 ui_gauge_sbss_002020B4;
 f32 ui_gauge_sbss_002020B0;
 u8 ui_gauge_sbss_002020AC[0x4];
-u8 ui_gauge_sbss_002020A8[0x4];
+UiColor ui_gauge_sbss_002020A8;
 f32 ui_gauge_sbss_002020A4;
 f32 ui_gauge_sbss_002020A0;
 u8 ui_gauge_sbss_0020209C[0x4];

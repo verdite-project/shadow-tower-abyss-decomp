@@ -58,13 +58,7 @@ extern s32 save_menu_slot_bss_004A0FFC[];
 extern f32 save_menu_slot_bss_004A100C[];
 extern s32 save_menu_slot_bss_004A0FF8[];
 extern Tbl save_menu_slot_data_001F2A30;
-
-typedef union {
-    f32 raw[0x8];
-    SpriteRect v[1];
-} U_gSaveMenuSlotData_001F2A10;
-
-extern U_gSaveMenuSlotData_001F2A10 save_menu_slot_data_001F2A10;
+extern UiXform save_menu_slot_data_001F2A10;
 
 void SaveMenu_DrawSlotInfo(UiSpriteDraw *o, s32 unused, u32 id, s32 n);
 void Menu_LerpLayout(f32 *a0, f32 *a1, u8 *a2, f32 f);
@@ -187,7 +181,7 @@ void MenuProc_DrawItemList(Recca *o) {
 /* MATCH only with MWCC=mwcps2-3.0b38-030307 (b52 emits addiu at the switch range check) */
 
 void SaveMenu_DrawSlotInfo(UiSpriteDraw *o, s32 unused, u32 id, s32 n) {
-    SpriteRect t = save_menu_slot_data_001F2A10.v[0];
+    UiXform t = save_menu_slot_data_001F2A10;
     Rec10d *e = &D_004A0900[SaveSys_GetPort()].e[n];
     s32 s0 = Save_GetSlotInfo(0)[n];
     char buf[0x100] = { 0 };
@@ -199,8 +193,8 @@ void SaveMenu_DrawSlotInfo(UiSpriteDraw *o, s32 unused, u32 id, s32 n) {
     col.c.a = o->color.b[3] * 2;
     SaveSys_GetSlotCount(&b);
     if (id < 2000) {
-        t.x10 = o->x;
-        t.x14 = o->y;
+        t.x = o->x;
+        t.y = o->y;
         Ui_DrawSprite(o->tex, &o->rect, &o->uv, &o->color, &t, id);
         return;
     }
@@ -522,7 +516,5 @@ void MenuProc_BackOnCancel(Rec10f *o) {
 }
 
 /* .data */
-U_gSaveMenuSlotData_001F2A10 save_menu_slot_data_001F2A10 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f,
-    0.0f, 0.0f };
-
+UiXform save_menu_slot_data_001F2A10 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
 Tbl save_menu_slot_data_001F2A30 = { -1, 0, 0, 0, 0, 0, 0, 0 };

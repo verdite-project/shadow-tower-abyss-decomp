@@ -12,29 +12,6 @@ extern Hdr *font_load_sbss_002020C8;
 extern s32 font_load_bss_0048D350[0x4];
 
 typedef struct {
-    u8 m : 3;
-    u8 b3 : 1;
-    u8 b4 : 1;
-} BF;
-
-typedef struct {
-    f32 x0;
-    f32 x4;
-    BF x8;
-    u8 pad9[3];
-    s16 xC;
-    u16 xE;
-    u16 x10;
-    u16 x12;
-    f32 x14;
-    f32 x18;
-    f32 x1C;
-    f32 x20;
-    f32 x24;
-    u16 *x28;
-} T;
-
-typedef struct {
     f32 x0, x4, x8, xC;
     u16 x10;
     u16 x12;
@@ -80,7 +57,7 @@ s32 menu_draw_sbss_002020C0;
  * e->h[] stores, the 22.0f and 0.5f constants and the du/dv/tw registers
  * come out in each other's places. */
 
-s32 Text_Render(T *t, Word1b col) {
+s32 Text_Render(TextParam *t, UiColor col) {
     f32 x;
     f32 y;
     s32 ret;
@@ -98,38 +75,38 @@ s32 Text_Render(T *t, Word1b col) {
     ret = 0;
     n = 0;
     s = 0;
-    if (t->x10 == 0) {
+    if (t->len == 0) {
         return 0;
     }
-    if (t->x28 == 0) {
+    if (t->text == 0) {
         return 0;
     }
-    switch (t->x12) {
+    switch (t->wide) {
     case 0:
-        Sjis_ToWide((u16 *)(text_render_bss_0048D360), (s32)(0x800), (u8 *)(t->x28), t->x10);
+        Sjis_ToWide((u16 *)(text_render_bss_0048D360), (s32)(0x800), t->text, t->len);
         s = text_render_bss_0048D360;
         break;
     case 1:
-        s = t->x28;
+        s = t->text;
         break;
     }
     c = 0xFFFF;
-    switch (t->x8.m) {
+    switch (t->align) {
     case 0:
         x = 4.0f;
         break;
     case 1:
-        x = 4.0f - 0.5f * Text_MeasureWidth(s, t->xC, t->x20, t->x24);
+        x = 4.0f - 0.5f * Text_MeasureWidth(s, t->spacing, t->scale, t->width_scale);
         break;
     case 2:
-        x = 4.0f - Text_MeasureWidth(s, t->xC, t->x20, t->x24);
+        x = 4.0f - Text_MeasureWidth(s, t->spacing, t->scale, t->width_scale);
         break;
     }
     while (c) {
         a = col.c.a;
-        s = Text_ParseEscape((u16 *)(s), (u8 *)(&col));
+        s = Text_ParseEscape(s, col.b);
         c = *s;
-        f = t->x18 * (t->x14 - (f32)n * t->x1C);
+        f = t->fade_rate * (t->fade_time - (f32)n * t->fade_delay);
         if (!(f <= 1.0f)) {
             f = 1.0f;
         }
@@ -142,21 +119,22 @@ s32 Text_Render(T *t, Word1b col) {
         } else {
             ret = 0;
         }
-        if (t->x8.b3 == 0) {
+        if (t->period_break == 0) {
             cc = (u16)c;
             if (cc == 10) {
-                switch (t->x8.m) {
+                switch (t->align) {
                 case 0:
                     x = 4.0f;
                     break;
                 case 1:
-                    x = 4.0f - 0.5f * Text_MeasureWidth(s + 1, t->xC, t->x20, t->x24);
+                    x = 4.0f -
+                        0.5f * Text_MeasureWidth(s + 1, t->spacing, t->scale, t->width_scale);
                     break;
                 case 2:
-                    x = 4.0f - Text_MeasureWidth(s + 1, t->xC, t->x20, t->x24);
+                    x = 4.0f - Text_MeasureWidth(s + 1, t->spacing, t->scale, t->width_scale);
                     break;
                 }
-                y += 24.0f * t->x20;
+                y += 24.0f * t->scale;
                 goto next;
             }
         } else {
@@ -165,19 +143,19 @@ s32 Text_Render(T *t, Word1b col) {
                 goto next;
             }
         }
-        if (t->xE != 0 && !(x <= u2f(t->xE))) {
-            switch (t->x8.m) {
+        if (t->wrap_width != 0 && !(x <= u2f(t->wrap_width))) {
+            switch (t->align) {
             case 0:
                 x = 4.0f;
                 break;
             case 1:
-                x = 4.0f - 0.5f * Text_MeasureWidth(s, t->xC, t->x20, t->x24);
+                x = 4.0f - 0.5f * Text_MeasureWidth(s, t->spacing, t->scale, t->width_scale);
                 break;
             case 2:
-                x = 4.0f - Text_MeasureWidth(s, t->xC, t->x20, t->x24);
+                x = 4.0f - Text_MeasureWidth(s, t->spacing, t->scale, t->width_scale);
                 break;
             }
-            y += 24.0f * t->x20;
+            y += 24.0f * t->scale;
         }
         if (cc != 0) {
             n++;
@@ -189,11 +167,12 @@ s32 Text_Render(T *t, Word1b col) {
                 Vec v = { 0 };
                 f32 u0, v0, th, tw, du, dv;
 
-                v.x = t->x0 + x;
-                v.y = t->x4 + y;
-                v.z = t->x0 + x +
-                      (text_render_sdata_00201CEC / 22.0f) * (t->x24 * u2fScale(r->x12, t->x20));
-                v.w = t->x4 + y + text_render_sdata_00201CEC * t->x20;
+                v.x = t->x + x;
+                v.y = t->y + y;
+                v.z = t->x + x +
+                      (text_render_sdata_00201CEC / 22.0f) *
+                              (t->width_scale * u2fScale(r->x12, t->scale));
+                v.w = t->y + y + text_render_sdata_00201CEC * t->scale;
                 g = (GsTex0 *)font_load_bss_0048D350[r->x16];
                 u0 = r->x0;
                 v0 = r->x4;
@@ -213,27 +192,28 @@ s32 Text_Render(T *t, Word1b col) {
                 e->h[3] = dv;
                 e->col.w = col.w;
                 menu_draw_sbss_002020C0++;
-                if (t->x8.b4) {
-                    x += (f32)t->xC;
+                if (t->fixed_pitch) {
+                    x += (f32)t->spacing;
                 } else {
-                    x += (f32)(t->xC + 2) +
-                         (text_render_sdata_00201CEC / 22.0f) * (t->x24 * u2fScale(r->x14, t->x20));
+                    x += (f32)(t->spacing + 2) +
+                         (text_render_sdata_00201CEC / 22.0f) *
+                                 (t->width_scale * u2fScale(r->x14, t->scale));
                 }
             }
             col.c.a = a;
-            if (t->x8.b3 && cc == 0x3002) {
-                switch (t->x8.m) {
+            if (t->period_break && cc == 0x3002) {
+                switch (t->align) {
                 case 0:
                     x = 4.0f;
                     break;
                 case 1:
-                    x = 4.0f - 0.5f * Text_MeasureWidth(s, t->xC, t->x20, t->x24);
+                    x = 4.0f - 0.5f * Text_MeasureWidth(s, t->spacing, t->scale, t->width_scale);
                     break;
                 case 2:
-                    x = 4.0f - Text_MeasureWidth(s, t->xC, t->x20, t->x24);
+                    x = 4.0f - Text_MeasureWidth(s, t->spacing, t->scale, t->width_scale);
                     break;
                 }
-                y += 24.0f * t->x20;
+                y += 24.0f * t->scale;
             }
         }
 next:

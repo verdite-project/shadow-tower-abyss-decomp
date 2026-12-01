@@ -79,8 +79,11 @@ typedef struct {
  * address sum, which combine and reload then leave apart. */
 typedef struct {
     f32 pos[4];
-    f32 uv[2];
-    s32 color;
+    union {
+        f32 f[2];
+        u32 w[2]; /* GsText_EmitTag copies them into the packet as words */
+    } uv;
+    ColorWord color; /* 0xAARRGGBB, GsTextStyle.attr.color */
     u8 pad1C[4];
 } __attribute__((aligned(8))) GsTextVertex;
 typedef struct {
@@ -129,38 +132,86 @@ typedef struct {
     u16 *wide_buf;
 } GsTextState;
 extern GsTextState *gs_text_00201E5C;
-/* *gs_text_style_00201E60, the text renderer's style (src/game/ee/gs_text_*.c): position,
- * scale, color and flags. Units that take the color at 0x4C as one 4-int
- * array keep their own view. */
+/* The attributes the text escapes set (GsText_ParseEscape; the escape character is '#'):
+ * #C colour, #c default colour, #B/#b bold, #I/#i italic, #R/#r ruby (small text above the
+ * line that does not advance the pen). */
 typedef struct {
-    f32 x0; /* 0x00 start of line */
-    u8 pad4[0xC];
-    f32 x10; /* 0x10 position */
-    f32 x14;
-    u8 pad18[0x18];
-    f32 x30; /* 0x30 scale */
-    f32 x34;
+    u32 color; /* 0xAARRGGBB */
+    s32 bold;
+    s32 italic;
+    s32 ruby;
+} GsTextAttr;
+/* *gs_text_style_00201E60, the text renderer's pen and style (0x90 bytes from GsText_Init). */
+typedef struct {
+    f32 line_x; /* where a new line starts */
+    u8 pad04[0xC];
+    Vec pos;
+    Vec ruby_pos; /* above the last glyph drawn outside ruby */
+    f32 scale_x;
+    f32 scale_y;
     u8 pad38[8];
-    f32 x40;
-    f32 x44;
-    s32 x48;
-    s32 x4C; /* 0x4C color, 4 words */
-    s32 x50; /* 0x50 flag (GsText_SetFlagA) */
-    s32 x54;
-    s32 x58;
-    s32 x5C; /* 0x5C alignment */
-    f32 x60; /* 0x60 line height */
-    f32 x64; /* 0x64 spacing */
+    f32 ruby_scale_x; /* relative to scale */
+    f32 ruby_scale_y;
+    u32 default_color; /* what %c restores */
+    GsTextAttr attr;
+    s32 align; /* 1 right, 2 centre, 4 centre vertically */
+    f32 italic_slant;
+    f32 line_spacing;
     u8 pad68[8];
-    s32 x70;
-    s32 x74;
-    f32 x78;
-    f32 x7C;
-    s16 x80; /* 0x80 priority */
+    f32 clip_left;
+    f32 clip_top;
+    f32 clip_right;
+    f32 clip_bottom;
+    u16 escape_char;
+    u8 pad82[0xE];
 } GsTextStyle;
-typedef struct {
-    s32 v[4];
-} GsTextColor;
+extern GsTextStyle *gs_text_style_00201E60;
+void *GsText_Alloc(s32 size, s32 align);
+void GsText_Init(s32 arg0, u8 auto_flush, u16 wide_len);
+void GsText_ResetState(void);
+void GsText_SetFont(GsFont *font);
+void GsText_SetQword(s32, s64, s64);
+void GsText_SetVram(s32 arg0, u32 arg1);
+s32 GsText_GetVramOffset(s32);
+s32 GsText_PackColor(s32, s32);
+void GsText_SetFlag(s32);
+void GsText_SetRange(s32 arg0, s32 arg1);
+s32 GsText_GetCount(void);
+int GsText_GlyphSize(u16 x);
+s32 GsText_Begin(void);
+s32 GsText_End(void);
+void GsText_FlushPacket(void);
+void GsText_Kick(void);
+void GsText_WaitDma(void);
+s32 GsText_DrawString(f32 *pos, u16 *text);
+void GsText_Printf(const char *fmt, ...);
+void GsText_PrintfAt(f32 *pos, const char *fmt, ...);
+void GsText_Print(u8 *sjis);
+void GsText_PrintAt(f32 *pos, u8 *sjis);
+s32 GsText_Measure(u16 *text, f32 *width, f32 *height, s32 single_line);
+GsGlyph *GsText_FindGlyph(u16 code);
+s32 GsText_EmitGlyph(GsGlyph *glyph);
+s32 GsText_EmitQuad(GsTextPacket *packet);
+void GsText_EmitTag(GsTextVertex *v);
+void GsText_SetVertex(GsTextPacket *packet, s32 index, f32 x, f32 y, f32 u, f32 v);
+u16 *GsText_ParseEscape(u16 *p, GsTextAttr *attr);
+u16 *GsText_ParseHex(u16 *p, u32 *out);
+GsTextAttr GsText_GetAttr(void);
+void GsText_SetAttr(GsTextAttr *attr);
+void GsText_SetColor(u32 color);
+void GsText_SetBold(s32 on);
+void GsText_SetItalic(s32 on);
+void GsText_SetRuby(s32 on);
+void GsText_SetEscapeChar(s16 c);
+void GsText_SetAlign(s32 align);
+void GsText_SetLineSpacing(f32 spacing);
+void GsText_SetItalicSlant(f32 slant);
+void GsText_SetPos(f32 *pos);
+void GsText_GetPos(f32 *pos);
+void GsText_SetScale(Vec2 *scale);
+void GsText_SetScaleUniform(f32 height);
+void GsText_SetRubyScale(Vec2 *scale);
+void GsText_SetClip(f32 left, f32 right, f32 top, f32 bottom);
 typedef struct {
     u16 rectKeyCount, colorKeyCount;
     u8 type;
@@ -218,33 +269,6 @@ s32 Credits_Run(void);
 void Credits_SetSpeed(u32);
 void Credits_Setup(void);
 s32 Credits_Step(void);
-void *GsText_Alloc(s32 size, s32 align);
-s32 GsText_Begin(void);
-s32 GsText_DrawString(f32 *pos, u16 *text);
-s32 GsText_EmitGlyph(void *);
-s32 GsText_End(void);
-GsGlyph *GsText_FindGlyph(u16 key);
-void GsText_FlushPacket(void);
-GsTextColor GsText_GetColor(void);
-s32 GsText_GetVramOffset(s32);
-void GsText_Init(s32 arg0, u8 arg1, u16 arg2);
-void GsText_Kick(void);
-s32 GsText_Measure(u16 *, f32 *, f32 *, s32);
-s32 GsText_PackColor(s32, s32);
-u16 *GsText_ParseEscape(u16 *, s32 *);
-void GsText_ResetState(void);
-void GsText_SetAlign(s32);
-void GsText_SetFont(GsFont *font);
-void GsText_SetColorIdx(s32);
-void GsText_SetFlag(s32);
-void GsText_SetPos(void *);
-void GsText_SetPriority(s16);
-void GsText_SetQword(s32, s64, s64);
-void GsText_SetScale(void *arg0);
-void GsText_SetSpacing(f32);
-void GsText_SetVertex(GsTextPacket *, s32, f32, f32, f32, f32);
-void GsText_SetVram(s32 arg0, u32 arg1);
-void GsText_WaitDma(void);
 void Gs_UploadTim(void *, u64 *, u64 *);
 s32 HexDigit(u16 c);
 s32 Mc_GetCardStatus(s32, s32);
@@ -284,11 +308,6 @@ f32 Ease_Smooth(EaseSpan *r, u32 x);
 u32 *GifTag_Build(void *p, s32 nloop, s32 eop, s32 prim, s32 flg, s32 nreg, u64 regs);
 u32 *GifTag_SetAd(u64 *p, u16 a, s32 b);
 u32 *GifTag_SetReg(void *arg0, s64 arg1, s64 arg2);
-s32 GsText_EmitQuad(GsTextPacket *a_in);
-void GsText_EmitTag(V *v);
-void GsText_GetPos(f32 *arg0);
-u16 *GsText_ParseHex(u16 *p, u32 *out);
-void GsText_SetColorQ(int *src);
 s32 Mc_StartChdir(u32 a, u32 b, char *c);
 s32 Mc_StartCheck(u32 a, u32 b);
 s32 Mc_StartFormat(u32 a, u32 b);

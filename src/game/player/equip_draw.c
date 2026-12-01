@@ -509,10 +509,8 @@ void EquipProc_Pos(s32 i, UiAnimDraw *a, UiAnimList *b) {
 }
 
 /* .data */
-u8 equip_draw_data_001F3000[0x40] = { 0, 0, 0x40, 0xc0, 0xa6, 0xf, 0, 0, 0, 0, 0, 0xc0, 0xa5, 0xf,
-    0, 0, 0, 0, 0x80, 0xbf, 0xa4, 0xf, 0, 0, 0, 0, 0, 0, 0xa3, 0xf, 0, 0, 0, 0, 0x80, 0x3f, 0xa2,
-    0xf, 0, 0, 0, 0, 0, 0x40, 0xa1, 0xf, 0, 0, 0, 0, 0x40, 0x40, 0xa0, 0xf, 0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0 };
+UiAnimKey equip_draw_data_001F3000[8] = { { -3.0f, 4006 }, { -2.0f, 4005 }, { -1.0f, 4004 },
+    { 0.0f, 4003 }, { 1.0f, 4002 }, { 2.0f, 4001 }, { 3.0f, 4000 }, { 0.0f, 0 } };
 
 UiAnimDraw equip_draw_data_001F3040 = { 0, 5, 0, equip_draw_data_001F3000, 7, -3.0f, 0, 0 };
 s32 equip_draw_sdata_00201D48 = 6;

@@ -17,7 +17,7 @@ typedef struct {
 
 extern s32 game_over_reset_sbss_0020221C;
 
-Rec18a pause_menu_open_data_001F31E0 = { 0x3f800000, 0x3f80000000000000, 0.0f, 0.0f };
+UiXform pause_menu_open_data_001F31E0 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
 
 void GameOverProc_DrawText(UiSpriteDraw *o, s32 mode, u32 kind, u32 c);
 void *Msg_GetText(int);
@@ -79,7 +79,7 @@ void GameOver_DrawFrame(Arg *arg0) {
 
 void GameOverProc_DrawText(UiSpriteDraw *o, s32 mode, u32 kind, u32 c) {
     UiColor col;
-    Rec18a s;
+    UiXform s;
 
     s = pause_menu_open_data_001F31E0;
     s.x = o->x;

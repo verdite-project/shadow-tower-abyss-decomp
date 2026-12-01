@@ -5,18 +5,11 @@
 
 #include "common.h"
 
-/* Ui_DrawSprite's texture and size. */
+/* The 2D transform Ui_DrawSprite takes: a 2x2 matrix and a translation. */
 typedef struct {
-    union { /* 0x000 */
-        f32 x0[4];
-        struct {
-            u64 x0p;
-            u64 x8;
-        };
-    };
-    f32 x10;
-    f32 x14;
-} SpriteRect;
+    f32 m[4];
+    f32 x, y;
+} UiXform;
 
 /* A colour as a word, as bytes and as channels. */
 typedef struct {
@@ -26,6 +19,27 @@ typedef struct {
         Color c;
     };
 } UiColor;
+
+/* One string for Text_Render (TextParam_Init sets the defaults). */
+typedef struct {
+    f32 x;
+    f32 y;
+    u8 align : 3; /* 0 from x, 1 centred on x, 2 ending at x */
+    u8 period_break : 1; /* newlines ignored, a line break after each U+3002 */
+    u8 fixed_pitch : 1; /* every glyph advances by spacing alone */
+    u8 pad09[3];
+    s16 spacing; /* added to each glyph's advance */
+    u16 wrap_width; /* a new line when the pen passes it; 0 = no wrapping */
+    u16 len;
+    u16 wide; /* 1: text is wide characters already, 0: Shift-JIS */
+    f32 fade_time; /* glyph n's alpha is scaled by fade_rate * (fade_time - n * fade_delay) */
+    f32 fade_rate;
+    f32 fade_delay;
+    f32 scale;
+    f32 width_scale;
+    void *text;
+    u8 pad2C[4];
+} TextParam;
 
 /* One sprite of a layout group: the part of a texture drawn into a rectangle. */
 typedef struct {

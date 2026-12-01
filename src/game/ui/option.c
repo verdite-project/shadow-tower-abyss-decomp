@@ -66,52 +66,16 @@ extern s32 option_data_001F2B60[0x4];
 extern u8 option_rodata_001FCE18[];
 extern u8 option_rodata_001FCE30[];
 extern u8 option_rodata_001FCE50[];
-
-typedef union {
-    f32 raw[0x8];
-    Float6 v[1];
-} U_gOptionData_001F2CB0;
-
-extern U_gOptionData_001F2CB0 option_data_001F2CB0;
+extern UiXform option_data_001F2CB0;
 extern char *option_data_001F2BB0[0x18];
 extern char *option_data_001F2B90[0x8];
-
-typedef union {
-    f32 raw[0x8];
-    Rec18a v;
-} U_gOptionData_001F2C90;
-
-extern U_gOptionData_001F2C90 option_data_001F2C90;
+extern UiXform option_data_001F2C90;
 extern char *option_data_001F2B80[0x4];
-
-typedef union {
-    f32 raw[0x8];
-    Rec18a v;
-} U_gOptionData_001F2C70;
-
-extern U_gOptionData_001F2C70 option_data_001F2C70;
+extern UiXform option_data_001F2C70;
 extern char *option_data_001F2B50[0x4];
-
-typedef union {
-    f32 raw[0x8];
-    Rec18a v;
-} U_gOptionData_001F2C50;
-
-extern U_gOptionData_001F2C50 option_data_001F2C50;
-
-typedef union {
-    f32 raw[0x8];
-    Rec18a v;
-} U_gOptionData_001F2C30;
-
-extern U_gOptionData_001F2C30 option_data_001F2C30;
-
-typedef union {
-    f32 raw[0x8];
-    Rec18a v;
-} U_gOptionData_001F2C10;
-
-extern U_gOptionData_001F2C10 option_data_001F2C10;
+extern UiXform option_data_001F2C50;
+extern UiXform option_data_001F2C30;
+extern UiXform option_data_001F2C10;
 
 void Option_QuitGame(Rec10h *o);
 void Option_ScreenSetting(Rec10e *o);
@@ -141,11 +105,11 @@ void OptionProc_Back(void);
 extern u8 option_rodata_001FCEF0[];
 extern const u8 option_rodata_001FD090[];
 
-f32 option_data_001F2A90[0xc] = { -2.0f, 5.605e-42f, -1.0f, 5.607e-42f, 0.0f, 5.608e-42f, 1.0f,
-    5.61e-42f, 2.0f, 5.611e-42f, 0.0f, 0.0f };
+UiAnimKey option_data_001F2A90[6] = { { -2.0f, 4000 }, { -1.0f, 4001 }, { 0.0f, 4002 },
+    { 1.0f, 4003 }, { 2.0f, 4004 }, { 0.0f, 0 } };
 
-f32 option_data_001F2AC0[0x10] = { -4.0f, 5.605e-42f, -3.0f, 5.607e-42f, -2.0f, 5.608e-42f, -1.0f,
-    5.61e-42f, 0.0f, 5.611e-42f, 1.0f, 5.612e-42f, 1.5f, 5.614e-42f, 2.0f, 5.615e-42f };
+UiAnimKey option_data_001F2AC0[8] = { { -4.0f, 4000 }, { -3.0f, 4001 }, { -2.0f, 4002 },
+    { -1.0f, 4003 }, { 0.0f, 4004 }, { 1.0f, 4005 }, { 1.5f, 4006 }, { 2.0f, 4007 } };
 
 f32 option_data_001F2B00[0x8] = { 0.0f, 5.745e-42f, 0.33f, 5.747e-42f, 0.67f, 5.748e-42f, 1.0f,
     5.75e-42f };
@@ -733,7 +697,7 @@ void Option_MainMenu(O_Option_MainMenu *a0) {
                 a.elem_of = Option_MapKeyTypeB;
                 a.step = 0;
                 a.place = 0;
-                a.pos = option_data_001F2AC0[0];
+                a.pos = option_data_001F2AC0[0].t;
                 UiAnim_Set(11, &q, &a);
                 UiAnim_SetTarget(11, 0, 0.0f);
                 UiAnim_SetVisible(11, 0, 0);
@@ -830,11 +794,11 @@ void Option_Open(O_Option_Open *p) {
         ((F_Option_MainMenu *)option_bss_004A10DC)[0].b5 = 1;
         option_sbss_00202128 = 0;
         q = option_data_001F2CE0;
-        q.t = option_data_001F2A90[0];
+        q.t = option_data_001F2A90[0].t;
         a.keys = option_data_001F2CD0;
         a.count = 4 - option_sbss_00202130;
         a.lookup = Option_MapKeyTypeF;
-        a.pos = option_data_001F2A90[0];
+        a.pos = option_data_001F2A90[0].t;
         a.elem_of = 0;
         a.step = 0;
         a.place = Option_LerpLayout;
@@ -883,7 +847,7 @@ void Option_ResetLayoutA(void) {
     a.keys = &option_sdata_00201D10;
     a.count = 2;
     a.lookup = Option_MapKeyTypeC;
-    a.pos = option_data_001F2AC0[0];
+    a.pos = option_data_001F2AC0[0].t;
     a.elem_of = 0;
     a.step = 0;
     a.place = 0;
@@ -913,7 +877,7 @@ void Option_ResetLayoutB(void) {
     a.keys = option_data_001F2D30;
     a.count = 3;
     a.lookup = Option_MapKeyTypeD;
-    a.pos = option_data_001F2AC0[0];
+    a.pos = option_data_001F2AC0[0].t;
     a.elem_of = Option_MapKeyTypeA;
     a.step = 0;
     a.place = 0;
@@ -1000,7 +964,7 @@ s32 Option_MapKeyTypeF(s32 x) {
 }
 
 void OptionProc_DrawKeyAssign(UiSpriteDraw *o, s32 unused, u32 id, s8 *p) {
-    Float6 t;
+    UiXform t;
     UiColor col;
     s32 k;
     s32 dx;
@@ -1009,7 +973,7 @@ void OptionProc_DrawKeyAssign(UiSpriteDraw *o, s32 unused, u32 id, s8 *p) {
     s32 on;
 
     on = *(s32 *)(p + 8);
-    t = option_data_001F2CB0.v[0];
+    t = option_data_001F2CB0;
     if (on != 0) {
         if (id < 200) {
             t.x = o->x;
@@ -1056,13 +1020,13 @@ void OptionProc_DrawKeyAssign(UiSpriteDraw *o, s32 unused, u32 id, s8 *p) {
 
 void OptionProc_DrawSound(UiSpriteDraw *o, s32 unused, u32 kind, OptionRow *b) {
     UiColor col;
-    Rec18a s;
+    UiXform s;
     char *h;
     s32 r;
     UiSprite *e;
 
     h = b->label;
-    s = option_data_001F2C90.v;
+    s = option_data_001F2C90;
     col.c.r = col.c.g = col.c.b = 0x80;
     col.c.a = 0x40;
     if (h != 0) {
@@ -1126,14 +1090,14 @@ void OptionProc_DrawSound(UiSpriteDraw *o, s32 unused, u32 kind, OptionRow *b) {
 
 void OptionProc_DrawScreen(UiSpriteDraw *o, s32 unused, u32 kind, OptionRow *b) {
     UiColor col;
-    Rec18a s;
+    UiXform s;
     char *h;
     s32 alpha;
     s32 r;
     UiSprite *e;
 
     h = b->label;
-    s = option_data_001F2C70.v;
+    s = option_data_001F2C70;
     alpha = 0x40;
     col.c.r = col.c.g = col.c.b = 0x80;
     col.c.a = alpha;
@@ -1196,14 +1160,14 @@ void OptionProc_DrawScreen(UiSpriteDraw *o, s32 unused, u32 kind, OptionRow *b) 
 
 void OptionProc_DrawController(UiSpriteDraw *o, s32 unused, u32 kind, OptionRow *b) {
     UiColor col;
-    Rec18a s;
+    UiXform s;
     char *h;
     s32 alpha;
     s32 r;
     UiSprite *e;
 
     h = b->label;
-    s = option_data_001F2C50.v;
+    s = option_data_001F2C50;
     alpha = 0x40;
     col.c.r = col.c.g = col.c.b = 0x80;
     col.c.a = alpha;
@@ -1262,12 +1226,12 @@ void OptionProc_DrawController(UiSpriteDraw *o, s32 unused, u32 kind, OptionRow 
 }
 
 void OptionProc_DrawMain(UiSpriteDraw *o, s32 unused, u32 kind, OptionRow *b) {
-    Rec18a s;
+    UiXform s;
     UiColor col;
     char *h;
 
     h = b->label;
-    s = option_data_001F2C30.v;
+    s = option_data_001F2C30;
     if (h == 0) {
         return;
     }
@@ -1296,13 +1260,13 @@ void OptionProc_DrawMain(UiSpriteDraw *o, s32 unused, u32 kind, OptionRow *b) {
 
 void Option_DrawSliderValue(UiSpriteDraw *o, u32 kind, s32 alpha) {
     UiColor col;
-    Rec18a s;
+    UiXform s;
     Float4 v10;
     Vec v0;
     s8 buf[0x400];
     f32 f;
 
-    s = option_data_001F2C10.v;
+    s = option_data_001F2C10;
     switch (kind) {
     case 0xCD:
         col.c.b = 0x40;
@@ -1377,12 +1341,12 @@ char *option_data_001F2BB0[0x18] = { (char *)option_rodata_001FCF98, (char *)opt
     (char *)option_rodata_001FD068, (char *)option_rodata_001FD050, (char *)option_rodata_001FD078,
     (char *)option_rodata_001FD088, (char *)option_rodata_001FD090, 0, 0 };
 
-U_gOptionData_001F2C10 option_data_001F2C10 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
-U_gOptionData_001F2C30 option_data_001F2C30 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
-U_gOptionData_001F2C50 option_data_001F2C50 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
-U_gOptionData_001F2C70 option_data_001F2C70 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
-U_gOptionData_001F2C90 option_data_001F2C90 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
-U_gOptionData_001F2CB0 option_data_001F2CB0 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
+UiXform option_data_001F2C10 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
+UiXform option_data_001F2C30 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
+UiXform option_data_001F2C50 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
+UiXform option_data_001F2C70 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
+UiXform option_data_001F2C90 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
+UiXform option_data_001F2CB0 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
 s32 option_data_001F2CD0[0x4] = { 0, 1, 2, 3 };
 
 UiAnimDraw option_data_001F2CE0 = { 5, 0, 0, option_data_001F2A90, 5, 0.0f, 0,

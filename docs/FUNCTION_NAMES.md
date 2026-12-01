@@ -130,6 +130,19 @@ A certainty change without a rename is logged the same way.
 | 2026-12-01 | `001D7BB8` | `Pad_GetStickLY` -> `Pad_GetPressed`, 0 -> 2 | returns the buttons that went down this frame (Pad_UpdateAll: buttons & ~previous) |
 | 2026-12-01 | `001D7BE0` | `Pad_GetStickR` -> `Pad_GetRepeated`, 0 -> 2 | returns the auto-repeat edges Pad_StepRepeat computes |
 | 2026-12-01 | `001D7E38` | `Pad_IsAnalog` -> `Pad_RequestPressure`, 1 -> 2 | asks Pad_UpdateAll for mode 2 (pressure) like Pad_RequestAnalog asks for 1, refusing when the pad is analog without pressure mode |
+| 2026-12-01 | `001E2B60` | `GsText_SetColor` -> `GsText_SetClip`, 0 -> 3 | stores its four arguments in the clip rectangle GsText_EmitGlyph tests every glyph against (GsText_Init sets it to 0, 0, 640, 448) |
+| 2026-12-01 | `001E2AB0` | `GsText_SetColorIdx` -> `GsText_SetColor`, 0 -> 3 | sets the current and the default text colour, the 0xAARRGGBB word GsText_SetVertex copies into each vertex (credits passes its RGBA bytes) |
+| 2026-12-01 | `001E2D08` | `GsText_GetColor` -> `GsText_GetAttr`, 1 -> 3 | returns the four escape attributes (colour, bold, italic, ruby) that GsText_ParseEscape updates |
+| 2026-12-01 | `001E2D38` | `GsText_SetColorQ` -> `GsText_SetAttr`, 0 -> 3 | copies the four escape attributes back into the style after GsText_ParseEscape (GsText_DrawString) |
+| 2026-12-01 | `001E2AE8` | `GsText_SetFlagA` -> `GsText_SetBold`, 0 -> 3 | sets the attribute the B/b escapes set; GsText_EmitGlyph draws each glyph twice while it is set |
+| 2026-12-01 | `001E2AF8` | `GsText_SetFlagB` -> `GsText_SetItalic`, 0 -> 3 | sets the attribute the I/i escapes set; GsText_EmitGlyph shifts the top vertices by it times the slant |
+| 2026-12-01 | `001E2B08` | `GsText_SetFlagC` -> `GsText_SetRuby`, 0 -> 3 | sets the attribute the R/r escapes set; GsText_EmitGlyph then draws above the last glyph at the ruby scale without advancing the pen, and GsText_Measure skips the glyph |
+| 2026-12-01 | `001E2A48` | `GsText_SetScaleVec` -> `GsText_SetRubyScale`, 0 -> 3 | sets the two factors GsText_EmitGlyph multiplies into the scale only for ruby glyphs (GsText_ResetState: 1/3) |
+| 2026-12-01 | `001E2A08` | `GsText_SetPriority` -> `GsText_SetEscapeChar`, 0 -> 3 | sets the character GsText_ParseEscape takes as the start of an escape (GsText_Init passes '#') |
+| 2026-12-01 | `001E2AC8` | `GsText_SetLineHeight` -> `GsText_SetItalicSlant`, 0 -> 3 | sets the value GsText_EmitGlyph multiplies by the italic flag and the x scale to shift the top of each glyph |
+| 2026-12-01 | `001E2A18` | `GsText_SetSpacing` -> `GsText_SetLineSpacing`, 0 -> 3 | sets the gap GsText_DrawString and GsText_Measure add to the font height for each new line |
+| 2026-12-01 | `001E2610` | `GsText_PrintId` -> `GsText_Print`, 0 -> 3 | converts its argument as a Shift-JIS string (Sjis_ToWide) and draws it at the pen |
+| 2026-12-01 | `001E26F8` | `GsText_PrintIdAt` -> `GsText_PrintAt`, 0 -> 3 | converts its second argument as a Shift-JIS string (Sjis_ToWide) and draws it at the position given first |
 
 ## Functions
 
@@ -2222,27 +2235,27 @@ A certainty change without a rename is logged the same way.
 | `001E2430` | GsText_End | 1 |  |
 | `001E24A0` | GsText_Kick | 1 |  |
 | `001E2578` | GsText_Printf | 1 |  |
-| `001E2610` | GsText_PrintId | 0 |  |
+| `001E2610` | GsText_Print | 3 | converts its argument as a Shift-JIS string (Sjis_ToWide) and draws it at the pen |
 | `001E2650` | GsText_PrintfAt | 1 |  |
-| `001E26F8` | GsText_PrintIdAt | 0 |  |
+| `001E26F8` | GsText_PrintAt | 3 | converts its second argument as a Shift-JIS string (Sjis_ToWide) and draws it at the position given first |
 | `001E2748` | GsText_DrawString | 2 |  |
-| `001E2A08` | GsText_SetPriority | 0 |  |
-| `001E2A18` | GsText_SetSpacing | 0 |  |
+| `001E2A08` | GsText_SetEscapeChar | 3 | sets the character GsText_ParseEscape takes as the start of an escape (GsText_Init passes '#') |
+| `001E2A18` | GsText_SetLineSpacing | 3 | sets the gap GsText_DrawString and GsText_Measure add to the font height for each new line |
 | `001E2A28` | GsText_SetScale | 1 |  |
-| `001E2A48` | GsText_SetScaleVec | 0 |  |
+| `001E2A48` | GsText_SetRubyScale | 3 | sets the two factors GsText_EmitGlyph multiplies into the scale only for ruby glyphs (GsText_ResetState: 1/3) |
 | `001E2A68` | GsText_SetScaleUniform | 0 |  |
-| `001E2AB0` | GsText_SetColorIdx | 0 |  |
-| `001E2AC8` | GsText_SetLineHeight | 0 |  |
+| `001E2AB0` | GsText_SetColor | 3 | sets the current and the default text colour, the 0xAARRGGBB word GsText_SetVertex copies into each vertex (credits passes its RGBA bytes) |
+| `001E2AC8` | GsText_SetItalicSlant | 3 | sets the value GsText_EmitGlyph multiplies by the italic flag and the x scale to shift the top of each glyph |
 | `001E2AD8` | GsText_SetAlign | 0 |  |
-| `001E2AE8` | GsText_SetFlagA | 0 |  |
-| `001E2AF8` | GsText_SetFlagB | 0 |  |
-| `001E2B08` | GsText_SetFlagC | 0 |  |
+| `001E2AE8` | GsText_SetBold | 3 | sets the attribute the B/b escapes set; GsText_EmitGlyph draws each glyph twice while it is set |
+| `001E2AF8` | GsText_SetItalic | 3 | sets the attribute the I/i escapes set; GsText_EmitGlyph shifts the top vertices by it times the slant |
+| `001E2B08` | GsText_SetRuby | 3 | sets the attribute the R/r escapes set; GsText_EmitGlyph then draws above the last glyph at the ruby scale without advancing the pen, and GsText_Measure skips the glyph |
 | `001E2B18` | GsText_SetPos | 1 |  |
 | `001E2B40` | GsText_GetPos | 1 |  |
-| `001E2B60` | GsText_SetColor | 0 |  |
+| `001E2B60` | GsText_SetClip | 3 | stores its four arguments in the clip rectangle GsText_EmitGlyph tests every glyph against (GsText_Init sets it to 0, 0, 640, 448) |
 | `001E2B88` | GsText_Measure | 2 |  |
-| `001E2D08` | GsText_GetColor | 1 |  |
-| `001E2D38` | GsText_SetColorQ | 0 |  |
+| `001E2D08` | GsText_GetAttr | 3 | returns the four escape attributes (colour, bold, italic, ruby) that GsText_ParseEscape updates |
+| `001E2D38` | GsText_SetAttr | 3 | copies the four escape attributes back into the style after GsText_ParseEscape (GsText_DrawString) |
 | `001E2D70` | GsText_ParseEscape | 1 |  |
 | `001E2E78` | GsText_ParseHex | 0 |  |
 | `001E2FF8` | HexDigit | 3 |  |

@@ -2,29 +2,12 @@
 #include "game/data.h"
 #include "sdk/string.h"
 
-typedef struct {
-    u8 pad00[0x10];
-    Vec position, scaledPosition;
-    f32 scaleX, scaleY;
-    u8 pad38[8];
-    f32 scaledX, scaledY;
-    u8 pad48[8];
-    s32 doubleStrike, slant, scaled;
-    u8 pad5C[4];
-    f32 slantWidth;
-    u8 pad64[0xC];
-    f32 clipLeft, clipTop, clipRight, clipBottom;
-} GlyphStyle;
-
 /* a view of Vec2, not merged */
 typedef struct {
     f32 x, y;
 } GlyphPoint __attribute__((aligned(8)));
 
-extern GlyphStyle *gs_text_style_00201E60;
-
-s32 GsText_EmitGlyph(void *data) {
-    GsGlyph *glyph = data;
+s32 GsText_EmitGlyph(GsGlyph *glyph) {
     Vec savedPosition;
     Vec uv0;
     Vec uv1;
@@ -42,17 +25,17 @@ s32 GsText_EmitGlyph(void *data) {
     if (gs_text_00201E5C->font->format == 0x200 && glyph->tag != gs_text_00201E5C->tag) {
         gs_text_00201E5C->tag = glyph->tag;
     }
-    if (gs_text_style_00201E60->doubleStrike != 0) {
-        Vu0_CopyQword(&savedPosition, &gs_text_style_00201E60->position);
-        gs_text_style_00201E60->doubleStrike = 0;
+    if (gs_text_style_00201E60->attr.bold != 0) {
+        Vu0_CopyQword(&savedPosition, &gs_text_style_00201E60->pos);
+        gs_text_style_00201E60->attr.bold = 0;
         GsText_EmitGlyph(glyph);
-        gs_text_style_00201E60->doubleStrike = 1;
-        Vu0_CopyQword(&gs_text_style_00201E60->position, &savedPosition);
-        if (gs_text_style_00201E60->scaled != 0) {
-            gs_text_style_00201E60->scaledPosition.x +=
-                    gs_text_style_00201E60->scaleX * gs_text_style_00201E60->scaledX;
+        gs_text_style_00201E60->attr.bold = 1;
+        Vu0_CopyQword(&gs_text_style_00201E60->pos, &savedPosition);
+        if (gs_text_style_00201E60->attr.ruby != 0) {
+            gs_text_style_00201E60->ruby_pos.x +=
+                    gs_text_style_00201E60->scale_x * gs_text_style_00201E60->ruby_scale_x;
         } else {
-            gs_text_style_00201E60->position.x += gs_text_style_00201E60->scaleX;
+            gs_text_style_00201E60->pos.x += gs_text_style_00201E60->scale_x;
         }
     }
     uv0.x = glyph->u0;
@@ -61,46 +44,44 @@ s32 GsText_EmitGlyph(void *data) {
     uv1.y = glyph->v1;
     /* GsText_Init starts with the unscaled path. The hint lets ee-gcc put
      * its coordinate-bias load in the branch-likely delay slot. */
-    if (__builtin_expect(gs_text_style_00201E60->scaled, 0)) {
+    if (__builtin_expect(gs_text_style_00201E60->attr.ruby, 0)) {
         bearing = glyph->bearing < 0 ? 0 : glyph->bearing;
-        gs_text_style_00201E60->scaledPosition.x +=
-                (f32)bearing * gs_text_style_00201E60->scaleX * gs_text_style_00201E60->scaledX;
-        topLeft.x = gs_text_style_00201E60->scaledPosition.x - gs_text_emit_glyph_sdata_00201B84;
-        bottomRight.x =
-                (gs_text_style_00201E60->scaledPosition.x - gs_text_emit_glyph_sdata_00201B84) +
-                (f32)glyph->width * gs_text_style_00201E60->scaleX *
-                        gs_text_style_00201E60->scaledX;
-        topLeft.y = gs_text_style_00201E60->scaledPosition.y - gs_text_emit_glyph_sdata_00201B84;
-        bottomRight.y =
-                (gs_text_style_00201E60->scaledPosition.y - gs_text_emit_glyph_sdata_00201B84) +
-                (f32)gs_text_00201E5C->font->height * gs_text_style_00201E60->scaleY *
-                        gs_text_style_00201E60->scaledY;
-        gs_text_style_00201E60->scaledPosition.x += (f32)glyph->advance *
-                                                    gs_text_style_00201E60->scaleX *
-                                                    gs_text_style_00201E60->scaledX;
+        gs_text_style_00201E60->ruby_pos.x += (f32)bearing * gs_text_style_00201E60->scale_x *
+                                              gs_text_style_00201E60->ruby_scale_x;
+        topLeft.x = gs_text_style_00201E60->ruby_pos.x - gs_text_emit_glyph_sdata_00201B84;
+        bottomRight.x = (gs_text_style_00201E60->ruby_pos.x - gs_text_emit_glyph_sdata_00201B84) +
+                        (f32)glyph->width * gs_text_style_00201E60->scale_x *
+                                gs_text_style_00201E60->ruby_scale_x;
+        topLeft.y = gs_text_style_00201E60->ruby_pos.y - gs_text_emit_glyph_sdata_00201B84;
+        bottomRight.y = (gs_text_style_00201E60->ruby_pos.y - gs_text_emit_glyph_sdata_00201B84) +
+                        (f32)gs_text_00201E5C->font->height * gs_text_style_00201E60->scale_y *
+                                gs_text_style_00201E60->ruby_scale_y;
+        gs_text_style_00201E60->ruby_pos.x += (f32)glyph->advance *
+                                              gs_text_style_00201E60->scale_x *
+                                              gs_text_style_00201E60->ruby_scale_x;
     } else {
-        gs_text_style_00201E60->scaledPosition.x = gs_text_style_00201E60->position.x;
-        gs_text_style_00201E60->scaledPosition.y =
-                gs_text_style_00201E60->position.y - (f32)gs_text_00201E5C->font->height *
-                                                             gs_text_style_00201E60->scaleY *
-                                                             gs_text_style_00201E60->scaledY;
+        gs_text_style_00201E60->ruby_pos.x = gs_text_style_00201E60->pos.x;
+        gs_text_style_00201E60->ruby_pos.y =
+                gs_text_style_00201E60->pos.y - (f32)gs_text_00201E5C->font->height *
+                                                        gs_text_style_00201E60->scale_y *
+                                                        gs_text_style_00201E60->ruby_scale_y;
         bearing = glyph->bearing < 0 ? 0 : glyph->bearing;
-        gs_text_style_00201E60->position.x += (f32)bearing * gs_text_style_00201E60->scaleX;
-        topLeft.x = gs_text_style_00201E60->position.x - gs_text_emit_glyph_sdata_00201B84;
-        bottomRight.x = (gs_text_style_00201E60->position.x - gs_text_emit_glyph_sdata_00201B84) +
-                        (f32)glyph->width * gs_text_style_00201E60->scaleX;
-        topLeft.y = gs_text_style_00201E60->position.y - gs_text_emit_glyph_sdata_00201B84;
-        bottomRight.y = (gs_text_style_00201E60->position.y - gs_text_emit_glyph_sdata_00201B84) +
-                        (f32)gs_text_00201E5C->font->height * gs_text_style_00201E60->scaleY;
-        gs_text_style_00201E60->position.x += (f32)glyph->advance * gs_text_style_00201E60->scaleX;
+        gs_text_style_00201E60->pos.x += (f32)bearing * gs_text_style_00201E60->scale_x;
+        topLeft.x = gs_text_style_00201E60->pos.x - gs_text_emit_glyph_sdata_00201B84;
+        bottomRight.x = (gs_text_style_00201E60->pos.x - gs_text_emit_glyph_sdata_00201B84) +
+                        (f32)glyph->width * gs_text_style_00201E60->scale_x;
+        topLeft.y = gs_text_style_00201E60->pos.y - gs_text_emit_glyph_sdata_00201B84;
+        bottomRight.y = (gs_text_style_00201E60->pos.y - gs_text_emit_glyph_sdata_00201B84) +
+                        (f32)gs_text_00201E5C->font->height * gs_text_style_00201E60->scale_y;
+        gs_text_style_00201E60->pos.x += (f32)glyph->advance * gs_text_style_00201E60->scale_x;
     }
     {
-        GlyphStyle *style = gs_text_style_00201E60;
+        GsTextStyle *style = gs_text_style_00201E60;
         GlyphPoint corners[2] = { { topLeft.x + offset, topLeft.y },
             { bottomRight.x + offset, bottomRight.y } };
 
-        if (style->clipRight < corners[0].x || corners[1].x < style->clipLeft ||
-                style->clipBottom < corners[0].y || corners[1].y < style->clipTop) {
+        if (style->clip_right < corners[0].x || corners[1].x < style->clip_left ||
+                style->clip_bottom < corners[0].y || corners[1].y < style->clip_top) {
             packet.clip = 1;
         } else {
             packet.clip = 0;
@@ -109,8 +90,8 @@ s32 GsText_EmitGlyph(void *data) {
     if (packet.clip == 1) {
         return 0;
     }
-    offset = (f32)gs_text_style_00201E60->slant * gs_text_style_00201E60->slantWidth *
-             gs_text_style_00201E60->scaleX;
+    offset = (f32)gs_text_style_00201E60->attr.italic * gs_text_style_00201E60->italic_slant *
+             gs_text_style_00201E60->scale_x;
     GsText_SetVertex(&packet, 0, topLeft.x + offset, topLeft.y, uv0.x, uv0.y);
     GsText_SetVertex(&packet, 1, bottomRight.x + offset, topLeft.y, uv1.x, uv0.y);
     GsText_SetVertex(&packet, 2, topLeft.x, bottomRight.y, uv0.x, uv1.y);

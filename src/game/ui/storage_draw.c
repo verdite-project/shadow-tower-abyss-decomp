@@ -161,7 +161,7 @@ s32 Storage_GetEntry(s32 i) {
 
 s32 storage_draw_data_001F32A0[0x4] = { 0, 1, 2, 3 };
 
-s32 storage_draw_data_001F32B0[0x10] = { -0x3fc00000, 0xfa6, -0x40000000, 0xfa5, -0x40800000, 0xfa4,
-    0, 0xfa3, 0x3f800000, 0xfa2, 0x40000000, 0xfa1, 0x40400000, 0xfa0, 0, 0 };
+UiAnimKey storage_draw_data_001F32B0[8] = { { -3.0f, 4006 }, { -2.0f, 4005 }, { -1.0f, 4004 },
+    { 0.0f, 4003 }, { 1.0f, 4002 }, { 2.0f, 4001 }, { 3.0f, 4000 }, { 0.0f, 0 } };
 
 f32 storage_draw_sdata_00201D90 = -2.99f;
