@@ -1,4 +1,5 @@
 #include "common.h"
+#include "sdk/libpad.h"
 
 typedef struct {
     char p0[0x102];
@@ -28,18 +29,8 @@ typedef struct {
 
 extern PadData pad_state_004B6900;
 
-s32 scePadEnterPressMode(s32, s32);
-s32 scePadExitPressMode(s32, s32);
-s32 scePadGetReqState(s32, s32);
-s32 scePadGetState(s32, s32);
-s32 scePadInfoAct(s32, s32, s32, s32);
-s32 scePadInfoMode(s32, s32, s32, s32);
-s32 scePadInfoPressMode(s32, s32);
-s32 scePadSetActAlign(s32, s32, u8 *);
-s32 scePadSetMainMode(s32, s32, s32, s32);
 s32 Pad_Read(void *, s32, s32);
 void Pad_StepRepeat(void *);
-void scePadSetActDirect(s32, s32, u8 *);
 
 void Pad_UpdateAll(void) {
     u8 act[6];

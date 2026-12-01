@@ -42,3 +42,4 @@ src/game/ee/sjis_decode_char.c -fno-gcse -fno-rerun-cse-after-loop
 # This binder needs type-based alias analysis for the color-key pointer load
 # to fall between the text and draw stores.
 src/game/ee/credits_bind_callbacks.c -fstrict-aliasing
+src/game/ee/mc.c -G 0

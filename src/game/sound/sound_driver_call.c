@@ -503,6 +503,3 @@ s32 sound_driver_call_bss_004B7C40[0x14];
 u8 sound_driver_call_bss_004B7A40[0x200];
 char sound_driver_call_bss_004B7840[0x200];
 volatile s32 sound_driver_call_bss_004B7740[0x40];
-u8 sound_driver_call_bss_004B6A20[0xd20];
-u8 sound_driver_call_bss_004B6A00[0x20];
-u8 pad_state_004B6900[0x100];

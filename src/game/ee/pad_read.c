@@ -1,4 +1,5 @@
 #include "common.h"
+#include "sdk/libpad.h"
 
 typedef struct {
     u8 b[0x24];
@@ -10,8 +11,6 @@ typedef struct {
     u8 p124[0x58];
     u8 x17C;
 } PadRec;
-
-s32 scePadRead(s32 port, s32 slot, u8 *rdata);
 
 s32 Pad_Read(PadRec *s, s32 port, s32 slot) {
     PadData r;

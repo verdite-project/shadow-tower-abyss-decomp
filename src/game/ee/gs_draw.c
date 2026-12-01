@@ -1,6 +1,89 @@
-#include "game/texture.h"
-#include "sdk/libgraph.h"
+#include "common.h"
+#include "game/ee.h"
 #include "sdk/eekernel.h"
+#include "sdk/libgraph.h"
+#include "game/texture.h"
+
+u32 *GifTag_SetAd(u64 *p, u16 a, s32 b) {
+    p[1] = 0;
+    p[0] = ((b & 7) << 28) | a;
+    return p + 2;
+}
+
+typedef struct {
+    u64 NLOOP : 15;
+    u64 EOP : 1;
+    u64 pad16 : 30;
+    u64 PRE : 1;
+    u64 PRIM : 11;
+    u64 FLG : 2;
+    u64 NREG : 4;
+    u64 REGS;
+} G;
+
+static inline G *set(G *p, u64 nloop, u64 eop, u64 pre, u64 prim, u64 flg, u64 nreg, u64 regs) {
+    p->NLOOP = nloop;
+    p->EOP = eop;
+    p->pad16 = 0;
+    p->PRE = pre;
+    p->PRIM = prim;
+    p->FLG = flg;
+    p->NREG = nreg;
+    p->REGS = regs;
+    return p + 1;
+}
+
+u32 *GifTag_Build(void *p, s32 nloop, s32 eop, s32 prim, s32 flg, s32 nreg, u64 regs) {
+    return set(p, nloop, eop, prim != 0, prim, flg, nreg, regs);
+}
+
+u32 *GifTag_SetReg(void *arg0, s64 arg1, s64 arg2) {
+    M2C_FIELD(arg0, s64 *, 0) = arg2;
+    M2C_FIELD(arg0, s64 *, 8) = arg1;
+    return arg0 + 0x10;
+}
+
+typedef unsigned int u32;
+
+/* Append four words to a packet. */
+u32 *Vec4i_Set(void *p_in, u32 a, u32 b, u32 c, u32 d) {
+    u32 *p = (u32 *)p_in;
+
+    p[0] = a;
+    p[1] = b;
+    p[2] = c;
+    p[3] = d;
+    return p + 4;
+}
+
+void Gs_DrawSpriteDirect(Rect *r, u32 *uv, CreditsNode *node) {
+    u64 t;
+    u32 *p;
+
+    if (r->x0 < 0x280 && r->y0 < 0xE0 && r->x1 >= 0 && r->y1 >= 0 && r->x0 != r->x1 &&
+            r->y0 != r->y1) {
+        Gs_UploadTim(node->imageResource, &t, 0);
+        p = GifTag_SetAd((void *)0x70000000, 0xA, 7);
+        p = GifTag_Build(p, 1, 1, 0x5E, 0, 9, 0x52521EEEEULL);
+        p = GifTag_SetReg(p, 8, 5);
+        p = GifTag_SetReg(p, 0x47, 0x71001);
+        p = GifTag_SetReg(p, 0x42, 0x44);
+        p = GifTag_SetReg(p, 6, t);
+        p = Vec4i_Set(p, (u32)node->image.color[0], (u32)node->image.color[1],
+                (u32)node->image.color[2], (u32)node->image.color[3]);
+        p = Vec4i_Set(p, uv[0], uv[1], 0x3F800000, 0);
+        p = Vec4i_Set(p, (r->x0 + 0x6C0) << 4, (r->y0 / 2 + 0x790) << 4, 0x1000000, 0);
+        p = Vec4i_Set(p, uv[2], uv[3], 0x3F800000, 0);
+        p = Vec4i_Set(p, (r->x1 + 0x6C0) << 4, (r->y1 / 2 + 0x790) << 4, 0x1000000, 0);
+        sceGsSyncPath(0, 0);
+        *(volatile s32 *)0x1000A020 = 0;
+        *(volatile s32 *)0x1000A010 = 0;
+        *(volatile s32 *)0x1000A030 = 0xF0000000;
+        FlushCache(0);
+        *(volatile s32 *)0x1000A000 = 0x145;
+        sceGsSyncPath(0, 0);
+    }
+}
 
 typedef struct {
     u8 pad0[4];
