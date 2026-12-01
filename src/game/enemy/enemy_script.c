@@ -1383,7 +1383,7 @@ void EnemyCmd_FindTargetInCone(Actor *a0, s32 a1, s32 a2, s32 a3, s32 t0, s32 t1
     s32 it;
     Vec m;
     Vec p;
-    Rec40b r;
+    CollHit r;
     Rec20D b;
     QP q1;
     QP q2;
@@ -1417,11 +1417,11 @@ void EnemyCmd_FindTargetInCone(Actor *a0, s32 a1, s32 a2, s32 a3, s32 t0, s32 t1
                     Enemy_RaycastMapC((s8 *)(*((s32 **)&map_sbss_00201E80)[2]), (Word16 *)(&r),
                             (Ray_Enemy_RaycastMapC *)(&b), (s32)(6), 3);
                 }
-                if (r.hit == 0 && ((s32 **)&map_sbss_00201E80)[3] != NULL) {
+                if (r.group_counts == 0 && ((s32 **)&map_sbss_00201E80)[3] != NULL) {
                     Enemy_RaycastMapC((s8 *)(*((s32 **)&map_sbss_00201E80)[3]), (Word16 *)(&r),
                             (Ray_Enemy_RaycastMapC *)(&b), (s32)(6), 3);
                 }
-                if (r.hit != 0) {
+                if (r.group_counts != 0) {
                     sceVu0SubVector(&p, &r, &b);
                     sceVu0ScaleVector(0.9f, &p, &p);
                     sceVu0AddVector(&p, &p, &b);

@@ -4,14 +4,14 @@
 typedef struct {
     u8 pad[8];
     u16 h8;
-} Key;
+} AttackRec;
 
 extern u8 *map_object_all_sbss_002022D4;
 
 void MapObj_SetAnimFrame(MapObjArea *, u32, s32, s32, f32, f32);
 s32 Rand_Next(void);
-void Attack_PlaySe(s32, s32, Key *, s32, s32);
-void Attack_SpawnSfx(s32, u8 *, s32, s32, Key *, s32, s32);
+void Attack_PlaySe(s32, s32, AttackRec *, s32, s32);
+void Attack_SpawnSfx(s32, u8 *, s32, s32, AttackRec *, s32, s32);
 
 static inline MapObjNode *getT(MapObjArea *p, MapObjEntry *e30, MapObjState *e) {
     MapObjNode *base = p->nodes;
@@ -99,7 +99,7 @@ void Trap_SetState(MapObjArea *p, u32 i, f32 dt) {
     }
 }
 
-void Trap_Attack(s32 a0, s32 a1, s32 a2, Key *a3, s32 t0, s32 t1) {
+void Trap_Attack(s32 a0, s32 a1, s32 a2, AttackRec *a3, s32 t0, s32 t1) {
     if (t1 != 0) {
         switch (a3->h8) {
         case 0:

@@ -137,7 +137,6 @@ extern F3b D_00222A54[];
 extern s8 load_buf_00270F40[];
 extern s32 item_object_bss_004B4B78[];
 extern s32 item_object_bss_004B4B7C[];
-extern MapObjArea **player_sbss_002022BC;
 extern BF D_00222A50[];
 extern Obj3D *D_002022A4;
 extern s32 map_sbss_00201E80;

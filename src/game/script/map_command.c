@@ -64,17 +64,6 @@ typedef struct {
     unsigned char f : 1;
 } BF_50_3_1;
 
-typedef struct {
-    char p[0x1C];
-    u16 x1C;
-    char q[0x12];
-} E_MapCmd_FindObjectNode;
-
-typedef struct {
-    s32 a;
-    u8 b0 : 1;
-} R_MapCmd_SetObjectNode;
-
 /* a view of ScriptCmd, not merged */
 typedef struct {
     u8 pad[0x1A];
@@ -88,23 +77,8 @@ typedef struct {
     unsigned char f : 1;
 } BF_53_1_1;
 
-typedef struct {
-    u8 pad[0x1C];
-    u16 id;
-    u8 pad1E[3];
-    s8 x21;
-    u8 pad22[0xE];
-} E30;
-
-typedef struct {
-    s8 pad[0x1A];
-    u16 x1A;
-    s8 pad2[0x10];
-} Ent_MapCmd_SetFlag2034;
-
 extern MapObjArea **map_sbss_00201E88[2];
 extern u8 door_sbss_00202030[4];
-extern s32 **player_sbss_002022BC;
 extern s32 map_sbss_00201E80;
 extern s32 game_main_sbss_00201E94;
 extern Mtx matrix_from_data_001F2170;
@@ -802,7 +776,7 @@ void MapCmd_GetValue(ScriptCmd *a) {
         }
         var_3 = 0;
         if (var_5 != 0) {
-            var_3 = **player_sbss_002022BC;
+            var_3 = (*player_sbss_002022BC)->id;
         }
         *temp_2 = var_3;
     }
@@ -849,18 +823,18 @@ void MapCmd_HideObject(ScriptCmd *o) {
     }
 }
 
-Rec8 *MapCmd_FindObjectNode(s32 a, s32 id) {
+MapPartState *MapCmd_FindObjectNode(s32 a, s32 id) {
     MapObjArea *o;
-    E_MapCmd_FindObjectNode *e;
-    Rec8 *r;
+    MapPart *e;
+    MapPartState *r;
     s32 i;
 
     o = MapObj_Find(a);
     if (o == NULL) {
         return NULL;
     }
-    e = ((E_MapCmd_FindObjectNode *)o->parts);
-    r = ((Rec8 *)o->part_states);
+    e = o->parts;
+    r = o->part_states;
     for (i = 0; i < o->part_count; i++) {
         if (e == NULL) {
             return NULL;
@@ -868,7 +842,7 @@ Rec8 *MapCmd_FindObjectNode(s32 a, s32 id) {
         if (r == NULL) {
             return NULL;
         }
-        if (e[0].x1C == id) {
+        if (e[0].id == id) {
             return r;
         }
         e++;
@@ -879,10 +853,10 @@ Rec8 *MapCmd_FindObjectNode(s32 a, s32 id) {
 
 void MapCmd_SetObjectNode(volatile ScriptCmd *arg0) {
     s32 v = arg0->args[2].v.i;
-    R_MapCmd_SetObjectNode *r = MapCmd_FindObjectNode(arg0->args[0].v.i, arg0->args[1].v.i);
+    MapPartState *r = MapCmd_FindObjectNode(arg0->args[0].v.i, arg0->args[1].v.i);
 
     if (r != 0) {
-        r->b0 = v;
+        r->flags.f.b0 = v;
     }
 }
 
@@ -2215,15 +2189,15 @@ void MapCmd_PlayBgm(ScriptCmd *arg0) {
 
 s32 MapCmd_SetObjectTexture(s32 arg0, s32 id, s32 v) {
     MapObjArea *o = MapObj_Find(arg0);
-    E30 *p;
-    Word2B *q;
+    MapPart *p;
+    MapPartState *q;
     s32 i;
 
     if (o == NULL) {
         return 0;
     }
-    p = ((E30 *)o->parts);
-    q = ((Word2B *)o->part_states);
+    p = o->parts;
+    q = o->part_states;
     if (v < -1 || v > 31) {
         return 0;
     }
@@ -2235,7 +2209,7 @@ s32 MapCmd_SetObjectTexture(s32 arg0, s32 id, s32 v) {
             return 0;
         }
         if (p->id == id) {
-            p->x21 = v;
+            p->unk_21 = v;
         }
     }
     return 1;
@@ -2329,13 +2303,13 @@ static inline MapObjArea *find_MapCmd_SetObjectTexture(s32 id) {
 
 static inline s32 lookup_MapCmd_SetObjectTexture(MapObjArea *c, s32 key) {
     s32 i;
-    Ent_MapCmd_SetFlag2034 *e;
+    MapSfxEntry *e;
 
     if (c == 0) {
         return -1;
     }
     for (i = 0; i < c->sfx_count; i++) {
-        if (key == ((Ent_MapCmd_SetFlag2034 *)c->sfx_entries)[i].x1A % 100) {
+        if (key == c->sfx_entries[i].id % 100) {
             return i;
         }
     }
@@ -2350,7 +2324,7 @@ void MapCmd_SetSfxParamA(ScriptCmd *a) {
     s32 idx = lookup_MapCmd_SetObjectTexture(find_MapCmd_SetObjectTexture(id), key);
 
     if (t != 0 && idx != -1) {
-        Sfx_SetAlpha(((s32 *)t->sfx_slots)[idx * 2], fl, t, key);
+        Sfx_SetAlpha((s32)t->sfx_slots[idx].effect, fl, t, key);
     }
 }
 
@@ -2387,7 +2361,7 @@ static inline s32 lookup_MapCmd_GetSfxParamA(MapObjArea *c, s32 key) {
         return -1;
     }
     for (i = 0; i < c->sfx_count; i++) {
-        if (key == ((Ent_MapCmd_SetFlag2034 *)c->sfx_entries)[i].x1A % 100) {
+        if (key == c->sfx_entries[i].id % 100) {
             return i;
         }
     }
@@ -2406,7 +2380,7 @@ void MapCmd_GetSfxParamA(ScriptCmd *a) {
     } else if (idx == -1) {
         *out = -1.0f;
     } else {
-        *out = Sfx_GetAlpha(((s32 *)t->sfx_slots)[idx * 2]);
+        *out = Sfx_GetAlpha((s32)t->sfx_slots[idx].effect);
     }
 }
 
@@ -2437,13 +2411,13 @@ static inline MapObjArea *find_MapCmd_SetFlag2034(s32 id) {
 
 static inline s32 lookup_MapCmd_SetFlag2034(MapObjArea *c, s32 key) {
     s32 i;
-    Ent_MapCmd_SetFlag2034 *e;
+    MapSfxEntry *e;
 
     if (c == 0) {
         return -1;
     }
     for (i = 0; i < c->sfx_count; i++) {
-        if (key == ((Ent_MapCmd_SetFlag2034 *)c->sfx_entries)[i].x1A % 100) {
+        if (key == c->sfx_entries[i].id % 100) {
             return i;
         }
     }
@@ -2458,7 +2432,7 @@ void MapCmd_SetSfxParamB(ScriptCmd *a) {
     s32 idx = lookup_MapCmd_SetFlag2034(find_MapCmd_SetFlag2034(id), key);
 
     if (t != 0 && idx != -1) {
-        Sfx_SetScale(fl, ((s32 *)t->sfx_slots)[idx * 2], t, key);
+        Sfx_SetScale(fl, (s32)t->sfx_slots[idx].effect, t, key);
     }
 }
 
@@ -2500,7 +2474,7 @@ static inline s32 lookup_MapCmd_GetSfxParamB(MapObjArea *c, s32 key) {
         return -1;
     }
     for (i = 0; i < c->sfx_count; i++) {
-        if (key == ((Ent_MapCmd_SetFlag2034 *)c->sfx_entries)[i].x1A % 100) {
+        if (key == c->sfx_entries[i].id % 100) {
             return i;
         }
     }
@@ -2519,7 +2493,7 @@ void MapCmd_GetSfxParamB(ScriptCmd *a) {
     } else if (idx == -1) {
         *out = -1.0f;
     } else {
-        *out = Sfx_GetScale(((s32 *)t->sfx_slots)[idx * 2]);
+        *out = Sfx_GetScale((s32)t->sfx_slots[idx].effect);
     }
 }
 

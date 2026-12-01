@@ -76,7 +76,6 @@ typedef struct {
 extern s32 map_sbss_00201E80;
 extern f32 matrix_from_data_001F2160[0x4];
 extern Mtx matrix_from_data_001F2170;
-extern s32 **player_sbss_002022BC;
 extern s8 matrix_from_data_001F2150[];
 extern const f32 fx_proc_rodata_001FB738[0x2];
 extern E fx_proc_data_001F1EA0[];
@@ -895,7 +894,7 @@ void FxProc_PullTowardEnemy(FxParticle *a0) {
         sceVu0AddVector(c, POS(p), &a0->unk_50);
         c[3] = 1.0f;
         if (Vec_Distance(&a0->pos, c) < x68) {
-            EnemyScr_Event2015(p, ok() ? **player_sbss_002022BC : 0, 3, 0);
+            EnemyScr_Event2015(p, ok() ? (*player_sbss_002022BC)->id : 0, 3, 0);
             a0->life = (f32)(u32)(a0->b1 = 0);
         }
         bc = a0->unk_B0.w;

@@ -474,7 +474,6 @@ src/game/map/map_load_area.c
 src/game/data/sbss_201EC0_202290.c
 src/game/map/map_free.c
 src/game/map/map_find_chunk.c
-src/game/map/map_area_load.c
 src/game/map_object/map_object.c
 src/game/map_object/map_obj_play_anim_impl.c
 src/game/map_object/map_obj_hit.c

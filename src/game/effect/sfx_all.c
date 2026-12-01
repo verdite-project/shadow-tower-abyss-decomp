@@ -1,4 +1,5 @@
 #include "m2c.h"
+#include "game/map.h"
 #include "actor.h"
 #include "common.h"
 #include "game/data.h"
@@ -59,7 +60,6 @@ extern BF D_00222A50[];
 extern u8 sfx_all_bss_0042D7E0[0x70];
 extern s8 matrix_from_data_001F2160[];
 extern s8 matrix_from_data_001F2170[];
-extern S_Sfx_UpdateTransforms **player_sbss_002022BC;
 extern s32 *sfx_system_sbss_00201FE8;
 extern s32 sfx_system_bss_003406E0[];
 
@@ -247,8 +247,8 @@ s32 Sfx_UpdateTransforms(f32 f) {
                         (player_sbss_002022E4 != NULL && player_sbss_002022E4->body != NULL)
                                 ? &player_sbss_002022E4->body->ctl.pos
                                 : matrix_from_data_001F2160);
-                if (player_sbss_002022BC != NULL && (*player_sbss_002022BC)->p158 != NULL) {
-                    r = u2f((*player_sbss_002022BC)->p158->xBA);
+                if (player_sbss_002022BC != NULL && (*player_sbss_002022BC)->sys != NULL) {
+                    r = u2f(*(u16 *)((*player_sbss_002022BC)->sys + 0xBA));
                 } else {
                     r = 0.0f;
                 }

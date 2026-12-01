@@ -34,24 +34,12 @@ typedef struct {
 } Res;
 
 typedef struct {
-    Vec a;
-    Vec b;
-    s32 x20;
-    u16 *x24;
-    Item *x28;
-    Tri *x2C;
-    s32 x30;
-    s32 x34;
-    s32 x38;
-} Out_Coll_RayVsMesh;
-
-typedef struct {
     u8 b[0x20];
 } Box;
 
 s32 Coll_TestTriangle(void *, void *, void *, void *, void *, s32, s32);
 
-s32 Coll_RayVsMesh(Out_Coll_RayVsMesh *out, Hdr *h, s32 base, Ray *ray, Mtx *m, u8 mask, u8 flag) {
+s32 Coll_RayVsMesh(CollHit *out, Hdr *h, s32 base, Ray *ray, Mtx *m, u8 mask, u8 flag) {
     u16 *cnt;
     Box *bx;
     Item *it;
@@ -143,14 +131,14 @@ s32 Coll_RayVsMesh(Out_Coll_RayVsMesh *out, Hdr *h, s32 base, Ray *ray, Mtx *m, 
                             (void *)(m), i, c0) &&
                         res.a.w < best) {
                     best = res.a.w;
-                    sceVu0CopyVector(&out->a, &res.a);
-                    sceVu0CopyVector(&out->b, &res.b);
-                    out->x24 = q0;
+                    sceVu0CopyVector(&out->contact[0], &res.a);
+                    sceVu0CopyVector(&out->contact[1], &res.b);
+                    out->group_counts = q0;
                     ret = 1;
-                    out->x28 = it;
-                    out->x2C = t;
-                    out->x38 = 0;
-                    out->x34 = 0;
+                    out->strip = (CollMeshStrip *)it;
+                    out->vertex = (CollMeshVertex *)t;
+                    out->state = 0;
+                    out->entry = 0;
                 }
             }
         }
@@ -158,7 +146,7 @@ s32 Coll_RayVsMesh(Out_Coll_RayVsMesh *out, Hdr *h, s32 base, Ray *ray, Mtx *m, 
     return ret;
 }
 
-s32 Coll_CapsuleVsMesh(CollMeshHit *out, CollMeshOffsets lst, u8 *base, CollisionVector o1,
+s32 Coll_CapsuleVsMesh(CollHit *out, CollMeshOffsets lst, u8 *base, CollisionVector o1,
         CollisionVector o2, Mtx *m, u8 mask, u8 flag) {
     Mtx m250;
     Mtx m210;
@@ -240,12 +228,12 @@ s32 Coll_CapsuleVsMesh(CollMeshHit *out, CollMeshOffsets lst, u8 *base, Collisio
                                         S[1].w = 1.0f;
                                         sceVu0CopyVector(&out->contact[0], &hit[0]);
                                         sceVu0CopyVector(&out->contact[1], &hit[1]);
-                                        out->groupCounts = h;
+                                        out->group_counts = h;
                                         ret = 1;
                                         out->strip = (CollMeshStrip *)s4;
                                         out->vertex = (CollMeshVertex *)s2;
-                                        out->element = NULL;
-                                        out->section = NULL;
+                                        out->state = NULL;
+                                        out->entry = NULL;
                                     }
                                 }
                                 s2 += 0x30;

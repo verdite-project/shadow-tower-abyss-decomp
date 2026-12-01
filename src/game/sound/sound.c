@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game/map.h"
 #include "game/player.h"
 #include "m2c.h"
 #include "actor.h"
@@ -26,7 +27,6 @@ extern SndCh sound_bank_load_bss_0022CBC0[];
 extern u8 sound_sbss_00201ED4[4];
 extern u8 D_0022EC17[];
 extern u32 sound_sbss_002022B8;
-extern s32 *player_sbss_002022BC;
 extern s32 D_0022F054[];
 extern u8 D_0022EC15[];
 extern u8 D_0022EBDA[];
@@ -199,7 +199,7 @@ skip:
         }
         MapSe_Request(sound_sbss_002022B8, 0);
         if (player_sbss_002022BC != NULL) {
-            Snd_LoadBank((void *)(*player_sbss_002022BC));
+            Snd_LoadBank(*player_sbss_002022BC);
         }
         ret = 1;
     }
@@ -210,7 +210,7 @@ skip:
             } else {
                 SndEmit_StopAllB();
             }
-            SndEmit_SpawnFromMap(*player_sbss_002022BC);
+            SndEmit_SpawnFromMap((s32)*player_sbss_002022BC);
         }
         sound_bank_load_bss_0022EC1C[0] = sound_sbss_002022B8;
         ret = (ret > 0) ? ret : 2;

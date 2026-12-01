@@ -54,7 +54,6 @@ extern f32 matrix_from_data_001F2170[0x10];
 extern s32 map_sbss_00201E80;
 extern Vec item_object_spawn_data_001F3820;
 extern Vec item_object_spawn_data_001F3830;
-extern s32 player_sbss_002022BC;
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 /* .bss */
 Obj3D item_object_spawn_bss_004AC630[4];
@@ -256,10 +255,10 @@ Obj3D *ItemObj_SpawnThrown(
     ents = item_object_sbss_002022B0;
     c = (*(Vec_ItemObj_Drop *)&item_object_spawn_data_001F3820);
     side = -1;
-    if ((&map_sbss_00201E80)[2] == player_sbss_002022BC) {
+    if ((MapObjArea **)(&map_sbss_00201E80)[2] == player_sbss_002022BC) {
         side = 0;
     }
-    if ((&map_sbss_00201E80)[3] == player_sbss_002022BC) {
+    if ((MapObjArea **)(&map_sbss_00201E80)[3] == player_sbss_002022BC) {
         side = 1;
     }
     k = !side;
@@ -398,10 +397,10 @@ Obj3D *ItemObj_SpawnFromSource(MapObjArea **arg0, Src *arg1, u16 arg2, Vec *arg3
 
     ents = item_object_sbss_002022B0;
     side = -1;
-    if ((&map_sbss_00201E80)[2] == player_sbss_002022BC) {
+    if ((MapObjArea **)(&map_sbss_00201E80)[2] == player_sbss_002022BC) {
         side = 0;
     }
-    if ((&map_sbss_00201E80)[3] == player_sbss_002022BC) {
+    if ((MapObjArea **)(&map_sbss_00201E80)[3] == player_sbss_002022BC) {
         side = 1;
     }
     k = !side;

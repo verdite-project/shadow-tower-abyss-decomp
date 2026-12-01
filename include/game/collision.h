@@ -9,16 +9,12 @@ typedef struct {
     Vec v;
 } Sph;
 
+/* One end of a capsule: its centre and radius. */
 typedef struct {
-    Vec p;
-    f32 pad[3];
-    f32 r;
-} Obj_Coll_SweepCapsules;
-
-typedef struct {
-    u8 pad[0x28];
-    s32 x28;
-} Tgt_Coll_SweepCapsules;
+    Vec pos;
+    f32 pad_10[3];
+    f32 radius;
+} CollCapsuleEnd;
 
 typedef struct {
     Vec p;
@@ -69,8 +65,8 @@ s32 Coll_BoxOverlap(s32 arg0, s32 arg1, f32 *box, s32 arg3);
 s32 Coll_CapsuleVsRay(Rec20 *c, Vec *p, Vec *d, Vec *r1, Vec *r2, f32 *out);
 s32 Coll_RayVsAabb(void *arg0, void *arg1, f32 fparg0, void *arg2);
 s32 Coll_SphereVsPlane(Sph *s, Vec *p, Vec *n, Vec *out, f32 *t, f32 *d);
-void Coll_SweepCapsules(Tgt_Coll_SweepCapsules *t, Obj_Coll_SweepCapsules *a1,
-        Obj_Coll_SweepCapsules *a2, Obj_Coll_SweepCapsules *b1, Obj_Coll_SweepCapsules *b2, f32 f);
+void Coll_SweepCapsules(CollSweepHit *t, CollCapsuleEnd *a1, CollCapsuleEnd *a2, CollCapsuleEnd *b1,
+        CollCapsuleEnd *b2, f32 f);
 s32 Coll_SweptVsTriangle(Vec *out, Vec *p, Vec *q, Vec *v, Vec *n, s32 i, s32 two, f32 *dist);
 void Seg_ClosestPoints(CollClosestPoints *arg0, CollSegment *arg1, CollSegment *arg2);
 extern s32 coll_sweep_segments_init_sbss_00201F24;

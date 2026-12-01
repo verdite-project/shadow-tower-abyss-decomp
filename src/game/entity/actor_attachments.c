@@ -267,7 +267,7 @@ void Actor_UpdateCollision(Actor *a, s32 skip, f32 dt) {
             a->collide(a, dt);
         }
         b->base->area = 0;
-        if (b->unk_D0.hit) {
+        if (b->unk_D0.group_counts) {
             Actor_ProcessHitEvents(a);
         }
         if (a->update_move) {

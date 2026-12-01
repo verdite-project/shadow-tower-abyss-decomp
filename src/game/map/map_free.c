@@ -15,11 +15,6 @@ typedef struct {
 } O_Map_FreeArea;
 
 typedef struct {
-    s32 p;
-    s32 pad;
-} P8_Map_FreeArea;
-
-typedef struct {
     f32 v[4];
     s32 x10;
     u8 b14;
@@ -32,21 +27,6 @@ typedef struct {
 } O_Map_SpawnSfx;
 
 typedef struct {
-    f32 x, y, z;
-    s16 rx, ry, rz;
-    u16 sx, sy, sz;
-    u16 id;
-    u8 pad1A[0x10];
-    Rec1e f;
-    u8 pad2B;
-} E_Map_SpawnSfx;
-
-typedef struct {
-    s8 *obj;
-    Rec1e f;
-} P8_Map_SpawnSfx;
-
-typedef struct {
     u8 pad[0x18];
     s16 x18;
     u8 pad1A[6];
@@ -54,12 +34,6 @@ typedef struct {
     u8 pad21[7];
 } E28;
 
-typedef struct {
-    s32 v;
-    s32 x;
-} E_Map_InitObjects;
-
-extern MapObjArea **player_sbss_002022BC;
 extern s32 D_002022C4;
 extern s32 map_sbss_00201E88;
 extern MapObjArea **map_sbss_00201E8C;
@@ -70,7 +44,7 @@ void Enemy_Destroy(s32);
 void ItemObj_FreeOwned(s32 *);
 void Mdl_DestroyInstance(s32, s32 **);
 s32 Map_StreamGetResult(Out *o);
-s8 *Sfx_SpawnFromStam(s32, s32, void *, s32, s32, s32);
+FxInstance *Sfx_SpawnFromStam(s32, s32, void *, s32, s32, s32);
 void *ItemObj_SpawnThrown(s32, s16, void *, void *, void *);
 void *ItemObj_SpawnFromSource(s32, void *, u16, void *);
 s32 Inventory_CountItem(s16, s32);
@@ -108,25 +82,25 @@ void Map_FreeArea(MapObjArea **a0) {
             Enemy_Destroy(s->enemies[i]);
         }
         for (i = 0; i < s->spawn_count; i++) {
-            if (((P8_Map_FreeArea *)s->spawn_states)[i].p) {
-                Enemy_Destroy(((P8_Map_FreeArea *)s->spawn_states)[i].p);
+            if (s->spawn_states[i].enemy) {
+                Enemy_Destroy((s32)s->spawn_states[i].enemy);
             }
         }
         ItemObj_FreeOwned(a0);
         for (i = 0; i < s->sfx_count; i++) {
-            if (((P8_Map_FreeArea *)s->sfx_slots)[i].p) {
-                Sfx_Release((FxInstance *)((P8_Map_FreeArea *)s->sfx_slots)[i].p);
+            if (s->sfx_slots[i].effect) {
+                Sfx_Release(s->sfx_slots[i].effect);
             }
         }
         Sfx_RegisterList(s->sfx_list, 0x20);
         for (i = 0; i < s->ltp_count; i++) {
-            Glow_Enable(s->unk_18C[i]);
+            Glow_Enable(s->glows[i]);
         }
         Mdl_ReleaseTexAnims(o);
         if (o->m->b4) {
             Tex_ReleaseList(o->m->base_i);
         }
-        Mdl_DestroyInstance(map_area_load_sbss_002022D0, (s32 **)(*((s32 *)s->part_states)));
+        Mdl_DestroyInstance(map_area_load_sbss_002022D0, (s32 **)s->part_states->model);
         if (s->script) {
             Pool_Free((void *)(D_002022C4), (void *)((void *)s->script));
         }
@@ -208,36 +182,36 @@ void Map_SpawnSfx(MapObjArea *s) {
     f32 scl[4];
     u32 i;
     s32 k;
-    E_Map_SpawnSfx *e;
-    P8_Map_SpawnSfx *p;
+    MapSfxEntry *e;
+    MapSfxSlot *p;
 
     sceVu0CopyVector(v, &s->offset);
     for (i = 0; i < s->sfx_count; i++) {
-        e = &((E_Map_SpawnSfx *)s->sfx_entries)[i];
-        p = &((P8_Map_SpawnSfx *)s->sfx_slots)[i];
-        if (Sfx_IsLoaded(e->id)) {
-            p->obj = (s8 *)Sfx_Spawn(e->id, e->f.b0, e->f.b1, e->f.b2);
-            p->f.b0 = 1;
+        e = &s->sfx_entries[i];
+        p = &s->sfx_slots[i];
+        if (Sfx_IsLoaded(e->effect_id)) {
+            p->effect = Sfx_Spawn(e->effect_id, e->b0, e->b1, e->b2);
+            p->loaded = 1;
         } else {
-            p->obj = Sfx_SpawnFromStam(e->id, ((O_Map_SpawnSfx *)s->res)->m->x10, s->sfx_list,
-                    e->f.b0, e->f.b1, e->f.b2);
-            p->f.b0 = 0;
+            p->effect = Sfx_SpawnFromStam(e->effect_id, ((O_Map_SpawnSfx *)s->res)->m->x10,
+                    s->sfx_list, e->b0, e->b1, e->b2);
+            p->loaded = 0;
         }
-        if (e->f.b0) {
-            p->f.b1 = 1;
+        if (e->b0) {
+            p->b1 = 1;
         }
-        if (p->obj) {
+        if (p->effect) {
             for (k = 0; k < 3; k++) {
-                pos[k] = (&e->x)[k];
-                rot[k] = 0.00024414062f * (&e->rx)[k];
-                scl[k] = 0.00024414062f * u2f((&e->sx)[k]);
+                pos[k] = (&e->pos[0])[k];
+                rot[k] = 0.00024414062f * (&e->rot[0])[k];
+                scl[k] = 0.00024414062f * u2f((&e->scale[0])[k]);
             }
             pos[3] = 1.0f;
             rot[3] = 0.0f;
             scl[3] = 1.0f;
             Mtx_Compose(mat, pos, rot, scl);
             sceVu0AddVector(mat[3], mat[3], v);
-            Sfx_SetMatrixOrAim(p->obj, mat);
+            Sfx_SetMatrixOrAim(p->effect, mat);
         }
     }
 }
@@ -293,6 +267,6 @@ void Map_InitObjects(MapObjArea *o_in) {
     o->unk_A0[1] = 0;
     o->unk_A8 = 0;
     for (i = 0; i < o->spawn_count; i++) {
-        ((E_Map_InitObjects *)o->spawn_states)[i].v = 0;
+        o->spawn_states[i].enemy = 0;
     }
 }

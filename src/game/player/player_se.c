@@ -1,4 +1,5 @@
 #include "m2c.h"
+#include "game/map.h"
 #include "game/player.h"
 #include "game/data.h"
 #include "sdk/libvu0.h"
@@ -13,8 +14,6 @@ f32 D_004B5DB0[0x4];
 s32 player_se_sbss_002022F8;
 s32 player_se_sbss_002022F4;
 struct Obj3D *player_se_sbss_002022F0;
-
-extern s32 player_sbss_002022BC;
 
 s32 Snd_PlaySe(s32, s32);
 s32 Rand_Next();
@@ -267,12 +266,12 @@ s32 Player_HoldItem(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
         sceVu0CopyVector(D_004B5DB0, (void *)arg2);
         sceVu0CopyVector(D_004B5DC0, (void *)arg3);
         {
-            s32 t = player_sbss_002022BC;
+            MapObjArea **t = player_sbss_002022BC;
 
-            player_se_sbss_002022F0->area = (MapObjArea **)t;
+            player_se_sbss_002022F0->area = t;
             player_se_sbss_002022F4 = 1;
             player_se_sbss_002022F8 = 0;
-            Inventory_ChangeCount(arg0, -arg1, 0, t);
+            Inventory_ChangeCount(arg0, -arg1, 0, (s32)t);
         }
         return 0;
     }
@@ -334,7 +333,7 @@ s32 Player_PlaceItem(s32 arg0, s32 arg1, s32 arg2) {
     }
     player_se_sbss_002022F0 = ItemObj_SpawnAt(arg0, arg1, arg2);
     if (player_se_sbss_002022F0 != NULL) {
-        player_se_sbss_002022F0->area = (MapObjArea **)player_sbss_002022BC;
+        player_se_sbss_002022F0->area = player_sbss_002022BC;
         player_se_sbss_002022F4 = 1;
         player_se_sbss_002022F8 = 0;
         return 0;

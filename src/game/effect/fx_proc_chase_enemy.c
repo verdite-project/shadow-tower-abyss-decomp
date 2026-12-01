@@ -1,4 +1,5 @@
 #include "game/fx.h"
+#include "game/map.h"
 #include "sdk/math.h"
 #include "game/math.h"
 #include "game/enemy.h"
@@ -25,7 +26,6 @@ void EnemyScr_Event2015(s8 *, u8, s32, s32);
 
 extern Vec zero_vec_003139A0;
 extern Mtx matrix_from_data_001F2170;
-extern s32 **player_sbss_002022BC;
 
 static inline Actor *find(u16 id) {
     s32 it = 0;
@@ -151,7 +151,7 @@ void FxProc_ChaseEnemy(FxParticle *o, f32 dt) {
         if (s == 4) {
             done = Vec_Distance((Vec *)(Enemy_Ptr6F0(p)), &o->pos) < 100.0f;
             if (done) {
-                EnemyScr_Event2015(p, ok() ? **player_sbss_002022BC : 0, 3, 0);
+                EnemyScr_Event2015(p, ok() ? (*player_sbss_002022BC)->id : 0, 3, 0);
                 o->life = (f32)(u32)(o->b1 = 0);
             }
         }

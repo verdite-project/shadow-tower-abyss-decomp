@@ -21,7 +21,7 @@ static inline s32 sphereOverlapsBounds(Vec *p, MeshBounds *b, f32 radius) {
     return 1;
 }
 
-s32 Coll_SphereVsMesh(CollMeshHit *out, CollMeshOffsets offsets, u8 *data, CollisionVector sphere,
+s32 Coll_SphereVsMesh(CollHit *out, CollMeshOffsets offsets, u8 *data, CollisionVector sphere,
         Mtx *transform, u8 mask, u8 checkBounds) {
     u16 *count;
     MeshBounds *stripBounds;
@@ -42,7 +42,7 @@ s32 Coll_SphereVsMesh(CollMeshHit *out, CollMeshOffsets offsets, u8 *data, Colli
     Mtx rotation;
     Vec localCenter;
     Vec worldSphere;
-    CollMeshHit triangleHit;
+    CollHit triangleHit;
     Vec triangle[3];
     Vec normal;
     Vec push;
@@ -120,12 +120,12 @@ s32 Coll_SphereVsMesh(CollMeshHit *out, CollMeshOffsets offsets, u8 *data, Colli
                     worldSphere.w = radius;
                     sceVu0CopyVector(&out->contact[0], &triangleHit.contact[0]);
                     sceVu0CopyVector(&out->contact[1], &triangleHit.contact[1]);
-                    out->groupCounts = counts;
+                    out->group_counts = counts;
                     hit = 1;
                     out->strip = strip;
                     out->vertex = vertex;
-                    out->element = NULL;
-                    out->section = NULL;
+                    out->state = NULL;
+                    out->entry = NULL;
                 }
             }
         }

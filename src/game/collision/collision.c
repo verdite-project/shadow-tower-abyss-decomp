@@ -3,9 +3,9 @@
 #include "sdk/math.h"
 
 typedef struct {
-    Obj_Coll_SweepCapsules *a;
-    Obj_Coll_SweepCapsules *b;
-} Pair_Coll_SweepCapsules;
+    CollCapsuleEnd *a;
+    CollCapsuleEnd *b;
+} CollCapsule;
 
 void Coll_ClosestPointA(Vec *o, Vec *p, Vec *q) {
     Vec m;
@@ -553,42 +553,42 @@ static inline f32 fmax2(f32 a, f32 b) {
     return a;
 }
 
-void Coll_SweepCapsules(Tgt_Coll_SweepCapsules *t, Obj_Coll_SweepCapsules *a1,
-        Obj_Coll_SweepCapsules *a2, Obj_Coll_SweepCapsules *b1, Obj_Coll_SweepCapsules *b2, f32 f) {
+void Coll_SweepCapsules(CollSweepHit *t, CollCapsuleEnd *a1, CollCapsuleEnd *a2, CollCapsuleEnd *b1,
+        CollCapsuleEnd *b2, f32 f) {
     CollClosestPoints r;
     CollSegment A;
     CollSegment B;
     f32 len;
 
-    t->x28 = 0;
-    sceVu0CopyVector(&A.p, &a1->p);
-    sceVu0SubVector(&A.d, &a2->p, &a1->p);
+    t->hit = 0;
+    sceVu0CopyVector(&A.p, &a1->pos);
+    sceVu0SubVector(&A.d, &a2->pos, &a1->pos);
     len = sqrtf(sceVu0InnerProduct(&A.d, &A.d));
     sceVu0ScaleVector(&A.d, &A.d, 1.0f / len);
     A.d.w = len;
-    if (!(a1->r <= a2->r)) {
-        A.p.w = a1->r;
+    if (!(a1->radius <= a2->radius)) {
+        A.p.w = a1->radius;
     } else {
-        A.p.w = a2->r;
+        A.p.w = a2->radius;
     }
-    sceVu0CopyVector(&B.p, &b1->p);
-    sceVu0SubVector(&B.d, &b2->p, &b1->p);
+    sceVu0CopyVector(&B.p, &b1->pos);
+    sceVu0SubVector(&B.d, &b2->pos, &b1->pos);
     len = sqrtf(sceVu0InnerProduct(&B.d, &B.d));
     sceVu0ScaleVector(&B.d, &B.d, 1.0f / len);
     B.d.w = len;
-    if (!(b1->r <= b2->r)) {
-        B.p.w = b1->r;
+    if (!(b1->radius <= b2->radius)) {
+        B.p.w = b1->radius;
     } else {
-        B.p.w = b2->r;
+        B.p.w = b2->radius;
     }
     Seg_ClosestPoints(&r, &A, &B);
     if (r.hit) {
-        Pair_Coll_SweepCapsules p1 = { 0 };
+        CollCapsule p1 = { 0 };
 
         p1.a = a1;
         p1.b = a2;
         {
-            Pair_Coll_SweepCapsules p2 = { 0 };
+            CollCapsule p2 = { 0 };
 
             p2.a = b1;
             p2.b = b2;

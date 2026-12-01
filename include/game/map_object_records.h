@@ -5,6 +5,90 @@
 #include "game/mdl.h"
 #include "game/fx.h"
 
+/* A draw key: four flag bytes. */
+typedef union {
+    u32 w;
+    struct {
+        Flags8 a, b, c, d;
+    } f;
+} Key;
+
+/* placeholder */
+/* One part of an area's map model (MapObjArea.parts, from the PAR chunk): its placement, the
+   model mesh it draws (unk_18) and the collision mesh it is hit through (coll_mesh), -1 for none. */
+typedef struct {
+    f32 pos[3];
+    s16 rot[3];
+    u16 scale[3];
+    s16 unk_18;
+    s16 coll_mesh;
+    u16 id;
+    s16 area_link; /* entry of MapObjArea.sys's area table to load when stood on, or -1 */
+    u8 group; /* becomes MapObjArea.unk_8C when hit */
+    s8 unk_21;
+    s8 unk_22;
+    u8 pad_23;
+    u8 unk_24;
+    s8 unk_25;
+    u8 pad_26[2];
+    Flags8 flags;
+    u8 pad_29[3];
+    Key unk_2C;
+} MapPart;
+
+/* The runtime state of a part (MapObjArea.part_states, parallel to parts). The first one holds
+   the instance of the whole area model. */
+typedef struct {
+    MdlInst **model;
+    Flags8 flags;
+    u8 pad_05[3];
+} MapPartState;
+
+/* A placed effect of an area (MapObjArea.sfx_entries, from the SFX chunk). */
+typedef struct {
+    f32 pos[3];
+    s16 rot[3];
+    u16 scale[3];
+    u16 effect_id;
+    u16 id; /* scripts address it by id % 100 */
+    u8 grp_bit; /* the bit of MapObjArea.grp's masks that shows it; 0x20 and up: no mask */
+    u8 pad_1D[0xD];
+    u8 b0 : 1;
+    u8 b1 : 1;
+    u8 b2 : 1;
+    u8 pad_2B;
+} MapSfxEntry;
+
+/* The effect spawned for a MapSfxEntry (MapObjArea.sfx_slots, parallel to sfx_entries). */
+typedef struct {
+    FxInstance *effect;
+    u8 loaded : 1; /* the effect was loaded already, not spawned from the area's STAM */
+    u8 b1 : 1;
+    u8 pad_05[3];
+} MapSfxSlot;
+
+/* The enemy spawned for a MapSpawn (MapObjArea.spawn_states, parallel to spawns). */
+typedef struct {
+    struct Actor **enemy;
+    s32 frame; /* Frame_IncCounter() when it was spawned */
+} MapSpawnState;
+
+/* A glow of an area (MapObjArea.ltp, from the LTP chunk); Map_OnAreaLoaded passes it to Glow_Add. */
+typedef struct {
+    Vec pos; /* w: Glow_Add's radius */
+    f32 unk_10[3];
+    f32 unk_1C;
+    u16 id; /* scripts address it by id % 100 */
+    u8 kind;
+    u8 pad_23[0xD];
+} MapGlow;
+
+/* What an area's light set is built from (MapObjArea.ltd, from the LTD chunk): Map_OnAreaLoaded
+   passes its vectors to Fog_BuildPlanes for MapObjArea.lights. */
+typedef struct {
+    Vec v[8];
+} MapLightDef;
+
 /* One placed object of an area (MapObjArea.entries). */
 typedef struct {
     u8 pad_00[0xC];
@@ -30,7 +114,7 @@ typedef struct {
         u8 b6 : 2;
     } flags;
     Flags8 unk_25;
-    u8 pad_26[2];
+    s16 area_link; /* as MapPart.area_link */
     s16 item_id;
     u16 unk_2A;
     u8 pad_2C[4];
@@ -52,12 +136,7 @@ typedef struct {
     Flags8 unk_13;
     u16 threshold;
     u8 resistance[6];
-    union {
-        u32 w;
-        struct {
-            Flags8 a, b, c, d;
-        } f;
-    } unk_1C; /* passed on as the draw key (MapObj_DrawAll) */
+    Key unk_1C; /* passed on as the draw key (MapObj_DrawAll) */
     Vec unk_20;
     u8 pad_30[0x10];
 } MapObjNode;
@@ -167,18 +246,18 @@ typedef struct MapObjArea {
     u32 unk_98[2];
     u32 unk_A0[2];
     u32 unk_A8;
-    s8 *unk_AC;
-    s8 *unk_B0;
+    MapPart *unk_AC;
+    MapObjEntry *unk_B0;
     s8 *sfx_list[32];
-    s8 *parts;
+    MapPart *parts;
     MapObjEntry *entries;
     MapSpawn *spawns;
     s8 *items;
-    s8 *ltd;
-    s8 *ltp;
+    MapLightDef *ltd;
+    MapGlow *ltp;
     s8 *se;
-    s8 *sfx_entries;
-    s32 *grp;
+    MapSfxEntry *sfx_entries;
+    u32 *grp;
     s8 *sys;
     s8 *unk_15C;
     s8 *scr;
@@ -187,13 +266,13 @@ typedef struct MapObjArea {
     s8 *eff;
     MapObjNode *nodes;
     s8 *rout;
-    s8 *part_states;
-    s8 *spawn_states;
+    MapPartState *part_states;
+    MapSpawnState *spawn_states;
     MapObjState *states;
     s8 *item_states;
     MdlLights *lights;
-    s32 *unk_18C;
-    s8 *sfx_slots;
+    s32 *glows; /* Glow_Add's handle per ltp record */
+    MapSfxSlot *sfx_slots;
     MapObjAnimationMap *animations;
     s32 enemies[16];
     Flags8 flags;

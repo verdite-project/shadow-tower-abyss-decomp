@@ -315,16 +315,6 @@ typedef struct {
 } Rec14;
 
 typedef struct {
-    Vec p;
-    Vec unk_10;
-    s32 unk_20;
-    s32 hit;
-    s32 unk_28;
-    s8 *hit_tri;
-    Vec unk_30;
-} Rec40b;
-
-typedef struct {
     u8 pad[2];
     u8 x2;
 } Byte3;

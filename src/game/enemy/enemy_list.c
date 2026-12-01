@@ -55,16 +55,6 @@ typedef struct {
 } H_Enemy_Draw;
 
 typedef struct {
-    u8 pad[0x20];
-    u8 x20;
-    s8 x21;
-    u8 pad22[2];
-    u8 x24;
-    u8 pad25[8];
-    Flags8 x2D;
-} A_Enemy_Draw;
-
-typedef struct {
     u8 pad[0xBC];
     u8 xBC;
 } G2;
@@ -174,7 +164,6 @@ extern Actor **enemy_list_bss_004A4570[0xc4];
 extern Mtx_Enemy_GetAttachMatrix matrix_from_data_001F2170;
 extern Flags8 D_00222A50[];
 extern MapObjArea **map_sbss_00201E80[2];
-extern MapObjArea **player_sbss_002022BC;
 extern u32 sound_sbss_002022B8;
 extern const f32 enemy_list_rodata_001FD910[0x10];
 extern const f32 enemy_list_rodata_001FD914[];
@@ -539,8 +528,8 @@ void Enemy_Draw(Actor *o) {
     ActorCtl *b;
     MapObjArea *g;
     ActorBody *e;
-    A_Enemy_Draw *a3;
-    A_Enemy_Draw *a2;
+    MapPart *a3;
+    MapObjEntry *a2;
     MapObjArea **pp;
     MapObjArea *t;
     s32 *tb;
@@ -577,8 +566,8 @@ void Enemy_Draw(Actor *o) {
         g = *o->area;
         m0 = 0;
         e = b->base;
-        a3 = e->unk_C4;
-        a2 = e->unk_C8;
+        a3 = e->floor_part;
+        a2 = e->floor_entry;
         m1 = 0;
         if (map_sbss_00201E80[2] != NULL && *map_sbss_00201E80[2] != NULL &&
                 *map_sbss_00201E80[2] == e->area) {
@@ -601,34 +590,34 @@ void Enemy_Draw(Actor *o) {
         }
         if (sel == -1) {
             if (a3 != NULL) {
-                if (!a3->x2D.f.b5) {
+                if (!a3->unk_2C.f.b.f.b5) {
                     return;
                 }
-                if (a3->x24 != 0 && sound_sbss_002022B8 != a3->x24) {
+                if (a3->unk_24 != 0 && sound_sbss_002022B8 != a3->unk_24) {
                     return;
                 }
-                if (!(m0 & (1 << a3->x20))) {
+                if (!(m0 & (1 << a3->group))) {
                     return;
                 }
             }
-            if (a2 != NULL && !(m0 & (1 << a2->x20))) {
+            if (a2 != NULL && !(m0 & (1 << a2->unk_20))) {
                 return;
             }
         } else {
-            if (a3 != NULL && !(m1 & (1 << a3->x20))) {
+            if (a3 != NULL && !(m1 & (1 << a3->group))) {
                 return;
             }
-            if (a2 != NULL && !(m1 & (1 << a2->x20))) {
+            if (a2 != NULL && !(m1 & (1 << a2->unk_20))) {
                 return;
             }
         }
         idx = o->unk_4AE;
         if (idx == -1) {
             if (a3 != NULL) {
-                idx = a3->x21;
+                idx = a3->unk_21;
             }
             if (a2 != NULL) {
-                idx = a2->x21;
+                idx = a2->unk_21;
             }
         }
         if (g != NULL) {

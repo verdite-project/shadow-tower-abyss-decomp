@@ -440,7 +440,7 @@ segments:
       - [0x09C6D0, c, game/ui/item_menu_draw]
       - [0x09DF80, c, game/ui/item_menu_reset]
       - [0x09DF90, c, game/ui/status]
-      - [0x09E400, c, game/ui/pause_menu_entry]
+      - [0x09E2F0, c, game/ui/pause_menu_entry]
       - [0x09E8A0, c, game/ui/game_over_reset]
       - [0x09EDC0, c, game/ui/game_over_update]
       - [0x09EF60, c, game/ui/notify]
@@ -480,8 +480,7 @@ segments:
       - [0x0B51F0, c, game/map/map_load_area]
       - [0x0B5640, c, game/map/map_free]
       - [0x0B6190, c, game/map/map_find_chunk]
-      - [0x0B6800, c, game/map/map_area_load]
-      - [0x0B72F0, c, game/map_object/map_object]
+      - [0x0B6800, c, game/map_object/map_object]
       - [0x0B8350, c, game/map_object/map_obj_play_anim_impl]
       - [0x0B85B0, c, game/map_object/map_obj_hit]
       - [0x0B87C0, c, game/map_object/map_obj_set_anim_frame]
@@ -549,7 +548,7 @@ segments:
       - [0x0D8C50, c, game/sound/stream]
       - [0x0D8E70, c, game/sound/sound_driver_flush]
       - [0x0D8FA0, c, game/sound/bgm]
-      - [0x0D9FC0, c, game/sound/se_update_status]
+      - [0x0D9E30, c, game/sound/se_update_status]
       - [0x0DA1D0, c, game/sound/se]
       - [0x0DB510, c, game/sound/se_dma]
       - [0x0DC328, c, game/ee/vu0]
@@ -680,8 +679,8 @@ segments:
       - [0x0F1BB0, .data, game/core/game_main]
       - [0x0F1C10, .data, game/data/game_main_data_001F1C10]
       - [0x0F1C60, .data, game/entity/actor]
-      - [0x0F1CD0, .data, game/data/fx_proc_data]
       - [0x0F1CD0, .data, game/enemy/enemy_script]
+      - [0x0F1E60, .data, game/data/fx_proc_data]
       - [0x0F2000, .data, game/effect/fx_proc_random]
       - [0x0F2010, .data, game/core/task_all]
       - [0x0F2020, .data, game/collision/collision_test]
@@ -715,24 +714,24 @@ segments:
       - [0x0F3060, .data, game/ui/hud_draw]
       - [0x0F3080, .data, game/ui/item_menu_draw]
       - [0x0F3140, .data, game/ui/pause_menu_entry]
-      - [0x0F3160, .data, game/data/pause_menu_open_data]
+      - [0x0F31C0, .data, game/data/pause_menu_open_data]
       - [0x0F31E0, .data, game/ui/game_over_reset]
       - [0x0F3200, .data, game/ui/notify]
       - [0x0F3220, .data, game/ui/shop_draw]
       - [0x0F3280, .data, game/ui/storage_draw]
-      - [0x0F32A0, .data, game/data/title_nop_data]
+      - [0x0F32F0, .data, game/data/title_nop_data]
       - [0x0F3310, .data, game/ui/title]
       - [0x0F33A0, .data, game/enemy/enemy_list]
       - [0x0F37B0, .data, game/save/map_state]
       - [0x0F3810, .data, game/item/item_object_spawn]
       - [0x0F3840, .data, game/map_object/map_object]
-      - [0x0F3850, .data, game/data/player_data]
+      - [0x0F3880, .data, game/data/player_data]
       - [0x0F38C0, .data, game/ui/hud_marker]
       - [0x0F38F0, .data, game/sound/se_dma]
       - [0x0F39F0, .data, game/ui/credits]
       - [0x0F3A30, .data, game/ui/shop_menu]
-      - [0x0F3AC8, .data, game/data/map_se_stream_data]
       - [0x0F3AC8, .data, game/ee/ease]
+      - [0x0F4B80, .data, game/data/map_se_stream_data]
       - [0x0F8880, .rodata, sce/libgraph/graph003]
       - [0x0F88C8, .rodata, sce/libgraph/graph008]
       - [0x0F88F8, .rodata, sce/libgraph/graph012]
@@ -795,7 +794,7 @@ segments:
       - [0x0FB890, .rodata, game/script/script_op]
       - [0x0FB8D0, .rodata, game/effect/sfx_all]
       - [0x0FB8F8, .rodata, game/model/model_layer]
-      - [0x0FB913, .rodata, game/gfx/texture_hash]
+      - [0x0FB908, .rodata, game/gfx/texture_hash]
       - [0x0FB920, .rodata, game/script/map_command]
       - [0x0FB980, .rodata, game/ui/font_draw]
       - [0x0FC980, .rodata, game/ui/ui_gauge]
@@ -808,8 +807,8 @@ segments:
       - [0x0FCDD0, .rodata, game/ui/save_menu_card]
       - [0x0FCDF0, .rodata, game/ui/loading_draw]
       - [0x0FCE08, .rodata, game/data/option_rodata]
-      - [0x0FD100, .rodata, game/ui/option]
-      - [0x0FD118, .rodata, game/data/option_rodata2]
+      - [0x0FD000, .rodata, game/ui/option]
+      - [0x0FD128, .rodata, game/data/option_rodata2]
       - [0x0FD1A0, .rodata, game/ui/load_menu]
       - [0x0FD208, .rodata, game/data/load_menu_rodata]
       - [0x0FD210, .rodata, game/ui/load_menu_card]
@@ -830,8 +829,8 @@ segments:
       - [0x0FD6D0, .rodata, game/ui/shop_draw]
       - [0x0FD830, .rodata, game/ui/storage_draw]
       - [0x0FD870, .rodata, game/data/title_rodata]
-      - [0x0FD8B0, .rodata, game/ui/title]
-      - [0x0FD8C8, .rodata, game/data/title_rodata_001FD8C8]
+      - [0x0FD890, .rodata, game/ui/title]
+      - [0x0FD8D0, .rodata, game/data/title_rodata_001FD8C8]
       - [0x0FD8F0, .rodata, game/enemy/enemy_mgr_update]
       - [0x0FD910, .rodata, game/enemy/enemy_list]
       - [0x0FD970, .rodata, game/enemy/enemy_data]
@@ -840,7 +839,7 @@ segments:
       - [0x0FD9D0, .rodata, game/item/item_object]
       - [0x0FDA40, .rodata, game/map/map]
       - [0x0FDA60, .rodata, game/map/map_find_chunk]
-      - [0x0FDA80, .rodata, game/map/map_area_load]
+      - [0x0FDA80, .rodata, game/map_object/map_object]
       - [0x0FDAA0, .rodata, game/map_object/map_object_all]
       - [0x0FDAE0, .rodata, game/ui/hud_warning]
       - [0x0FDB00, .rodata, game/player/player]
@@ -854,9 +853,9 @@ segments:
       - [0x0FE6C0, .rodata, game/sound/sound_driver_call]
       - [0x0FE6F0, .rodata, game/sound/se]
       - [0x0FE714, .rodata, game/ui/credits]
-      - [0x0FE770, .rodata, game/ui/shop_menu]
+      - [0x0FE748, .rodata, game/ui/shop_menu]
       - [0x0FE870, .rodata, game/sound/map_se_stream]
-      - [0x0FE8B0, .rodata, game/sound/map_se_load]
+      - [0x0FE8A0, .rodata, game/sound/map_se_load]
       - [0x0FE8D0, .rodata, game/ee/gs_text_parse_escape]
       - [0x0FE994, .rodata, game/data/save_system_step_rodata]
       - [0x101760, .rodata, game/save/save_system_step]
@@ -873,8 +872,8 @@ segments:
       - [0x101C80, .sdata, game/core/frame_inc]
       - [0x101C84, .sdata, game/core/random_next]
       - [0x101C8C, .sdata, game/math/noise_fbm]
-      - [0x101C98, .sdata, game/data/sdata_201C98]
       - [0x101C98, .sdata, game/effect/sfx_all]
+      - [0x101C9C, .sdata, game/data/sdata_201C98]
       - [0x101CA8, .sdata, game/effect/sfx_system]
       - [0x101CB4, .sdata, game/gfx/texture_hash]
       - [0x101CB8, .sdata, game/data/sdata_201C98_201CB8]
@@ -903,8 +902,8 @@ segments:
       - [0x101DC0, .sdata, game/save/map_state]
       - [0x101DC4, .sdata, game/data/sdata_201C98_201DC4]
       - [0x101E38, .sdata, game/sound/sound_driver_call]
-      - [0x101E3C, .sdata, game/data/sdata_201C98_201E3C]
       - [0x101E3C, .sdata, game/sound/se_update_status]
+      - [0x101E40, .sdata, game/data/sdata_201C98_201E3C]
       - [0x101E44, .sdata, game/ui/credits]
       - [0x101E50, .sdata, game/ui/shop_menu]
       - [0x101E54, .sdata, game/sound/map_se_stream]
@@ -912,7 +911,7 @@ segments:
       - [0x101E70, .sdata, game/core/movie]
       - [0x101E74, .sdata, game/data/sdata_201C98_201E74]
       - { start: 0x101E80, type: .sbss, vram: 0x00201E80, name: game/core/memory }
-      - { start: 0x101E80, type: .sbss, vram: 0x00201E80, name: game/data/sbss }
+      - { start: 0x101E80, type: .sbss, vram: 0x00201E88, name: game/data/sbss }
       - { start: 0x101E80, type: .sbss, vram: 0x00201E90, name: game/core/game_main }
       - { start: 0x101E80, type: .sbss, vram: 0x00201EBC, name: game/sound/sound }
       - { start: 0x101E80, type: .sbss, vram: 0x00201EC0, name: game/data/sbss_201EC0 }
@@ -1016,7 +1015,7 @@ segments:
       - { start: 0x101E80, type: .bss, vram: 0x00208100, name: sce/libmc/libmc }
       - { start: 0x101E80, type: .bss, vram: 0x00209700, name: game/core/game_save }
       - { start: 0x101E80, type: .bss, vram: 0x00209B70, name: game/core/game_main }
-      - { start: 0x101E80, type: .bss, vram: 0x00222B50, name: game/sound/sound }
+      - { start: 0x101E80, type: .bss, vram: 0x00222BC0, name: game/sound/sound }
       - { start: 0x101E80, type: .bss, vram: 0x0026F090, name: game/sound/sound_emitter }
       - { start: 0x101E80, type: .bss, vram: 0x002704D0, name: game/entity/actor }
       - { start: 0x101E80, type: .bss, vram: 0x00270550, name: game/player/player_flag }
@@ -1043,10 +1042,10 @@ segments:
       - { start: 0x101E80, type: .bss, vram: 0x0033F500, name: game/script/script }
       - { start: 0x101E80, type: .bss, vram: 0x0033F540, name: game/script/script_op }
       - { start: 0x101E80, type: .bss, vram: 0x0033F6D0, name: game/data/vibration_bss_0033F540 }
-      - { start: 0x101E80, type: .bss, vram: 0x0042C910, name: game/effect/sfx }
+      - { start: 0x101E80, type: .bss, vram: 0x003406D0, name: game/effect/sfx }
       - { start: 0x101E80, type: .bss, vram: 0x0042D7E0, name: game/effect/sfx_all }
       - { start: 0x101E80, type: .bss, vram: 0x0042D850, name: game/effect/sfx_system }
-      - { start: 0x101E80, type: .bss, vram: 0x0042D8C0, name: game/model/model_layer }
+      - { start: 0x101E80, type: .bss, vram: 0x0042D880, name: game/model/model_layer }
       - { start: 0x101E80, type: .bss, vram: 0x00437DC0, name: game/gfx/texture_anim }
       - { start: 0x101E80, type: .bss, vram: 0x00438A10, name: game/gfx/texture }
       - { start: 0x101E80, type: .bss, vram: 0x0047F080, name: game/gfx/texture_hash }
@@ -1068,8 +1067,8 @@ segments:
       - { start: 0x101E80, type: .bss, vram: 0x004A13F0, name: game/ui/databook_item_draw }
       - { start: 0x101E80, type: .bss, vram: 0x004A1450, name: game/ui/databook_item_reset }
       - { start: 0x101E80, type: .bss, vram: 0x004A18C0, name: game/player/equip_draw }
-      - { start: 0x101E80, type: .bss, vram: 0x004A1A4C, name: game/ui/item_menu_draw }
-      - { start: 0x101E80, type: .bss, vram: 0x004A1A50, name: game/data/item_menu_draw_bss }
+      - { start: 0x101E80, type: .bss, vram: 0x004A28E0, name: game/data/item_menu_draw_bss }
+      - { start: 0x101E80, type: .bss, vram: 0x004A3150, name: game/ui/item_menu_draw }
       - { start: 0x101E80, type: .bss, vram: 0x004A3250, name: game/data/item_menu_draw_bss_4A3250 }
       - { start: 0x101E80, type: .bss, vram: 0x004A32B0, name: game/ui/pause_menu_entry }
       - { start: 0x101E80, type: .bss, vram: 0x004A32E0, name: game/ui/shop }
@@ -1090,7 +1089,7 @@ segments:
       - { start: 0x101E80, type: .bss, vram: 0x004B5DD0, name: game/player/stats }
       - { start: 0x101E80, type: .bss, vram: 0x004B6380, name: game/ee/mc }
       - { start: 0x101E80, type: .bss, vram: 0x004B6900, name: game/data/pad_state }
-      - { start: 0x101E80, type: .bss, vram: 0x004B6900, name: game/sound/sound_driver_call }
+      - { start: 0x101E80, type: .bss, vram: 0x004B7740, name: game/sound/sound_driver_call }
       - { start: 0x101E80, type: .bss, vram: 0x004B9F20, name: game/sound/bgm }
       - { start: 0x101E80, type: .bss, vram: 0x004BA000, name: game/sound/se_update_status }
       - { start: 0x101E80, type: .bss, vram: 0x004BA2E0, name: game/sound/se }

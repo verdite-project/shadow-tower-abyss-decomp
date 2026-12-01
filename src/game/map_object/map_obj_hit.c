@@ -27,7 +27,7 @@ static inline MapObjNode *getHitNode(MapObjArea *object, s32 index) {
     return node;
 }
 
-s32 MapObj_Hit(u16 *attack, MapObjHit *hit) {
+s32 MapObj_Hit(u16 *attack, CollHit *hit) {
     s32 objectId;
     s32 index;
     MapObjNode *node;

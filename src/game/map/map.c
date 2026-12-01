@@ -38,12 +38,6 @@ typedef struct {
     s32 id;
 } O_Map_GetLightIndex;
 
-typedef struct {
-    u8 pad[0x20];
-    u16 x20;
-    u8 pad2[0x30 - 0x22];
-} Ent;
-
 extern G2C4 *D_002022C4;
 extern BF D_00222A54[];
 extern u8 load_buf_00270F40[0x80000];
@@ -459,14 +453,14 @@ static inline MapObjArea *get(s32 arg0) {
 
 u16 Map_GetGlowIndex(s32 arg0, s32 arg1) {
     MapObjArea *p;
-    Ent *e;
+    MapGlow *e;
     s32 i;
 
     p = get(arg0);
     if (p != NULL) {
         for (i = 0; i < p->ltp_count; i++) {
-            if (arg1 == ((Ent *)p->ltp)[i].x20 % 100) {
-                return ((u32 *)p->unk_18C)[i];
+            if (arg1 == p->ltp[i].id % 100) {
+                return p->glows[i];
             }
         }
     }
