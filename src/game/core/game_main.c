@@ -278,6 +278,10 @@ void ScreenFx_SetFadeTarget(f32, void *);
 void Sfx_InitSystem(s32, s32, s32);
 s32 sceCdSync(s32);
 
+s32 sound_bank_load_bss_00222B80[0x10];
+s32 sound_bank_load_bss_00222B70[0x4];
+s32 sound_bank_load_bss_00222B60[0x4];
+s8 *sound_bank_load_bss_00222B50[0x10 / sizeof(s8 *)];
 /* .bss from 0x00222750, defined from the top down (CodeWarrior writes
    uninitialised objects in reverse order) */
 /* .bss */
@@ -298,6 +302,24 @@ s8 D_00222810[0x40];
 s8 D_002227D0[0x40];
 s8 D_00222790[0x40];
 char D_00222750[0x40];
+/* .rodata */
+
+/* .bss */
+s32 game_main_bss_00222740[0x4];
+s32 game_main_bss_00222730[0x4];
+s8 game_main_bss_00222700[0x30];
+unsigned char game_main_bss_00209B70[0x18b90];
+u8 game_main_sbss_00201EB8;
+f32 game_main_sbss_00201EB4;
+s32 player_sbss_00201EB0;
+s32 game_main_sbss_00201EAC;
+s32 game_request_sbss_00201EA8;
+s32 game_main_sbss_00201EA4;
+s32 game_request_sbss_00201EA0;
+s32 game_request_sbss_00201E9C;
+s32 game_main_sbss_00201E98;
+s32 game_main_sbss_00201E94;
+f32 game_main_sbss_00201E90;
 
 void Mem_Init(void) {
     game_main_sdata_00201C00 = game_main_sbss_00201F90 - 0x40000;
@@ -1281,10 +1303,89 @@ Rec10C game_main_data_001F1BD0 = { .v = { 0.0f, 0.0f, 1.0f, 1.0f } };
 Rec10C game_main_data_001F1BE0 = { .v = { 0.0f, 1.0f, 0.0f, 1.0f } };
 Rec10C game_main_data_001F1BF0 = { .v = { 0.0f, 0.0f, 1.0f, 1.0f } };
 Rec10C game_main_data_001F1C00 = { .v = { 0.0f, 1.0f, 0.0f, 1.0f } };
-/* .rodata */
 
-/* .bss */
-s32 game_main_bss_00222740[0x4];
-s32 game_main_bss_00222730[0x4];
-s8 game_main_bss_00222700[0x30];
-unsigned char game_main_bss_00209B70[0x18b90];
+extern u8 D_00222A53[];
+
+s32 Game_GetBusy(void) {
+    return game_request_sbss_00201EA0;
+}
+
+s32 Game_SetBusy(s32 arg0) {
+    s32 temp_2;
+
+    temp_2 = game_request_sbss_00201EA0;
+    game_request_sbss_00201EA0 = arg0;
+    return temp_2;
+}
+
+void Game_RequestTitle(void) {
+    game_main_sbss_00201EA4 = 0;
+    game_request_sdata_00201C28 = 0x29;
+    game_request_sbss_00201E9C = 0;
+    game_request_sbss_00201EA8 = 2;
+    game_main_sbss_00201E98 = 1;
+    Vibe_StopAll();
+}
+
+/* Start a fade: mode 3 when `out`, else 6, and reset the fade flags.
+ * cf. KFIV's Game_StartFadeOut (kfiv-decomp src/game/core/game.c). */
+
+void Game_RequestExit(int out) {
+    if (out) {
+        game_request_sdata_00201C28 = 3;
+    } else {
+        game_request_sdata_00201C28 = 6;
+    }
+    game_main_sbss_00201EA4 = 0;
+    game_request_sbss_00201EA8 = 0;
+    game_main_sbss_00201E98 = 1;
+    game_request_sbss_00201E9C = 0;
+}
+
+/* Enter mode 0x12 with every fade flag set. cf. Game_RequestExit. */
+
+void Game_RequestMode12A(void) {
+    game_request_sdata_00201C28 = 0x12;
+    game_main_sbss_00201EA4 = 1;
+    game_request_sbss_00201EA8 = 1;
+    game_main_sbss_00201E98 = 1;
+    game_request_sbss_00201E9C = 1;
+}
+
+/* Enter mode 0x12 with only the third fade flag set. cf. Game_RequestExit. */
+
+void Game_RequestMode12B(void) {
+    game_request_sdata_00201C28 = 0x12;
+    game_main_sbss_00201EA4 = 0;
+    game_request_sbss_00201EA8 = 0;
+    game_main_sbss_00201E98 = 1;
+    game_request_sbss_00201E9C = 0;
+}
+
+s32 Game_IsNotFlag19A790(void) {
+    return !Hud_IsHidden();
+}
+
+s32 Game_TryRequestEvent(s32 arg0) {
+    if ((((u64)((s64)(*D_00222A53) << 0x3B) >> 0x3F) != 0) &&
+            (((s64)(Player_GetHpS16() << 0x30) >> 0x30) <= 0) && (arg0 != 0x28)) {
+        return 0;
+    }
+    if (game_request_sbss_00201EA0 != 0) {
+        return 0;
+    }
+    Menu_SetSubMode(arg0 & 0xFF);
+    return 1;
+}
+
+s32 game_main_sdata_00201C00 = 0x1900000;
+s32 game_main_sdata_00201C10 __attribute__((aligned(16))) = (s32)D_00222A80;
+f32 game_main_sdata_00201C14 = 450.0f;
+f32 game_main_sdata_00201C18 = 1.0f;
+f32 game_main_sdata_00201C1C = 655500.0f;
+u32 game_main_sdata_00201C20 = 1;
+u32 game_main_sdata_00201C24 = 0xffff0;
+s32 game_request_sdata_00201C28 = 1;
+f32 game_main_sdata_00201C2C = 1.5707964f;
+s32 game_main_sdata_00201C30 = 0xa;
+s32 game_main_sdata_00201C34 = 0x270f;

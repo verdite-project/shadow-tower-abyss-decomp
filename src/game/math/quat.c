@@ -140,3 +140,5 @@ void Quat_ToMatrixB(f32 *m, Vec *q) {
     m[3] = 0.0f;
     m[15] = 1.0f;
 }
+
+Vec zero_vec_003139A0;

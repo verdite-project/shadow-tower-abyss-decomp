@@ -97,3 +97,7 @@ void Noise_Init(void) {
         }
     }
 }
+
+f32 noise_fbm_sdata_00201C8C = -1000.0f;
+f32 noise_fbm_sdata_00201C90 = 1.0f;
+s32 noise_fbm_sdata_00201C94 = 1;

@@ -9,5 +9,4 @@
    player, player_se, point_light, quat, screen_fx_update, sfx_draw,
    sfx_system, sound_bank_load, text_colour */
 
-u8 zero_vec_003139A0[0x10];
 u8 text_colour_bss_0030D9A0[0x6000];

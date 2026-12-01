@@ -251,10 +251,7 @@ segments:
       - [0x028D10, c, game/core/game_save]
       - [0x028E80, c, game/core/memory]
       - [0x028F10, c, game/core/game_main]
-      - [0x02C020, c, game/core/game_request]
       - [0x02C1A0, c, game/sound/sound]
-      - [0x02D650, c, game/sound/sound_start]
-      - [0x02DF90, c, game/sound/sound_bank_load]
       - [0x02ED60, c, game/sound/sound_bank_step]
       - [0x02F0F0, c, game/sound/snd_bank_iop_transfer_b]
       - [0x02F3A0, c, game/sound/sound_emitter]
@@ -827,8 +824,7 @@ segments:
       - [0x0FA8E0, .rodata, sce/libc/stdio/vfprintf]
       - [0x0FAAE8, .rodata, game/core/game_save]
       - [0x0FAB20, .rodata, game/core/game_main]
-      - [0x0FAB58, .rodata, game/sound/sound_start]
-      - [0x0FAB60, .rodata, game/sound/sound_bank_load]
+      - [0x0FAB58, .rodata, game/sound/sound]
       - [0x0FABA0, .rodata, game/sound/sound_bank_step]
       - [0x0FABB8, .rodata, game/sound/sound_emitter]
       - [0x0FABD0, .rodata, game/entity/combat]
@@ -926,7 +922,14 @@ segments:
       - [0x101920, .rodata, game/core/movie]
       - [0x101A70, .rodata, game/ui/ending_draw]
       - [0x101B80, .sdata, game/data/sdata]
+      - [0x101C00, .sdata, game/core/game_main]
+      - [0x101C38, .sdata, game/data/sdata_201C38]
+      - [0x101C8C, .sdata, game/math/noise_fbm]
+      - [0x101C98, .sdata, game/data/sdata_201C98]
       - { start: 0x101E80, type: .sbss, vram: 0x00201E80, name: game/data/sbss }
+      - { start: 0x101E80, type: .sbss, vram: 0x00201E90, name: game/core/game_main }
+      - { start: 0x101E80, type: .sbss, vram: 0x00201EBC, name: game/sound/sound }
+      - { start: 0x101E80, type: .sbss, vram: 0x00201EC0, name: game/data/sbss_201EC0 }
       - { start: 0x101E80, type: .bss, vram: 0x00202480, name: sce/crt0 }
       - { start: 0x101E80, type: .bss, vram: 0x002025C8, name: sce/libdma/libdma }
       - { start: 0x101E80, type: .bss, vram: 0x00202600, name: sce/libmpeg/mpc }
@@ -950,9 +953,6 @@ segments:
       - { start: 0x101E80, type: .bss, vram: 0x00209700, name: game/core/game_save }
       - { start: 0x101E80, type: .bss, vram: 0x00209B70, name: game/core/game_main }
       - { start: 0x101E80, type: .bss, vram: 0x00222B50, name: game/sound/sound }
-      - { start: 0x101E80, type: .bss, vram: 0x00222B60, name: game/data/sound_bss }
-      - { start: 0x101E80, type: .bss, vram: 0x0022EC50, name: game/sound/sound_start }
-      - { start: 0x101E80, type: .bss, vram: 0x0022F040, name: game/sound/sound_bank_load }
       - { start: 0x101E80, type: .bss, vram: 0x0026F090, name: game/sound/sound_emitter }
       - { start: 0x101E80, type: .bss, vram: 0x002704D0, name: game/entity/actor }
       - { start: 0x101E80, type: .bss, vram: 0x00270550, name: game/player/player_flag }
@@ -970,6 +970,7 @@ segments:
       - { start: 0x101E80, type: .bss, vram: 0x0030C3E0, name: game/gfx/point_light }
       - { start: 0x101E80, type: .bss, vram: 0x0030D0E0, name: game/gfx/glow_init }
       - { start: 0x101E80, type: .bss, vram: 0x0030D9A0, name: game/data/player_bss }
+      - { start: 0x101E80, type: .bss, vram: 0x003139A0, name: game/math/quat }
       - { start: 0x101E80, type: .bss, vram: 0x003139B0, name: game/math/noise_fbm }
       - { start: 0x101E80, type: .bss, vram: 0x00317230, name: game/input/input_update }
       - { start: 0x101E80, type: .bss, vram: 0x003172E0, name: game/input/vibration }
