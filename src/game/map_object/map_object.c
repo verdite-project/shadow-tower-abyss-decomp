@@ -55,7 +55,6 @@ void *Pool_Alloc(void *, s32);
 void Mdl_UpdateBoneMatricesCur(void *, void *);
 void Fog_BuildPlanes(
         MdlLights *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *);
-void Script_InitContext(void *, s32, s32, u32);
 void Script_SendEvent(s32, s32, s32);
 void *Arc_FindByHash(s32);
 void File_Close(void *);
@@ -170,7 +169,7 @@ void Map_OnAreaLoaded(MapObjArea *a, s32 a1) {
     }
     if (a->scr_offset) {
         a->script = Pool_Alloc((void *)(D_002022C4), (s32)(0x963C));
-        Script_InitContext((void *)(a->script), a->unk_24, a->scr_offset, 0x3F);
+        Script_InitContext((ScriptMgr **)a->script, (s32 *)a->unk_24, a->scr_offset, 0x3F);
         Script_SendEvent(*a->script, 0x7FFF, 0);
     }
     sfx_all_sbss_00201F2C = saved;

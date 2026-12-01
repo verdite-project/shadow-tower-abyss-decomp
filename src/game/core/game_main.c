@@ -928,7 +928,7 @@ void Loading_Loop(s32 arg0) {
             if (Snd_UpdateBgm()) {
                 IDX = !(IDX != 0);
                 Snd_LoadBankWrap(*ARR[!(IDX != 0)]);
-                SndEmit_SpawnFromMap(*info.x18);
+                SndEmit_SpawnFromMap((MapObjArea *)*info.x18);
                 SndEmit_SetEnabled(1);
                 if (game_main_sbss_00201EA4 == 1) {
                     Snd_SetMuteFlag();

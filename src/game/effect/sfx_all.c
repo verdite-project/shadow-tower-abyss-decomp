@@ -430,29 +430,28 @@ s32 Sfx_IsLoaded(s32 i) {
     return sfx_all_bss_0033F6D0[i] != 0;
 }
 
-s32 Sfx_SpawnFromStam(s32 id, s32 *a1, s32 a2, s32 a3, s32 a4, s32 a5) {
+FxInstance *Sfx_SpawnFromStam(s32 id, u8 **file, s32 *tbl, s32 a3, s32 a4, s32 a5) {
     Node_Sfx_SpawnFromStam *h;
     Node_Sfx_SpawnFromStam *p;
     u32 i;
     s8 buf[256];
 
-    h = (Node_Sfx_SpawnFromStam *)Node_FindById(
-            (void *)((Node_Sfx_SpawnFromStam *)*a1), sfx_all_sdata_00201CA8);
+    h = (Node_Sfx_SpawnFromStam *)Node_FindById(*file, sfx_all_sdata_00201CA8);
     if (id == 0) {
-        return 0;
+        return NULL;
     }
     if (h == NULL) {
-        return 0;
+        return NULL;
     }
     p = (Node_Sfx_SpawnFromStam *)((s8 *)h + h->off);
     for (i = 0; i < h->count; i++) {
         if (p->id == sfx_create_sdata_00201CAC && p->x18 == id) {
-            return (s32)Sfx_Create((s8 **)(a1), (s32)p - *a1, (s32 *)(a2), a3, a4, a5, id);
+            return Sfx_Create((s8 **)file, (u8 *)p - *file, tbl, a3, a4, a5, id);
         }
         p = (Node_Sfx_SpawnFromStam *)((s8 *)p + p->size);
     }
     sprintf(buf, "SFX(%d) not found from STAM", id);
-    return 0;
+    return NULL;
 }
 
 void Sfx_RegisterList(void *p_in, s32 n_in) {

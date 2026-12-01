@@ -44,7 +44,6 @@ void Enemy_Destroy(s32);
 void ItemObj_FreeOwned(s32 *);
 void Mdl_DestroyInstance(s32, s32 **);
 s32 Map_StreamGetResult(Out *o);
-FxInstance *Sfx_SpawnFromStam(s32, s32, void *, s32, s32, s32);
 void *ItemObj_SpawnThrown(s32, s16, void *, void *, void *);
 void *ItemObj_SpawnFromSource(s32, void *, u16, void *);
 s32 Inventory_CountItem(s16, s32);
@@ -193,7 +192,7 @@ void Map_SpawnSfx(MapObjArea *s) {
             p->effect = Sfx_Spawn(e->effect_id, e->b0, e->b1, e->b2);
             p->loaded = 1;
         } else {
-            p->effect = Sfx_SpawnFromStam(e->effect_id, ((O_Map_SpawnSfx *)s->res)->m->x10,
+            p->effect = Sfx_SpawnFromStam(e->effect_id, (u8 **)((O_Map_SpawnSfx *)s->res)->m->x10,
                     s->sfx_list, e->b0, e->b1, e->b2);
             p->loaded = 0;
         }

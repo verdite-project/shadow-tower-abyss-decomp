@@ -5,37 +5,10 @@
 /* a view of ScriptCmd, not merged */
 typedef struct {
     s32 op;
-    Rec8c args[16];
+    ScrVar args[16];
     u8 m[16];
     u8 pad[0x1C];
 } Cmd;
-
-/* a view of ScriptFrame, not merged */
-typedef struct {
-    s32 a;
-    s32 b;
-    u16 c;
-    u16 d;
-} Ent;
-
-/* a view of ScriptSlot, not merged */
-typedef struct {
-    s32 f0;
-    s32 f4;
-    s32 f8;
-    u16 fC;
-    u16 fE;
-    s32 f10;
-    s32 f14;
-    Ent ent[16];
-} Slot;
-
-/* a view of ScriptMgr, not merged */
-typedef struct {
-    s32 h0;
-    u32 count;
-    s32 *base;
-} Mgr;
 
 typedef void (*Fn)(ScriptCmd *);
 
@@ -136,49 +109,49 @@ void Script_OpCompare(void *o, ScriptSlot *s) {
     }
 }
 
-static inline s8 pop(Mgr *o, Slot *s) {
-    if (s->f14 == 0) {
+static inline s8 pop(ScriptMgr *o, ScriptSlot *s) {
+    if (s->depth == 0) {
         return -1;
     }
-    s->f14--;
-    s->f8 = *o->base + s->ent[s->f14].b;
-    s->f4 = s->ent[s->f14].a;
-    s->fC = s->ent[s->f14].c;
-    s->fE = s->ent[s->f14].d;
-    return s->f14;
+    s->depth--;
+    s->pc = *o->file + s->frames[s->depth].pc;
+    s->label = s->frames[s->depth].label;
+    s->stack_base = s->frames[s->depth].stack_base;
+    s->stack_top = s->frames[s->depth].stack_top;
+    return s->depth;
 }
 
-static inline void push(Mgr *o, Slot *s) {
-    if (s->f14 != 16) {
-        s->ent[s->f14].b = s->f8 - *o->base;
-        s->ent[s->f14].a = s->f4;
-        s->ent[s->f14].c = s->fC;
-        s->ent[s->f14].d = s->fE;
-        s->f14++;
-        s->f8 = 0;
+static inline void push(ScriptMgr *o, ScriptSlot *s) {
+    if (s->depth != 16) {
+        s->frames[s->depth].pc = s->pc - *o->file;
+        s->frames[s->depth].label = s->label;
+        s->frames[s->depth].stack_base = s->stack_base;
+        s->frames[s->depth].stack_top = s->stack_top;
+        s->depth++;
+        s->pc = 0;
     }
 }
 
-static inline void jmp(Slot *s, u16 n) {
-    s->f8 += 4;
-    s->f8 += (s16)n * 4;
+static inline void jmp(ScriptSlot *s, u16 n) {
+    s->pc += 4;
+    s->pc += (s16)n * 4;
 }
 
-static inline void getArgs(Mgr *o, Slot *s, Cmd *c, u16 op, u16 n) {
+static inline void getArgs(ScriptMgr *o, ScriptSlot *s, Cmd *c, u16 op, u16 n) {
     u16 i;
 
     c->op = op;
-    s->f8 += 4;
+    s->pc += 4;
     for (i = 0; i < n; i++) {
-        Script_FetchOperand(o, s, (void *)s->f8, &c->args[i]);
-        s->f8 += 8;
+        Script_FetchOperand(o, s, (void *)s->pc, &c->args[i]);
+        s->pc += 8;
     }
     memset(c->m, 0, 0x10);
 }
 
 s8 Script_Exec(void *o_in, void *s_in) {
-    Mgr *o = (Mgr *)o_in;
-    Slot *s = (Slot *)s_in;
+    ScriptMgr *o = (ScriptMgr *)o_in;
+    ScriptSlot *s = (ScriptSlot *)s_in;
     s8 ret;
     u16 run;
     u32 w;
@@ -194,13 +167,13 @@ s8 Script_Exec(void *o_in, void *s_in) {
         run = 0;
     }
     while (run) {
-        p = s->f8;
+        p = s->pc;
         w = *(u32 *)p;
         op = (w & 0xFFFF0000) >> 16;
         arg = w & 0xFFFF;
         switch (op) {
         case 0x190:
-            s->f8 += 4;
+            s->pc += 4;
             break;
         case 0x191:
             if (pop(o, s) == -1) {
@@ -209,12 +182,12 @@ s8 Script_Exec(void *o_in, void *s_in) {
             }
             break;
         case 0x194:
-            s->f8 += 4;
+            s->pc += 4;
             break;
         case 0x195:
-            s->f8 += 4;
+            s->pc += 4;
             ret = 1;
-            s->f10 = 0;
+            s->wait = 0;
             run = 0;
             push(o, s);
             break;
@@ -232,13 +205,13 @@ s8 Script_Exec(void *o_in, void *s_in) {
             for (i = 0; i < (s32)arg; i++) {
                 p += 4;
             }
-            s->f8 = p;
+            s->pc = p;
             break;
         case 1: {
             Cmd c;
 
             getArgs(o, s, &c, op, arg);
-            s->f10 = c.args[0].v.i;
+            s->wait = c.args[0].v.i;
             ret = 1;
             run = 0;
             push(o, s);
@@ -249,13 +222,13 @@ s8 Script_Exec(void *o_in, void *s_in) {
 
             getArgs(o, s, &c, op, arg);
             push(o, s);
-            s->f4 = Script_FindLabel(o, *(u16 *)&c.args[0].v);
-            if (s->f4 == -1) {
+            s->label = Script_FindLabel(o, *(u16 *)&c.args[0].v);
+            if (s->label == -1) {
                 return 0;
             }
-            s->f8 = *o->base + s->f4;
-            s->fC += s->fE;
-            s->fE = 0;
+            s->pc = *o->file + s->label;
+            s->stack_base += s->stack_top;
+            s->stack_top = 0;
             break;
         }
         case 7:

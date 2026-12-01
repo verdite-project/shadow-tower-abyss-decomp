@@ -1,18 +1,5 @@
 #include "common.h"
-
-/* One most-recently-used label: its id and its offset in words. */
-typedef struct {
-    u16 key;
-    u16 off;
-} LabelCacheEntry;
-
-typedef struct {
-    u8 pad[8];
-    u32 **code; /* the loaded script file */
-    s32 base; /* offset of this script in it */
-    u8 pad10[0x214 - 0x10];
-    LabelCacheEntry cache[32];
-} ScriptLabels;
+#include "game/script.h"
 
 enum {
     OP_LABEL = 0x190,
@@ -49,16 +36,16 @@ static inline u32 *skipCommand(u32 *p, u32 op, s32 arg) {
 /* Put the label at the front of the cache and return its address. Both
  * exits of the search go through here: retail's registers at the second
  * one are those of an inlined helper, not of code written out twice. */
-static inline s32 cacheFront(ScriptLabels *s, u16 key, s32 off) {
-    s->cache[0].key = key;
-    s->cache[0].off = (u32)off >> 2;
-    return s->base + off;
+static inline s32 cacheFront(ScriptMgr *s, u16 key, s32 off) {
+    s->label_cache[0].key = key;
+    s->label_cache[0].off = (u32)off >> 2;
+    return s->start + off;
 }
 
 /* The offset of label `key` in the script file, or -1. A script either
  * starts with a table (0xFFFF, count; then one id/offset word per label)
  * or is scanned for its OP_LABEL commands. */
-s32 Script_FindLabel(ScriptLabels *s, u16 key) {
+s32 Script_FindLabel(ScriptMgr *s, u16 key) {
     u32 *p;
     u16 i;
     u32 w;
@@ -68,15 +55,15 @@ s32 Script_FindLabel(ScriptLabels *s, u16 key) {
     u32 op;
 
     for (i = 0; i < LABEL_CACHE_SIZE; i++) {
-        if (s->cache[i].key == key) {
-            off = s->cache[i].off << 2;
+        if (s->label_cache[i].key == key) {
+            off = s->label_cache[i].off << 2;
             for (; i > 0; i--) {
-                s->cache[i] = s->cache[i - 1];
+                s->label_cache[i] = s->label_cache[i - 1];
             }
             return cacheFront(s, key, off);
         }
     }
-    p = (u32 *)((u8 *)*s->code + s->base);
+    p = (u32 *)((u8 *)*s->file + s->start);
     w = *p;
     if ((w & 0xFFFF0000) == 0xFFFF0000) {
         n = w & 0xFFFF;
@@ -106,10 +93,10 @@ s32 Script_FindLabel(ScriptLabels *s, u16 key) {
             p = skipCommand(p, op, arg);
         }
     }
-    off = (u8 *)p - (u8 *)*s->code - s->base;
+    off = (u8 *)p - (u8 *)*s->file - s->start;
     for (i = LABEL_CACHE_SIZE - 1; i > 0; i--) {
-        if (s->cache[i - 1].key) {
-            s->cache[i] = s->cache[i - 1];
+        if (s->label_cache[i - 1].key) {
+            s->label_cache[i] = s->label_cache[i - 1];
         }
     }
     return cacheFront(s, key, off);

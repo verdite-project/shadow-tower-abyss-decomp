@@ -8,35 +8,6 @@
 #include "game/sound_types.h"
 
 typedef struct {
-    s32 id;
-    s32 h;
-    f32 r;
-    f32 pad0C;
-    f32 f10;
-    f32 f14;
-    f32 f18;
-    s8 s1C;
-    f32 pos[4];
-    f32 v[4];
-} Rec40e;
-
-typedef struct {
-    s32 id;
-    s32 h;
-    f32 r;
-    s32 xC;
-    f32 f10;
-    s32 id2;
-    s32 h2;
-    s8 s1C;
-    u8 pad1D;
-    s16 x1E;
-    f32 pos[4];
-    f32 pad30[4];
-    f32 box[4];
-} S_SndEmit_Update3D;
-
-typedef struct {
     s32 x0;
     s32 x4;
     s32 x8;
@@ -63,6 +34,8 @@ extern Flags8 D_0022EC43[];
 extern s32 D_0022F074[];
 extern s32 D_004B9FB4[];
 extern u16 D_004BAA36[];
+extern SeState se_state_004BA500;
+extern SndCh snd_ch_0022CBC0[64];
 
 s32 Bgm_ApplyVolume(u16 a, u16 b);
 s32 Bgm_Init(void);
@@ -167,8 +140,8 @@ void ImageLoader_SetFlag(s32 *arg0_in);
 s32 Se_BindBank(s32 j, s32 i);
 s32 Se_FindFreeBank(void);
 s32 Se_FreeBank(s32 i);
-void Se_ParseVoiceMap(s32 a_in);
-void Se_SendVoiceParams(s32 n0, s32 *r0_in);
+void Se_ParseVoiceMap(u8 *a);
+void Se_SendVoiceParams(s32 n0, SeVoiceParam *r0);
 s32 Se_SetChannel(s32 v, s32 i, s32 c);
 s32 Se_UnloadBank(s32 arg0);
 s32 Se_UploadBank(s32 i, s32 b, u32 sz);
@@ -181,7 +154,7 @@ s32 SndBank_UploadIndexed(s32 arg0_in, s32 arg1);
 s32 SndCh_SetPositionStatic(s32 arg0, f32 *v);
 s32 SndDrv_CallWithData(s32 a, s32 b, s32 c, s32 d, s32 e, void *src);
 s32 *SndDrv_GetRecvBuffer(void);
-void SndEmit_SpawnFromMap(s32 arg0);
+void SndEmit_SpawnFromMap(struct MapObjArea *area);
 void Snd_LoadBank(void *request_in);
 void Snd_SetMasterVolume(s32 v);
 void Snd_SetStreamParamF054(s32 arg0, s32 unused1);
@@ -192,6 +165,13 @@ s32 Snd_GetStreamFlag(u32 i);
 void SndEmit_SetEnabled(s32 arg0);
 void Strm_SetFadeStep(s32 arg0);
 s32 SndCh_GetPosition(s32 arg0, f32 *arg1);
+s32 SndCh_IsPlaying(s32 i);
+s32 SndCh_SetVolume(s32 a, s16 v);
+s32 SndCh_SetPitch(s32 i, s16 v);
+s32 SndCh_SetPosition(s32 a, Vec *b);
+s32 SndCh_SetRange(s32 arg0, f32 f);
+s32 SndCh_SetFalloff(s32 i, f32 v);
+s32 SndCh_StopNow(s32 arg0);
 s32 Strm_DrvGetStatus(void);
 s32 Strm_DrvSetMode(s32 d, s32 e);
 s32 Strm_DrvOpenFile(s32 a0, void *s, s32 a2);

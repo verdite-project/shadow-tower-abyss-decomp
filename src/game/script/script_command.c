@@ -5,11 +5,6 @@
 typedef ScrVal Val;
 
 /* a view of ScrVar, not merged */
-/* a view of ScriptSlot, not merged */
-typedef struct {
-    char pad[0xD8];
-    Rec8c e[1];
-} B;
 
 /* a view of ScriptCmd, not merged */
 typedef struct {
@@ -29,22 +24,8 @@ typedef struct {
     } v;
 } A;
 
-/* a view of ScriptSlot, not merged */
-typedef struct {
-    s32 v;
-    char rest[0x254];
-} E;
-
-/* a view of ScriptMgr, not merged */
-typedef struct {
-    char p0[4];
-    s32 n;
-    char p8[0x28C];
-    E e[1];
-} S;
-
-extern B *enemy_script_sbss_00201FA8;
-extern S *script_event_sbss_00201FA4;
+extern ScriptSlot *enemy_script_sbss_00201FA8;
+extern ScriptMgr *script_event_sbss_00201FA4;
 
 void *Script_GetArgPtr(void *, u8);
 
@@ -85,7 +66,7 @@ void ScrCmd_GetVar(ScriptCmd *a0) {
 }
 
 void ScrCmd_SetVar(A *a) {
-    Rec8c *e = &enemy_script_sbss_00201FA8->e[a->idx];
+    ScrVar *e = &enemy_script_sbss_00201FA8->vars[a->idx];
 
     e->type = a->type;
     switch (e->type) {
@@ -116,8 +97,8 @@ void ScrCmd_SetVar(A *a) {
 void ScrCmd_ResetAllSlots(void) {
     s32 i;
 
-    for (i = 0; i < script_event_sbss_00201FA4->n; i++) {
-        script_event_sbss_00201FA4->e[i].v = 0;
+    for (i = 0; i < (s32)script_event_sbss_00201FA4->count; i++) {
+        script_event_sbss_00201FA4->slots[i].event = 0;
     }
 }
 

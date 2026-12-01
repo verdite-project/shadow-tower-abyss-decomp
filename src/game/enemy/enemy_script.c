@@ -51,11 +51,6 @@ typedef struct {
     u8 x2;
 } C_EnemyCmd_Nop;
 
-typedef struct {
-    char p[0x154];
-    s32 x154;
-} S_EnemyCmd_PlaySe;
-
 /* a view of ScriptCmd, not merged */
 typedef struct {
     char p[8];
@@ -1982,7 +1977,7 @@ void EnemyCmd_SetMapObjFlag(ScriptCmd *o) {
 }
 
 void EnemyCmd_PlaySe(ScriptCmd *a) {
-    S_EnemyCmd_PlaySe *s;
+    ScriptSlot *s;
     u16 h;
     u8 b;
     f32 v[4];
@@ -1990,7 +1985,7 @@ void EnemyCmd_PlaySe(ScriptCmd *a) {
     s32 k;
 
     s = enemy_script_sbss_00201FA8;
-    k = s->x154;
+    k = s->owneri;
     h = a->args[0].v.us;
     b = a->args[1].v.uc;
     p = enemy_script_sdata_00201C50;

@@ -298,8 +298,6 @@ D_0030A37C = light_bss_0030A370 + 0xC;
 D_0030C3D4 = light_bss_0030C3D0 + 0x4;
 D_0030A3C8 = light_bss_0030A3C0 + 0x8;
 /* se */
-D_004BA70C = D_004BA700 + 0xC;
-D_004BA782 = D_004BA780 + 0x2;
 D_004BA4F8 = D_004BA300 + 0x1F8;
 /* se_dma */
 D_004BAA36 = se_dma_bss_004BAA30 + 0x6;

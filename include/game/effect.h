@@ -110,6 +110,7 @@ void Sfx_SetPosition(FxInstance *o, Vec *pos);
 void Sfx_SetMatrixOrAim(void *o, void *m);
 void Sfx_SetTransform(FxInstance *o, Mtx *src);
 FxInstance *Sfx_Spawn(s32 id, s32 a1, s32 a2, s32 a3);
+FxInstance *Sfx_SpawnFromStam(s32 id, u8 **file, s32 *tbl, s32 a3, s32 a4, s32 a5);
 void Sfx_RegisterList(void *p_in, s32 n_in);
 FxInstance *Sfx_Create(s8 **a0, s32 a1, s32 *tbl, s32 a3, s32 f5, s32 f6, u16 f7);
 

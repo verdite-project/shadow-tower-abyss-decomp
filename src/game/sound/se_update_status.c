@@ -14,7 +14,7 @@ void Se_FlushQueue(void) {
 
     if (n > 1) {
         SndDrv_CallWithData(4, 1, n, se_flush_sdata_00201E3C, 0x1100, se_flush_bss_004BA0E0);
-        Se_ParseVoiceMap((s32)SndDrv_GetRecvBuffer());
+        Se_ParseVoiceMap((u8 *)SndDrv_GetRecvBuffer());
     }
     se_flush_bss_004BA0E0[0] = 0;
     se_flush_sbss_00202328 = se_flush_bss_004BA0E0 + 1;
@@ -55,33 +55,9 @@ s32 Se_ReadStatus(void) {
     return r;
 }
 
-/* The sound-effect tables at D_004BA500, as this function reads them. */
-typedef struct {
-    s32 x0;
-    s32 x4;
-    s32 x8;
-    s32 statusWord;
-} SePort;
-
-typedef struct {
-    s8 bit;
-    s8 port;
-    s8 state;
-    s8 x3;
-} SeVoice;
-
-typedef struct {
-    char pad[0x200];
-    SePort ports[8];
-    SeVoice voices[64];
-    char pad2[0xA0];
-    s8 voiceMap[8][32]; /* voice index per port and status bit, or -1 */
-} SeTables;
-
 /* The driver's reply: eight status words, one bit per sounding voice. */
 #define SE_STATUS_SIZE (8 * sizeof(u32))
 
-extern SeTables D_004BA500;
 extern u32 bgm_bss_004BA000[];
 
 /* Fetch the driver's voice status and mark every voice that was playing
@@ -102,20 +78,20 @@ void Se_UpdateStatus(void) {
     }
     for (i = 0; i < 8; i++) {
         for (bit = 0; bit < 32; bit++) {
-            voice = D_004BA500.voiceMap[i][bit];
+            voice = se_state_004BA500.voice_map[i][bit];
             if (!(0 > voice) && voice < 0x40) {
-                if (D_004BA500.voices[voice].state == 1 &&
-                        !((1 << bit) & bgm_bss_004BA000[D_004BA500.ports[i].statusWord])) {
-                    D_004BA500.voices[voice].state = -1;
-                    D_004BA500.voiceMap[i][bit] = -1;
+                if (se_state_004BA500.voices[voice].state == 1 &&
+                        !((1 << bit) & bgm_bss_004BA000[se_state_004BA500.ports[i].channel])) {
+                    se_state_004BA500.voices[voice].state = -1;
+                    se_state_004BA500.voice_map[i][bit] = -1;
                 }
             }
         }
     }
     for (i = 0; i < 0x40; i++) {
-        v = &D_004BA500.voices[i];
+        v = &se_state_004BA500.voices[i];
         if (v->state == 1 &&
-                !((1 << v->bit) & bgm_bss_004BA000[D_004BA500.ports[v->port].statusWord])) {
+                !((1 << v->bit) & bgm_bss_004BA000[se_state_004BA500.ports[v->port].channel])) {
             v->state = -1;
         }
     }

@@ -13,17 +13,6 @@
 #include "sdk/eekernel.h"
 #include "sdk/libsdr.h"
 
-typedef struct {
-    s8 on;
-    u8 p1[0xF];
-    f32 v[4];
-    s32 x20;
-    u8 p24[0x10];
-    s32 x34;
-    u8 p38[0x48];
-} Snd;
-
-extern SndCh sound_bank_load_bss_0022CBC0[];
 extern u8 sound_sbss_00201ED4[4];
 extern u8 D_0022EC17[];
 extern u32 sound_sbss_002022B8;
@@ -45,7 +34,7 @@ s32 sound_bank_load_bss_0022F060[0x4];
 s32 sound_bank_load_bss_0022F050[0x4];
 s32 sound_bank_load_bss_0022F040[0x4];
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
-s32 D_0022EC50[0xfc];
+SeVoiceParam D_0022EC50[63];
 Flags8 sound_bank_load_bss_0022EC40[0x10 / sizeof(Flags8)];
 u8 sound_bank_load_bss_0022EC20[0x20];
 s32 sound_bank_load_bss_0022EC10[0x4];
@@ -53,8 +42,7 @@ Vec sound_bank_load_bss_0022EC00[0x1];
 s32 sound_bank_load_bss_0022EBE0[0x8];
 s8 sound_bank_load_bss_0022EBD0[0x10];
 s8 sound_bank_load_bss_0022EBC0[0x10];
-SndCh sound_bank_load_bss_0022EB40[0x80 / sizeof(SndCh)];
-SndCh sound_bank_load_bss_0022CBC0[0x1F80 / sizeof(SndCh)];
+SndCh snd_ch_0022CBC0[64];
 s32 sound_bank_load_bss_00222BC0[0x2800];
 u8 **sound_start_sbss_00201EBC;
 
@@ -78,8 +66,8 @@ void SndCh_StopAllUnlooped(void) {
     s32 i;
 
     for (i = 0; i < 63; i++) {
-        if (sound_bank_load_bss_0022CBC0[i].x0 && !sound_bank_load_bss_0022CBC0[i].xF) {
-            sound_bank_load_bss_0022CBC0[i].xE = 1;
+        if (snd_ch_0022CBC0[i].active && !snd_ch_0022CBC0[i].looped) {
+            snd_ch_0022CBC0[i].state = 1;
         }
     }
 }
@@ -88,12 +76,11 @@ void SndCh_ResumePaused(void) {
     s32 i;
 
     for (i = 0; i < 63; i++) {
-        if (((SndCh *)sound_bank_load_bss_0022CBC0)[i].x0 &&
-                ((SndCh *)sound_bank_load_bss_0022CBC0)[i].xF &&
-                ((SndCh *)sound_bank_load_bss_0022CBC0)[i].xE == 2) {
-            ((SndCh *)sound_bank_load_bss_0022CBC0)[i].x3 = 1;
-            ((SndCh *)sound_bank_load_bss_0022CBC0)[i].xE = 3;
-            ((SndCh *)sound_bank_load_bss_0022CBC0)[i].x6E = 0;
+        if (snd_ch_0022CBC0[i].active && snd_ch_0022CBC0[i].looped &&
+                snd_ch_0022CBC0[i].state == 2) {
+            snd_ch_0022CBC0[i].restart = 1;
+            snd_ch_0022CBC0[i].state = 3;
+            snd_ch_0022CBC0[i].fade = 0;
         }
     }
 }
@@ -102,12 +89,10 @@ void SndCh_PauseAll(void) {
     s32 i;
 
     for (i = 0; i < 63; i++) {
-        if (((SndCh *)sound_bank_load_bss_0022CBC0)[i].x0 &&
-                ((SndCh *)sound_bank_load_bss_0022CBC0)[i].xF &&
-                ((SndCh *)sound_bank_load_bss_0022CBC0)[i].xE != 1) {
-            ((SndCh *)sound_bank_load_bss_0022CBC0)[i].x6D =
-                    ((SndCh *)sound_bank_load_bss_0022CBC0)[i].xE;
-            ((SndCh *)sound_bank_load_bss_0022CBC0)[i].xE = 2;
+        if (snd_ch_0022CBC0[i].active && snd_ch_0022CBC0[i].looped &&
+                snd_ch_0022CBC0[i].state != 1) {
+            snd_ch_0022CBC0[i].saved_state = snd_ch_0022CBC0[i].state;
+            snd_ch_0022CBC0[i].state = 2;
         }
     }
 }
@@ -118,8 +103,8 @@ void Snd_StopAll(void) {
     Snd_RequestStopAll();
     SndEmit_StopAllB();
     for (i = 0; i < 63; i++) {
-        if (sound_bank_load_bss_0022CBC0[i].x0) {
-            sound_bank_load_bss_0022CBC0[i].xE = 1;
+        if (snd_ch_0022CBC0[i].active) {
+            snd_ch_0022CBC0[i].state = 1;
         }
     }
 }
@@ -153,11 +138,11 @@ void Snd_SetMuteFlag(void) {
 
 void SndCh_OffsetPositions(f32 *a) {
     s32 n = 0x3F;
-    Snd *s = sound_bank_load_bss_0022CBC0;
+    SndCh *s = snd_ch_0022CBC0;
 
     while (n--) {
-        if (s->on && !s->x34 && !s->x20) {
-            sceVu0AddVector(s->v, s->v, a);
+        if (s->active && !s->pos_base && !s->attach_pos) {
+            sceVu0AddVector(&s->pos, &s->pos, a);
         }
         s++;
     }
@@ -210,7 +195,7 @@ skip:
             } else {
                 SndEmit_StopAllB();
             }
-            SndEmit_SpawnFromMap((s32)*player_sbss_002022BC);
+            SndEmit_SpawnFromMap(*player_sbss_002022BC);
         }
         sound_bank_load_bss_0022EC1C[0] = sound_sbss_002022B8;
         ret = (ret > 0) ? ret : 2;
@@ -490,7 +475,7 @@ void Arc_LoadFile(s32, s8 *, s8 ***, u32 *);
 void Snd_Update(void) {
     s32 i;
     SndCh *s;
-    s32 *o;
+    SeVoiceParam *o;
     u16 v;
     s32 w;
     s32 j;
@@ -517,60 +502,60 @@ void Snd_Update(void) {
         }
     }
     Bgm_UpdateWrap();
-    s = sound_bank_load_bss_0022CBC0;
+    s = snd_ch_0022CBC0;
     i = 0;
     o = D_0022EC50;
     for (; i < 0x3F; i++) {
-        if (s->x0 == 1 && s->xF == 0 && Se_IsVoiceActive(s->x1) != 1) {
-            s->x0 = 0;
+        if (s->active == 1 && s->looped == 0 && Se_IsVoiceActive(s->voice) != 1) {
+            s->active = 0;
         }
-        if (s->x0) {
-            if (s->xF && s->x3 && Se_IsVoiceActive(s->x1) == 0) {
-                Se_SetVoiceParams(
-                        s->x1, sound_bank_load_bss_0022EBC0[s->x2 + 8], s->x4, s->x6, s->xF);
-                s->x3 = 0;
+        if (s->active) {
+            if (s->looped && s->restart && Se_IsVoiceActive(s->voice) == 0) {
+                Se_SetVoiceParams(s->voice, sound_bank_load_bss_0022EBC0[s->group + 8], s->unk_04,
+                        s->unk_06, s->looped);
+                s->restart = 0;
             }
-            switch (s->xE) {
+            switch (s->state) {
             case 0:
                 break;
             case 1:
-                s->x8 -= 4;
-                if (s->x8 < 4) {
-                    Se_StopVoice(s->x1);
-                    s->x8 = 0;
-                    s->x0 = 0;
+                s->volume -= 4;
+                if (s->volume < 4) {
+                    Se_StopVoice(s->voice);
+                    s->volume = 0;
+                    s->active = 0;
                 }
                 break;
             case 2:
-                s->x8 -= 4;
-                if (s->x8 < 4) {
-                    Se_StopVoice(s->x1);
-                    s->x8 = 0;
+                s->volume -= 4;
+                if (s->volume < 4) {
+                    Se_StopVoice(s->voice);
+                    s->volume = 0;
                 }
                 break;
             case 3:
                 SndCh_Update3D(s);
-                s->x6E += 4;
-                if (!(s->x6E < 0x7B)) {
-                    s->x6E = 0x7F;
-                    s->xE = s->x6D;
+                s->fade += 4;
+                if (!(s->fade < 0x7B)) {
+                    s->fade = 0x7F;
+                    s->state = s->saved_state;
                 }
-                s->x8 = s->x8 * s->x6E / 127;
+                s->volume = s->volume * s->fade / 127;
                 break;
             case 4:
                 SndCh_Update3D(s);
                 break;
             }
-            o[0] = s->x8 * D_0022EBDA[0] / 127;
+            o->volume = s->volume * D_0022EBDA[0] / 127;
             if (!sound_bank_load_bss_0022EC14[0]) {
-                o[1] = -0x100;
+                o->pan = -0x100;
             } else {
-                o[1] = s->xC;
+                o->pan = s->pan;
             }
-            o[3] = s->x3C;
+            o->pitch = s->pitch;
         }
         s++;
-        o += 4;
+        o++;
     }
     Se_SendVoiceParams(0x3F, D_0022EC50);
     Snd_UpdateStreams();
@@ -715,14 +700,6 @@ typedef struct {
 } H_SndBank_LoadStam;
 
 typedef struct {
-    s8 on;
-    s8 idx;
-    s8 x2;
-    s8 x3;
-    u8 p4[0x7C];
-} Snd_SndBank_RegisterSet;
-
-typedef struct {
     u8 b0 : 1;
     u8 b1 : 7;
 } F;
@@ -749,7 +726,6 @@ typedef struct {
 } S_SndBank_ParseHeader;
 
 extern s32 sound_bank_load_bss_00222BC0[0x2800];
-extern SndCh sound_bank_load_bss_0022EB40[];
 extern s8 sound_bank_load_bss_0022EBD0[];
 extern u8 sound_bank_load_bss_0022EBD8[];
 extern u32 sound_bank_load_bss_0022EBDC[];
@@ -803,7 +779,7 @@ s32 Snd_Init(void) {
     SndDrv_SetPortParam(1, SndDrv_AllocIopBuffer(0x40000), 0x40000);
     SndDrv_SetReverb(0, 1, 0);
     SndDrv_SetReverb(1, 1, 1);
-    sound_emitter_sbss_00201ED0 = sound_bank_load_bss_0022EB40;
+    snd_request_00201ED0 = &snd_ch_0022CBC0[63];
     sound_bank_load_bss_0022EBD0[0] = -1;
     sound_bank_load_bss_0022EBC8[0] = -1;
     sound_bank_load_bss_0022EBC0[0] = -1;
@@ -835,22 +811,22 @@ s32 Snd_Init(void) {
     sound_bank_load_bss_0022EC3C[0] = 0;
     D_0022EC15[0] = 0;
     D_0022EC16[0] = 0;
-    bzero(sound_bank_load_bss_0022CBC0, 0x2000);
-    p = sound_bank_load_bss_0022CBC0;
+    bzero(snd_ch_0022CBC0, 0x2000);
+    p = snd_ch_0022CBC0;
     for (i = 0; i < 64; i++) {
-        p->x30 = -1;
-        p->x6 = -1;
-        p->x4 = -1;
-        p->x2 = -1;
-        p->x1 = -1;
-        p->xE = 0;
-        p->xF = 0;
-        p->x8 = 0x7F;
-        p->xA = 0x7F;
-        p->xC = -0x100;
-        p->x28 = 5000.0f;
-        p->x24 = 800.0f;
-        p->x6E = 0;
+        p->sound_id = -1;
+        p->unk_06 = -1;
+        p->unk_04 = -1;
+        p->group = -1;
+        p->voice = -1;
+        p->state = 0;
+        p->looped = 0;
+        p->volume = 0x7F;
+        p->base_volume = 0x7F;
+        p->pan = -0x100;
+        p->falloff = 5000.0f;
+        p->inner_radius = 800.0f;
+        p->fade = 0;
         p++;
     }
     for (i = 0x27FF; i >= 0; i--) {
@@ -1002,14 +978,14 @@ s32 SndBank_LoadStam(u8 *a_in) {
 
 void SndCh_StopGroup(s32 arg0) {
     s32 n;
-    Snd_SndBank_RegisterSet *s;
+    SndCh *s;
     s8 *p;
 
     n = 0x3F;
-    s = sound_bank_load_bss_0022CBC0;
+    s = snd_ch_0022CBC0;
     while (n--) {
-        if (s->on != 0 && s->x2 == arg0) {
-            s->on = 0;
+        if (s->active != 0 && s->group == arg0) {
+            s->active = 0;
         }
         s++;
     }

@@ -63,7 +63,6 @@ void Mdl_AnimateWrap(MdlInst *, u16, f32);
 void Mdl_UpdateBoneMatricesCur(void *, void *);
 void Mdl_RunMotionEvents(MdlInst *, u16, f32, f32, void (*)(void));
 void Trap_Attack(s32, s32, s32, Key *, s32, s32);
-void *Sfx_SpawnFromStam(u16, s32, u8 *, s32, s32, s32);
 void Mdl_AnimateSel(s8 *, u16, f32, s32);
 void Mdl_ResetBones(MdlInst *);
 s32 Inventory_CountItem(s16, s32);
@@ -230,7 +229,7 @@ void MapObj_UpdateAll(MapObjArea *o, f32 dt) {
                 b->sfx = (void *)Sfx_Spawn(c->unk_08, 0, 0, 0);
             } else {
                 b->sfx = Sfx_SpawnFromStam(
-                        c->unk_08, (*((Rec14 **)o->res))->x10, o->sfx_list, 0, 0, 0);
+                        c->unk_08, (u8 **)(*((Rec14 **)o->res))->x10, o->sfx_list, 0, 0, 0);
             }
         }
         if (b->sfx != 0) {

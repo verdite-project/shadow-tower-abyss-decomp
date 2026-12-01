@@ -5,50 +5,8 @@
 #include "sdk/sifdev.h"
 #include "sdk/sifrpc.h"
 
-typedef struct {
-    u32 p;
-    s32 x4;
-    s32 x8;
-    u32 sz;
-    u8 pad[0x10];
-} E_Se_UploadBankB;
-
-typedef struct {
-    s32 v;
-    s32 pad[7];
-} E_Se_FindFreeSlot;
-
-typedef struct {
-    s32 x0, x4, x8, xC, x10;
-    s16 x14;
-    u8 p[0xA];
-} A;
-
-typedef struct {
-    s32 x0, x4, x8, xC;
-} B;
-
-typedef struct {
-    s8 b0, b1, b2, b3;
-} C;
-
-typedef struct {
-    s32 x0, x4;
-    s16 x8, xA;
-    s32 xC, x10;
-    u8 p[0xC];
-} M;
-
-typedef struct {
-    s8 a;
-    s8 b;
-    s8 c;
-    u8 d;
-} E;
-
 typedef char *va_list;
 
-extern E_Se_UploadBankB D_004BA500[16];
 extern s16 se_dma_bss_004BAA34[];
 extern s32 se_dma_bss_004BAA48[];
 extern s32 se_dma_bss_004BAA4C[];
@@ -56,17 +14,7 @@ extern s32 se_dma_bss_004BAA60[];
 extern s32 se_dma_bss_004BAA64[];
 extern s32 se_dma_bss_004BAA68[];
 extern s32 se_dma_bss_004BAA6C[];
-extern B D_004BA700[];
-extern C D_004BA780[];
-extern M D_004BA880[];
 extern s32 se_bss_004BAA28[];
-
-typedef struct {
-    char pad[0x280];
-    E e[0x68];
-    u8 t[16][32];
-} View_Se_ParseVoiceMap;
-
 extern s16 se_dma_data_001F38F0[0x80];
 extern s16 se_dma_data_001F38F2[];
 extern s16 se_dma_data_001F39EE[];
@@ -92,28 +40,28 @@ u8 *se_flush_sbss_00202328;
 /* Se_UploadBankB__ */
 
 s32 Se_UploadBankB(s32 i, s32 a1, u32 sz) {
-    E_Se_UploadBankB *e;
+    SeBank *e;
     s32 ret = -1;
 
     if (i < 0 || i >= 16) {
         return -1;
     }
-    e = &D_004BA500[i];
+    e = &se_state_004BA500.banks[i];
     switch (se_dma_sbss_00202330) {
     case 0:
         sz = (sz + 15) & ~15;
-        if (e->p == 0) {
-            e->p = sceSifAllocIopHeap(sz);
-            if (e->p == 0) {
+        if (e->iop_addr == 0) {
+            e->iop_addr = sceSifAllocIopHeap(sz);
+            if (e->iop_addr == 0) {
                 break;
             }
-            if (e->p + sz > 0x1FFFFF) {
+            if (e->iop_addr + sz > 0x1FFFFF) {
                 break;
             }
-        } else if (e->sz != sz) {
+        } else if (e->iop_size != sz) {
             break;
         }
-        e->sz = sz;
+        e->iop_size = sz;
         se_dma_sbss_00202330 = 1;
     case 1:
         if (Se_DmaStep() != 0) {
@@ -123,7 +71,7 @@ s32 Se_UploadBankB(s32 i, s32 a1, u32 sz) {
             break;
         }
     case 2:
-        if (Se_DmaBegin(e->p, a1, e->sz) < 0) {
+        if (Se_DmaBegin(e->iop_addr, a1, e->iop_size) < 0) {
             se_dma_sbss_00202330 = 0;
             break;
         }
@@ -144,7 +92,7 @@ s32 Se_FindFreeSlot(void) {
     s32 i;
 
     for (i = 0; i < 16; i++) {
-        if (((E_Se_FindFreeSlot *)D_004BA500)[i].v == 0) {
+        if (se_state_004BA500.banks[i].iop_addr == 0) {
             break;
         }
     }
@@ -240,11 +188,11 @@ s32 Se_DmaBegin(u32 arg0, s32 arg1, s32 arg2) {
 }
 
 s32 Se_Init(void) {
-    M *m;
+    SeSfx *m;
     s32 i;
-    A *a;
-    B *b;
-    C *c;
+    SeBank *a;
+    SePort *b;
+    SeVoice *c;
     s8(*t)[32];
     s32 j;
 
@@ -257,38 +205,38 @@ s32 Se_Init(void) {
     se_dma_bss_004BAA24[0] = 0x5010;
     se_dma_bss_004BAA34[0] = 1;
     D_004BAA36[0] = 0;
-    a = ((A *)D_004BA500);
+    a = se_state_004BA500.banks;
     i = 16;
     while (i--) {
-        a->x0 = a->x4 = a->x8 = 0;
-        a->x10 = 0;
-        a->x14 = 15 - i;
+        a->iop_addr = a->unk_04 = a->spu_addr = 0;
+        a->spu_size = 0;
+        a->unk_14 = 15 - i;
         a++;
     }
-    b = D_004BA700;
+    b = se_state_004BA500.ports;
     i = 8;
     while (i--) {
-        b->x0 = 0;
-        b->x4 = b->xC = 7 - i;
-        b->x8 = -1;
+        b->iop_addr = 0;
+        b->size = b->channel = 7 - i;
+        b->bank = -1;
         b++;
     }
-    c = D_004BA780;
+    c = se_state_004BA500.voices;
     i = 64;
     while (i--) {
-        c->b0 = c->b1 = c->b2 = -1;
+        c->bit = c->port = c->state = -1;
         c++;
     }
-    m = D_004BA880;
+    m = se_state_004BA500.sfx;
     i = 4;
     while (i--) {
-        m->x0 = -1;
-        m->x10 = 0;
-        m->xC = 0;
-        m->x4 = m->x8 = m->xA = 0;
+        m->id = -1;
+        m->unk_10 = 0;
+        m->unk_0C = 0;
+        m->unk_04 = m->unk_08 = m->unk_0A = 0;
         m++;
     }
-    t = se_bss_004BA920;
+    t = se_state_004BA500.voice_map;
     i = 8;
     while (i--) {
         for (j = 0; j < 32; j++) {
@@ -306,8 +254,7 @@ s32 Se_Init(void) {
     return 0;
 }
 
-void Se_ParseVoiceMap(s32 a_in) {
-    u8 *a = (u8 *)a_in;
+void Se_ParseVoiceMap(u8 *a) {
     s32 n = *a;
     u8 *p = a + 1;
 
@@ -315,17 +262,17 @@ void Se_ParseVoiceMap(s32 a_in) {
         u8 i = p[0];
         u8 j = p[1];
         s8 c = p[2];
-        E *e = &((View_Se_ParseVoiceMap *)D_004BA500)->e[i];
+        SeVoice *e = &se_state_004BA500.voices[i];
 
         p += 3;
         if (c >= 0) {
-            e->b = j;
-            e->a = c;
-            e->c = 1;
-            ((View_Se_ParseVoiceMap *)D_004BA500)->t[j][e->a] = i;
+            e->port = j;
+            e->bit = c;
+            e->state = 1;
+            se_state_004BA500.voice_map[j][e->bit] = i;
         } else {
-            e->c = -1;
-            e->b = -1;
+            e->state = -1;
+            e->port = -1;
         }
     }
 }
