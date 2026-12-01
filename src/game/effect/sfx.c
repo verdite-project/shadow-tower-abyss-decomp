@@ -85,11 +85,11 @@ void Sfx_SetAlpha(FxInstance *o, f32 alpha) {
     o->alpha = alpha;
 }
 
-Word16 *Sfx_GetAttack(FxInstance *o) {
+Attack *Sfx_GetAttack(FxInstance *o) {
     return &o->attack;
 }
 
-s32 Sfx_SetAttack(FxInstance *o, Word16 *attack) {
+s32 Sfx_SetAttack(FxInstance *o, Attack *attack) {
     if (!o) {
         return 0;
     }

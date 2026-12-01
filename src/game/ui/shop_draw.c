@@ -9,8 +9,6 @@
 extern u8 equip_draw_bss_00496B60[0x1000];
 extern u8 equip_draw_bss_00495B60[0x1000];
 
-InventoryEntry *Inventory_GetEntry(s16);
-
 typedef struct {
     u64 a : 6;
     u64 b : 2;
@@ -36,15 +34,12 @@ void Shop_Update(In *in);
 void Shop_BuildList(s32 a0, s32 a1);
 void Shop_LoadIcons(u32 a0);
 void ShopProc_Pos(s32 i, s8 *o, s8 *p);
-void Player_CalcStats(Half8 *, Half8 *, s32 *, s32 *, s32 *, s32, s32, s32);
 void Menu_DrawStatRing(f32, Half8 *, Half8 *, Half8 *, Half8 *);
 void Menu_DrawRingD(f32, Half8 *);
 void Menu_DrawRingE(f32, s8 *);
-s32 Equip_GetSlotItem(s32);
 void Menu_DrawFrame(f32, s32, s32, s32);
 void Ui_LoadItemImage(s32);
 s32 UiAnim_SetTarget(f32, s32, s32);
-void Player_RecalcStats(s32);
 void *Inventory_GetSlot(s16);
 void Snd_PlaySe(s32, s32);
 s32 MenuStack_Pop(void);
@@ -138,9 +133,9 @@ void Shop_DrawStatus(u8 *a0, f32 f) {
     Half8 m90;
     Half8 m80;
     s32 mode;
-    Half8 *s2;
-    Half8 *s1;
-    s8 *s5;
+    PlayerData *s2;
+    PlayerData *s1;
+    ActorCtl *s5;
     s32 id;
     s32 i;
     s32 x;
@@ -150,7 +145,7 @@ void Shop_DrawStatus(u8 *a0, f32 f) {
     mode = shop_draw_bss_004A3320[0];
     s2 = PlayerData_Get();
     s1 = PlayerData_Get();
-    s5 = (s8 *)Player_GetBodyState();
+    s5 = Player_GetBodyState();
     id = shop_draw_sdata_00201D7C[shop_draw_bss_004A4330[0]];
     if (shop_draw_sbss_00202224 <= 0) {
         id = -1;
@@ -176,20 +171,20 @@ void Shop_DrawStatus(u8 *a0, f32 f) {
     ShopMenu_DrawRingA(id, mode, shop_draw_sdata_00201D84);
     Menu_DrawItemDesc(((Flags8 *)shop_draw_bss_004A4340)[0].f.b2, id);
     ShopMenu_DrawRingC(shop_draw_sbss_00202238, mode, -shop_draw_sdata_00201D88 / 2.0f);
-    Menu_DrawRingB((s8 *)s2 + 0x80, -shop_draw_sdata_00201D88 / 2.0f);
+    Menu_DrawRingB(s2->equip, -shop_draw_sdata_00201D88 / 2.0f);
     ShopMenu_DrawRingB(id, shop_draw_sdata_00201D88);
     if (((Flags8 *)shop_draw_bss_004A4340)[0].f.b3) {
-        Equip_CalcStatBars(&m90, &m80, &b0, &a0_, id);
+        Equip_CalcStatBars(m90.v, m80.v, b0.v, a0_.v, id);
         Menu_DrawStatRing(f, &m90, &m80, &b0, &a0_);
         Menu_SetOffset(0, 0);
     } else {
         if (Player_Exists()) {
-            Player_CalcStats(&d0, &c0, &rFC, &rF8, &rF4, -1, -1, 0);
+            Player_CalcStats(d0.v, c0.v, &rFC, &rF8, &rF4, -1, -1, 0);
         }
         if (shop_draw_sbss_00202224 <= 0) {
-            Player_CalcStats(&b0, &a0_, &rFC, &rF0, &rEC, -1, -1, 0);
+            Player_CalcStats(b0.v, a0_.v, &rFC, &rF0, &rEC, -1, -1, 0);
         } else {
-            Player_CalcStats(&b0, &a0_, &rFC, &rF0, &rEC, shop_draw_sbss_00202238, id,
+            Player_CalcStats(b0.v, a0_.v, &rFC, &rF0, &rEC, shop_draw_sbss_00202238, id,
                     cls_Shop_DrawStatus(mode) != 2);
         }
         for (i = 0; i < 8; i++) {

@@ -4,8 +4,8 @@
 #include "game/player.h"
 #include "game/effect.h"
 
-void Inventory_ChangeCount(s16, s32, s32);
 s32 Snd_PlaySe(s32, s8);
+void Inventory_ChangeCount(s16 id, s32 n, s32 durability);
 
 static inline s32 isTwoHanded(ItemDefinition *e) {
     switch (e->type) {
@@ -27,7 +27,7 @@ static inline s32 isTwoHanded(ItemDefinition *e) {
 }
 
 static inline u32 activeStatus(s32 status) {
-    PlayerData *p = (PlayerData *)PlayerData_Get();
+    PlayerData *p = PlayerData_Get();
 
     if (p->immunity[status] == 0 && p->status[status] != 0) {
         return p->status[status] >> 24;
@@ -36,7 +36,7 @@ static inline u32 activeStatus(s32 status) {
 }
 
 static inline void clearStatus(s32 status) {
-    PlayerData *p = (PlayerData *)PlayerData_Get();
+    PlayerData *p = PlayerData_Get();
 
     p->immunity[status] = 150;
     p->status[status] = 0;
@@ -68,8 +68,8 @@ s16 Player_UseItem(s16 id) {
     s32 itemId;
     Flags8 *statusFlags;
 
-    (s32) Player_GetBodyState();
-    player = (PlayerData *)PlayerData_Get();
+    Player_GetBodyState();
+    player = PlayerData_Get();
     items = Item_GetTable();
     if (id < 0 || id >= 0x400) {
         return 0;

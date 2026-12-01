@@ -27,12 +27,6 @@ typedef struct {
     u8 pad_e;
 } Menu;
 
-typedef struct {
-    u8 pad[2];
-    u8 x2;
-    u8 x3;
-} C_ItemMenu_Open;
-
 extern Fn item_menu_draw_data_001F28D0[];
 extern Qword item_menu_draw_data_001F3120[0x1];
 extern Qword item_menu_draw_data_001F3130[0x1];
@@ -48,6 +42,7 @@ extern Qword2 item_menu_draw_data_001F30C0;
 extern s32 item_menu_draw_bss_004A3294[];
 extern f32 item_menu_draw_bss_004A3298[];
 
+void Inventory_ChangeCount(s16 id, s32 n, s32 durability);
 void ItemMenu_DrawStats(u8 *unused, f32 f);
 void ItemMenuProc_DrawGauge(s8 *a0, s32 a1, u32 a2);
 void ItemMenu_DrawRing(f32 ang, s32 arg);
@@ -58,14 +53,11 @@ void ItemMenuProc_Pos(s32 i, s8 *a1, s8 *a2);
 void Text_Draw(f32, f32, f32, void *, s32, Color);
 void Menu_DrawFrame(f32, s32, s32, s32);
 void Ui_DrawSpriteRotated(s32, f32, Qword *, Qword *, UiColor *, s32);
-void Inventory_ChangeCount(s16, s32, s32);
 void ItemMenuProc_DrawInfo(s8 *a0, s32 a1, u32 a2, s32 a3);
 s32 UiAnim_SetTarget(f32, s32, s32);
 void Ui_LoadItemImage(s32);
 void Snd_PlaySe(s32, u8);
-void Player_RecalcStats(s32);
 s16 Player_UseItem(s16);
-C_ItemMenu_Open *Inventory_GetEntry(s16);
 
 s8 item_menu_proc_draw_info_bss_004A3150[0x100];
 s32 item_menu_draw_sbss_00202200;
@@ -154,7 +146,7 @@ void ItemMenu_DrawStats(u8 *unused, f32 f) {
     UiSpriteGroup *base2;
     u32 i;
     UiList *la;
-    s32 t;
+    PlayerData *t;
     UiSpriteGroup *base;
 
     la = *(UiList **)((s8 *)MenuLayout_Get(2) + 4);
@@ -168,13 +160,13 @@ void ItemMenu_DrawStats(u8 *unused, f32 f) {
     }
     lb = *(UiList **)((s8 *)MenuLayout_Get(0) + 0x2C);
     base2 = MenuLayout_GetSub(0);
-    t = (s32)PlayerData_Get();
+    t = PlayerData_Get();
     Menu_DrawBackground(0);
     for (i = 0; i < lb->count; i++) {
         b = lb->elems[i];
         b.ofs_x = f;
         Ui_DrawList(&b, &base2[lb->elems[i].group], MenuProc_DrawStatValue,
-                (s32)Menu_CalcStatBar(b.id, (u16 *)(t + 0x20), (u16 *)(0),
+                (s32)Menu_CalcStatBar(b.id, t->stats, (u16 *)(0),
                         (u16 *)((s8 *)item_menu_draw_bss_004A32A0), (u16 *)(0)));
     }
 }
@@ -273,15 +265,17 @@ void ItemMenuProc_DrawInfo(s8 *a0, s32 a1, u32 a2, s32 a3) {
         if (a3 > 0) {
             *(u32 *)&col = 0x80808080;
             if (isStackable(&Item_GetTable()[a3])) {
-                sprintf(item_menu_proc_draw_info_bss_004A3150, ("%3d"), Inventory_GetEntry(a3)->x2);
+                sprintf(item_menu_proc_draw_info_bss_004A3150, ("%3d"),
+                        Inventory_GetEntry(a3)->count);
                 Text_Draw(*(f32 *)(a0 + 0x38), *(f32 *)(a0 + 0x3C), 0.9f,
                         item_menu_proc_draw_info_bss_004A3150, 2, col);
                 sprintf(item_menu_proc_draw_info_bss_004A3150, ("(+%d)"),
-                        Inventory_GetEntry(a3)->x3);
+                        Inventory_GetEntry(a3)->rounds);
                 Text_Draw(8.0f + *(f32 *)(a0 + 0x38), 3.0f + *(f32 *)(a0 + 0x3C), 0.7f,
                         item_menu_proc_draw_info_bss_004A3150, 0, col);
             } else {
-                sprintf(item_menu_proc_draw_info_bss_004A3150, ("%3d"), Inventory_GetEntry(a3)->x2);
+                sprintf(item_menu_proc_draw_info_bss_004A3150, ("%3d"),
+                        Inventory_GetEntry(a3)->count);
                 Text_Draw(*(f32 *)(a0 + 0x38), *(f32 *)(a0 + 0x3C), 0.9f,
                         item_menu_proc_draw_info_bss_004A3150, 2, col);
             }
@@ -405,7 +399,7 @@ char *DbItem_Find(s32 id) {
 void ItemMenu_Update(Menu *m) {
     s32 n;
 
-    (s32) PlayerData_Get();
+    PlayerData_Get();
     if (m->buttons & 0x10) {
         item_menu_draw_sbss_002021E0--;
         item_menu_draw_sbss_002021FC = 0;
@@ -557,7 +551,7 @@ void ItemMenu_UseItem(Menu *m) {
         if (item_menu_draw_sbss_002021F8 > 0) {
             v = item_menu_draw_sdata_00201D68[sel];
             if (v == 2 || v == 0x50) {
-                (s32) PlayerData_Get();
+                PlayerData_Get();
                 item_menu_draw_bss_004A3298[0] = 15.0f;
                 item_menu_draw_sbss_002021E0 = 0;
                 ((F *)item_menu_draw_bss_004A329C)[0].b0 = 0;
@@ -622,14 +616,14 @@ static inline s32 is5(s32 id) {
 void ItemMenu_BuildList(void) {
     s32 i;
     ItemDefinition *t;
-    C_ItemMenu_Open *c;
+    InventoryEntry *c;
 
     t = Item_GetTable();
     item_menu_draw_sbss_002021F8 = 0;
     memset(item_menu_draw_sdata_00201D68, -1, 0x1000);
     for (i = 0; i < 0x400; i++) {
         c = Inventory_GetEntry(ItemSort_GetCount(i));
-        if (c->x2 > 0 || (is5(ItemSort_GetCount(i)) && c->x3 > 0)) {
+        if (c->count > 0 || (is5(ItemSort_GetCount(i)) && c->rounds > 0)) {
             if (t[ItemSort_GetCount(i)].category == 0) {
                 item_menu_draw_sdata_00201D68[item_menu_draw_sbss_002021F8] = ItemSort_GetCount(i);
                 item_menu_draw_sbss_002021F8++;

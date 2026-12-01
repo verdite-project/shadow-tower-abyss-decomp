@@ -47,7 +47,7 @@ s32 map_state_sdata_00201DC8[0xe] __attribute__((aligned(8))) = { (s32)map_state
 
 s32 save_parse_sdata_00201E00[0x4] = { (s32)D_004A4880, 0, 0, 0 };
 s32 option_mode_sdata_00201E10[0x4] = { (s32)option_mode_bss_004A48A0, 0, 0, 0 };
-s32 player_sdata_00201E20[0x1] = { (s32)player_bss_004B4D10 };
+PlayerData *player_sdata_00201E20 = &player_bss_004B4D10;
 s32 player_sdata_00201E24[0x1] = { 0x80 };
 u16 hud_warning_sdata_00201E28[0x4] = { 0x6040, 0, 0, 0 };
-s32 player_status_sdata_00201E30[0x2] = { 0x5a, 0x2d };
+StatusSeInterval player_status_sdata_00201E30 = { .w = { 90, 45 } };

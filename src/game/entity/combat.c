@@ -30,11 +30,6 @@ typedef struct {
     u8 pad28[0x18];
 } Hit;
 
-typedef struct {
-    u8 p : 4;
-    u8 v : 3;
-} BF30;
-
 extern Ids combat_sdata_00201C40;
 extern s32 map_sbss_00201E80;
 
@@ -430,22 +425,22 @@ f32 Combat_CalcHitAngle(Actor *a, f32 *o1, f32 *o2, f32 *o3) {
     return r;
 }
 
-void Combat_RollStatusEffects(Actor *arg0, s8 *arg1, u8 *arg2) {
+void Combat_RollStatusEffects(Actor *arg0, Attack *arg1, u8 *arg2) {
     s32 t;
 
-    t = M2C_FIELD(arg1, s32 *, 0x10) - arg2[0x24];
+    t = arg1->hit.inflict[0] - arg2[0x24];
     if ((s32)Rand_Range(0x63) < t) {
         Enemy_AddStatusFlags(arg0, 1);
     }
-    t = M2C_FIELD(arg1, s32 *, 0x18) - arg2[0x25];
+    t = arg1->hit.inflict[2] - arg2[0x25];
     if ((s32)Rand_Range(0x63) < t) {
         Enemy_AddStatusFlags(arg0, 2);
     }
-    t = M2C_FIELD(arg1, s32 *, 0x1C) - arg2[0x26];
+    t = arg1->hit.inflict[3] - arg2[0x26];
     if ((s32)Rand_Range(0x63) < t) {
         Enemy_AddStatusFlags(arg0, 4);
     }
-    t = M2C_FIELD(arg1, s32 *, 0x24) - arg2[0x27];
+    t = arg1->hit.inflict[5] - arg2[0x27];
     if ((s32)Rand_Range(0x63) < t) {
         Enemy_AddStatusFlags(arg0, 8);
     }
@@ -1176,7 +1171,7 @@ void Combat_ResolveHit(Actor *a, u8 mm, u8 *b, u8 *c, u8 *d, u8 *e) {
     }
 }
 
-s32 Combat_ApplyDamage(Actor *a0, s32 a1, s8 *a2, u8 a3, s32 *out) {
+s32 Combat_ApplyDamage(Actor *a0, s32 a1, Attack *a2, u8 a3, s32 *out) {
     u8 who;
     u8 lv;
     u16 buf[8];
@@ -1190,7 +1185,7 @@ s32 Combat_ApplyDamage(Actor *a0, s32 a1, s8 *a2, u8 a3, s32 *out) {
     f32 *v;
 
     who = Enemy_GetPartFlag();
-    lv = ((BF30 *)(a2 + 0x30))->v;
+    lv = a2->kind;
     if (out != NULL) {
         *out = 0;
     }
@@ -1217,9 +1212,9 @@ s32 Combat_ApplyDamage(Actor *a0, s32 a1, s8 *a2, u8 a3, s32 *out) {
         t = (s8 *)Enemy_GetParamPtr210(a0);
         Enemy_ScaleStats(a0, t, buf);
         if (a3 == 0) {
-            dmg = Combat_RandomizeDamage(a2, buf, ((Rec1a *)(a2 + 0x31))->v);
+            dmg = Combat_RandomizeDamage(&a2->hit, buf, a2->magic);
         } else {
-            dmg = Combat_SumResist(a2, buf);
+            dmg = Combat_SumResist(a2->hit.damage, buf);
         }
         Combat_RollStatusEffects(a0, a2, t);
         hp = Enemy_AddHp(a0, -dmg);
@@ -1237,9 +1232,9 @@ s32 Combat_ApplyDamage(Actor *a0, s32 a1, s8 *a2, u8 a3, s32 *out) {
     } else {
         Enemy_ScaleStats(a0, Enemy_GetPartValue(a0, who)->unk_30, buf2);
         if (a3 == 0) {
-            dmg = Combat_RandomizeDamage(a2, buf2, ((Rec1a *)(a2 + 0x31))->v);
+            dmg = Combat_RandomizeDamage(&a2->hit, buf2, a2->magic);
         } else {
-            dmg = Combat_SumResist(a2, buf2);
+            dmg = Combat_SumResist(a2->hit.damage, buf2);
         }
         Combat_RollStatusEffects(a0, a2, (s8 *)Enemy_GetParamPtr210(a0));
         neg = -dmg;

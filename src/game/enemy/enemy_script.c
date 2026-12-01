@@ -15,8 +15,6 @@
 #include "game/sound.h"
 #include "game/effect.h"
 
-InventoryEntry *Inventory_GetEntry(s16);
-
 typedef struct {
     u8 pad[0x10];
     u8 tbl[1][0x100];
@@ -41,17 +39,6 @@ typedef struct {
     Q *p;
     s32 pad[2];
 } QP __attribute__((aligned(16)));
-
-typedef struct {
-    u8 pad0[0x34];
-    u16 x34;
-    u16 x36;
-    u8 x38;
-    u8 x39;
-    u8 x3A;
-    u8 x3B;
-    u8 pad3C[4];
-} T_EnemyCmd_FindSpawnPoint;
 
 typedef struct {
     u8 pad0[0x24];
@@ -1558,7 +1545,7 @@ void EnemyCmd_FindSpawnPoint(ScriptCmd *m) {
     u16 id;
     Actor *o;
     u8 *res;
-    T_EnemyCmd_FindSpawnPoint *e;
+    Attack *e;
     u16 best;
     u8 n;
     u8 i;
@@ -1573,7 +1560,7 @@ void EnemyCmd_FindSpawnPoint(ScriptCmd *m) {
     id = m->args[1].v.us;
     o = enemy_script_sbss_00201FA8->owner;
     res = Script_GetArgPtr(m, 4);
-    e = (T_EnemyCmd_FindSpawnPoint *)Enemy_GetParamPtr10(o);
+    e = Enemy_GetParamPtr10(o);
     best = 0xFFFF;
     n = 0;
     *res = 0xFF;
@@ -1609,23 +1596,23 @@ void EnemyCmd_FindSpawnPoint(ScriptCmd *m) {
             ok = 0;
             p = &o->unk_5FC[i];
             *p |= 1;
-            if (id < e->x36 && !(id < e->x34)) {
-                if (!(f20 <= cosf(PI * (e->x38 / 180.0f)))) {
+            if (id < e->unk_36 && !(id < e->unk_34)) {
+                if (!(f20 <= cosf(PI * (e->angle / 180.0f)))) {
                     *p |= 2;
                     if (o->unk_5E0[i] == 0.0f) {
-                        o->unk_5E0[i] = e->x3B / 10.0f;
+                        o->unk_5E0[i] = e->cooldown / 10.0f;
                         ok = 1;
                     }
                 }
             }
             if (ok) {
                 r = (s32)Rand_Range(100);
-                if (r <= e->x3A) {
-                    if (best > e->x39) {
+                if (r <= e->chance) {
+                    if (best > e->priority) {
                         list[0] = i;
-                        best = e->x39;
+                        best = e->priority;
                         n = 1;
-                    } else if (best == e->x39) {
+                    } else if (best == e->priority) {
                         list[n++] = i;
                     }
                 }
@@ -1972,17 +1959,17 @@ void EnemyCmd_Set609(ScriptCmd *arg0) {
 
 void EnemyCmd_SetMapObjFlag(ScriptCmd *o) {
     u8 m = o->args[0].v.uc;
-    s16 *p = PlayerData_Get();
+    PlayerData *p = PlayerData_Get();
     u8 fl = 0;
     u8 i;
 
     if (m & 1) {
         fl |= 1;
-        p[2] = p[0];
+        p->hp = p->hp_max;
     }
     if (m & 2) {
         fl |= 2;
-        p[3] = p[1];
+        p->mp = p->mp_max;
     }
     if (fl) {
         Player_PlayLevelUpSe(0);

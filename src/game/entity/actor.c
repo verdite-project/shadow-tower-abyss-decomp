@@ -41,17 +41,6 @@ typedef struct {
 } R3;
 
 typedef struct {
-    u8 b0 : 1;
-    u8 b1 : 1;
-    u8 rest : 6;
-} BFa;
-
-typedef struct {
-    s8 pad[0x31];
-    BFa f31;
-} A2;
-
-typedef struct {
     s32 a, b, c;
     f32 dist;
     s8 pad[0x3C - 0x10];
@@ -836,7 +825,7 @@ s32 Combat_TraceWeaponHit(Actor *a0, ActorPart *a1, Actor *a2, Res_Combat_TraceW
     return best;
 }
 
-void Combat_ProcessHit(Actor *a0, A2 *a1, Actor *a2, s32 a3) {
+void Combat_ProcessHit(Actor *a0, Attack *a1, Actor *a2, s32 a3) {
     u8 r;
     u8 q;
     s32 out;
@@ -852,7 +841,7 @@ void Combat_ProcessHit(Actor *a0, A2 *a1, Actor *a2, s32 a3) {
         if (Player_IsBusy()) {
             return;
         }
-        if (a1->f31.b1) {
+        if (a1->magic) {
             Player_TakeMagicHit(a1);
         } else {
             r = (u8)Player_TakePhysicalHit(a1, a0);
@@ -880,7 +869,7 @@ void Combat_ProcessHit(Actor *a0, A2 *a1, Actor *a2, s32 a3) {
             return;
         }
         if (Ent_IsNull0(a0)) {
-            if (a1->f31.b1) {
+            if (a1->magic) {
                 Player_Nop(a2, out, a3, (u8)r - 1);
             } else {
                 Player_OnHitEnemy(a2, out, a3, (u8)r - 1);
@@ -892,7 +881,7 @@ void Combat_ProcessHit(Actor *a0, A2 *a1, Actor *a2, s32 a3) {
     }
 }
 
-void Combat_CheckAttackHits(Actor *arg0, ActorPart *arg1, A2 *arg2) {
+void Combat_CheckAttackHits(Actor *arg0, ActorPart *arg1, Attack *arg2) {
     s32 it;
     R r;
     f32 best;
@@ -903,7 +892,7 @@ void Combat_CheckAttackHits(Actor *arg0, ActorPart *arg1, A2 *arg2) {
 
     if (Enemy_IsAiDisabled() == 0) {
         if (Ent_IsNull0(arg0) != 0) {
-            Player_TraceAttack(arg1, (s32)arg2);
+            Player_TraceAttack(arg1, arg2);
         }
         best = 2.0f;
         it = 0;
@@ -912,7 +901,7 @@ void Combat_CheckAttackHits(Actor *arg0, ActorPart *arg1, A2 *arg2) {
         cur = ActorList_Next(&it);
         while (cur != NULL) {
             res = -1;
-            if (Ent_IsNull0(arg0) != 0 && arg2->f31.b1 == 0) {
+            if (Ent_IsNull0(arg0) != 0 && arg2->magic == 0) {
                 if (Player_IsHitTarget(cur) <= 0) {
                     res = Combat_TraceWeaponHit(arg0, arg1, cur, &r);
                 }
@@ -943,7 +932,7 @@ void Combat_UpdateAttack(
     Vec *v;
     f32 *p;
     s8 *base;
-    f32 tmp[16];
+    Attack tmp;
     Buf buf;
 
     a = ActorList_GetCount();
@@ -967,10 +956,10 @@ void Combat_UpdateAttack(
         Enemy_Set5B0b6(a, 1);
     } else if ((u8)Enemy_Get5B0b6(a) == 1) {
         if (Ent_IsNull0(a) != 0) {
-            Player_InitAttack(tmp);
-            Combat_CheckAttackHits(a, e, tmp);
+            Player_InitAttack(&tmp);
+            Combat_CheckAttackHits(a, e, &tmp);
         } else {
-            Combat_CheckAttackHits(a, e, ((s8 *)a->def + arg3->hA * 0x40 + 0x10));
+            Combat_CheckAttackHits(a, e, &a->def->attacks[arg3->hA]);
         }
     }
     if (D_00222A51[0].b7) {

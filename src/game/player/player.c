@@ -53,15 +53,6 @@ typedef struct {
 } Q15C;
 
 typedef struct {
-    u16 h[6];
-    u8 padC[4];
-    s32 w[6];
-    u8 pad28[9];
-    Bits8 f31;
-    u8 pad32[0xE];
-} D;
-
-typedef struct {
     s32 w[9];
     s32 hit;
     s32 pad;
@@ -99,30 +90,11 @@ typedef struct {
 } Hit;
 
 typedef struct {
-    u8 pad[3];
-    u8 x3;
-} PlayerEquipEntry;
-
-typedef struct {
     u8 pad[0x2C];
     f32 x2C;
     u32 x30;
     u32 x34;
 } K;
-
-typedef struct {
-    u8 b0 : 4;
-    u8 f : 3;
-    u8 b7 : 1;
-} F30;
-
-typedef struct {
-    u16 h[6];
-    u8 padC[4];
-    u8 y[0x20];
-    F30 f30;
-    u8 pad31[0xF];
-} X_Player_HandleAttackInput;
 
 typedef struct {
     u8 pad0[0xC];
@@ -157,14 +129,6 @@ typedef struct {
     u8 pad[0x16];
     u16 n;
 } H_Player_UpdateArmBones;
-
-typedef struct {
-    u16 h[6];
-    u8 padC[4];
-    u8 y[0x20];
-    F30 f30;
-    u8 pad31[0xF];
-} X_Player_UpdateArmBones__;
 
 typedef union {
     u128 q[2];
@@ -227,7 +191,6 @@ typedef union {
 } U_gMapSbss_00201E80;
 
 extern U_gMapSbss_00201E80 map_sbss_00201E80;
-extern PlayerData *player_sdata_00201E20;
 extern u32 player_data_001F3860[][8];
 extern s32 hud_marker_bss_004B4BE0[];
 extern Vec player_bss_004B4C50[0x1];
@@ -244,6 +207,7 @@ extern f32 player_bss_00317250[];
 extern f32 player_bss_0031726C[];
 extern f32 player_bss_00317270[];
 
+void Inventory_ChangeCount(s32 id, s32 n, s32 durability);
 void Player_UpdateEquipSounds(Actor *a0);
 s32 Player_UpdateHeldItem(Actor *a0);
 void Player_UpdatePickup(Actor *a, Rec34 *p);
@@ -273,20 +237,15 @@ void Mdl_SetLayerTex(s32, ActorColor, s32, s32);
 void Mdl_DrawLitWrap(void *, s32, s32, void *, s32, s32);
 void Mdl_DrawMeshesC(void *, MdlInst *, s8 *, s32, ActorColor, s32);
 void Seg_Init(Float8 *, f32 *, f32 *, f32);
-s32 Equip_GetSlotItem(s32);
 void Map_LoadArea(void *, void *, s32);
 s32 MapColl_CapsuleCastAll(void *, void *, void *, u8, u8);
 s32 MapColl_CapsuleCast(void *, void *, void *, u16, u8, u8);
 u8 Enemy_GetAttachMatrix(u16 *, void *, Mtx *);
-void Player_RecalcStats(s32);
 s32 Item_GetType(s32);
 Obj3D *ItemObj_Spawn(s32);
-void Inventory_ChangeCount(s32, s32, s32);
 R *Chest_CheckOpen(void);
 s32 Event_CheckTrigger(Q_Event_FindEnemyByMotion *);
-void Inventory_Give(s32);
 s16 Player_UseItem(s32);
-void Player_CalcAttack(void *, u8 *, s8);
 s32 Player_PlayMoveSe(u8, u8);
 s32 MapColl_SphereCastAll(void *, void *, void *, u8, u8);
 s32 MapColl_SphereCast(void *, void *, void *, u16, u8, u8);
@@ -748,7 +707,7 @@ void Player_SpawnStepSfx(Actor *a0) {
         s0 = (s32)((h * h) / (1800.0f / n));
         if (s0 > 0) {
             Player_ApplyDamage(s0, 1, 1, 1);
-            *(s32 *)(((s8 *)s1->status) + 0x48) = 60;
+            s1->status->status[6] = 60;
         }
     }
 }
@@ -940,8 +899,8 @@ void PlayerProc_Update(Actor *a0, f32 dt) {
     s32 v;
 
     s = &a0->body->ctl;
-    o394 = s->unk_394;
-    o395 = s->unk_395;
+    o394 = s->attack_gauge_max;
+    o395 = s->magic_gauge_max;
     s->unk_3A1.f.b5 = 0;
     s->unk_3A2.f.b3 = 0;
     s->unk_3AD = 0;
@@ -979,9 +938,9 @@ void PlayerProc_Update(Actor *a0, f32 dt) {
         PlayerData_TickBuffs();
         Player_UpdateEquipEffects();
     }
-    s->unk_420 = -1;
-    s->unk_421 = -1;
-    if (Player_GetWorstStatus(&s->unk_420, &s->unk_421)) {
+    s->worst_status = -1;
+    s->worst_status_level = -1;
+    if (Player_GetWorstStatus(&s->worst_status, &s->worst_status_level)) {
         s->unk_422++;
     } else {
         s->unk_422 = 0;
@@ -1064,7 +1023,7 @@ void PlayerProc_Update(Actor *a0, f32 dt) {
         v = 0;
     }
     s->i5 = v;
-    if (o394 != s->unk_394 || o395 != s->unk_395) {
+    if (o394 != s->attack_gauge_max || o395 != s->magic_gauge_max) {
         Hud_ClearTimers();
     }
 }
@@ -1111,7 +1070,7 @@ void Player_UpdateEquipSounds(Actor *a0) {
     }
     s->unk_39C = Item_GetType(Equip_GetSlotItem(s->status->flags.f.b0));
     if (ItemType_GetRangedKind(s->unk_39C)) {
-        s->unk_396 = ((u8 *)PlayerData_GetEquipEntry())[3];
+        s->attack_gauge = PlayerData_GetEquipEntry()->rounds;
     }
 }
 
@@ -1230,7 +1189,7 @@ s32 Player_UpdateHeldItem(Actor *a0) {
 }
 
 void Player_FireWeapon(Actor *a) {
-    D d;
+    Attack d;
     Mtx m;
     ActorCtl *p;
     ItemDefinition *tbl;
@@ -1241,15 +1200,15 @@ void Player_FireWeapon(Actor *a) {
     p = &a->body->ctl;
     tbl = Item_GetTable();
     j = i = (s16)Equip_GetSlotItem(6);
-    if (i != -1 && p->unk_397 > 0) {
+    if (i != -1 && p->magic_gauge > 0) {
         c = &((u16(*)[0x48]) & tbl->armour_ex.mp_cost)[j][0];
         if (*c <= p->status->mp && p->unk_374 <= 0.0f) {
             p->unk_378 = (void *)Sfx_Spawn(tbl[j].armour_ex.spell, 0, 0, 0);
             if (p->unk_378 != NULL) {
                 Equip_WearRing(p->stats[5]);
                 p->status->mp -= *c;
-                p->unk_397--;
-                p->unk_39A = 0;
+                p->magic_gauge--;
+                p->magic_gauge_timer = 0;
                 p->unk_374 = u2f(tbl[i].armour_ex.cast_delay);
                 sceVu0CopyMatrix(&m, &matrix_from_data_001F2170);
                 sceVu0RotMatrixX(&m, &m, WRAP(-WRAP(((f32 *)p->body)[8])));
@@ -1259,20 +1218,20 @@ void Player_FireWeapon(Actor *a) {
                 Sfx_SetTransform((s8 *)((s32)p->unk_378), (s8 *)(&m));
                 Sfx_SetOwner(p->unk_378, a);
                 memset(&d, 0, 0x40);
-                d.h[0] = p->unk_470[0] / tbl[i].armour_ex.unk_57;
-                d.h[1] = p->unk_470[1] / tbl[i].armour_ex.unk_57;
-                d.h[2] = p->unk_470[2] / tbl[i].armour_ex.unk_57;
-                d.h[3] = p->unk_470[3] / tbl[i].armour_ex.unk_57;
-                d.h[4] = p->unk_470[4] / tbl[i].armour_ex.unk_57;
-                d.h[5] = p->unk_470[5] / tbl[i].armour_ex.unk_57;
-                d.w[0] = tbl[i].armour_ex.spell_inflict[0];
-                d.w[1] = tbl[i].armour_ex.spell_inflict[1];
-                d.w[2] = tbl[i].armour_ex.spell_inflict[2];
-                d.w[3] = tbl[i].armour_ex.spell_inflict[4];
-                d.w[4] = tbl[i].armour_ex.spell_inflict[3];
-                d.w[5] = tbl[i].armour_ex.spell_inflict[5];
-                d.f31.b1 = 1;
-                Sfx_SetAttack((void *)(p->unk_378), (void *)(&d));
+                d.hit.damage[0] = p->attack[0] / tbl[i].armour_ex.unk_57;
+                d.hit.damage[1] = p->attack[1] / tbl[i].armour_ex.unk_57;
+                d.hit.damage[2] = p->attack[2] / tbl[i].armour_ex.unk_57;
+                d.hit.damage[3] = p->attack[3] / tbl[i].armour_ex.unk_57;
+                d.hit.damage[4] = p->attack[4] / tbl[i].armour_ex.unk_57;
+                d.hit.damage[5] = p->attack[5] / tbl[i].armour_ex.unk_57;
+                d.hit.inflict[0] = tbl[i].armour_ex.spell_inflict[0];
+                d.hit.inflict[1] = tbl[i].armour_ex.spell_inflict[1];
+                d.hit.inflict[2] = tbl[i].armour_ex.spell_inflict[2];
+                d.hit.inflict[3] = tbl[i].armour_ex.spell_inflict[4];
+                d.hit.inflict[4] = tbl[i].armour_ex.spell_inflict[3];
+                d.hit.inflict[5] = tbl[i].armour_ex.spell_inflict[5];
+                d.magic = 1;
+                Sfx_SetAttack((void *)(p->unk_378), &d);
                 p->unk_3A2.f.b3 = 1;
             }
         }
@@ -1719,7 +1678,7 @@ void Player_HandleAttackInput(Actor *a0, K *a1) {
     s32 k;
     s8 *o;
     ActorCtl *c;
-    X_Player_HandleAttackInput x;
+    Attack x;
     Mtx m;
 
     s3 = &a0->body->ctl;
@@ -1743,7 +1702,7 @@ void Player_HandleAttackInput(Actor *a0, K *a1) {
     idx = t->weapon_ex.unk_54;
     r = Inventory_HasItem(idx);
     if (s3->unk_3D5 == 0) {
-        if (((PlayerEquipEntry *)PlayerData_GetEquipEntry())->x3 > 0 || r > 0) {
+        if (PlayerData_GetEquipEntry()->rounds > 0 || r > 0) {
             if (a1->x30 & m1) {
                 Player_StartAttackMotion(1);
                 s3->unk_3D4 = 10;
@@ -1751,16 +1710,16 @@ void Player_HandleAttackInput(Actor *a0, K *a1) {
             }
         }
     } else if (s3->unk_3D5 == 3) {
-        if (((PlayerEquipEntry *)PlayerData_GetEquipEntry())->x3 <= 0) {
+        if (PlayerData_GetEquipEntry()->rounds <= 0) {
             if (r <= 0) {
                 Player_StartAttackMotion(6);
             } else {
                 Player_StartAttackMotion(5);
                 s3->unk_3D4 = 10;
-                v = s3->unk_394;
+                v = s3->attack_gauge_max;
                 v = (v < r) ? v : r;
-                ((PlayerEquipEntry *)PlayerData_GetEquipEntry())->x3 = v;
-                Inventory_Consume(idx, ((PlayerEquipEntry *)PlayerData_GetEquipEntry())->x3);
+                PlayerData_GetEquipEntry()->rounds = v;
+                Inventory_Consume(idx, PlayerData_GetEquipEntry()->rounds);
                 Player_PlayAttackSe();
             }
             return;
@@ -1783,23 +1742,23 @@ void Player_HandleAttackInput(Actor *a0, K *a1) {
                     c = Player_GetCtl();
                     if (c != 0) {
                         memset(&x, 0, 0x40);
-                        Player_CalcAttack(&x, x.y, c->unk_3CD);
-                        x.f30.f = Equip_CheckAmmo(Equip_GetSlotItem(c->status->flags.b & 1));
+                        Player_CalcAttack(&x, x.hit.inflict, c->unk_3CD);
+                        x.kind = Equip_CheckAmmo(Equip_GetSlotItem(c->status->flags.b & 1));
                     }
                     if (s3->unk_39C == 11) {
-                        x.h[0] >>= 2;
-                        x.h[1] >>= 2;
-                        x.h[2] >>= 2;
-                        x.h[3] >>= 2;
-                        x.h[4] >>= 2;
-                        x.h[5] >>= 2;
+                        x.hit.damage[0] >>= 2;
+                        x.hit.damage[1] >>= 2;
+                        x.hit.damage[2] >>= 2;
+                        x.hit.damage[3] >>= 2;
+                        x.hit.damage[4] >>= 2;
+                        x.hit.damage[5] >>= 2;
                     }
-                    Sfx_SetAttack((void *)(o), (void *)(&x));
+                    Sfx_SetAttack((void *)(o), &x);
                 }
             }
             Player_StartAttackMotion(4);
             s3->unk_3D4 = 10;
-            ((PlayerEquipEntry *)PlayerData_GetEquipEntry())->x3--;
+            PlayerData_GetEquipEntry()->rounds--;
             c = Player_GetCtl();
             if (c != 0) {
                 c->unk_3E0[0] = 0xFFFF;
@@ -1867,18 +1826,18 @@ void Player_HandleMagicInput(Actor *a, Pad *pad) {
     if (s->unk_3D5 == 0) {
         if (pad->x30 & mask) {
             Player_StartMagicMotion(1);
-            ((PlayerEquipEntry *)PlayerData_GetEquipEntry())->x3 = 1;
+            PlayerData_GetEquipEntry()->rounds = 1;
             Player_PlaySwingSeB();
         }
     } else if (s->unk_3D5 == 1) {
         if (!(pad->x34 & mask)) {
             Player_StartMagicMotion(2);
-            ((PlayerEquipEntry *)PlayerData_GetEquipEntry())->x3 = 0;
+            PlayerData_GetEquipEntry()->rounds = 0;
         }
     } else if (s->unk_3D5 == 3) {
         if (!(pad->x34 & mask)) {
             Player_StartMagicMotion(4);
-            ((PlayerEquipEntry *)PlayerData_GetEquipEntry())->x3 = 0;
+            PlayerData_GetEquipEntry()->rounds = 0;
             if (s->unk_39C == 9) {
                 Inventory_Consume(0x12, 1);
             } else {
@@ -1898,7 +1857,7 @@ void Player_HandleMagicInput(Actor *a, Pad *pad) {
             Player_PlayMagicSe();
         } else if (Option_GetControlType() >= 2 && (pad->x30 & 0x400)) {
             Player_StartMagicMotion(5);
-            ((PlayerEquipEntry *)PlayerData_GetEquipEntry())->x3 = 0;
+            PlayerData_GetEquipEntry()->rounds = 0;
         }
     }
 }
@@ -1921,7 +1880,7 @@ void Player_HandleWeaponSwitch(Actor *arg0, Arg_Player_DrawWeapon *arg1) {
     u8 k = 0;
     f32 f;
 
-    if (((ActorBody *)h)->ctl.unk_396 > 0 && s->unk_3D5 == 0) {
+    if (((ActorBody *)h)->ctl.attack_gauge > 0 && s->unk_3D5 == 0) {
         f = arg1->x28;
         if (!(f <= 0.5f)) {
             k = 1;
@@ -1978,8 +1937,8 @@ void Player_HandleWeaponSwitch(Actor *arg0, Arg_Player_DrawWeapon *arg1) {
                 p->unk_3E0[7] = 0xFFFF;
             }
             Player_PlaySwitchSe(k);
-            s->unk_398 = 0;
-            s->unk_396--;
+            s->attack_gauge_timer = 0;
+            s->attack_gauge--;
             Player_StartSwitchMotion(k);
         }
     }
@@ -3202,7 +3161,7 @@ void Player_StartAttackMotion(u8 a0) {
             p->unk_3CF = 4;
             p->unk_3CD = 3;
             p->unk_3D5 = 5;
-            if (*(u8 *)(((s8 *)p->status) + 0x94) & 1) {
+            if (p->status->flags.b & 1) {
                 if (p->unk_39C == 10) {
                     ItemObj_SetAnim(*(s32 *)((s8 *)p + 0x3C4), 5);
                 } else {
@@ -3280,7 +3239,7 @@ void Player_StartMagicMotion(u8 a0) {
     f = g = 0.0f;
     s = 1.0f;
     if (p != NULL) {
-        i = (s16)Equip_GetSlotItem(*(u8 *)(((s8 *)p->status) + 0x94) & 1);
+        i = (s16)Equip_GetSlotItem(p->status->flags.b & 1);
         if (i != -1) {
             n = Item_GetMotionId(i);
         } else {
@@ -3375,7 +3334,7 @@ void Player_StartSwitchMotion(u8 a0) {
     f = 0.0f;
     s = 1.0f;
     if (p != NULL) {
-        i = (s16)Equip_GetSlotItem(*(u8 *)(((s8 *)p->status) + 0x94) & 1);
+        i = (s16)Equip_GetSlotItem(p->status->flags.b & 1);
         if (i != -1) {
             n = Item_GetMotionId(i);
         } else {
@@ -3401,7 +3360,7 @@ void Player_StartSwitchMotion(u8 a0) {
             break;
         case 2:
             p->unk_3CF = 1;
-            if (*(u8 *)(((s8 *)p->status) + 0x94) & 1) {
+            if (p->status->flags.b & 1) {
                 p->unk_3CD = 2;
             } else {
                 p->unk_3CD = 4;
@@ -3417,7 +3376,7 @@ void Player_StartSwitchMotion(u8 a0) {
             break;
         case 4:
             p->unk_3CF = 1;
-            if (*(u8 *)(((s8 *)p->status) + 0x94) & 1) {
+            if (p->status->flags.b & 1) {
                 p->unk_3CD = 4;
             } else {
                 p->unk_3CD = 2;
@@ -3537,7 +3496,7 @@ static inline ActorCtl *get_Player_OnHitEnemy(void) {
 
 void Player_OnHitEnemy(Actor *a0, u32 a1, u8 a2, s32 a3) {
     ActorCtl *s;
-    s16 *r;
+    PlayerData *r;
     s16 *p;
     f32 d;
     u8 b;
@@ -3558,25 +3517,25 @@ void Player_OnHitEnemy(Actor *a0, u32 a1, u8 a2, s32 a3) {
         return;
     }
     if (s->unk_39C == 0) {
-        r = (s16 *)s->status;
-        if ((f32)r[2] / (f32)r[0] > 0.01f) {
-            Player_ApplyDamage((s32)(0.01f * (f32)r[0]), 0, 0, 0);
+        r = s->status;
+        if ((f32)r->hp / (f32)r->hp_max > 0.01f) {
+            Player_ApplyDamage((s32)(0.01f * (f32)r->hp_max), 0, 0, 0);
         }
     }
     if (Player_GetEquipEffect(10, &b, 1, 1)) {
-        ((s16 *)s->status)[2] += (s16)((a1 * b) / 100);
-        r = (s16 *)s->status;
-        p = &r[2];
-        if (r[0] < *p) {
-            *p = r[0];
+        s->status->hp += (s16)((a1 * b) / 100);
+        r = s->status;
+        p = &r->hp;
+        if (r->hp_max < *p) {
+            *p = r->hp_max;
         }
     }
     if (Player_GetEquipEffect(13, &b, 1, 1)) {
-        ((s16 *)s->status)[3] += (s16)((a1 * b) / 100);
-        r = (s16 *)s->status;
-        p = &r[3];
-        if (r[1] < *p) {
-            *p = r[1];
+        s->status->mp += (s16)((a1 * b) / 100);
+        r = s->status;
+        p = &r->mp;
+        if (r->mp_max < *p) {
+            *p = r->mp_max;
         }
     }
     if (ItemType_GetRangedKind(s->unk_39C) == 0) {
@@ -3609,7 +3568,7 @@ void Player_OnHitEnemy(Actor *a0, u32 a1, u8 a2, s32 a3) {
     }
 }
 
-void Player_OnHitObject(A_Player_OnHitObject *a, s32 b) {
+void Player_OnHitObject(A_Player_OnHitObject *a, Attack *b) {
     s32 r;
     ActorBody *t;
     s32 m;
@@ -3628,7 +3587,7 @@ void Player_OnHitObject(A_Player_OnHitObject *a, s32 b) {
     if (s != NULL) {
         s->unk_3D6.f.b5 = 1;
         if (a->x34 != 0) {
-            if (MapObj_Hit((u16 *)b, a) != 0) {
+            if (MapObj_Hit(b, a) != 0) {
                 m = 1;
                 s->unk_3D6.f.b5 = 0;
             } else {
@@ -3645,7 +3604,7 @@ void Player_OnHitObject(A_Player_OnHitObject *a, s32 b) {
     }
 }
 
-s32 Player_TraceAttack(ActorPart *a0, s32 a1) {
+s32 Player_TraceAttack(ActorPart *a0, Attack *a1) {
     Word16 res;
     Rec20E ray;
     s8 *o;
@@ -3678,8 +3637,7 @@ s32 Player_TraceAttack(ActorPart *a0, s32 a1) {
     return 0;
 }
 
-void Player_InitAttack(f32 *x_in) {
-    X_Player_UpdateArmBones__ *x = (X_Player_UpdateArmBones__ *)x_in;
+void Player_InitAttack(Attack *x) {
     ActorCtl *c;
 
     if (player_sbss_002022E4 == NULL) {
@@ -3695,8 +3653,8 @@ void Player_InitAttack(f32 *x_in) {
     }
     if (c != 0) {
         memset(x, 0, 0x40);
-        Player_CalcAttack(x, x->y, c->unk_3CD);
-        x->f30.f = Equip_CheckAmmo(Equip_GetSlotItem(c->status->flags.b & 1));
+        Player_CalcAttack(x, x->hit.inflict, c->unk_3CD);
+        x->kind = Equip_CheckAmmo(Equip_GetSlotItem(c->status->flags.b & 1));
     }
 }
 
@@ -3727,10 +3685,10 @@ s32 Player_GetWeaponSegment(Vec *out_in) {
     if (p == NULL) {
         return 0;
     }
-    if ((s16)Equip_GetSlotItem(*(u8 *)(((s8 *)p->status) + 0x94) & 1) == -1) {
+    if ((s16)Equip_GetSlotItem(p->status->flags.b & 1) == -1) {
         return 0;
     }
-    if (*(u8 *)(((s8 *)p->status) + 0x94) & 1) {
+    if (p->status->flags.b & 1) {
         q = p->unk_3C4;
     } else {
         q = p->unk_3C0;
@@ -3801,10 +3759,10 @@ static inline ActorCtl *get_Player_TakeMagicHit(void) {
     return r;
 }
 
-static inline s32 calc_Player_TakeMagicHit(X_Player_TakeMagicHit_ *a0, s32 k) {
+static inline s32 calc_Player_TakeMagicHit(Attack *a0, s32 k) {
     ActorCtl *s;
     s32 v;
-    s16 *r;
+    PlayerData *r;
     Buf buf;
     ActorBody *base;
 
@@ -3820,10 +3778,10 @@ static inline s32 calc_Player_TakeMagicHit(X_Player_TakeMagicHit_ *a0, s32 k) {
         return v;
     }
     if (k) {
-        r = (s16 *)s->status;
-        v = r[0] / 100;
-        if (v < r[2]) {
-            v = r[2] - v;
+        r = s->status;
+        v = r->hp_max / 100;
+        if (v < r->hp) {
+            v = r->hp - v;
         }
         return v;
     }
@@ -3833,13 +3791,13 @@ static inline s32 calc_Player_TakeMagicHit(X_Player_TakeMagicHit_ *a0, s32 k) {
     buf.b[0] = s->stats[5] / 5;
     buf.b[1] = s->stats[6] / 5;
     buf.b[2] = s->stats[7] / 5;
-    return Combat_SumResist(a0, &buf);
+    return Combat_SumResist(a0->hit.damage, &buf);
 }
 
-s32 Player_TakeMagicHit(X_Player_TakeMagicHit_ *a0) {
+s32 Player_TakeMagicHit(Attack *a0) {
     ActorCtl *s;
     s32 v;
-    s16 *r;
+    PlayerData *r;
     Buf buf;
     u8 b;
     s32 k;
@@ -3847,10 +3805,10 @@ s32 Player_TakeMagicHit(X_Player_TakeMagicHit_ *a0) {
     if (get_Player_TakeMagicHit() == NULL) {
         return 0;
     }
-    if (!a0->b3) {
-        k = a0->b2;
+    if (!a0->no_damage) {
+        k = a0->hp_percent;
         v = calc_Player_TakeMagicHit(a0, k);
-        if (!a0->b2 && Player_GetEquipEffect(0x12, &b, 0, 1)) {
+        if (!a0->hp_percent && Player_GetEquipEffect(0x12, &b, 0, 1)) {
             v -= v * b / 100;
             if (v < 0) {
                 v = 0;
@@ -3859,8 +3817,8 @@ s32 Player_TakeMagicHit(X_Player_TakeMagicHit_ *a0) {
     } else {
         v = 9999;
     }
-    Equip_DamageArmor(v, a0->x8, 0, a0->lo);
-    Player_RollStatusEffect(a0->x10);
+    Equip_DamageArmor(v, a0->hit.damage[4], 0, a0->part);
+    Player_RollStatusEffect(a0->hit.inflict);
     Player_ApplyDamage(v, 1, 1, 1);
     return v;
 }
@@ -3879,7 +3837,7 @@ static inline ActorCtl *get_Player_TakePhysicalHit(void) {
     return r;
 }
 
-static inline s32 calc_Player_TakePhysicalHit(B_Player_TakePhysicalHit_ *a0, s32 bit) {
+static inline s32 calc_Player_TakePhysicalHit(Attack *a0, s32 bit) {
     ActorCtl *s;
     s32 n;
     u16 buf[8];
@@ -3911,11 +3869,11 @@ static inline s32 calc_Player_TakePhysicalHit(B_Player_TakePhysicalHit_ *a0, s32
     buf[5] = s->stats[5] / 5;
     buf[6] = s->stats[6] / 5;
     buf[7] = s->stats[7] / 5;
-    n = Combat_SumResist(a0, buf);
+    n = Combat_SumResist(a0->hit.damage, buf);
     return n;
 }
 
-s32 Player_TakePhysicalHit(B_Player_TakePhysicalHit_ *a0, Actor *a1) {
+s32 Player_TakePhysicalHit(Attack *a0, Actor *a1) {
     s32 n;
     u8 k;
 
@@ -3925,15 +3883,15 @@ s32 Player_TakePhysicalHit(B_Player_TakePhysicalHit_ *a0, Actor *a1) {
     if (a1 == NULL) {
         return 1;
     }
-    n = calc_Player_TakePhysicalHit(a0, a0->v);
-    if (!a0->v && Player_GetEquipEffect(0x11, &k, 0, 1)) {
+    n = calc_Player_TakePhysicalHit(a0, a0->hp_percent);
+    if (!a0->hp_percent && Player_GetEquipEffect(0x11, &k, 0, 1)) {
         n -= n * k / 100;
         if (n < 0) {
             n = 0;
         }
     }
-    Equip_DamageArmor(n, a0->x8, a1->def->unk_C_lo, a0->p30);
-    Player_RollStatusEffect(a0->x10);
+    Equip_DamageArmor(n, a0->hit.damage[4], a1->def->unk_C_lo, a0->part);
+    Player_RollStatusEffect(a0->hit.inflict);
     Player_ApplyDamage(n, 1, 1, 1);
     return 1;
 }
@@ -4029,7 +3987,7 @@ s32 Player_RollStatusEffect(u32 *arg0) {
     pb = r->immunity;
     for (i = 0; i <= 5; i++) {
         if (arg0[i] != 0 && pb[i] == 0) {
-            g = (1.0f - 0.01f * (f32)s6->unk_4A0[i]) *
+            g = (1.0f - 0.01f * (f32)s6->resist[i]) *
                 ((1.0f - 0.0005f * (f32)(u32)s6->stats[6]) * (f32)arg0[i]);
             if (100.0f * (0.000015259022f * (f32)(u32)Rand_Next(arg0[i])) <= g) {
                 lvl = pa[i] >> 24;
@@ -4387,21 +4345,20 @@ void Player_UpdateFrame(void) {
         v = &player_sbss_002022E4->body->ctl;
     }
     if (v != NULL) {
-        ((PlayerData *)player_sdata_00201E20)->unk_F = sound_sbss_002022B8;
+        player_sdata_00201E20->unk_F = sound_sbss_002022B8;
         if (player_sbss_002022BC != NULL && *player_sbss_002022BC != NULL) {
-            ((PlayerData *)player_sdata_00201E20)->pos[0] =
-                    (s32)(v->pos.x - (*player_sbss_002022BC)->offset.x);
-            ((PlayerData *)player_sdata_00201E20)->pos[1] =
+            player_sdata_00201E20->pos[0] = (s32)(v->pos.x - (*player_sbss_002022BC)->offset.x);
+            player_sdata_00201E20->pos[1] =
                     (s32)(((f32 *)&v->pos)[1] - (*player_sbss_002022BC)->offset.y);
-            ((PlayerData *)player_sdata_00201E20)->pos[2] =
+            player_sdata_00201E20->pos[2] =
                     (s32)(((f32 *)&v->pos)[2] - (*player_sbss_002022BC)->offset.z);
         } else {
-            ((PlayerData *)player_sdata_00201E20)->pos[0] = (s32)v->pos.x;
-            ((PlayerData *)player_sdata_00201E20)->pos[1] = (s32)v->pos.y;
-            ((PlayerData *)player_sdata_00201E20)->pos[2] = (s32)v->pos.z;
+            player_sdata_00201E20->pos[0] = (s32)v->pos.x;
+            player_sdata_00201E20->pos[1] = (s32)v->pos.y;
+            player_sdata_00201E20->pos[2] = (s32)v->pos.z;
         }
-        ((PlayerData *)player_sdata_00201E20)->rot[0] = (s32)(4096.0f * v->body->rot.x);
-        ((PlayerData *)player_sdata_00201E20)->rot[1] = (s32)(4096.0f * v->body->rot.y);
+        player_sdata_00201E20->rot[0] = (s32)(4096.0f * v->body->rot.x);
+        player_sdata_00201E20->rot[1] = (s32)(4096.0f * v->body->rot.y);
     }
 }
 
@@ -4409,7 +4366,7 @@ s32 Player_IsBusy(void) {
     return Game_GetBusy() != 0;
 }
 
-s64 Player_GetHpS16(void) {
+s16 Player_GetHpS16(void) {
     ActorCtl *t;
 
     if (player_sbss_002022E4 == NULL) {
@@ -4514,8 +4471,8 @@ PlayerData *PlayerData_Get(void) {
     return player_sdata_00201E20;
 }
 
-void PlayerData_Load(u8 *arg0) {
-    memcpy((void *)((*(s32 *)&player_sdata_00201E20)), (void *)arg0, 0x10A0);
+void PlayerData_Load(PlayerData *arg0) {
+    memcpy(player_sdata_00201E20, arg0, 0x10A0);
     Player_RecalcStats(3);
     Player_RefreshEquipModel(0);
 }
@@ -4563,7 +4520,7 @@ void Player_LoadModel(Actor *a) {
     a->attack = PlayerProc_Attack;
     a->unk_4AE = -1;
     o->body->ctl.unk_370 = 0;
-    o->body->ctl.status = (PlayerData *)player_sdata_00201E20;
+    o->body->ctl.status = player_sdata_00201E20;
     o->body->ctl.unk_3B8 = -1;
     o->body->ctl.unk_3BA = -1;
     o->unk_39C = 0;
@@ -4591,31 +4548,22 @@ void Player_Respawn(void) {
 }
 
 void PlayerData_InitNew(void) {
-    s32 var_3;
-    s32 var_2;
+    s32 i;
 
-    memset(((u8 *)((PlayerData *)player_sdata_00201E20)), 0, 0x10A0);
-    var_3 = 0;
-    var_2 = 0;
-    M2C_FIELD(((u8 *)((PlayerData *)player_sdata_00201E20)), s16 *, 0x20) = 0xF;
-    M2C_FIELD(((u8 *)((PlayerData *)player_sdata_00201E20)), s16 *, 0x22) = 0xC;
-    M2C_FIELD(((u8 *)((PlayerData *)player_sdata_00201E20)), s16 *, 0x24) = 0xC;
-    M2C_FIELD(((u8 *)((PlayerData *)player_sdata_00201E20)), s16 *, 0x26) = 0xA;
-    M2C_FIELD(((u8 *)((PlayerData *)player_sdata_00201E20)), s16 *, 0x28) = 0xC;
-    M2C_FIELD(((u8 *)((PlayerData *)player_sdata_00201E20)), s16 *, 0x2A) = 8;
-    M2C_FIELD(((u8 *)((PlayerData *)player_sdata_00201E20)), s16 *, 0x2C) = 8;
-    M2C_FIELD(((u8 *)((PlayerData *)player_sdata_00201E20)), s16 *, 0x2E) = 8;
-    M2C_FIELD(((u8 *)((PlayerData *)player_sdata_00201E20)), s16 *, 4) = 0x270F;
-    M2C_FIELD(((u8 *)((PlayerData *)player_sdata_00201E20)), s16 *, 6) = 0x270F;
-    do {
-        var_3 += 5;
-        M2C_FIELD((((u8 *)((PlayerData *)player_sdata_00201E20)) + var_2), s16 *, 0x80) = -1;
-        M2C_FIELD((((u8 *)((PlayerData *)player_sdata_00201E20)) + var_2), s16 *, 0x82) = -1;
-        M2C_FIELD((((u8 *)((PlayerData *)player_sdata_00201E20)) + var_2), s16 *, 0x84) = -1;
-        M2C_FIELD((((u8 *)((PlayerData *)player_sdata_00201E20)) + var_2), s16 *, 0x86) = -1;
-        M2C_FIELD((((u8 *)((PlayerData *)player_sdata_00201E20)) + var_2), s16 *, 0x88) = -1;
-        var_2 += 0xA;
-    } while (var_3 < 0xA);
+    memset(player_sdata_00201E20, 0, 0x10A0);
+    player_sdata_00201E20->stats[0] = 15;
+    player_sdata_00201E20->stats[1] = 12;
+    player_sdata_00201E20->stats[2] = 12;
+    player_sdata_00201E20->stats[3] = 10;
+    player_sdata_00201E20->stats[4] = 12;
+    player_sdata_00201E20->stats[5] = 8;
+    player_sdata_00201E20->stats[6] = 8;
+    player_sdata_00201E20->stats[7] = 8;
+    player_sdata_00201E20->hp = 9999;
+    player_sdata_00201E20->mp = 9999;
+    for (i = 0; i < 10; i++) {
+        player_sdata_00201E20->equip[i] = -1;
+    }
     Inventory_ChangeCount(0x14, 4, 0);
     Inventory_Give(0x3B6);
     Equip_SetSlot(0, 0x3B6);
@@ -4624,7 +4572,7 @@ void PlayerData_InitNew(void) {
 /* .rodata */
 
 /* .bss */
-u8 player_bss_004B4D10[0x10a0];
+PlayerData player_bss_004B4D10;
 f32 player_bss_004B4D00[0x4];
 Vec player_bss_004B4CF0;
 u8 player_bss_004B4CE0[0x10];

@@ -33,10 +33,10 @@ void Ui_LoadItemImage(s32);
 void Snd_PlaySe(s32, u8);
 
 void DbItem_DrawStats(f32 arg0) {
-    f32 a[4];
-    f32 b[4];
-    f32 c[4];
-    f32 d[4];
+    u16 a[8];
+    u16 b[8];
+    u16 c[8];
+    u16 d[8];
     s32 id;
     s32 ok;
     s32 m;

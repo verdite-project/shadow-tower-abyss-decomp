@@ -3,32 +3,7 @@
 #include "game/item.h"
 #include "game/player.h"
 
-typedef struct {
-    u16 v[6];
-    f32 f;
-} R;
-
-typedef struct {
-    u16 v[6];
-} A;
-
-typedef struct {
-    u8 v;
-    u8 pad[3];
-} B4;
-
-typedef struct {
-    char pad[8];
-    u16 a, b, c, d;
-} S_Stats_CalcMaxMp;
-
-typedef struct {
-    u16 a, b, c, d;
-} S_Stats_CalcMaxHp;
-
 extern ItemDefinition stats_bss_004B5DD0[];
-
-void Stats_AddWeighted(A *a, Half8 *b);
 
 static inline s32 isType_Stats_CalcAttack(u16 t) {
     switch (t) {
@@ -49,25 +24,26 @@ static inline s32 isType_Stats_CalcAttack(u16 t) {
     return 0;
 }
 
-static inline void addv(R *a0, ItemDefinition *e, f32 k) {
-    a0->v[0] = a0->v[0] + (s32)(u32)(k * u2f(e->weapon.attack[0]));
-    a0->v[1] = a0->v[1] + (s32)(u32)(k * u2f(e->weapon.attack[1]));
-    a0->v[2] = a0->v[2] + (s32)(u32)(k * u2f(e->weapon.attack[2]));
-    a0->v[3] = a0->v[3] + (s32)(u32)(k * u2f(e->weapon.attack[3]));
-    a0->v[4] = a0->v[4] + (s32)(u32)(k * u2f(e->weapon.attack[4]));
-    a0->v[5] = a0->v[5] + (s32)(u32)(k * u2f(e->weapon.attack[5]));
+static inline void addv(AttackDamage *a0, ItemDefinition *e, f32 k) {
+    a0->damage[0] = a0->damage[0] + (s32)(u32)(k * u2f(e->weapon.attack[0]));
+    a0->damage[1] = a0->damage[1] + (s32)(u32)(k * u2f(e->weapon.attack[1]));
+    a0->damage[2] = a0->damage[2] + (s32)(u32)(k * u2f(e->weapon.attack[2]));
+    a0->damage[3] = a0->damage[3] + (s32)(u32)(k * u2f(e->weapon.attack[3]));
+    a0->damage[4] = a0->damage[4] + (s32)(u32)(k * u2f(e->weapon.attack[4]));
+    a0->damage[5] = a0->damage[5] + (s32)(u32)(k * u2f(e->weapon.attack[5]));
 }
 
-void Stats_CalcAttack(R *a0, s32 *a1, s32 a2, s16 *a3, u8 *t0, s32 sel, s32 k) {
+void Stats_CalcAttack(
+        AttackDamage *a0, u32 *a1, u16 *stats, s16 *a3, InventoryEntry *t0, s32 sel, s32 k) {
     ItemDefinition *e;
     s32 t;
 
     memset(a0, 0, 0x10);
     memset(a1, 0, 0x20);
-    Item_GetStatBlock(&stats_bss_004B5DD0[0], a3[0], t0[0]);
-    Item_GetStatBlock(&stats_bss_004B5DD0[1], a3[1], t0[4]);
-    Item_GetStatBlock(&stats_bss_004B5DD0[6], a3[6], t0[0x18]);
-    a0->f = stats_bss_004B5DD0[sel].weapon_ex.unk_40[k - 1];
+    Item_GetStatBlock(&stats_bss_004B5DD0[0], a3[0], t0[0].durability);
+    Item_GetStatBlock(&stats_bss_004B5DD0[1], a3[1], t0[1].durability);
+    Item_GetStatBlock(&stats_bss_004B5DD0[6], a3[6], t0[6].durability);
+    a0->scale = stats_bss_004B5DD0[sel].weapon_ex.unk_40[k - 1];
     addv(a0, &stats_bss_004B5DD0[sel], 1.0f);
     a1[0] += stats_bss_004B5DD0[sel].weapon.inflict[0];
     a1[1] += stats_bss_004B5DD0[sel].weapon.inflict[1];
@@ -81,19 +57,19 @@ void Stats_CalcAttack(R *a0, s32 *a1, s32 a2, s16 *a3, u8 *t0, s32 sel, s32 k) {
     }
     if (a3[6] != -1) {
         t = stats_bss_004B5DD0[6].armour_ex.defense[0];
-        a0->v[0] += t;
+        a0->damage[0] += t;
         t = stats_bss_004B5DD0[6].armour_ex.defense[1];
-        a0->v[1] += t;
+        a0->damage[1] += t;
         t = stats_bss_004B5DD0[6].armour_ex.defense[2];
-        a0->v[2] += t;
+        a0->damage[2] += t;
         t = stats_bss_004B5DD0[6].armour_ex.defense[3];
-        a0->v[3] += t;
+        a0->damage[3] += t;
         t = stats_bss_004B5DD0[6].armour_ex.defense[4];
-        a0->v[4] += t;
+        a0->damage[4] += t;
         t = stats_bss_004B5DD0[6].armour_ex.defense[5];
-        a0->v[5] += t;
+        a0->damage[5] += t;
     }
-    Stats_AddWeighted(a0, (void *)a2);
+    Stats_AddWeighted(a0->damage, stats);
     if ((s16)a1[0] < 0) {
         a1[0] = 0;
     }
@@ -151,15 +127,15 @@ static inline s32 isType_Stats_CalcDefense(u16 t) {
     return 0;
 }
 
-void Stats_CalcDefense(u16 *a0, s32 *a1, void *a2, s16 *a3, u8 *t0, u32 f) {
+void Stats_CalcDefense(u16 *a0, u32 *a1, u16 *stats, s16 *a3, InventoryEntry *t0, u32 f) {
     s32 f1;
     s32 f2;
     s32 t;
 
     memset(a0, 0, 0x10);
-    Item_GetStatBlock(&stats_bss_004B5DD0[0], a3[0], t0[0]);
-    Item_GetStatBlock(&stats_bss_004B5DD0[1], a3[1], t0[4]);
-    Item_GetStatBlock(&stats_bss_004B5DD0[6], a3[6], t0[0x18]);
+    Item_GetStatBlock(&stats_bss_004B5DD0[0], a3[0], t0[0].durability);
+    Item_GetStatBlock(&stats_bss_004B5DD0[1], a3[1], t0[1].durability);
+    Item_GetStatBlock(&stats_bss_004B5DD0[6], a3[6], t0[6].durability);
     f1 = f & 1;
     if (f1) {
         t = stats_bss_004B5DD0[0].weapon.attack[0];
@@ -212,7 +188,7 @@ void Stats_CalcDefense(u16 *a0, s32 *a1, void *a2, s16 *a3, u8 *t0, u32 f) {
         t = stats_bss_004B5DD0[6].armour_ex.defense[5];
         a0[5] += t;
     }
-    Stats_AddWeighted(a0, (void *)a2);
+    Stats_AddWeighted(a0, stats);
     if (a1 != NULL) {
         memset(a1, 0, 0x20);
         if (f1) {
@@ -278,48 +254,48 @@ void Stats_CalcDefense(u16 *a0, s32 *a1, void *a2, s16 *a3, u8 *t0, u32 f) {
     }
 }
 
-void Stats_AddWeighted(A *a, Half8 *b) {
-    a->v[0] += (b->v[0] + b->v[3] + ((b->v[1] + b->v[2]) >> 1)) / 15;
-    a->v[1] += ((b->v[1] >> 1) + ((b->v[0] >> 1) + b->v[2] * 2)) / 15;
-    a->v[2] += ((b->v[1] >> 1) + ((b->v[0] >> 1) + b->v[3] * 2)) / 15;
-    a->v[3] += (b->v[4] + b->v[5] + ((b->v[6] + b->v[7]) >> 1)) / 15;
-    a->v[4] += ((b->v[7] >> 1) + ((b->v[4] >> 1) + b->v[6] * 2)) / 15;
-    a->v[5] += ((b->v[7] >> 1) + ((b->v[4] >> 1) + b->v[5] * 2)) / 15;
-    if ((s16)a->v[0] < 0) {
-        a->v[0] = 0;
+void Stats_AddWeighted(u16 *a, u16 *b) {
+    a[0] += (b[0] + b[3] + ((b[1] + b[2]) >> 1)) / 15;
+    a[1] += ((b[1] >> 1) + ((b[0] >> 1) + b[2] * 2)) / 15;
+    a[2] += ((b[1] >> 1) + ((b[0] >> 1) + b[3] * 2)) / 15;
+    a[3] += (b[4] + b[5] + ((b[6] + b[7]) >> 1)) / 15;
+    a[4] += ((b[7] >> 1) + ((b[4] >> 1) + b[6] * 2)) / 15;
+    a[5] += ((b[7] >> 1) + ((b[4] >> 1) + b[5] * 2)) / 15;
+    if ((s16)a[0] < 0) {
+        a[0] = 0;
     }
-    if ((s16)a->v[0] > 999) {
-        a->v[0] = 999;
+    if ((s16)a[0] > 999) {
+        a[0] = 999;
     }
-    if ((s16)a->v[1] < 0) {
-        a->v[1] = 0;
+    if ((s16)a[1] < 0) {
+        a[1] = 0;
     }
-    if ((s16)a->v[1] > 999) {
-        a->v[1] = 999;
+    if ((s16)a[1] > 999) {
+        a[1] = 999;
     }
-    if ((s16)a->v[2] < 0) {
-        a->v[2] = 0;
+    if ((s16)a[2] < 0) {
+        a[2] = 0;
     }
-    if ((s16)a->v[2] > 999) {
-        a->v[2] = 999;
+    if ((s16)a[2] > 999) {
+        a[2] = 999;
     }
-    if ((s16)a->v[3] < 0) {
-        a->v[3] = 0;
+    if ((s16)a[3] < 0) {
+        a[3] = 0;
     }
-    if ((s16)a->v[3] > 999) {
-        a->v[3] = 999;
+    if ((s16)a[3] > 999) {
+        a[3] = 999;
     }
-    if ((s16)a->v[4] < 0) {
-        a->v[4] = 0;
+    if ((s16)a[4] < 0) {
+        a[4] = 0;
     }
-    if ((s16)a->v[4] > 999) {
-        a->v[4] = 999;
+    if ((s16)a[4] > 999) {
+        a[4] = 999;
     }
-    if ((s16)a->v[5] < 0) {
-        a->v[5] = 0;
+    if ((s16)a[5] < 0) {
+        a[5] = 0;
     }
-    if ((s16)a->v[5] > 999) {
-        a->v[5] = 999;
+    if ((s16)a[5] > 999) {
+        a[5] = 999;
     }
 }
 
@@ -336,10 +312,10 @@ void Stats_AddWeighted(A *a, Half8 *b) {
             stats_bss_004B5DD0[4].armour.resist[k] + stats_bss_004B5DD0[5].armour.resist[k] + \
             stats_bss_004B5DD0[6].armour.resist[k] + stats_bss_004B5DD0[7].armour.resist[k] + \
             stats_bss_004B5DD0[8].armour.resist[k]
-#define CH(i)         \
-    if (out[i] < 0)   \
-        out[i] = 0;   \
-    if (out[i] > 999) \
+#define CH(i)              \
+    if ((s16)out[i] < 0)   \
+        out[i] = 0;        \
+    if ((s16)out[i] > 999) \
     out[i] = 999
 #define CB(i)                 \
     if (*(s16 *)&st[i] < 0)   \
@@ -347,18 +323,14 @@ void Stats_AddWeighted(A *a, Half8 *b) {
     if (*(s16 *)&st[i] > 100) \
     st[i] = 100
 
-void Stats_CalcBase(void *out_in, void *st_in, void *a_in, void *b_in) {
-    s16 *out = (s16 *)out_in;
-    s32 *st = (s32 *)st_in;
-    s16 *a = (s16 *)a_in;
-    B4 *b = (B4 *)b_in;
+void Stats_CalcBase(u16 *out, u32 *st, s16 *a, InventoryEntry *b) {
     u16 *base;
     s32 i;
 
-    base = (u16 *)((u8 *)PlayerData_Get() + 0x20);
+    base = PlayerData_Get()->stats;
     memset(out, 0, 0x10);
     for (i = 2; i < 9; i++) {
-        Item_GetStatBlock(&stats_bss_004B5DD0[i], a[i], b[i].v);
+        Item_GetStatBlock(&stats_bss_004B5DD0[i], a[i], b[i].durability);
     }
     SH(0);
     SH(1);
@@ -393,9 +365,8 @@ void Stats_CalcBase(void *out_in, void *st_in, void *a_in, void *b_in) {
     }
 }
 
-u16 Stats_CalcMaxMp(s32 s_in) {
-    S_Stats_CalcMaxMp *s = (S_Stats_CalcMaxMp *)s_in;
-    u16 v = s->a * 4 + 500 + (s->d + (s->b + s->c)) * 2;
+u16 Stats_CalcMaxMp(u16 *stats) {
+    u16 v = stats[4] * 4 + 500 + (stats[7] + (stats[5] + stats[6])) * 2;
 
     if ((s16)v < 0) {
         v = 0;
@@ -406,9 +377,8 @@ u16 Stats_CalcMaxMp(s32 s_in) {
     return v;
 }
 
-u16 Stats_CalcMaxHp(s32 s_in) {
-    S_Stats_CalcMaxHp *s = (S_Stats_CalcMaxHp *)s_in;
-    u16 v = s->a * 4 + 500 + (s->d + (s->b + s->c)) * 2;
+u16 Stats_CalcMaxHp(u16 *stats) {
+    u16 v = stats[0] * 4 + 500 + (stats[3] + (stats[1] + stats[2])) * 2;
 
     if ((s16)v < 0) {
         v = 0;
@@ -425,7 +395,7 @@ s32 Stats_CalcWeight(void) {
     u32 i;
     s32 sum;
 
-    s = (u8 *)PlayerData_Get();
+    s = PlayerData_Get();
     e = Item_GetTable();
     sum = 0;
     for (i = 0; i < 1024; i++) {

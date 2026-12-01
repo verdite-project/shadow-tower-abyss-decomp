@@ -19,37 +19,6 @@ typedef struct {
     s32 r[5];
 } R5;
 
-typedef struct {
-    f32 m[8];
-} V8;
-
-typedef struct {
-    u8 pad[4];
-    u32 x4;
-    f32 x8;
-    f32 xC;
-    Float4 v;
-    V8 m;
-} Src;
-
-typedef struct {
-    u8 a;
-    u8 b0 : 1;
-    u8 b1 : 1;
-} W;
-
-typedef union {
-    u32 w;
-    W f;
-} WU;
-
-typedef struct {
-    Float4 v;
-    V8 m;
-    WU w;
-    u8 pad[0xC];
-} Dst;
-
 typedef union {
     u32 w;
     struct {
@@ -87,7 +56,6 @@ void Fx_GetWorldMatrix(FxParticle *, Mtx *);
 void sceVu0ApplyMatrix(void *, void *, void *);
 void Proj_SpawnAttack(void *, void *, u8, u32);
 s32 Enemy_IsBusy(s8 *);
-void *EnemyType_Get(s32);
 void Combat_ProcessHitWrap(s32, void *, s8 *, s32);
 f32 sceVu0InnerProduct(void *, void *);
 u16 Rand_Next(void);
@@ -204,7 +172,7 @@ void FxProc_AreaDamage(FxParticle *o, f32 dt) {
     s32 it;
     Vec pos;
     u16 ta[8];
-    Dst d;
+    Attack d;
     u16 tb[8];
     Mtx m;
     u16 id;
@@ -281,13 +249,13 @@ void FxProc_AreaDamage(FxParticle *o, f32 dt) {
                     if (o->inst->b17) {
                         e = (MapObjArea *)&o->inst->attack;
                     } else {
-                        e = (MapObjArea *)EnemyType_Get((s32)o->unk_60[2]);
+                        e = (MapObjArea *)EnemyType_Get(o->unk_60[2]);
                         memset(&d, 0, 0x40);
                         if (e) {
-                            d.v = ((Src *)e)->v;
-                            d.m = ((Src *)e)->m;
-                            d.w.w = ((Src *)e)->x4;
-                            d.w.f.b1 = 1;
+                            d.hit.head = ((EnemyType *)e)->hit.head;
+                            d.hit.tail = ((EnemyType *)e)->hit.tail;
+                            d.flags = ((EnemyType *)e)->flags;
+                            d.magic = 1;
                         }
                         e = (MapObjArea *)&d;
                     }

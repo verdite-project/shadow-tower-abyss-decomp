@@ -1,7 +1,7 @@
 #include "common.h"
 #include "game/player.h"
 
-void *PlayerData_GetEquipEntry(void) {
+InventoryEntry *PlayerData_GetEquipEntry(void) {
     PlayerData *t = PlayerData_Get();
     s16 k;
 

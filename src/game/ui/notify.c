@@ -5,8 +5,7 @@
 #include "sdk/string.h"
 #include "sdk/stdio.h"
 #include "game/item.h"
-
-InventoryEntry *Inventory_GetEntry(s16);
+#include "game/player.h"
 
 typedef struct {
     u8 pad[4];

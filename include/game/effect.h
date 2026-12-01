@@ -88,7 +88,7 @@ s32 Fx_SpawnParticle(
         s32 id0, s32 a1, FxParticle *par, FxInstance *m, FxEmitter *a, FxNode *h, FxSample *v);
 void Fx_UpdateChildrenEx(FxParticle *owner, s32 index, s32 depth, f32 dt);
 void Lightning_Init(void *p_in);
-Word16 *Sfx_GetAttack(FxInstance *o);
+Attack *Sfx_GetAttack(FxInstance *o);
 f32 Sfx_GetAlpha(FxInstance *o);
 f32 Sfx_GetScale(FxInstance *o);
 void Sfx_SetOwner(void *o, struct Actor *p);
@@ -102,7 +102,7 @@ void Sfx_RequestStop(FxInstance *o);
 void Sfx_AimMatrix(s8 *m0, f32 mx, f32 my);
 s32 Sfx_GetOwner(FxInstance *o);
 void Sfx_SetLine(FxInstance *o, FxLine *line);
-s32 Sfx_SetAttack(FxInstance *o, Word16 *attack);
+s32 Sfx_SetAttack(FxInstance *o, Attack *attack);
 void Sfx_SetFlag(FxInstance *o, int v);
 void Sfx_ReleaseOwned(struct Actor *p);
 void Sfx_GetMatrix(void *o, Mtx *dst);

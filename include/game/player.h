@@ -17,7 +17,7 @@ typedef struct PlayerData {
     u16 unk_8;
     u8 unk_A;
     u8 unk_B;
-    u16 unk_C;
+    u16 cunes; /* 0x00C a copy of inventory[1].count, the Cunes held */
     u8 unk_E;
     s8 unk_F;
     s16 pos[3]; /* 0x010 the position Player_UpdateFrame keeps, from the area origin */
@@ -37,6 +37,12 @@ typedef struct PlayerData {
     u8 pad_9C[0x4];
     InventoryEntry inventory[0x400]; /* 0x0A0 indexed by item id */
 } PlayerData;
+
+/* Frames between the status-effect sounds, by level (Player_UpdateStatusEffects). */
+typedef union {
+    u64 d;
+    u32 w[2];
+} StatusSeInterval;
 
 typedef struct {
     u8 pad[0x30];
@@ -75,30 +81,6 @@ typedef struct {
     s32 x30;
     s32 x34;
 } A_Player_OnHitObject;
-
-typedef struct {
-    u8 pad[8];
-    u16 x8;
-    u8 pada[6];
-    u8 x10[0x20];
-    u8 lo : 4;
-    u8 hi : 4;
-    u8 b0 : 1;
-    u8 b1 : 1;
-    u8 b2 : 1;
-    u8 b3 : 1;
-} X_Player_TakeMagicHit_;
-
-typedef struct {
-    u8 pad[8];
-    u16 x8;
-    u8 padA[6];
-    u32 x10[8];
-    u8 p30 : 4;
-    u8 pad30 : 4;
-    u8 a : 2;
-    u8 v : 1;
-} B_Player_TakePhysicalHit_;
 
 typedef union {
     u128 q[4];
@@ -145,7 +127,7 @@ void Player_PlaySwingSe(void);
 s32 Player_PlaySwitchSe(s32);
 void Player_RefreshEquipModel(s32);
 void Player_Respawn(void);
-s32 Player_RollStatusEffect(u32 *);
+s32 Player_RollStatusEffect(u32 *inflict);
 void Player_UpdateArmBones(Actor *);
 void Player_UpdateFrame(void);
 void Player_UpdateStatusDamage(void);
@@ -155,12 +137,13 @@ s32 Stats_CalcWeight(void);
 s32 func_00120570(s32);
 /* Declared here by their owner, for the units that call them (the definition's spelling). */
 void Equip_Draw(u8 *arg0);
-u8 *Equip_GetSlotEntry(s32 i);
+InventoryEntry *Equip_GetSlotEntry(s32 slot);
+InventoryEntry *Inventory_GetEntry(s16 id);
+s32 Equip_GetSlotItem(s32 slot);
 void Equip_Open(s32 *arg0);
 void Equip_Reset(s32 *unused0);
-void Equip_SelectBest(s32 arg0);
 PlayerData *PlayerData_Get(void);
-s64 PlayerData_GetCunes(void);
+s32 PlayerData_GetCunes(void);
 void Player_CopyRotation(Vec *v);
 Vec *Player_GetRotationPtr(void);
 void Player_CopyPosition(Vec *arg0);
@@ -169,18 +152,29 @@ void Player_GetForwardVector(Vec *arg0);
 void Player_CopyVec(Vec *v);
 void Player_GetRightVector(f32 *v);
 void Player_SetStatByte(s32 arg0);
-void Stats_CalcBase(void *out_in, void *st_in, void *a_in, void *b_in);
-void Stats_CalcDefense(u16 *a0, s32 *a1, void *a2, s16 *a3, u8 *t0, u32 f);
+void Stats_CalcBase(u16 *stats, u32 *resist, s16 *equip, InventoryEntry *entries);
+void Stats_CalcDefense(
+        u16 *attack, u32 *inflict, u16 *stats, s16 *equip, InventoryEntry *entries, u32 hands);
+void Stats_AddWeighted(u16 *damage, u16 *stats);
+s32 Equip_AddWear(s16 id, s32 wear);
+void Player_RecalcStats(s32 hands);
+void Player_CalcStatsFor(u16 *stats, u32 *resist, u16 *attack, u32 *inflict, s16 *equip,
+        InventoryEntry *entries, u32 hands);
+void Player_CalcStats(u16 *stats, u16 *attack, s32 *weight, s32 *hp_max, s32 *mp_max, s32 slot,
+        s32 id, s32 saved);
 /* Functions the game's units call across files. */
-void Equip_CalcStatBars(u16 *a0, u16 *a1, void *a2, Half8 *a3, s32 t0);
+void Equip_CalcStatBars(u16 *bonus, u16 *damage, u16 *bonus_diff, u16 *damage_diff, s32 id);
 void Player_GetHandMatrix(f32 *out, s32 a1, s32 flag, u32 n);
 u8 Player_IsHitTarget(u16 *a0);
 void Player_Nop(s8 *unused0, s32 unused1, s32 unused2, u8 unused3);
-s32 Player_TraceAttack(ActorPart *a0, s32 a1);
-void Player_InitAttack(f32 *x_in);
+s32 Player_TraceAttack(ActorPart *part, Attack *attack);
+void Player_InitAttack(Attack *attack);
+void Player_CalcAttack(Attack *attack, u32 *inflict, s32 k);
+void Stats_CalcAttack(AttackDamage *out, u32 *inflict, u16 *stats, s16 *equip,
+        InventoryEntry *entries, s32 hand, s32 k);
 s32 Player_GetWeaponSegment(Vec *out_in);
-s32 Player_TakeMagicHit(X_Player_TakeMagicHit_ *a0);
-s32 Player_TakePhysicalHit(B_Player_TakePhysicalHit_ *a0, Actor *a1);
+s32 Player_TakeMagicHit(Attack *attack);
+s32 Player_TakePhysicalHit(Attack *attack, Actor *by);
 void Player_AddStatus(s32 a, u32 b, s32 c);
 void Camera_SetPosition(s32 v_in, f32 f);
 void Camera_Update(Mtx *a0);
@@ -192,13 +186,13 @@ void Player_GetPosB(Vec *v);
 void Player_SetPosAndGround(Vec *a0_in);
 void Player_SetStartPos(Vec *a, Vec *b);
 void Player_LoadStartPos(s32 a0);
-s64 Player_GetHpS16(void);
+s16 Player_GetHpS16(void);
 s32 Player_IsCrouching(void);
 s32 Player_IsMoving(void);
 u32 Player_IsActionLocked(void);
 s8 *Player_GetCameraData(void);
 ActorCtl *Player_GetBodyState(void);
-void PlayerData_Load(u8 *arg0);
+void PlayerData_Load(PlayerData *src);
 u8 Player_CopyLightPos(f32 *v);
 void Player_LoadModel(Actor *a);
 void Player_PlayHurtSe(s32 unused0);
@@ -213,9 +207,11 @@ s32 Player_GetWorstStatus(s8 *out, s8 *lv);
 s32 PlayerData_GetStatusLevel(s32 x);
 void Player_ApplyEquipVisualA(ActorCtl *arg0_in);
 void Player_ApplyEquipVisualB(ActorCtl *a0);
-u16 Stats_CalcMaxMp(s32 s_in);
-u16 Stats_CalcMaxHp(s32 s_in);
-void *PlayerData_GetEquipEntry(void);
+u16 Stats_CalcMaxMp(u16 *stats);
+u16 Stats_CalcMaxHp(u16 *stats);
+InventoryEntry *PlayerData_GetEquipEntry(void);
 
-extern u8 player_bss_004B4D10[0x10a0];
+extern PlayerData player_bss_004B4D10;
+extern PlayerData *player_sdata_00201E20;
+extern StatusSeInterval player_status_sdata_00201E30;
 #endif

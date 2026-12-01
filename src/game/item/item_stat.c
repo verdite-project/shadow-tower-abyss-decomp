@@ -1,6 +1,6 @@
 #include "game/item.h"
+#include "game/player.h"
 
-InventoryEntry *Inventory_GetEntry(s16);
 u8 *Inventory_GetSlot(s16);
 
 s32 Item_GetStatValue(s32 idx, s32 flag) {

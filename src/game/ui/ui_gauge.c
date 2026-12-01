@@ -9,8 +9,6 @@
 #include "game/item.h"
 #include "game/player.h"
 
-InventoryEntry *Inventory_GetEntry(s16);
-
 typedef union {
     f32 raw[0x8];
     Float6 v;

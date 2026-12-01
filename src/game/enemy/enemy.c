@@ -172,8 +172,8 @@ s32 Enemy_GetParamPtr210(void *arg0) {
     return M2C_FIELD(arg0, s32 *, 0x4B0) + 0x210;
 }
 
-s32 Enemy_GetParamPtr10(void *arg0) {
-    return M2C_FIELD(arg0, s32 *, 0x4B0) + 0x10;
+Attack *Enemy_GetParamPtr10(Actor *arg0) {
+    return arg0->def->attacks;
 }
 
 u8 Enemy_GetParamByte6(Actor *arg0) {

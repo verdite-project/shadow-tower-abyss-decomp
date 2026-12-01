@@ -153,7 +153,7 @@ void Enemy_UpdateAI(Actor *a_in, f32 dt) {
 
 void Enemy_InitState(Actor *a0) {
     S *p;
-    u16 *r;
+    Attack *r;
     u32 m;
     u32 n;
     u32 k;
@@ -260,9 +260,9 @@ void Enemy_InitState(Actor *a0) {
     p->xF4 = 0;
     p->xF8 = 0;
     p->xFC = 0;
-    r = (u16 *)Enemy_GetParamPtr10(a0);
-    p->x100 = r[0xFA];
-    p->x102 = r[0xFB];
+    r = Enemy_GetParamPtr10(a0);
+    p->x100 = r[7].unk_34;
+    p->x102 = r[7].unk_36;
     p->x104 = 0;
     p->x106 = 0;
     p->x108 = 0;

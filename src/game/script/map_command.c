@@ -19,8 +19,6 @@
 
 typedef void (*Fn)(ScriptCmd *);
 
-InventoryEntry *Inventory_GetEntry(s16);
-
 typedef struct {
     s16 id;
     s16 pad;
@@ -88,6 +86,7 @@ s32 Event_IsPlayerFacing(Actor *a0, f32 *a1, f32 *a2);
 s32 MapCmd_SetObjectTexture(s32 arg0, s32 id, s32 v);
 Rec10a *MapObj_GetNodeFlags(s32, s32);
 s32 Script_SendEvent(s32, s32, s32);
+void Inventory_ChangeCount(s32 id, s32 n, s32 durability);
 void sceVu0SubVector(Vec *, Vec *, Vec *);
 f32 sceVu0InnerProduct(Vec *, Vec *);
 void ScreenFx_SetFadeTarget(f32, Vec *);
@@ -101,10 +100,8 @@ s32 Snd_PlaySeAt(s32, s32, Vec *);
 s32 Snd_PlaySeVolPan(s32, s32, void *, s32);
 void MapObj_SpawnItem(s32, Vec *, Vec *, Vec *, u16, u16, s32);
 s32 Rand_Next(void);
-void Inventory_ChangeCount(s32, s32, s32);
 void sceVu0CopyVector(Vec *, void *);
 void sceVu0CopyMatrix(Mtx *, void *);
-s16 Equip_GetSlotItem(s32);
 void MapObj_GetNodeMatrix(s32, s32, f32 (*)[4]);
 void MapObj_SetNodeMatrixB(s32, s32, f32 (*)[4]);
 void sceVu0MulMatrix(void *, void *, void *);
@@ -1482,13 +1479,13 @@ void MapCmd_SetItemFlag(ScriptCmd *arg0) {
 #undef D
 
 void MapCmd_GetPlayerVar(ScriptCmd *arg0) {
-    s16 *temp_16;
+    PlayerData *temp_16;
     s32 *temp_2;
 
     temp_16 = PlayerData_Get();
     temp_2 = Script_GetArgPtr((void *)arg0, 0);
     if (temp_16 != NULL) {
-        *temp_2 = (s32)*temp_16;
+        *temp_2 = temp_16->hp_max;
     }
 }
 
@@ -1630,7 +1627,7 @@ void MapCmd_GetDistToObject(ScriptCmd *a0) {
 
 void MapCmd_GetPlayerFlag(ScriptCmd *a) {
     u8 *p = Script_GetArgPtr((void *)a, 0);
-    ActorCtl *t = (ActorCtl *)Player_GetBodyState();
+    ActorCtl *t = Player_GetBodyState();
 
     if (t) {
         *p = t->unk_3A1.f.b5;
@@ -1647,15 +1644,15 @@ void MapCmd_GetPlayerFlag(ScriptCmd *a) {
 void MapCmd_GetEquip(ScriptCmd *o) {
     s32 *p = Script_GetArgPtr(o, 1);
 
-    *p = Equip_GetSlotItem(o->args[0].v.s);
+    *p = (s16)Equip_GetSlotItem(o->args[0].v.s);
 }
 
 void MapCmd_GetEffectState(ScriptCmd *o) {
     u8 *p = Script_GetArgPtr(o, 1);
-    u8 *t = Inventory_GetEntry(o->args[0].v.s);
+    InventoryEntry *t = Inventory_GetEntry(o->args[0].v.s);
 
     if (t) {
-        *p = t[2];
+        *p = t->count;
     } else {
         *p = 0;
     }
@@ -1687,12 +1684,12 @@ void MapCmd_GetPlayerRot(ScriptCmd *a) {
 
 void MapCmd_GetPlayerVarB(ScriptCmd *arg0) {
     s32 *temp_2;
-    void *temp_16;
+    PlayerData *temp_16;
 
     temp_16 = PlayerData_Get();
     temp_2 = Script_GetArgPtr((void *)arg0, 0);
     if (temp_16 != NULL) {
-        *temp_2 = (s32)M2C_FIELD(temp_16, s16 *, 4);
+        *temp_2 = temp_16->hp;
     }
 }
 

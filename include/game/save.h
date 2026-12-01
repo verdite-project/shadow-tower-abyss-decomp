@@ -111,6 +111,7 @@ extern const s8 save_parse_rodata_001FD998[];
 /* Functions the game's units call across files. */
 s16 MapState_GetObjectPos(s32 id, u32 k, Vec *a, Vec *b);
 s32 Save_TestItemBit(s16 i);
+void Save_SetItemBit(s32 id);
 void MapState_SetWord(s32 id, s16 k, u32 v);
 s32 Inventory_GetSlotFlag(s16 i);
 s32 Inventory_GetSlotCount(s16 i);

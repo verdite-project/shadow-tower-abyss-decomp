@@ -167,5 +167,5 @@ void Hud_DrawOverlay(void) {
         Hud_DrawQuad(-0x140, -224.0f + (f32)hud_warning_sbss_002022E0, 0x140,
                 224.0f - (f32)hud_warning_sbss_002022E0, c, 1, 0);
     }
-    Hud_DrawWarning(p->unk_420, p->unk_421, p->unk_422);
+    Hud_DrawWarning(p->worst_status, p->worst_status_level, p->unk_422);
 }

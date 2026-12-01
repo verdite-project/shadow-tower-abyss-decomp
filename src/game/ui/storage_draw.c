@@ -50,17 +50,17 @@ void Storage_Draw(u8 *arg0) {
 }
 
 void Storage_DrawStatus(u8 *unused, f32 f) {
-    s8 *p;
-    s8 *q;
-    s8 *a;
-    s8 *b;
+    u16 *p;
+    u16 *q;
+    ActorCtl *a;
+    PlayerData *b;
 
     PlayerData_Get();
-    a = (s8 *)Player_GetBodyState();
+    a = Player_GetBodyState();
     b = PlayerData_Get();
     if (Player_Exists()) {
-        p = a + 0x460;
-        q = a + 0x470;
+        p = a->stats;
+        q = a->attack;
     } else {
         return;
     }

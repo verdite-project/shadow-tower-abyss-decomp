@@ -1366,8 +1366,8 @@ s32 Game_IsNotFlag19A790(void) {
 }
 
 s32 Game_TryRequestEvent(s32 arg0) {
-    if ((((u64)((s64)(*D_00222A53) << 0x3B) >> 0x3F) != 0) &&
-            (((s64)(Player_GetHpS16() << 0x30) >> 0x30) <= 0) && (arg0 != 0x28)) {
+    if ((((u64)((s64)(*D_00222A53) << 0x3B) >> 0x3F) != 0) && (Player_GetHpS16() <= 0) &&
+            (arg0 != 0x28)) {
         return 0;
     }
     if (game_request_sbss_00201EA0 != 0) {

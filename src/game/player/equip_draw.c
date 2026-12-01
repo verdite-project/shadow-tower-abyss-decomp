@@ -9,8 +9,6 @@
 extern u8 equip_draw_bss_00496B60[0x1000];
 extern u8 equip_draw_bss_00495B60[0x1000];
 
-InventoryEntry *Inventory_GetEntry(s16);
-
 typedef union {
     s32 w;
     Flags8 f;
@@ -25,13 +23,6 @@ typedef struct {
     u8 xD;
     u8 xE;
 } S;
-
-typedef struct {
-    u8 x0;
-    u8 x1;
-    u8 x2;
-    u8 x3;
-} P;
 
 typedef struct {
     s16 v[10];
@@ -56,20 +47,16 @@ extern f32 equip_draw_bss_004A28CC[];
 void Equip_DrawStatus(Byte9 *o, f32 f);
 void Equip_Update(S *a0);
 void Equip_BuildList(s32 arg0);
-void Player_CalcStats(s32 a0, s32 a1, u32 *a2, u32 *a3, u32 *t0, s32 t1, s32 t2, s32 t3);
 void EquipProc_Pos(s32 i, A *a, B *b);
 void Menu_DrawStatRing(f32, Half8 *, Half8 *, Half8 *, Half8 *);
 void Menu_DrawRingD(f32, s8 *);
 void Menu_DrawRingE(f32, s8 *);
 void Menu_DrawFrame(f32, s32, s32, s32);
-s16 Equip_GetSlotItem(s32);
 s32 UiAnim_SetTarget(f32, s32, s32);
 void Ui_LoadItemImage(s32 *);
 void Ui_LoadItemImageSmall(s32, s32);
-void Player_RecalcStats(s32);
 void Snd_PlaySe(s32, u8);
 void *Inventory_GetSlot(s16);
-void Player_CalcStatsFor(s32, s32, s32, s32, Ids *, Byte4 *, s32);
 
 FW equip_draw_bss_004A28D0[0x10 / sizeof(FW)];
 s32 equip_draw_bss_004A28C0[0x4];
@@ -112,15 +99,15 @@ void Equip_DrawStatus(Byte9 *o, f32 f) {
     Half8 x90;
     Half8 x80;
     Half8 x70;
-    s8 *s3;
-    s8 *s2;
-    s8 *s1;
+    PlayerData *s3;
+    PlayerData *s2;
+    ActorCtl *s1;
     s32 id;
     s32 i;
 
     s3 = PlayerData_Get();
     s2 = PlayerData_Get();
-    s1 = (s8 *)Player_GetBodyState();
+    s1 = Player_GetBodyState();
     id = equip_draw_sdata_00201D4C[equip_draw_bss_004A28C0[0]];
     if (equip_draw_sbss_002021B4 <= 0) {
         id = -1;
@@ -141,25 +128,25 @@ void Equip_DrawStatus(Byte9 *o, f32 f) {
     Menu_DrawItemDesc(equip_draw_bss_004A28D0[0].f.f.b3, id);
     Menu_DrawRingC(equip_draw_sdata_00201D48, -equip_draw_sdata_00201D58 / 2.0f);
     Menu_DrawRingA(id, equip_draw_sdata_00201D58);
-    Menu_DrawRingB(s3 + 0x80, -equip_draw_sdata_00201D58 / 2.0f);
+    Menu_DrawRingB(s3->equip, -equip_draw_sdata_00201D58 / 2.0f);
     if (equip_draw_bss_004A28D0[0].f.f.b2) {
-        Equip_CalcStatBars(&a0, &x90, &x80, &x70, id);
+        Equip_CalcStatBars(a0.v, x90.v, x80.v, x70.v, id);
         Menu_DrawStatRing(f, &a0, &x90, &x80, &x70);
         Menu_SetOffset(0, 0);
     } else {
         if (Player_Exists()) {
-            Player_CalcStats((s32)&c0, (s32)&b0, &eC, &e8, &e4, -1, -1, 0);
+            Player_CalcStats(c0.v, b0.v, &eC, &e8, &e4, -1, -1, 0);
         }
         if (equip_draw_sbss_002021B4 <= 0) {
-            Player_CalcStats((s32)&x80, (s32)&x70, &eC, &e0, &dC, -1, -1, 0);
+            Player_CalcStats(x80.v, x70.v, &eC, &e0, &dC, -1, -1, 0);
         } else {
-            Player_CalcStats((s32)&x80, (s32)&x70, &eC, &e0, &dC, equip_draw_sdata_00201D48, id, 0);
+            Player_CalcStats(x80.v, x70.v, &eC, &e0, &dC, equip_draw_sdata_00201D48, id, 0);
         }
         for (i = 0; i < 8; i++) {
             x80.v[7 - i] -= c0.v[7 - i];
             x70.v[7 - i] -= b0.v[7 - i];
         }
-        if (id == Equip_GetSlotItem(equip_draw_sdata_00201D48)) {
+        if (id == (s16)Equip_GetSlotItem(equip_draw_sdata_00201D48)) {
             Menu_SetOffset(0, 0);
             Menu_DrawStatRing(f, &c0, &b0, 0, 0);
         } else {
@@ -224,7 +211,7 @@ void Equip_Open(s32 *arg0) {
     }
     Ui_LoadItemImage(p);
     for (i = 0; i < 10; i++) {
-        Ui_LoadItemImageSmall(Equip_GetSlotItem(i), i);
+        Ui_LoadItemImageSmall((s16)Equip_GetSlotItem(i), i);
     }
     switch (*arg0) {
     case 0x19:
@@ -233,7 +220,7 @@ void Equip_Open(s32 *arg0) {
         Equip_BuildList(equip_draw_sdata_00201D48);
         Player_RecalcStats(3);
         for (i = 0; i < 10; i++) {
-            Ui_LoadItemImageSmall(Equip_GetSlotItem(i), i);
+            Ui_LoadItemImageSmall((s16)Equip_GetSlotItem(i), i);
         }
         setup_Equip_Open();
         Menu_ResetDescScroll();
@@ -300,7 +287,7 @@ void Equip_Update(S *a0) {
 
     cur = equip_draw_bss_004A28C0[0];
     id = (s32)equip_draw_sdata_00201D4C[cur];
-    Ui_SetOffset(Equip_GetSlotItem(equip_draw_sdata_00201D48), -2);
+    Ui_SetOffset((s16)Equip_GetSlotItem(equip_draw_sdata_00201D48), -2);
     flags = a0->x4;
     if (flags & 0x10) {
         cur--;
@@ -406,7 +393,7 @@ void Equip_SelectBest(s32 arg0) {
 void Equip_BuildList(s32 arg0) {
     s32 i;
     ItemDefinition *base;
-    P *p;
+    InventoryEntry *p;
     ItemDefinition *e;
     s32 v;
 
@@ -414,12 +401,12 @@ void Equip_BuildList(s32 arg0) {
     equip_draw_sbss_002021B4 = 0;
     memset(equip_draw_sdata_00201D4C, -1, 0x1000);
     for (i = 0; i < 0x400; i++) {
-        p = (u8 *)Inventory_GetEntry(ItemSort_GetCount(i));
-        if (!(p->x2 > 0)) {
+        p = Inventory_GetEntry(ItemSort_GetCount(i));
+        if (!(p->count > 0)) {
             if (ItemMenu_IsUsable(ItemSort_GetCount(i)) == 0) {
                 continue;
             }
-            if (!(p->x3 > 0)) {
+            if (!(p->rounds > 0)) {
                 continue;
             }
         }
@@ -445,14 +432,14 @@ void Equip_BuildList(s32 arg0) {
         }
         v = ItemSort_GetCount(i);
         equip_draw_sdata_00201D4C[equip_draw_sbss_002021B4] = v;
-        if (v == Equip_GetSlotItem(arg0)) {
+        if (v == (s16)Equip_GetSlotItem(arg0)) {
             equip_draw_bss_004A28C0[0] = equip_draw_sbss_002021B4;
         }
         equip_draw_sbss_002021B4++;
     }
 }
 
-void Equip_CalcStatBars(u16 *a0, u16 *a1, void *a2, Half8 *a3, s32 t0) {
+void Equip_CalcStatBars(u16 *a0, u16 *a1, u16 *a2, u16 *a3, s32 t0) {
     ItemDefinition *e = &Item_GetTable()[t0];
 
     memset(a1, 0, 0x10);
@@ -489,27 +476,27 @@ void Equip_CalcStatBars(u16 *a0, u16 *a1, void *a2, Half8 *a3, s32 t0) {
     }
 }
 
-void Player_CalcStats(s32 a0, s32 a1, u32 *a2, u32 *a3, u32 *t0, s32 t1, s32 t2, s32 t3) {
-    s8 *base;
+void Player_CalcStats(u16 *a0, u16 *a1, s32 *a2, s32 *a3, s32 *t0, s32 t1, s32 t2, s32 t3) {
+    PlayerData *base;
     s32 i;
     Ids ids;
-    Byte4 col[10];
+    InventoryEntry col[10];
 
     base = PlayerData_Get();
-    ids = *(Ids *)(base + 0x80);
+    ids = *(Ids *)base->equip;
     memset(col, 0, 0x28);
     if (t1 >= 0) {
-        Equip_Assign(&ids, t1, t2);
+        Equip_Assign(ids.v, t1, t2);
     }
     for (i = 0; i < 10; i++) {
         if (ids.v[i] != -1) {
-            col[i] = *(Byte4 *)(base + 0xA0 + ids.v[i] * 4);
+            col[i] = base->inventory[ids.v[i]];
             if (i == t1 && t3 != 0) {
-                col[i].b[0] = *(u8 *)Inventory_GetSlot(ids.v[i]);
+                col[i].durability = *(u8 *)Inventory_GetSlot(ids.v[i]);
             }
         }
     }
-    Player_CalcStatsFor(a0, 0, a1, 0, &ids, col, 3);
+    Player_CalcStatsFor(a0, NULL, a1, NULL, ids.v, col, 3);
     *a2 = Stats_CalcWeight();
     *a3 = Stats_CalcMaxHp(a0);
     *t0 = Stats_CalcMaxMp(a0);

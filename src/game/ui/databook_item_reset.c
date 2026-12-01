@@ -9,8 +9,6 @@
 #include "sdk/stdio.h"
 #include "sdk/math.h"
 
-InventoryEntry *Inventory_GetEntry(s16);
-
 typedef UiArg Arg;
 
 typedef struct {

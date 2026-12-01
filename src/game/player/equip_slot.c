@@ -2,8 +2,6 @@
 #include "game/item.h"
 #include "game/player.h"
 
-void Player_RecalcStats(s32 v);
-
 void Equip_SetSlot(s32 a, s16 b) {
     PlayerData *t = PlayerData_Get();
 
@@ -77,10 +75,10 @@ void Equip_Assign(s16 *slots, s32 idx, s16 id) {
 }
 
 static inline s16 slot(s32 arg0) {
-    s8 *v = PlayerData_Get();
+    PlayerData *v = PlayerData_Get();
 
     if (arg0 >= 0 && arg0 < 10) {
-        return *(s16 *)(v + 0x80 + arg0 * 2);
+        return v->equip[arg0];
     }
     return -1;
 }

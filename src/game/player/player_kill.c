@@ -1,9 +1,7 @@
-#include "m2c.h"
 #include "common.h"
 #include "game/player.h"
 
 void Player_UpdateEquipModel(ActorCtl *, s32);
-void Player_RecalcStats(s32);
 
 void Player_AddBaseStats(u16 *add) {
     ActorCtl *c;
@@ -28,6 +26,6 @@ void Player_AddBaseStats(u16 *add) {
     }
 }
 
-s64 PlayerData_GetCunes(void) {
-    return (s64)((s64)M2C_FIELD(PlayerData_Get(), u8 *, 0xA6) << 0x30) >> 0x30;
+s32 PlayerData_GetCunes(void) {
+    return (s16)PlayerData_Get()->inventory[1].count;
 }

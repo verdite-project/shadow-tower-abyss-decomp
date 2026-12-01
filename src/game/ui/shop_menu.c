@@ -95,10 +95,9 @@ s32 Text_Render(void *, Word1b);
 void *Msg_GetText(int);
 void Text_Draw(f32, f32, f32, void *, s32, ColorWord);
 void *Inventory_GetSlot(s32);
-void *Inventory_GetEntry(s32);
+InventoryEntry *Inventory_GetEntry(s32);
 f64 fptodp(f32);
 void Color_Pulse(f32, void *);
-s16 PlayerData_GetCunes(void);
 
 /* .bss */
 s8 shop_menu_bss_004BABE0[0x40];
@@ -261,7 +260,7 @@ void ShopProc_DrawItemInfo(O_ShopProc_DrawItemInfo *o, s32 kind, u32 id, s32 a3)
                 case 3:
                 case 5:
                 case 6:
-                    v = *(u8 *)Inventory_GetEntry(n);
+                    v = Inventory_GetEntry(n)->durability;
                     flag = 0;
                     break;
                 }
@@ -456,7 +455,7 @@ void ShopProc_DrawItemStats(Rec40k *o, s32 a1, u32 mode, s32 id) {
             case 3:
             case 5:
             case 6:
-                f = u2f(*(u8 *)Inventory_GetEntry((s16)id));
+                f = u2f(Inventory_GetEntry((s16)id)->durability);
                 m = 0;
                 break;
             case 0:
@@ -784,7 +783,7 @@ void ShopProc_DrawCommand(O_ShopProc_DrawCommand *o, s32 sel, u32 id, u32 n) {
             Text_Draw(o->x38, o->x3C, 0.9f, (void *)D_001FE798, 0, c2);
         }
         if (id == 0x65) {
-            sprintf(shop_menu_bss_004BAA70, (void *)D_001FE7A0, PlayerData_GetCunes());
+            sprintf(shop_menu_bss_004BAA70, (void *)D_001FE7A0, (s16)PlayerData_GetCunes());
             Text_Draw(o->x38, o->x3C, 0.9f, shop_menu_bss_004BAA70, 2, c2);
         }
     }

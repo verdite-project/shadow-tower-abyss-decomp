@@ -3,8 +3,6 @@
 #include "game/item.h"
 #include "game/player.h"
 
-InventoryEntry *Inventory_GetEntry(s16);
-
 typedef struct {
     u8 p : 2;
     u8 v : 1;
@@ -83,7 +81,7 @@ void Shop_ConfirmRepair(s32 arg0_in) {
                 r = (100 - q[0]) * (v / 5);
             }
         }
-        if (((PlayerData *)PlayerData_Get())->hp > r) {
+        if (PlayerData_Get()->hp > r) {
             shop_bss_004A3318[0] = shop_bss_004A331C[0];
             shop_bss_004A332C[0].v = 1;
             Snd_PlaySe(0x67, arg0->xE);
@@ -116,8 +114,8 @@ void Shop_Confirm(s32 a0_in) {
         return;
     }
     if (*(s32 *)(a0 + 4) & 0x2000) {
-        if (((s16 *)PlayerData_Get())[2] == ((s16 *)PlayerData_Get())[0] &&
-                ((s16 *)PlayerData_Get())[3] == ((s16 *)PlayerData_Get())[1]) {
+        if (PlayerData_Get()->hp == PlayerData_Get()->hp_max &&
+                PlayerData_Get()->mp == PlayerData_Get()->mp_max) {
             Snd_PlaySe(0x6B, *(u8 *)(a0 + 0xE));
             return;
         }

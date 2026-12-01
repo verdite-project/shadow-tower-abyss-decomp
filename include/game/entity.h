@@ -60,13 +60,13 @@ void Actor_Translate(Actor *arg0, Vec *arg1);
 void Actor_UpdateAttachedColliders(Actor *arg0);
 void Actor_UpdateBones(Actor *a_in);
 void Actor_UpdateTransform(Actor *a, f32 f, s32 flag);
-s32 Combat_ApplyDamage(Actor *a0, s32 a1, s8 *a2, u8 a3, s32 *out);
+s32 Combat_ApplyDamage(Actor *a0, s32 a1, Attack *attack, u8 a3, s32 *out);
 void Combat_ApplyHitEffect(Actor *a0, u8 a1_in, u8 *a2, u8 *a3, u8 *t0, u8 *t1);
 void Combat_DispatchAttack(
         f32 f, s32 a0, s32 a1, u8 a2, Key_Combat_DispatchAttack *a3, s32 *t0, s32 t1);
-s32 Combat_RandomizeDamage(s8 *a0_in, u16 *a1, s32 a2);
+s32 Combat_RandomizeDamage(AttackDamage *hit, u16 *resist, s32 magic);
 void Combat_ResolveHit(Actor *a, u8 mm, u8 *b, u8 *c, u8 *d, u8 *e);
-s32 Combat_SumResist(void *a_in, void *b_in);
+s32 Combat_SumResist(u16 *damage, u16 *resist);
 /* Functions the game's units call across files. */
 f32 Combat_CalcHitAngle(Actor *a, f32 *o1, f32 *o2, f32 *o3);
 u8 Enemy_UpdateMovement(Actor *a_in);

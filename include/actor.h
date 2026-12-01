@@ -84,12 +84,12 @@ typedef struct {
     f32 unk_388;
     u32 unk_38C;
     struct PlayerData *status; /* 0x390 the player data (PlayerData_Get) */
-    s8 unk_394;
-    s8 unk_395;
-    s8 unk_396;
-    s8 unk_397;
-    s16 unk_398;
-    s16 unk_39A;
+    s8 attack_gauge_max; /* 0x394 HUD pips: 1-3 by weapon weight + Vitality / 300, or the magazine */
+    s8 magic_gauge_max; /* 0x395 1-3 by the ring's MP cost + Mind / 300 */
+    s8 attack_gauge; /* 0x396 filled at a rate from the weapon weight and Dexterity */
+    s8 magic_gauge; /* 0x397 filled at a rate from the ring's MP cost and Concentration */
+    s16 attack_gauge_timer;
+    s16 magic_gauge_timer;
     union { /* 0x39C */
         struct {
             u8 unk_39C;
@@ -211,8 +211,8 @@ typedef struct {
     u16 weight_limit;
     u8 pad_41C[0x2];
     u16 unk_41E;
-    s8 unk_420;
-    s8 unk_421;
+    s8 worst_status; /* 0x420 Player_GetWorstStatus: the status effect to show, -1 none */
+    s8 worst_status_level;
     u16 unk_422;
     u8 pad_424[0x4];
     f32 unk_428;
@@ -225,9 +225,9 @@ typedef struct {
     f32 unk_454;
     u8 pad_458[0x8];
     u16 stats[8]; /* 0x460 the base stats with the equipment's added */
-    u16 unk_470[8];
-    u8 unk_480[0x20];
-    u32 unk_4A0[8];
+    u16 attack[8]; /* 0x470 Slash, Break, Pierce, Element, Solvent, Spirit (Stats_CalcDefense) */
+    u32 inflict[8]; /* 0x480 the status the weapons inflict */
+    u32 resist[8]; /* 0x4A0 the armour's status resist, percent */
 } ActorCtl;
 
 typedef struct ActorBody {
@@ -316,6 +316,16 @@ typedef union {
     } c;
 } ActorColor;
 
+/* One record of the enemy type table (EnemyType_Get; GAME.md, Files: 0x03F114AF, 64 bytes each):
+ * the attack that spell and projectile effects started from it carry. */
+typedef struct EnemyType {
+    u32 unk_0;
+    u32 flags; /* copied to Attack.flags */
+    f32 unk_8; /* Sfx_AimMatrix's two angles */
+    f32 unk_C;
+    AttackDamage hit; /* 0x010 */
+} EnemyType;
+
 /* What killing the actor gives: stats added to the base stats, and up to four drops. */
 typedef struct {
     u16 stats[8];
@@ -337,7 +347,8 @@ typedef struct ActorDef {
         Bits8 unk_C_bits;
     };
     u16 height; /* 0x00E */
-    u8 unk_10[0x230];
+    Attack attacks[8]; /* 0x010 */
+    u8 unk_210[0x30];
     ActorColor unk_240;
     u16 unk_244;
     u16 unk_246;

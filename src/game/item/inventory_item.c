@@ -1,12 +1,9 @@
-#include "m2c.h"
 #include "game/player.h"
 #include "game/item.h"
 #include "game/save.h"
 #include "sdk/string.h"
 
-void Inventory_ChangeCount(s32 idx, s32 n, s32 v);
-void Player_RecalcStats(s32);
-void Save_SetItemBit(s32);
+void Inventory_ChangeCount(s32 id, s32 n, s32 durability);
 
 void Inventory_RemoveOne(s16 x) {
     Inventory_ChangeCount(1, x, 0);
@@ -176,7 +173,7 @@ void Inventory_ChangeCount(s32 idx, s32 n, s32 v) {
     Inventory_Recount();
     Player_RecalcStats(3);
     if (i == 1) {
-        b->unk_C = ((u8 *)b)[0xA6];
+        b->cunes = b->inventory[1].count;
     }
 }
 
@@ -194,7 +191,7 @@ static inline ItemDefinition *gt(ItemDefinition *b, s32 i) {
 }
 
 s32 Inventory_CountItem(s32 arg0, s32 arg1) {
-    s8 *a;
+    PlayerData *a;
     ItemDefinition *b;
     ItemDefinition *e;
     s32 sum;
@@ -212,7 +209,7 @@ s32 Inventory_CountItem(s32 arg0, s32 arg1) {
         if (*lim == 0) {
             return 1;
         }
-        sum += ((InventoryEntry *)(a + 0xA0))[arg0].count;
+        sum += a->inventory[arg0].count;
         sum += Inventory_GetSlotCount(arg0);
         sum += Inventory_GetSlotFlag(arg0);
         if (arg1) {
@@ -223,7 +220,7 @@ s32 Inventory_CountItem(s32 arg0, s32 arg1) {
         }
         return 0;
     }
-    if (((InventoryEntry *)(a + 0xA0))[arg0].count > 0) {
+    if (a->inventory[arg0].count > 0) {
         return 0;
     }
     if (Inventory_GetSlotCount(arg0)) {

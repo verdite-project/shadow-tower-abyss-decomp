@@ -1,11 +1,9 @@
 #include "game/item.h"
 #include "game/ui.h"
 #include "game/player.h"
+#include "game/save.h"
 
-InventoryEntry *Inventory_GetEntry(s16);
 Byte6 *Inventory_GetSlot(s16);
-void Save_SetItemBit(s16);
-void Player_RecalcStats(s32);
 
 static inline s16 equipmentCost(u32 id) {
     s16 v;
@@ -59,7 +57,7 @@ void Inventory_Sort(void) {
         Inventory_GetEntry(id)->durability = Inventory_GetSlot(id)->x0;
         Inventory_GetEntry(id)->rounds = Inventory_GetSlot(id)->x3;
         Inventory_GetEntry(id)->wear = Inventory_GetSlot(id)->x1;
-        Save_SetItemBit(id);
+        Save_SetItemBit((s16)id);
         Inventory_RemoveOne(-e->unk_06 * quantity);
         k = -quantity;
         q = Inventory_GetSlot(id);
@@ -114,7 +112,7 @@ void Inventory_Sort(void) {
         Inventory_GetEntry(id)->durability = Inventory_GetSlot(id)->x0;
         Inventory_GetEntry(id)->rounds = Inventory_GetSlot(id)->x3;
         Inventory_GetEntry(id)->wear = Inventory_GetSlot(id)->x1;
-        Save_SetItemBit(id);
+        Save_SetItemBit((s16)id);
         Inventory_GetEntry(id)->count += n;
         Inventory_GetSlot(id)->x4 -= n;
         break;

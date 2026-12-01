@@ -63,7 +63,6 @@ void Hud_UpdateWeaponSlots(void);
 void Text_Draw(f32, s8 *, f32, f32, s32, u32);
 void Text_DrawCentered(f32, s8 *, f32, f32, s32, s32, u32);
 void Snd_PlaySe(s32, u8);
-s16 Equip_GetSlotItem(s32);
 void Color_Pulse(f32, UiColor *);
 void Color_Double(f32, UiColor *);
 
@@ -118,7 +117,7 @@ void Hud_DrawMain(void) {
 
 void Hud_DrawStatus(UiList *l, UiSpriteGroup *t) {
     f32 o = 0.0f;
-    s16 *fp;
+    PlayerData *fp;
     ActorCtl *s;
     u32 i;
     s32 id;
@@ -138,7 +137,7 @@ void Hud_DrawStatus(UiList *l, UiSpriteGroup *t) {
     for (i = 0; i < l->count; i++) {
         id = l->elems[i].id;
         if (id == 5000) {
-            for (j = 0; j < s->unk_394; j++) {
+            for (j = 0; j < s->attack_gauge_max; j++) {
                 l->elems[i].zoom_x = 1.2f;
                 l->elems[i].zoom_y = 1.2f;
                 l->elems[i].x = 28 + j * 13;
@@ -146,7 +145,7 @@ void Hud_DrawStatus(UiList *l, UiSpriteGroup *t) {
                 l->elems[i].color.w = 0x80FFFFFF;
                 Ui_DrawElem(&l->elems[i], (&t[j % 3 + 8]));
             }
-            for (j = 0; j < s->unk_396; j++) {
+            for (j = 0; j < s->attack_gauge; j++) {
                 l->elems[i].zoom_x = 1.2f;
                 l->elems[i].zoom_y = 1.2f;
                 l->elems[i].x = 28 + j * 13;
@@ -159,7 +158,7 @@ void Hud_DrawStatus(UiList *l, UiSpriteGroup *t) {
                 l->elems[i].color.c.a = (s32)((F *)hud_draw_bss_004A2CE0)[j].x8;
                 Ui_DrawElem(&l->elems[i], (&t[j % 3 + 5]));
             }
-            for (; j < s->unk_394; j++) {
+            for (; j < s->attack_gauge_max; j++) {
                 l->elems[i].zoom_x = 1.2f;
                 l->elems[i].zoom_y = 1.2f;
                 l->elems[i].x = 28 + j * 13;
@@ -174,7 +173,7 @@ void Hud_DrawStatus(UiList *l, UiSpriteGroup *t) {
             }
         }
         if (id == 6000) {
-            for (j = 0; j < s->unk_395; j++) {
+            for (j = 0; j < s->magic_gauge_max; j++) {
                 l->elems[i].zoom_x = 1.2f;
                 l->elems[i].zoom_y = 1.2f;
                 l->elems[i].x = 28 + j * 13;
@@ -182,7 +181,7 @@ void Hud_DrawStatus(UiList *l, UiSpriteGroup *t) {
                 l->elems[i].color.w = 0x80FFFFFF;
                 Ui_DrawElem(&l->elems[i], (&t[j % 3 + 14]));
             }
-            for (j = 0; j < s->unk_397; j++) {
+            for (j = 0; j < s->magic_gauge; j++) {
                 l->elems[i].zoom_x = 1.2f;
                 l->elems[i].zoom_y = 1.2f;
                 l->elems[i].x = 28 + j * 13;
@@ -195,7 +194,7 @@ void Hud_DrawStatus(UiList *l, UiSpriteGroup *t) {
                 l->elems[i].color.c.a = (s32)((F *)hud_draw_bss_004A28E0)[j].x8;
                 Ui_DrawElem(&l->elems[i], (&t[j % 3 + 11]));
             }
-            for (; j < s->unk_395; j++) {
+            for (; j < s->magic_gauge_max; j++) {
                 l->elems[i].zoom_x = 1.2f;
                 l->elems[i].zoom_y = 1.2f;
                 l->elems[i].x = 28 + j * 13;
@@ -222,7 +221,7 @@ void Hud_DrawStatus(UiList *l, UiSpriteGroup *t) {
             col.b[3] = (s32)((f32 *)&hud_draw_data_001F3060)[0];
             Text_DrawCentered(
                     O + (l->elems[i].x - 120.0f), buf1, O + l->elems[i].y, 1.0f, 0, 16, col.w);
-            sprintf(buf1, hud_draw_rodata_001FD418, fp[0]);
+            sprintf(buf1, hud_draw_rodata_001FD418, fp->hp_max);
             Text_DrawCentered(
                     O + (l->elems[i].x - 36.0f), buf1, O + l->elems[i].y, 1.0f, 0, 16, col.w);
         }
@@ -237,20 +236,20 @@ void Hud_DrawStatus(UiList *l, UiSpriteGroup *t) {
             col = l->elems[i].color;
             col.b[3] = (s32)((f32 *)&hud_draw_data_001F3070)[0];
             Text_DrawCentered(l->elems[i].x - 120.0f, buf2, l->elems[i].y, 1.0f, 0, 16, col.w);
-            sprintf(buf2, hud_draw_rodata_001FD418, fp[1]);
+            sprintf(buf2, hud_draw_rodata_001FD418, fp->mp_max);
             Text_DrawCentered(l->elems[i].x - 36.0f, buf2, l->elems[i].y, 1.0f, 0, 16, col.w);
         }
         if (id == 1010) {
-            (*(f32 *)&hud_draw_sbss_002021C4) =
-                    Approachf((*(f32 *)&hud_draw_sbss_002021C4), (f32)fp[2] / (f32)fp[0], 4.0f);
+            (*(f32 *)&hud_draw_sbss_002021C4) = Approachf(
+                    (*(f32 *)&hud_draw_sbss_002021C4), (f32)fp->hp / (f32)fp->hp_max, 4.0f);
             l->elems[i].color.w = 0x80A0A0A0;
             l->elems[i].zoom_x = (*(f32 *)&hud_draw_sbss_002021C4);
             t[l->elems[i].group].sprites->uv.v[2] = 170.0f * (*(f32 *)&hud_draw_sbss_002021C4);
             Ui_DrawElem(&l->elems[i], (&t[l->elems[i].group]));
         }
         if (id == 2010) {
-            (*(f32 *)&hud_draw_sbss_002021C8) =
-                    Approachf((*(f32 *)&hud_draw_sbss_002021C8), (f32)fp[3] / (f32)fp[1], 4.0f);
+            (*(f32 *)&hud_draw_sbss_002021C8) = Approachf(
+                    (*(f32 *)&hud_draw_sbss_002021C8), (f32)fp->mp / (f32)fp->mp_max, 4.0f);
             l->elems[i].color.w = 0x80A0A0A0;
             l->elems[i].zoom_x = (*(f32 *)&hud_draw_sbss_002021C8);
             t[l->elems[i].group].sprites->uv.v[2] = 170.0f * (*(f32 *)&hud_draw_sbss_002021C8);
@@ -280,7 +279,7 @@ void Hud_Update(void *p) {
 }
 
 void Hud_HandleInput(P_Hud_HandleInput *p) {
-    s8 *b;
+    PlayerData *b;
 
     b = PlayerData_Get();
     if (p->state == 0x19) {
@@ -289,8 +288,8 @@ void Hud_HandleInput(P_Hud_HandleInput *p) {
     }
     if (p->state == 0) {
         Ui_SetScrollSpeed(90.0f);
-        hud_draw_sbss_002021D8 = *(s16 *)(b + 4);
-        hud_draw_sbss_002021DC = *(s16 *)(b + 6);
+        hud_draw_sbss_002021D8 = b->hp;
+        hud_draw_sbss_002021DC = b->mp;
     }
     hud_draw_sbss_002021C0 = 0;
     if (p->state == 0x16) {
@@ -576,8 +575,8 @@ static inline void sub5(ItemDefinition *e1) {
 
 void Hud_UpdateShortcuts(void) {
     s32 i1;
-    u8 *c1;
-    u8 *c0;
+    InventoryEntry *c1;
+    InventoryEntry *c0;
     ItemDefinition *e0;
     s32 i0;
     ItemDefinition *e1;
@@ -770,7 +769,7 @@ void Hud_UpdateWeaponSlots(void) {
     s32 i;
     s32 idx;
     s32 max;
-    u8 *cur;
+    InventoryEntry *cur;
     s16 *id;
     Out *o;
     ItemDefinition *r;
@@ -793,7 +792,7 @@ void Hud_UpdateWeaponSlots(void) {
             break;
         }
         if (cur != NULL) {
-            v = *cur;
+            v = cur->durability;
             if ((s32)(100.0f * ((f32)v / (f32)max)) < 20 || (v & 0xFF) < 5) {
                 o->st = 1;
             } else {

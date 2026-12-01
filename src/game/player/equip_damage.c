@@ -3,8 +3,6 @@
 #include "game/player.h"
 #include "sdk/stdlib.h"
 
-s32 Equip_AddWear(s16 id, s32 arg1);
-void Player_RecalcStats(s32);
 s32 Snd_PlaySe(s32, s8);
 
 static inline InventoryEntry *getT_Equip_WearRing(s32 i) {
@@ -60,7 +58,7 @@ void Equip_WearActiveWeapon(void) {
     s32 i;
     InventoryEntry *t;
 
-    if (Equip_AddWear(slot(((u8 *)PlayerData_Get())[0x94] & 1), 1)) {
+    if (Equip_AddWear(slot(PlayerData_Get()->flags.b & 1), 1)) {
         Snd_PlaySe(0x141, 0x7F);
     }
     for (i = 0; i <= 6; i++) {
@@ -229,7 +227,7 @@ s32 Equip_AddWear(s16 id, s32 arg1) {
     return (u8)!x->inventory[id].durability;
 }
 
-u8 *Equip_GetSlotEntry(s32 i) {
+InventoryEntry *Equip_GetSlotEntry(s32 i) {
     PlayerData *t = PlayerData_Get();
 
     if (i >= 0 && i < 10) {
@@ -242,7 +240,7 @@ u8 *Equip_GetSlotEntry(s32 i) {
     return NULL;
 }
 
-s16 Equip_GetSlotItem(s32 i) {
+s32 Equip_GetSlotItem(s32 i) {
     PlayerData *t = PlayerData_Get();
 
     if (i >= 0 && i < 10) {

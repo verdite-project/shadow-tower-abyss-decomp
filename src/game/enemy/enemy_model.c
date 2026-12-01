@@ -89,7 +89,7 @@ void ActorList_Init(void *arg0_in, s32 arg1) {
     enemy_list_bss_004A4570.n = 0x81;
 }
 
-void *EnemyType_Get(s32 i) {
+EnemyType *EnemyType_Get(s32 i) {
     if (i < 0 || i > 0xFF) {
         return NULL;
     }

@@ -785,7 +785,7 @@ void ItemObj_SetAnim(s32 o_in, s32 a1) {
 }
 
 void ItemObj_SpawnProjectile(s32 a0, s32 a1, s32 a2, E *e, s32 t0, s32 t1) {
-    Byte64 d;
+    Attack d;
     s8 *o;
 
     if (t1) {
@@ -799,7 +799,7 @@ void ItemObj_SpawnProjectile(s32 a0, s32 a1, s32 a2, E *e, s32 t0, s32 t1) {
                 Sfx_SetOwner(o, player_sbss_002022E4);
                 if (e->xA == 0xFFFF) {
                     Player_InitAttack(&d);
-                    Sfx_SetAttack((void *)(o), (void *)(&d));
+                    Sfx_SetAttack((void *)(o), &d);
                 }
             }
             break;

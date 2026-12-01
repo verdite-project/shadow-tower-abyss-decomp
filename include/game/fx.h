@@ -269,7 +269,7 @@ typedef struct {
     s8 **textures; /* 0xE74 the archive Sfx_Create looks its textures up in */
     s32 unk_E78;
     s32 offset; /* 0xE7C of the effect in the file */
-    Word16 attack; /* 0xE80 what its hits do, while b17 (FxProc_AreaDamage) */
+    Attack attack; /* 0xE80 what its hits do, while b17 (FxProc_AreaDamage) */
     Vec unk_EC0;
 } FxInstance;
 /* One array of 0x100, carved in two at the .bss split of sfx.c (config/sta.jp.yaml). */

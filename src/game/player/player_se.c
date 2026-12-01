@@ -17,13 +17,12 @@ struct Obj3D *player_se_sbss_002022F0;
 
 s32 Snd_PlaySe(s32, s32);
 s32 Rand_Next();
+void Inventory_ChangeCount(s32 id, s32 n, s32 durability);
 void Mtx_Lerp(f32, void *, void *, void *);
 void ItemObj_GetScale(Obj3D *n, Vec *out);
 void ItemObj_Free(Obj3D *o);
 s8 *ItemObj_SpawnAt(s32, s32, s32);
 void ItemObj_GetMatrix(Obj3D *n, Mtx *out);
-void Inventory_ChangeCount(s32, s32, s32, s32);
-void Inventory_Give(s32);
 
 s32 Player_PlayStatusSe(u32 arg0) {
     switch (arg0) {
@@ -271,7 +270,7 @@ s32 Player_HoldItem(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
             player_se_sbss_002022F0->area = t;
             player_se_sbss_002022F4 = 1;
             player_se_sbss_002022F8 = 0;
-            Inventory_ChangeCount(arg0, -arg1, 0, (s32)t);
+            Inventory_ChangeCount(arg0, -arg1, 0);
         }
         return 0;
     }

@@ -1,4 +1,5 @@
 #include "m2c.h"
+#include "game/enemy.h"
 #include "sdk/libvu0.h"
 #include "sdk/string.h"
 #include "sdk/stdio.h"
@@ -21,33 +22,9 @@ typedef struct {
     u16 x1A;
 } E;
 
-typedef struct {
-    Float4 a;
-    Float8a b;
-    union {
-        u32 w;
-        u8 c[4];
-        struct {
-            u8 x;
-            Rec1b f;
-            u8 y, z;
-        } s;
-    } u;
-    u8 pad[0xC];
-} Buf;
-
-typedef struct {
-    u8 pad[4];
-    u32 w;
-    u8 pad2[8];
-    Float4 a;
-    Float8a b;
-} Src;
-
 void Attack_ApplyHit(s8 *a0, s8 *a1, s32 a2, s32 a3, s32 t0, u8 t1);
 void Fx_GetWorldMatrix(FxParticle *, Mtx *);
 s32 Snd_PlaySeAttached(s32, s32, s8 *);
-void *EnemyType_Get(s32);
 void Combat_ProcessHitWrap(s32, void *, s32, s32);
 
 void Attack_HandleSfxEvent(s8 *a0, s32 id, E *e, s8 *a3, s32 t0, s32 t1, s32 t2) {
@@ -113,10 +90,10 @@ void Attack_HandleSfxEvent(s8 *a0, s32 id, E *e, s8 *a3, s32 t0, s32 t1, s32 t2)
 }
 
 void Attack_ApplyHit(s8 *a0, s8 *a1, s32 a2, s32 a3, s32 t0, u8 t1) {
-    Src *s;
+    EnemyType *s;
     void *p;
     s8 *o;
-    Buf buf;
+    Attack buf;
 
     o = *(s8 **)(a0 + 0x90);
     if (((Rec1b *)(o + 0x18A))->b1) {
@@ -125,10 +102,10 @@ void Attack_ApplyHit(s8 *a0, s8 *a1, s32 a2, s32 a3, s32 t0, u8 t1) {
         s = EnemyType_Get(((s32 *)(a1 + 8))[t1]);
         memset(&buf, 0, 0x40);
         p = &buf;
-        buf.a = s->a;
-        buf.b = s->b;
-        buf.u.w = s->w;
-        buf.u.s.f.b1 = 1;
+        buf.hit.head = s->hit.head;
+        buf.hit.tail = s->hit.tail;
+        buf.flags = s->flags;
+        buf.magic = 1;
     }
     if (a2 != 0) {
         Combat_ProcessHitWrap(Sfx_GetOwner(o), p, a2, t0);

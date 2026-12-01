@@ -301,7 +301,9 @@ s32 Save_TestItemBit(s16 i) {
     return (player_data_00201DC0->bits[i / 32] & (1 << (i % 32))) != 0;
 }
 
-void Save_SetItemBit(s16 i) {
+void Save_SetItemBit(s32 id) {
+    s16 i = id;
+
     player_data_00201DC0->bits[i / 32] |= 1 << (i % 32);
 }
 

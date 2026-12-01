@@ -27,7 +27,7 @@ s32 MapObj_CheckFacing(MapObjArea *a, s32 idx) {
     s5 = &a->states[idx];
     s4 = &a->nodes[*(u16 *)((u8 *)a->entries + idx * 0x30 + 0x18)];
     s2 = (u8 *)Mdl_GetFrameData((void *)(s5->model));
-    p = (ActorCtl *)Player_GetBodyState();
+    p = Player_GetBodyState();
     if (p == 0) {
         return 0;
     }

@@ -1,4 +1,5 @@
 #include "m2c.h"
+#include "game/enemy.h"
 #include "game/effect.h"
 #include "game/data.h"
 #include "sdk/libvu0.h"
@@ -45,40 +46,8 @@ typedef union {
     Rec1e f;
 } FU;
 
-typedef struct {
-    f32 m[8];
-} V8;
-
-typedef struct {
-    u8 pad[4];
-    u32 x4;
-    f32 x8;
-    f32 xC;
-    Float4 v;
-    V8 m;
-} Src;
-
-typedef struct {
-    u8 a;
-    u8 b0 : 1;
-    u8 b1 : 1;
-} W;
-
-typedef union {
-    u32 w;
-    W f;
-} WU;
-
-typedef struct {
-    Float4 v;
-    V8 m;
-    WU w;
-    u8 pad[0xC];
-} Dst;
-
 void Snd_PlaySeAt(s32 a, s32 b, Vec *v);
 s8 *Sfx_SpawnFromStam(s32, s32, void *, s32, s32, s32);
-Src *EnemyType_Get(u16);
 
 void Attack_PlaySe(Mdl *m, u8 id, S *s, f32 *tbl, s32 unused) {
     Vec v;
@@ -94,7 +63,7 @@ void Attack_PlaySe(Mdl *m, u8 id, S *s, f32 *tbl, s32 unused) {
 s8 *Attack_SpawnSfx(A0 *a0, void *a1, s32 a2, u8 a3, E *e, s32 *tbl, s32 unused) {
     FU fl;
     f32 mat[4][4];
-    Dst d;
+    Attack d;
     f32 pos[4];
     f32 rot[4];
     f32 scl[4];
@@ -103,7 +72,7 @@ s8 *Attack_SpawnSfx(A0 *a0, void *a1, s32 a2, u8 a3, E *e, s32 *tbl, s32 unused)
     s8 *s4;
     s32 id;
     s8 *obj;
-    Src *src;
+    EnemyType *src;
     s32 k;
 
     s4 = (s8 *)((s32)a0 + 0x40) + sfx_all_sbss_00201F2C * (a0->x6 * 0x140 + 0x200);
@@ -133,15 +102,15 @@ s8 *Attack_SpawnSfx(A0 *a0, void *a1, s32 a2, u8 a3, E *e, s32 *tbl, s32 unused)
         sceVu0MulMatrix(mat, s4 + (a3 + 1) * 0x140 + 0xC0, mat);
         Sfx_SetTransform(obj, mat);
         if ((k = e->xA) != 0) {
-            src = EnemyType_Get(k);
+            src = EnemyType_Get((u16)k);
             if (src != 0) {
                 memset(&d, 0, 0x40);
-                d.v = src->v;
-                d.m = src->m;
-                d.w.w = src->x4;
-                d.w.f.b1 = 1;
-                Sfx_SetAttack((void *)(obj), (void *)(&d));
-                Sfx_AimMatrix(obj, src->x8, src->xC);
+                d.hit.head = src->hit.head;
+                d.hit.tail = src->hit.tail;
+                d.flags = src->flags;
+                d.magic = 1;
+                Sfx_SetAttack((void *)obj, &d);
+                Sfx_AimMatrix(obj, src->unk_8, src->unk_C);
             }
         }
     }
