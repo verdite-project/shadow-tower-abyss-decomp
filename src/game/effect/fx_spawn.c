@@ -44,7 +44,6 @@ void Fx_EvalTrack(s8 *dst, FxHeader *a, f32 t);
 u16 Rand_Next(void);
 void Fx_GetWorldMatrix(FxParticle *, Mtx *);
 void Fx_GetWorldPos(FxParticle *, Vec *);
-MdlInst **Mdl_CreateInstance(s32 *, MdlRes **, s32, s32);
 void Fx_EvalCurveVec(s8 *, f32, void *, FxMod *, FxMod *, f32, s32);
 void Fx_EvalCurve(s8 *, f32, void *, FxMod *, FxMod *, f32, s32);
 

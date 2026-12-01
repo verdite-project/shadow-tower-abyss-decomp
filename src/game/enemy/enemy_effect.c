@@ -11,7 +11,6 @@ typedef struct {
     f32 x14;
 } Q_0013CBC0;
 
-f32 Mdl_GetMotionLength(MdlRes *, u16);
 s32 Rand_Next(void);
 u8 EnemyScr_Event2005Turn(Actor *, s16);
 u8 EnemyScr_Event2003React(Actor *, s16);
@@ -54,13 +53,13 @@ void Enemy_AttachEffect(Actor *a, u8 slot, s16 id, s8 dx, s8 dy, u8 flags) {
     y = 0.033333335f * (f32)(dy + r->unk_2.unk_5);
     if (flags & 2) {
         x = 0.0f;
-        s->inst->x1C = 0;
+        s->inst->unk_1C = 0;
     } else if (flags & 1) {
         m = s->inst;
-        if (m->x8 == r->motion &&
+        if (m->motion_w == r->motion &&
                 !(m->frame < Mdl_GetMotionLength((void *)(*s->model), r->motion))) {
             x = 0.0f;
-            m->x1C = 0;
+            m->unk_1C = 0;
         }
     }
     Mdl_SetBoneRotation(

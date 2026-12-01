@@ -15,12 +15,6 @@ typedef struct {
 } T;
 
 typedef struct {
-    u16 a, b, c, n;
-    u8 pad[0x38];
-    s8 data[1];
-} Hd;
-
-typedef struct {
     u8 pad[0xC];
     u8 a : 6;
     u8 en : 1;
@@ -30,7 +24,6 @@ typedef struct {
 extern Mtx matrix_from_data_001F2170;
 extern T enemy_list_bss_004A4570;
 
-void *Mdl_GetFrameData(void *);
 void Arc_LoadFile(s32, s8 *, s8 ***, u32 *);
 
 #define WRAPV(x, y)                                            \
@@ -125,7 +118,7 @@ void Enemy_UpdateSfxTransform(Actor *arg0) {
     s32 off4;
     ActorBody *base;
     ActorCtl *o;
-    Hd *h;
+    MdlInst *h;
 
     if (arg0 != NULL) {
         base = arg0->body;
@@ -135,7 +128,7 @@ void Enemy_UpdateSfxTransform(Actor *arg0) {
             i = 0;
             off = 0;
             off4 = 0;
-            v = (s8 *)((s32)h->data + sfx_all_sbss_00201F2C * (h->n * 0x140 + 0x200));
+            v = (s8 *)((s32)h->data + sfx_all_sbss_00201F2C * (h->bone_count * 0x140 + 0x200));
             do {
                 s8 *t = ((s8 *)o->def) + off;
 

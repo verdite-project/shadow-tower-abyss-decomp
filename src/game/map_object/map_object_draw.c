@@ -15,10 +15,6 @@ typedef union {
 } Key;
 
 typedef struct {
-    u128 q[10];
-} Big;
-
-typedef struct {
     u8 pad0[0x40];
     s32 **x40;
     s32 **x44;
@@ -37,12 +33,9 @@ typedef struct {
     u8 pad64[0x1C];
 } B;
 
-extern Big glow_init_bss_0030D0E0;
-
 void Sfx_SetFlag(FxInstance *, int);
-void *Mdl_GetFrameData(void *);
 void Map_BuildNodeMatrix(void *, void *);
-void Mdl_DrawLitWrap(s8 *, Big *, Vec *, s8 *, s32, s32);
+void Mdl_DrawLitWrap(s8 *, MdlLights *, Vec *, s8 *, s32, s32);
 void Mdl_DrawMeshes(s32 *, s32 *, s8 *, Key);
 void Mdl_DrawMeshesB(s32 *, s32 *, s8 *, Key);
 
@@ -57,13 +50,13 @@ void MapObj_DrawAll(MapObjArea *o, s32 (*cb)(s32 **, Key), u32 m1, u32 m0, s16 s
     B *b;
     MapObjEntry *a;
     s32 k;
-    Big *src;
+    MdlLights *src;
     Key key;
     Mtx m;
     Vec v;
     Vec q;
     Vec v2;
-    Big buf;
+    MdlLights buf;
 
     for (i = 0; i < o->entryCount; i++) {
         a = &o->entries[i];
@@ -133,10 +126,10 @@ void MapObj_DrawAll(MapObjArea *o, s32 (*cb)(s32 **, Key), u32 m1, u32 m0, s16 s
         if ((s8)k == -1) {
             src = &glow_init_bss_0030D0E0;
         } else {
-            src = &((Big *)o->x188)[(s8)k];
+            src = &((MdlLights *)o->x188)[(s8)k];
         }
         if (c->flags.f.b5) {
-            *(Big *)(s3 + 0x10) = *src;
+            *(MdlLights *)(s3 + 0x10) = *src;
             if (b->x58 < 1.0f) {
                 Mtx_ScaleRotation(s3 + 0x10, b->x58);
             }

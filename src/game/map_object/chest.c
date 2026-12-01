@@ -30,7 +30,6 @@ typedef struct {
 
 extern O **map_sbss_00201E80[2];
 
-void *Mdl_GetFrameData(void *);
 s32 MapObj_CheckFacing(void *, s32);
 void MapObj_SetAnimFrame(f32, f32, O *, s32, s32, s32);
 

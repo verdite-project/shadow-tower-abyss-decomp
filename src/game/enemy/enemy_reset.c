@@ -12,11 +12,6 @@ typedef struct {
 } E_Enemy_ResetPartAnim;
 
 typedef struct {
-    u8 pad[6];
-    u16 h6;
-} Hdr;
-
-typedef struct {
     u8 b[0x140];
 } N;
 
@@ -34,11 +29,11 @@ void Enemy_ResetPartAnim(Actor *a, u8 i) {
     s8 *v;
 
     h = *a->body->inst;
-    v = h->datas;
+    v = h->data;
     off = (a->part_defs[i]->unk_2A + 1) * 0x140;
     z = 0;
     ((E_Enemy_ResetPartAnim *)(v + off))->f.f.b4 = z;
-    ((E_Enemy_ResetPartAnim *)(v + (h->boneCount * 0x140 + 0x200) + off))->f.f.b4 = z;
+    ((E_Enemy_ResetPartAnim *)(v + (h->bone_count * 0x140 + 0x200) + off))->f.f.b4 = z;
 }
 
 void Enemy_ScatterPart(Actor *a, u8 idx) {
@@ -53,7 +48,7 @@ void Enemy_ScatterPart(Actor *a, u8 idx) {
     Vec *m1;
     u8 *b;
     Vec *m2;
-    Hdr *h;
+    MdlInst *h;
     F *f;
     u8 *p;
     Mtx m;
@@ -65,8 +60,8 @@ void Enemy_ScatterPart(Actor *a, u8 idx) {
 
     e = (ActorPart *)(&a->parts[idx]);
     k = a->part_defs[idx]->unk_2A;
-    h = **(Hdr ***)&a->body->inst;
-    sz = h->h6 * 0x140 + 0x200;
+    h = **(MdlInst ***)&a->body->inst;
+    sz = h->bone_count * 0x140 + 0x200;
     na = (u8 *)((s32)h + 0x40) + sfx_all_sbss_00201F2C * sz;
     nb = (u8 *)((s32)h + 0x40) + !sfx_all_sbss_00201F2C * sz;
     off = (k + 1) * 0x140;
@@ -124,5 +119,5 @@ void Enemy_HidePart(Actor *a, u8 id) {
     t = (s8 *)m->data;
     o = (a->part_defs[id]->unk_2A + 1) * 0x140;
     ((Flags8 *)(t + o))[0x1F8].f.b4 = 1;
-    ((Flags8 *)(t + (m->boneCount * 0x140 + 0x200) + o))[0x1F8].f.b4 = 1;
+    ((Flags8 *)(t + (m->bone_count * 0x140 + 0x200) + o))[0x1F8].f.b4 = 1;
 }

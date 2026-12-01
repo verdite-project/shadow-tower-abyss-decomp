@@ -1,8 +1,6 @@
 #include "game/map_object_records.h"
 #include "game/model.h"
 
-f32 Mdl_GetMotionLength(MdlRes *, u16);
-
 void MapObj_SetAnimFrame(MapObjArea *area, u32 index, s32 anim, s32 flags, f32 frame, f32 speed) {
     MapObjState *state;
     MdlInst *model;
@@ -41,7 +39,7 @@ void MapObj_SetAnimFrame(MapObjArea *area, u32 index, s32 anim, s32 flags, f32 f
     if (motion == NULL || *motion == NULL) {
         return;
     }
-    if ((*motion)->motionCount <= 0) {
+    if ((*motion)->motion_count <= 0) {
         return;
     }
     if (anim < 0 || (u32)anim >= animation->count) {
@@ -67,14 +65,14 @@ void MapObj_SetAnimFrame(MapObjArea *area, u32 index, s32 anim, s32 flags, f32 f
     }
     if (!(flags & 1)) {
         model->frame = frame;
-        model->prevFrame = frame;
-        model->x20 = model->frame;
+        model->prev_frame = frame;
+        model->blend_frames = model->frame;
     } else {
         model->frame = length - frame;
         if (model->frame < 0.0f) {
             model->frame = 0.0f;
         }
-        model->prevFrame = model->frame;
-        model->x20 = model->frame;
+        model->prev_frame = model->frame;
+        model->blend_frames = model->frame;
     }
 }

@@ -55,10 +55,6 @@ typedef struct {
 } H_Enemy_Draw;
 
 typedef struct {
-    u128 q[10];
-} Big;
-
-typedef struct {
     u8 pad[0x20];
     u8 x20;
     s8 x21;
@@ -82,7 +78,7 @@ typedef struct {
     s32 *x154;
     G2 *x158;
     u8 pad15C[0x188 - 0x15C];
-    Big *x188;
+    MdlLights *x188;
 } G;
 
 typedef Bits8 B8;
@@ -119,16 +115,6 @@ typedef struct {
 } MP;
 
 typedef Bits8 Bits;
-
-/* a view of MdlInst, not merged */
-typedef struct {
-    u8 pad[6];
-    u16 m6;
-    u8 pad8[0x1C];
-    Bits f24;
-    u8 pad25[0x1B];
-    u8 m40[1];
-} Mdl;
 
 typedef struct {
     u8 pad0[0x8C];
@@ -193,12 +179,6 @@ typedef struct {
     s32 x4A0;
 } Obj_EnemyData_Parse;
 
-typedef struct {
-    char pad[0x3C];
-    unsigned int : 4;
-    unsigned int f : 1;
-} BF_3C_4_1;
-
 extern EnemyDataEntry enemy_data_tbl_004A43B0[];
 extern EnemyDataEntry enemy_manager_bss_004A43B8[];
 extern s32 enemy_list_bss_004A4878[];
@@ -208,7 +188,6 @@ extern Flags8 D_00222A50[];
 extern MapObjArea **map_sbss_00201E80[2];
 extern MapObjArea **player_sbss_002022BC;
 extern u32 sound_sbss_002022B8;
-extern Big glow_init_bss_0030D0E0;
 extern const f32 enemy_list_rodata_001FD910[0x10];
 extern const f32 enemy_list_rodata_001FD914[];
 extern const f32 enemy_list_rodata_001FD918[];
@@ -229,7 +208,6 @@ void Enemy_SetVisible(Actor *arg0, s32 arg1, s32 arg2);
 void Task_Register(void (*)());
 s32 Rand_Next(void);
 void *ItemObj_Drop(void *, s16, void *, void *, s32, s32);
-void *Mdl_GetFrameData(void *);
 s32 MapObj_CheckActivate(void *, s32, s32);
 s32 Mdl_SetLayerForMesh(H_Enemy_Draw *, ActorColor, u8);
 void Mdl_SetLayerSimple(ActorColor, u8);
@@ -244,7 +222,6 @@ void Script_InitContext(void *, u8 **, s32, u32);
 void Sfx_SetFlag(FxInstance *, int);
 s32 Sfx_SpawnFromStam(s32, s32, void *, s32, s32, s32);
 s32 Sfx_LoadStam(s32 *, Blk **, u32);
-MdlInst **Mdl_CreateInstance(s32 *, MdlRes **, s32, s32);
 void Mdl_UpdateBoneMatricesCur(void *, void *);
 void *Pool_Alloc(void *, s32);
 void Enemy_UpdateModelMatrix(Actor *);
@@ -605,7 +582,7 @@ void Enemy_Draw(Actor *o) {
     x = *((u16 **)h->h->res);
     r = Mdl_GetFrameData((void *)((s32)h));
     b = &o->body->ctl;
-    if (!h->h->x24.f.b1) {
+    if (!h->h->b1) {
         return;
     }
     g = NULL;
@@ -673,9 +650,9 @@ void Enemy_Draw(Actor *o) {
         }
     }
     if (idx == -1 || g == NULL) {
-        *(Big *)(r + 0x10) = glow_init_bss_0030D0E0;
+        *(MdlLights *)(r + 0x10) = glow_init_bss_0030D0E0;
     } else {
-        *(Big *)(r + 0x10) = g->x188[idx];
+        *(MdlLights *)(r + 0x10) = g->x188[idx];
     }
     Enemy_SetVisible(o, 1, 0);
     o->unk_5A1.f.b6 = 1;
@@ -1048,7 +1025,7 @@ static inline s32 load(Actor *o, u16 id, volatile s32 *flag) {
             r = Sfx_Spawn(id, 1, 0, 0);
             *flag = 1;
         } else {
-            r = Sfx_SpawnFromStam(id, (*o->model)->basei, o->unk_580, 1, 0, 0);
+            r = Sfx_SpawnFromStam(id, (*o->model)->base_i, o->unk_580, 1, 0, 0);
             *flag = 0;
         }
     }
@@ -1063,7 +1040,7 @@ void Enemy_LoadSfx(Actor *o) {
     ActorBody *q;
     u16 id1;
 
-    Sfx_LoadStam((s32 *)((*o->model)->basei), (Blk **)(o->unk_580), 8);
+    Sfx_LoadStam((s32 *)((*o->model)->base_i), (Blk **)(o->unk_580), 8);
     for (i = 0; i < o->part_count; i++) {
         ActorPartDef *d = o->part_defs[i];
 
@@ -1086,7 +1063,7 @@ void Enemy_LoadSfx(Actor *o) {
                         r = Sfx_Spawn(id, 1, 0, 0);
                         flag = 1;
                     } else {
-                        r = Sfx_SpawnFromStam(id, (*o->model)->basei, o->unk_580, 1, 0, 0);
+                        r = Sfx_SpawnFromStam(id, (*o->model)->base_i, o->unk_580, 1, 0, 0);
                         flag = 0;
                     }
                 }
@@ -1109,7 +1086,7 @@ void Enemy_Spawn(Actor **pp) {
     u8 *bs;
     ActorPartDef *e;
     Ent_Enemy_Spawn *ent;
-    Mdl *m;
+    MdlInst *m;
 
     a = *pp;
     p4 = a->model;
@@ -1124,8 +1101,8 @@ void Enemy_Spawn(Actor **pp) {
     b = a->body;
     a->body->inst = (MdlInst **)Mdl_CreateInstance(
             (s32 *)(enemy_list_sbss_00202280), p4, (s32)(-1), (s32)(-1));
-    a->body->inst[0]->x24.f.b2 = 0;
-    a->body->inst[0]->x24.f.b5 = 1;
+    a->body->inst[0]->b2 = 0;
+    a->body->inst[0]->b5 = 1;
     a->body->pos.y = -170.0f;
     b->unk_16C = a->def->unk_0;
     a->unk_81 = 0;
@@ -1154,7 +1131,7 @@ void Enemy_Spawn(Actor **pp) {
         }
     }
     m = b->inst[0];
-    base = (s8 *)(sfx_all_sbss_00201F2C * (m->m6 * 0x140 + 0x200) + (s32)m->m40);
+    base = (s8 *)(sfx_all_sbss_00201F2C * (m->bone_count * 0x140 + 0x200) + (s32)m->data);
     Mdl_UpdateBoneMatricesCur(m, matrix_from_data_001F2170);
     sceVu0CopyVector(&v0, base + (b->unk_B5 + 1) * 0x140 + 0xF0);
     sceVu0CopyVector(&v1, base + (b->unk_B4 + 1) * 0x140 + 0xF0);
@@ -1300,7 +1277,7 @@ u8 **EnemyData_LoadTextures(u8 **arg0_in) {
         return NULL;
     }
     temp_3 = (u8 *)(*temp_2);
-    if (((BF_3C_4_1 *)temp_3)->f != 0) {
+    if (((MdlRes *)temp_3)->b4 != 0) {
         var_16 = (s32 **)(M2C_FIELD(temp_3, s32 ***, 0x10));
     }
     if (var_16 != NULL) {

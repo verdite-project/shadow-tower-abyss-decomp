@@ -32,13 +32,6 @@ typedef struct {
 } P_Mdl_SetLayerSimple;
 
 typedef struct {
-    Vec amb;
-    Vec dir[4];
-    Vec col[4];
-    Vec x90;
-} L_model_layer;
-
-typedef struct {
     f32 t0;
     f32 t1;
     f32 n;
@@ -112,11 +105,6 @@ typedef union {
 } U;
 
 typedef struct {
-    u8 pad[0x24];
-    Flags8 f;
-} A1_Mdl_EmitStrip;
-
-typedef struct {
     u8 pad[0xF];
     u8 b0 : 1;
     u8 b1 : 1;
@@ -139,36 +127,9 @@ typedef struct {
 } E16;
 
 typedef struct {
-    u8 pad[0x24];
-    u8 g0 : 4;
-    u8 g4 : 1;
-    u8 g5 : 3;
-} A1_Mdl_BindTexture;
-
-typedef struct {
     s32 f0;
     u8 f4[1];
 } Pool;
-
-typedef struct {
-    u8 pad[0x10];
-    s32 *base;
-    u16 n14;
-    u16 n16;
-    u16 n18;
-    u16 n1A;
-    u16 n1C;
-    u16 n1E;
-    u16 count;
-    u8 pad2[0x1A];
-    u8 flags;
-    u8 p3[3];
-} Hdr_Mdl_RegisterTexAnims;
-
-typedef struct {
-    u8 pad[0xB0];
-    s32 off;
-} E_Mdl_GetFrameData;
 
 void Mdl_FlushLayer(void);
 void Mdl_Nop(void);

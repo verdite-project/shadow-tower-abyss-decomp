@@ -27,7 +27,7 @@ s32 Actor_GetBoneWorldMatrix(s32 a_in, u8 idx, void *out_in) {
 
     h = a->body->ctl.inst;
     b = &((MdlBone *)((u8 *)((s32)h + 0x40) +
-                      sfx_all_sbss_00201F2C * (h->boneCount * 0x140 + 0x200) + 0xC0))[idx + 1];
+                      sfx_all_sbss_00201F2C * (h->bone_count * 0x140 + 0x200) + 0xC0))[idx + 1];
     if (b != 0) {
         sceVu0CopyVector(&v, &b->m.m[3]);
         Mtx_AxisAngle(PI, &m, &b->m.m[1]);
@@ -75,5 +75,5 @@ MdlBone *Actor_GetBone(s32 a_in, u32 idx_in) {
 
     h = a->body->ctl.inst;
     return &((MdlBone *)((u8 *)((s32)h + 0x40) +
-                         sfx_all_sbss_00201F2C * (h->boneCount * 0x140 + 0x200) + 0xC0))[idx + 1];
+                         sfx_all_sbss_00201F2C * (h->bone_count * 0x140 + 0x200) + 0xC0))[idx + 1];
 }

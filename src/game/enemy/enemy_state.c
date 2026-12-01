@@ -9,11 +9,6 @@ typedef struct {
     Flags8 f;
 } S2;
 
-typedef struct {
-    u8 pad[6];
-    u16 h6;
-} Hdr;
-
 void EnemyScr_Event200E(Actor *, u8);
 
 s32 Enemy_GetMotionId(void *arg0) {
@@ -123,8 +118,8 @@ void Enemy_Kill(Actor *a, s32 d) {
 
 f32 *Enemy_GetBoneMatrix(Actor *a, u8 i) {
     MdlInst *o = *a->body->inst;
-    u8 *cur = (u8 *)((s32)o->datas + sfx_all_sbss_00201F2C * (o->boneCount * 0x140 + 0x200));
-    u8 *oth = (u8 *)((s32)o->datas + !sfx_all_sbss_00201F2C * (o->boneCount * 0x140 + 0x200));
+    u8 *cur = (u8 *)((s32)o->data + sfx_all_sbss_00201F2C * (o->bone_count * 0x140 + 0x200));
+    u8 *oth = (u8 *)((s32)o->data + !sfx_all_sbss_00201F2C * (o->bone_count * 0x140 + 0x200));
 
     return (s8 *)(oth + (a->part_defs[i]->unk_2A * 0x140 + cur)[0x331] * 0x140 + 0xF0);
 }
@@ -199,7 +194,7 @@ void Enemy_BreakPart(s8 *a_in, u8 idx, s32 flag) {
     s32 lim;
     s32 neg;
     u32 *f;
-    Hdr *h;
+    MdlInst *h;
     u8 *b0;
     u8 *b1;
 
@@ -245,9 +240,9 @@ void Enemy_BreakPart(s8 *a_in, u8 idx, s32 flag) {
             EnemyScr_Event2010(a);
         }
     } else {
-        h = (Hdr *)*a->body->inst;
-        b0 = (u8 *)((s32)h + 0x40) + sfx_all_sbss_00201F2C * (h->h6 * 0x140 + 0x200);
-        b1 = (u8 *)((s32)h + 0x40) + !sfx_all_sbss_00201F2C * (h->h6 * 0x140 + 0x200);
+        h = (MdlInst *)*a->body->inst;
+        b0 = (u8 *)((s32)h + 0x40) + sfx_all_sbss_00201F2C * (h->bone_count * 0x140 + 0x200);
+        b1 = (u8 *)((s32)h + 0x40) + !sfx_all_sbss_00201F2C * (h->bone_count * 0x140 + 0x200);
         Hud_AddMarker(b1 + (b0 + (*pp)->unk_2A * 0x140)[0x331] * 0x140 + 0xF0, a->unk_609);
         if (p->unk_2D.f.b2) {
             Enemy_ScatterPart(a, k);

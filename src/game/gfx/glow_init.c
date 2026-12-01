@@ -1,4 +1,5 @@
 #include "game/gfx.h"
+#include "game/mdl.h"
 
 extern s32 glow_init_bss_0030D180[0x184];
 extern s16 glow_init_bss_0030D588[];
@@ -33,5 +34,4 @@ void Glow_Init(void) {
 
 /* .bss */
 s32 glow_init_bss_0030D180[0x184];
-u8 glow_init_bss_0030D170[0x10];
-u8 glow_init_bss_0030D0E0[0x90];
+MdlLights glow_init_bss_0030D0E0;

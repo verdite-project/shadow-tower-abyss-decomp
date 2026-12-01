@@ -39,23 +39,8 @@ typedef struct {
 } P8;
 
 typedef struct {
-    u8 pad[0x3C];
-    u8 x3C;
-} O4;
-
-typedef struct {
     Vec v[8];
 } V8;
-
-typedef struct {
-    u8 pad[0xA0];
-} A0;
-
-typedef struct {
-    char pad[0x3C];
-    unsigned int : 4;
-    unsigned int f : 1;
-} BF_3C_4_1;
 
 typedef struct {
     Vec p;
@@ -100,8 +85,6 @@ extern f32 player_data_001F3870[0x4];
 
 s32 Sfx_LoadStam(void *, void *, u32);
 void *Pool_Alloc(void *, s32);
-MdlInst **Mdl_CreateInstance(s32 *, MdlRes **, s32, s32);
-void *Mdl_GetFrameData(void *);
 void Mdl_UpdateBoneMatricesCur(void *, void *);
 void Fog_BuildPlanes(O *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *);
 void Script_InitContext(void *, s32, s32, u32);
@@ -130,8 +113,8 @@ void Map_OnAreaLoaded(MapObjArea *a, s32 a1) {
     s32 *o;
     E2 *f;
 
-    r = (s32)Map_FindChunk(a, *(*a->res)->basep, *(*a->res)->basep);
-    Sfx_LoadStam((void *)((*a->res)->basep), (void *)(a->xB4), 0x20);
+    r = (s32)Map_FindChunk(a, *(*a->res)->base_w, *(*a->res)->base_w);
+    Sfx_LoadStam((void *)((*a->res)->base_w), (void *)(a->xB4), 0x20);
     sz = ((a->x6C + a->x70 + a->x72) * 8 + 15) & ~15;
     sz = (sz + a->entryCount * 0x80 + 15) & ~15;
     sz += a->x74 * 0xA0;
@@ -143,7 +126,7 @@ void Map_OnAreaLoaded(MapObjArea *a, s32 a1) {
     ((P8 *)a->x178)[0].obj = Mdl_CreateInstance(
             (s32 *)(map_area_load_sbss_002022D0), (MdlRes **)(a->res), (s32)(-1), a->x6C);
     sceVu0CopyVector((u8 *)*((P8 *)a->x178)[0].obj + 0x30, &a->offset);
-    (*((P8 *)a->x178)[0].obj)->x24.f.b2 = 0;
+    (*((P8 *)a->x178)[0].obj)->b2 = 0;
     j = 0;
     do {
         sfx_all_sbss_00201F2C = j;
@@ -151,7 +134,7 @@ void Map_OnAreaLoaded(MapObjArea *a, s32 a1) {
         sceVu0CopyMatrix(m + 0x140, &matrix_from_data_001F2170);
         sceVu0CopyMatrix(m + 0xC0, &matrix_from_data_001F2170);
         m[0x1F0] = 0xFF;
-        *(s32 *)m = ((O4 *)*a->res)->x3C & 7;
+        *(s32 *)m = ((MdlRes *)*a->res)->kind;
         *(s32 *)(m + 4) = 0;
         for (i = 0; i < a->x6C; i++) {
             e = &((E_Map_OnAreaLoaded *)a->x134)[i];
@@ -212,7 +195,7 @@ void Map_OnAreaLoaded(MapObjArea *a, s32 a1) {
     for (i = 0; i < a->x74; i++) {
         V8 *q = &((V8 *)a->x144)[i];
 
-        Fog_BuildPlanes((O *)(&((A0 *)a->x188)[i]), (Vec *)(&q->v[0]), (Vec *)(&q->v[2]),
+        Fog_BuildPlanes((O *)(&((MdlLights *)a->x188)[i]), (Vec *)(&q->v[0]), (Vec *)(&q->v[2]),
                 (Vec *)(&zero_vec_003139A0), (Vec *)(&zero_vec_003139A0), (Vec *)(&q->v[1]),
                 (Vec *)(&q->v[3]), (Vec *)(&zero_vec_003139A0), (Vec *)(&zero_vec_003139A0),
                 (Vec *)(&q->v[5]), (Vec *)(&q->v[4]));
@@ -247,7 +230,7 @@ void Map_LoadTextures(s32 arg0_in) {
     M2C_FIELD(temp_17, u8 ***, 4) = temp_2;
     sceVu0CopyVector(temp_17 + 0x10, (s32 *)&zero_vec_003139A0);
     temp_3 = (u8 *)(*temp_2);
-    if (((BF_3C_4_1 *)temp_3)->f != 0) {
+    if (((MdlRes *)temp_3)->b4 != 0) {
         temp_4 = (s32 **)(M2C_FIELD(temp_3, s32 ***, 0x10));
         if (temp_4 != NULL) {
             Tex_RegisterTtix(temp_4);

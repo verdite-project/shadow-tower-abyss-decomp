@@ -1,5 +1,6 @@
 #include "common.h"
 #include "sdk/libvu0.h"
+#include "game/mdl.h"
 
 typedef struct {
     s32 off[4];
@@ -42,25 +43,6 @@ typedef struct {
     s32 x3C;
 } Out;
 
-/* a view of MdlRes, not merged */
-typedef struct {
-    u8 pad[0x10];
-    s32 *x10;
-    u16 x14, x16, x18;
-    u8 pad1A[2];
-    u16 x1C;
-    u8 pad1E[0x22];
-    u8 data[1];
-} G;
-
-typedef struct {
-    G **g;
-    u8 pad4[2];
-    u16 x6;
-    u8 pad8[0x38];
-    u8 data[1];
-} H;
-
 /* a view of MdlBone, not merged */
 typedef struct {
     u8 pad[0x178];
@@ -81,10 +63,10 @@ extern Vec zero_vec_003139A0;
 s32 Coll_BoxOverlap(Vec *, Vec *, Box *, Mtx *);
 s32 Coll_SweptVsTriangle(Vec *, Vec *, Vec *, Vec *, Vec *, s32, s32, f32 *);
 
-s32 Coll_RayVsModel(Out *out, H *h, Vec *ray, u8 mask, F *flag, s32 first) {
+s32 Coll_RayVsModel(Out *out, MdlInst *h, Vec *ray, u8 mask, F *flag, s32 first) {
     u8 *headerStart;
     u8 *base190;
-    G *g;
+    MdlRes *g;
     Hdr *hd;
     s32 b160;
     u32 k;
@@ -114,19 +96,19 @@ s32 Coll_RayVsModel(Out *out, H *h, Vec *ray, u8 mask, F *flag, s32 first) {
     if (h == 0) {
         return 0;
     }
-    if (h->g == 0) {
+    if (h->res == 0) {
         return 0;
     }
-    if ((g = *h->g) == 0) {
+    if ((g = *h->res) == 0) {
         return 0;
     }
-    headerStart = g->data;
-    headerStart = (u8 *)((s32)headerStart + g->x14 * 16);
-    hd = (Hdr *)(headerStart + g->x16 * 8);
-    hd = (Hdr *)((u8 *)hd + g->x18 * 4);
-    b160 = *g->x10;
-    base190 = (u8 *)((s32)h->data + sfx_all_sbss_00201F2C * (h->x6 * 320 + 0x200));
-    if (g->x1C == 0) {
+    headerStart = g->meshes;
+    headerStart = (u8 *)((s32)headerStart + g->mesh_count * 16);
+    hd = (Hdr *)(headerStart + g->motion_count * 8);
+    hd = (Hdr *)((u8 *)hd + g->unk_18 * 4);
+    b160 = *g->base_w;
+    base190 = (u8 *)((s32)h->data + sfx_all_sbss_00201F2C * (h->bone_count * 320 + 0x200));
+    if (g->unk_1C == 0) {
         return 0;
     }
     sceVu0CopyVector(&S0, ray);
@@ -137,7 +119,7 @@ s32 Coll_RayVsModel(Out *out, H *h, Vec *ray, u8 mask, F *flag, s32 first) {
         if (!((1 << k) & mask)) {
             continue;
         }
-        for (j = first != 0; j < h->x6; j++) {
+        for (j = first != 0; j < h->bone_count; j++) {
             Hdr *hh;
 
             if (flag) {
@@ -151,7 +133,7 @@ s32 Coll_RayVsModel(Out *out, H *h, Vec *ray, u8 mask, F *flag, s32 first) {
             if (c == 0xFF) {
                 continue;
             }
-            if (c >= g->x1C) {
+            if (c >= g->unk_1C) {
                 continue;
             }
             sceVu0CopyMatrix(&M2, (u8 *)&((Byte320 *)base190)[j + 1] + 0xC0);

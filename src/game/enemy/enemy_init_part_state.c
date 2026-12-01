@@ -15,7 +15,7 @@ enum {
 };
 
 static inline s32 bankSize(MdlInst *model) {
-    return model->boneCount * PART_STRIDE + BANK_HEADER_SIZE;
+    return model->bone_count * PART_STRIDE + BANK_HEADER_SIZE;
 }
 
 static inline PartFlags *partFlags(u8 *bank, s32 index) {

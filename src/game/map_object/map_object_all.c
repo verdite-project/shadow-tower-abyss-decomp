@@ -101,9 +101,7 @@ void MapObj_CheckProximity(MapObjEntry *, s32 *, s32, s32);
 void Trap_SetState(f32, f32, MapObjArea *, s32);
 void Trap_UpdateIdle(MapObjArea *, s32, f32, f32);
 void Trap_Update(MapObjArea *, s32, f32, f32);
-void *Mdl_GetFrameData(void *);
 void MapObj_SetAnimFrame(MapObjArea *, u32, s32, s32, f32, f32);
-f32 Mdl_GetMotionLength(MdlRes *, u16);
 void Mdl_AnimateWrap(MdlInst *, u16, f32);
 void Mdl_UpdateBoneMatricesCur(void *, void *);
 void Mdl_RunMotionEvents(MdlInst *, u16, f32, f32, void (*)(void));
@@ -115,7 +113,6 @@ s32 Inventory_CountItem(s16, s32);
 void ItemObj_SpawnFromMap(MapObjArea **, s32, Vec *, Vec *, u16);
 void Tex_LoadAnimated(s32, s32, s32 **, s32 **, s32 **);
 void Mdl_SetDrawFlag(s32, s32, s32);
-MdlInst **Mdl_CreateInstance(s32 *, MdlRes **, s32, s32);
 
 static inline MapObjNode *getc(MapObjArea *o, s32 i, s32 ***hp) {
     B *e = &((B *)o->states)[i];
@@ -170,7 +167,7 @@ void MapObj_UpdateAll(MapObjArea *o, f32 dt) {
         }
         hh = (MdlInst *)*h;
         x = *(MdlRes ***)hh;
-        sceVu0CopyVector(&hh->x30, &o->offset);
+        sceVu0CopyVector(&hh->unk_30, &o->offset);
         if (o->x20 != 0) {
             b->f51.c = 2;
         }
@@ -215,13 +212,13 @@ void MapObj_UpdateAll(MapObjArea *o, f32 dt) {
             break;
         }
         if ((a->unk_25.f.b0 || (!a->unk_25.f.b0 && b->f52.f.b3 && b->f53.f.b0)) &&
-                (*x)->motionCount != 0 && b->f50.b2) {
+                (*x)->motion_count != 0 && b->f50.b2) {
             r = Mdl_GetMotionLength(*x, hh->motion);
-            hh->prevFrame = hh->frame;
+            hh->prev_frame = hh->frame;
             if (b->f50.b5) {
-                hh->frame -= dt * hh->x14;
+                hh->frame -= dt * hh->unk_14;
             } else {
-                hh->frame += dt * hh->x14;
+                hh->frame += dt * hh->unk_14;
             }
             t = b->f50.b4;
             if (!t && b->f52.f.b3) {
@@ -262,7 +259,7 @@ void MapObj_UpdateAll(MapObjArea *o, f32 dt) {
         }
         if (flag) {
             map_object_all_sbss_002022D4 = o;
-            Mdl_RunMotionEvents(hh, hh->motion, hh->frame, hh->prevFrame, Trap_Attack);
+            Mdl_RunMotionEvents(hh, hh->motion, hh->frame, hh->prev_frame, Trap_Attack);
         }
         sk = (s8 *)Mdl_GetFrameData((void *)(h));
         if (!b->f52.f.b4 && b->f52.f.b3 && !b->f50.st && c->flags.f.b6) {
@@ -279,7 +276,7 @@ void MapObj_UpdateAll(MapObjArea *o, f32 dt) {
             }
         }
         if (b->x54 != 0) {
-            if (c->unk_02 < (*x)->meshCount) {
+            if (c->unk_02 < (*x)->mesh_count) {
                 Sfx_SetTransform(b->x54, sk + (c->unk_02 + 1) * 0x140 + 0xC0);
             } else {
                 Sfx_SetTransform(b->x54, sk + 0x200);

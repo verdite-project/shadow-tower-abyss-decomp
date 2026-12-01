@@ -28,11 +28,6 @@ typedef union {
 } F;
 
 typedef struct {
-    u8 pad[6];
-    u16 n;
-} H;
-
-typedef struct {
     Vec a;
     Vec b;
     u8 pad20[4];
@@ -103,16 +98,6 @@ typedef struct {
 typedef struct {
     u128 q[2];
 } SegQ;
-
-typedef struct {
-    f32 f;
-    u8 pe[316];
-} El_Actor_ResolveGround;
-
-typedef struct {
-    u8 pd[564];
-    El_Actor_ResolveGround e[4];
-} Tb;
 
 typedef union {
     s32 raw[0x14];
@@ -222,13 +207,13 @@ void Actor_UpdateBones(Actor *a_in) {
     h = a->body->ctl.inst;
     s7 = (u8 *)a->body + 0x180;
     bones = (MdlBone *)((u8 *)((s32)h + 0x40) +
-                        sfx_all_sbss_00201F2C * (h->boneCount * 0x140 + 0x200) + 0xC0);
-    c = h->x24hi;
+                        sfx_all_sbss_00201F2C * (h->bone_count * 0x140 + 0x200) + 0xC0);
+    c = h->b6;
     if (c) {
-        h->x24hi--;
+        h->b6--;
     }
     sceVu0CopyMatrix(bones, &matrix_from_data_001F2170);
-    sceVu0AddVector(&bones->m.m[3], &bones->m.m[3], &h->x30);
+    sceVu0AddVector(&bones->m.m[3], &bones->m.m[3], &h->unk_30);
     sceVu0CopyVector(Enemy_Ptr6E0(a), &bones->m.m[3]);
     sceVu0CopyVector(Enemy_Ptr6F0(a), &bones->m.m[3]);
     f0.d = bones->x138;
@@ -241,7 +226,7 @@ void Actor_UpdateBones(Actor *a_in) {
         f0.b.b2 = 1;
     }
     bones->x138 = f0.d;
-    for (i = 1; i < h->boneCount + 1; i++) {
+    for (i = 1; i < h->bone_count + 1; i++) {
         b = &bones[i];
         f.d = b->x138;
         pf.d = bones[b->parent].x138;
@@ -374,7 +359,7 @@ void Actor_OffsetColliders(Actor *a, Vec *m) {
     Vec *q[4];
     u8 i;
     u8 n;
-    H *h;
+    MdlInst *h;
     s8 *e;
 
     n = Enemy_Get81(a);
@@ -387,10 +372,10 @@ void Actor_OffsetColliders(Actor *a, Vec *m) {
         }
     }
     h = a->body->ctl.inst;
-    e = (s8 *)((s32)h + 0x40) + sfx_all_sbss_00201F2C * (h->n * 0x140 + 0x200) + 0xC0;
+    e = (s8 *)((s32)h + 0x40) + sfx_all_sbss_00201F2C * (h->bone_count * 0x140 + 0x200) + 0xC0;
     sceVu0AddVector(((Vec *)(e + 0x1F0)), ((Vec *)(e + 0x1F0)), m);
     i = 1;
-    if (i < h->n + 1) {
+    if (i < h->bone_count + 1) {
         e += 0x140;
         do {
             if (!((Flags8 *)(e + 0x138))->f.b6) {
@@ -398,7 +383,7 @@ void Actor_OffsetColliders(Actor *a, Vec *m) {
             }
             e += 0x140;
             i++;
-        } while (i < h->n + 1);
+        } while (i < h->bone_count + 1);
     }
 }
 
@@ -1492,8 +1477,8 @@ void Actor_ResolveGround(Actor *a, f32 unused1) {
         sceVu0CopyVector(&p->unk_B0.e, &tmp);
     }
     {
-        Tb *tb = (Tb *)p->frame;
-        f32 d = tb->e[p->body->unk_B5].f - tb->e[p->body->unk_B4].f;
+        MdlFrame *tb = (MdlFrame *)p->frame;
+        f32 d = tb->bones[p->body->unk_B5 + 1].m.m[3].y - tb->bones[p->body->unk_B4 + 1].m.m[3].y;
 
         if (d < -80.0f) {
             p->unk_B0.s.y += d;

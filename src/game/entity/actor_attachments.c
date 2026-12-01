@@ -237,9 +237,9 @@ void Actor_UpdateCollision(Actor *a, s32 skip, f32 dt) {
     Enemy_Set5B6b3(a, 0);
     if (a->attack) {
         Mdl_RunMotionEvents(
-                b->inst, b->inst->motion, b->inst->frame, b->inst->prevFrame, a->attack);
+                b->inst, b->inst->motion, b->inst->frame, b->inst->prev_frame, a->attack);
     } else {
-        Mdl_RunMotionEvents(b->inst, b->inst->motion, b->inst->frame, b->inst->prevFrame,
+        Mdl_RunMotionEvents(b->inst, b->inst->motion, b->inst->frame, b->inst->prev_frame,
                 Combat_DispatchAttack);
     }
     if (!Ent_IsNull0(a)) {

@@ -14,18 +14,6 @@
 #include "game/item.h"
 #include "game/save.h"
 #include "game/player.h"
-/* a view of MdlRes, not merged */
-typedef struct {
-    u8 pad00[0x10];
-    u8 **data;
-    u16 count16;
-    u16 count8;
-    u16 count4;
-    u16 pad1A;
-    u16 meshCount;
-    u8 pad1E[0x22];
-    u8 records[1];
-} MapCastModel;
 
 typedef struct {
     MdlRes *model;
@@ -56,24 +44,6 @@ typedef struct {
     Flags8 flags;
 } MapCastObject;
 
-/* a view of MdlBone, not merged */
-typedef struct {
-    Mtx transform;
-    u8 pad40[0xF2];
-    u8 meshIndex;
-    u8 pad133[0xD];
-} MapCastFrame;
-
-typedef struct {
-    u8 pad00[0xC0];
-    MapCastFrame frames[1];
-} MapCastFrames;
-
-typedef struct {
-    u8 pad[0xC0];
-    MdlBone el[1];
-} B;
-
 typedef struct {
     s32 off;
     s32 pad[3];
@@ -85,10 +55,6 @@ typedef struct {
     u8 pad14[0x2C];
     Ent t[1];
 } H_Map_GetNodeTransform;
-
-typedef struct {
-    u128 q[10];
-} Big;
 
 typedef struct {
     f32 x, y, z;
@@ -112,13 +78,6 @@ typedef struct {
     Flags8 f;
     u8 pad[3];
 } P8_Map_DrawArea;
-
-/* a view of MdlBone, not merged */
-typedef struct {
-    u8 pad[0xC0];
-    Mtx m0;
-    Mtx m1;
-} N;
 
 /* a view of MapObjArea, not merged */
 typedef struct O_Map_DrawArea O_Map_DrawArea;
@@ -166,10 +125,6 @@ typedef struct {
 typedef struct {
     Vec v[8];
 } V8;
-
-typedef struct {
-    u8 pad[0xA0];
-} A0;
 
 typedef struct {
     u8 pad[0x1C];
@@ -303,17 +258,15 @@ typedef struct {
 extern Mtx matrix_from_data_001F2170;
 extern MapObjArea **player_sbss_002022BC;
 extern u32 sound_sbss_002022B8;
-extern Big glow_init_bss_0030D0E0;
 extern MapObjArea **map_sbss_00201E88[2];
 extern s32 map_sbss_00201E80;
 extern f32 gfx_build_view_matrices_bss_004B4BD0[0x4];
 
-void *Mdl_GetFrameData(void *);
 void sceVu0CopyVector(void *, void *);
 void sceVu0CopyMatrix(void *, void *);
 void sceVu0AddVector(Vec *, Vec *, Vec *);
 void sceVu0ApplyMatrix(Vec *, f32 *, Vec *);
-void Mdl_DrawLitWrap(s8 *, Big *, Vec *, f32 *, s32, s32);
+void Mdl_DrawLitWrap(s8 *, MdlLights *, Vec *, f32 *, s32, s32);
 void Mdl_DrawMeshesD(s32, s32 *, s8 *, s32, Key);
 void MapObj_DrawAll(MapObjArea *, s32 (*)(s32 **, Key), u32, u32, s16);
 void Mdl_SetLayerForMesh(void *, Rec4D, s32);
@@ -334,10 +287,10 @@ static inline void recordCastHit(CollMeshHit *hit, MapCastObject *object, MdlRes
 s32 MapColl_CapsuleCastAll(
         MapCastObject *object, CollMeshHit *hit, Vec *endpoints, u8 mask, u8 firstHit) {
     MapCastElement *element;
-    MapCastModel *model;
+    MdlRes *model;
     s32 part;
     s32 found;
-    MapCastFrames *frames;
+    MdlFrame *frames;
     MapCastSection *section;
     CollMeshOffsets *meshes;
     u8 *data;
@@ -356,21 +309,21 @@ s32 MapColl_CapsuleCastAll(
     }
     section = object->sections;
     element = object->elements;
-    meshes = (CollMeshOffsets *)((u32)model->records + model->count16 * 16 + model->count8 * 8 +
-                                 model->count4 * 4);
-    data = *model->data;
-    frames = (MapCastFrames *)Mdl_GetFrameData((void *)(element->frameHandle));
-    if (frames == NULL || model->meshCount == 0) {
+    meshes = (CollMeshOffsets *)((u32)model->meshes + model->mesh_count * 16 +
+                                 model->motion_count * 8 + model->unk_18 * 4);
+    data = *model->base;
+    frames = (MdlFrame *)Mdl_GetFrameData((void *)(element->frameHandle));
+    if (frames == NULL || model->unk_1C == 0) {
         return 0;
     }
     for (part = 0; part < object->partCount; part++, section++, element++) {
         if (section->index != -1 && element->flags.f.b0 && !element->flags.f.b1) {
-            meshIndex = frames->frames[part + 1].meshIndex;
-            if (meshIndex != 0xFF && meshIndex < model->meshCount) {
+            meshIndex = frames->bones[part + 1].x132;
+            if (meshIndex != 0xFF && meshIndex < model->unk_1C) {
                 offsets = meshes[meshIndex];
                 if (offsets[MESH_COUNTS] != 0 && offsets[MESH_BOUNDS] != 0 &&
                         Coll_CapsuleVsMesh(hit, offsets, data, endpoints, endpoints + 1,
-                                &frames->frames[part + 1].transform, mask, 1)) {
+                                &frames->bones[part + 1].m, mask, 1)) {
                     recordCastHit(hit, object, model, part);
                     found = 1;
                     if (firstHit) {
@@ -386,10 +339,10 @@ s32 MapColl_CapsuleCastAll(
 s32 MapColl_SphereCastAll(
         MapCastObject *object, CollMeshHit *hit, Vec *sphere, u8 mask, u8 firstHit) {
     MapCastElement *element;
-    MapCastModel *model;
+    MdlRes *model;
     s32 part;
     s32 found;
-    MapCastFrames *frames;
+    MdlFrame *frames;
     MapCastSection *section;
     CollMeshOffsets *meshes;
     u8 *data;
@@ -408,21 +361,21 @@ s32 MapColl_SphereCastAll(
     }
     section = object->sections;
     element = object->elements;
-    meshes = (CollMeshOffsets *)((u32)model->records + model->count16 * 16 + model->count8 * 8 +
-                                 model->count4 * 4);
-    data = *model->data;
-    frames = (MapCastFrames *)Mdl_GetFrameData((void *)(element->frameHandle));
-    if (frames == NULL || model->meshCount == 0) {
+    meshes = (CollMeshOffsets *)((u32)model->meshes + model->mesh_count * 16 +
+                                 model->motion_count * 8 + model->unk_18 * 4);
+    data = *model->base;
+    frames = (MdlFrame *)Mdl_GetFrameData((void *)(element->frameHandle));
+    if (frames == NULL || model->unk_1C == 0) {
         return 0;
     }
     for (part = 0; part < object->partCount; part++, section++, element++) {
         if (section->index != -1 && element->flags.f.b0 && !element->flags.f.b1) {
-            meshIndex = frames->frames[part + 1].meshIndex;
-            if (meshIndex != 0xFF && meshIndex < model->meshCount) {
+            meshIndex = frames->bones[part + 1].x132;
+            if (meshIndex != 0xFF && meshIndex < model->unk_1C) {
                 offsets = meshes[meshIndex];
                 if (offsets[MESH_COUNTS] != 0 && offsets[MESH_BOUNDS] != 0 &&
-                        Coll_SphereVsMesh(hit, offsets, data, sphere,
-                                &frames->frames[part + 1].transform, mask, 1)) {
+                        Coll_SphereVsMesh(
+                                hit, offsets, data, sphere, &frames->bones[part + 1].m, mask, 1)) {
                     recordCastHit(hit, object, model, part);
                     found = 1;
                     if (firstHit) {
@@ -435,7 +388,7 @@ s32 MapColl_SphereCastAll(
     return found;
 }
 
-void Map_GetNodeTransform(H_Map_GetNodeTransform *h, B *base, s32 i, Vec *v, Mtx *m) {
+void Map_GetNodeTransform(H_Map_GetNodeTransform *h, MdlFrame *base, s32 i, Vec *v, Mtx *m) {
     Ent *t;
     MdlBone *el;
     u8 *p;
@@ -443,7 +396,7 @@ void Map_GetNodeTransform(H_Map_GetNodeTransform *h, B *base, s32 i, Vec *v, Mtx
     u8 b;
 
     t = h->t;
-    el = &base->el[i];
+    el = &base->bones[i];
     p = *h->p;
     b = el->index;
     if (b == 0xFF) {
@@ -476,12 +429,12 @@ struct O_Map_DrawArea {
     u8 pad158[0x178 - 0x158];
     P8_Map_DrawArea *x178;
     u8 pad17C[0x188 - 0x17C];
-    Big *x188;
+    MdlLights *x188;
     u8 pad18C[0x1D8 - 0x18C];
     Flags8 f1D8;
 };
 
-static inline void mk(E_Map_DrawArea *e, N *s1, s32 i, s32 j) {
+static inline void mk(E_Map_DrawArea *e, MdlFrame *s1, s32 i, s32 j) {
     f32 pos[4];
     f32 rot[4];
     f32 scl[4];
@@ -498,7 +451,7 @@ static inline void mk(E_Map_DrawArea *e, N *s1, s32 i, s32 j) {
     Mtx_Compose(&((El_Map_DrawArea *)s1)[i + 1].m[j], pos, rot, scl);
 }
 
-static inline void mk2(E_Map_DrawArea *e, N *s1, s32 i, s32 j) {
+static inline void mk2(E_Map_DrawArea *e, MdlFrame *s1, s32 i, s32 j) {
     f32 pos[4];
     f32 rot[4];
     f32 scl[4];
@@ -525,7 +478,7 @@ void Map_DrawArea(O_Map_DrawArea *o, s32 (*cb)(s32 **, Key)) {
     s32 k;
     s32 **fp;
     s32 i;
-    N *s1;
+    MdlFrame *s1;
     E_Map_DrawArea *e;
     P8_Map_DrawArea *p;
     O_Map_DrawArea *a;
@@ -567,7 +520,7 @@ void Map_DrawArea(O_Map_DrawArea *o, s32 (*cb)(s32 **, Key)) {
         }
     }
     fp = o->x178->h;
-    s1 = (N *)Mdl_GetFrameData((void *)((s32)fp));
+    s1 = (MdlFrame *)Mdl_GetFrameData((void *)((s32)fp));
     e = o->x134;
     p = o->x178;
     c0 = **(s32 **)*fp;
@@ -699,7 +652,7 @@ void Map_UpdateFog(MapObjArea *a) {
     for (i = 0; i < a->x74; i++) {
         V8 *q = &((V8 *)a->x144)[i];
 
-        Fog_BuildPlanes(&((A0 *)a->x188)[i], &q->v[0], &q->v[2], &zero_vec_003139A0,
+        Fog_BuildPlanes(&((MdlLights *)a->x188)[i], &q->v[0], &q->v[2], &zero_vec_003139A0,
                 &zero_vec_003139A0, &q->v[1], &q->v[3], &zero_vec_003139A0, &zero_vec_003139A0,
                 &q->v[5], &q->v[4]);
     }

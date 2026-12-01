@@ -47,19 +47,10 @@ typedef struct {
 } NS;
 
 typedef struct {
-    Vec v[10];
-} __attribute__((aligned(16))) V10;
-typedef struct {
-    u8 pad[0x10];
-    V10 v;
-    u8 padB0[0x10];
-    u8 xC0[0x30];
-    Vec xF0;
-} O;
-typedef struct {
     u8 pad[0x20];
     f32 x20, x24, x28, x2C;
 } R;
+
 extern N *sfx_all_sbss_00201FD0;
 extern FxParticle *sfx_system_sbss_00201FC0;
 extern FxLink *sfx_system_sbss_00201FD4;
@@ -68,16 +59,17 @@ extern s8 matrix_from_data_001F2160[];
 extern Vec matrix_from_data_001F2130;
 extern Vec matrix_from_data_001F2140;
 extern Vec matrix_from_data_001F2150;
-void *Mdl_GetFrameData(void *);
+
 void Mdl_SetLayerForBounds(Vec *, u32, s32);
 void Mdl_AnimateWrap(Rec18 ***, f32, s32);
 void Fx_GetWorldMatrix(FxParticle *, Mtx *);
 void Mdl_UpdateBoneMatricesCur(void *, void *);
-void Mdl_DrawLitWrap(O *, s32, Rec18 *, u8 *, s32, s32);
-void Mdl_DrawMeshesB(Rec18 *, Rec18 ***, O *, u32);
-static inline O *getO(N *n) {
+void Mdl_DrawLitWrap(MdlFrame *, s32, Rec18 *, u8 *, s32, s32);
+void Mdl_DrawMeshesB(Rec18 *, Rec18 ***, MdlFrame *, u32);
+
+static inline MdlFrame *getO(N *n) {
     if (n) {
-        return (O *)Mdl_GetFrameData((void *)(n->xC));
+        return (MdlFrame *)Mdl_GetFrameData((void *)(n->xC));
     }
     return 0;
 }
@@ -88,7 +80,7 @@ void Sfx_DrawMesh(FxInstance *e, Reca *sub, M *m, S *s) {
     N *n;
     FxParticle *b;
     NS *ns;
-    O *o;
+    MdlFrame *o;
     f32 f;
     f32 lo, hi, a, c;
     union {
@@ -96,7 +88,7 @@ void Sfx_DrawMesh(FxInstance *e, Reca *sub, M *m, S *s) {
         F4 f;
     } w;
     Vec v;
-    V10 lt;
+    MdlLights lt;
     Vec q;
     Qword tag;
     Mtx m2;
@@ -118,7 +110,7 @@ body: {
     if (o && n->xC && ns->xC && o && n->b2) {
         w.w = *(u32 *)&s->x4;
         if (w.f.b4) {
-            sceVu0AddVector(&v, ***n->xC, &o->xF0);
+            sceVu0AddVector(&v, ***n->xC, &o->bones[0].m.m[3]);
             Mdl_SetLayerForBounds(&v, w.w, 5);
         }
         GsPkt_BeginAD();
@@ -161,23 +153,23 @@ body: {
         if (1.0f < f) {
             f = 1.0f;
         }
-        lt.v[0].x = 0.0f;
-        lt.v[0].y = 0.0f;
-        lt.v[0].z = f;
-        lt.v[0].w = 0.0f;
-        sceVu0CopyVector(&lt.v[1], &matrix_from_data_001F2130);
-        sceVu0CopyVector(&lt.v[2], &matrix_from_data_001F2140);
-        sceVu0CopyVector(&lt.v[3], &matrix_from_data_001F2150);
-        sceVu0CopyVector(&lt.v[4], &zero_vec_003139A0);
-        sceVu0CopyVector(&lt.v[5], &zero_vec_003139A0);
-        sceVu0CopyVector(&lt.v[6], &zero_vec_003139A0);
-        sceVu0CopyVector(&lt.v[7], &zero_vec_003139A0);
-        sceVu0CopyVector(&lt.v[8], &zero_vec_003139A0);
-        lt.v[9].x = 1.0f;
-        lt.v[9].y = 1.0f;
-        lt.v[9].z = 1.0f;
-        lt.v[9].w = 1.0f;
-        o->v = lt;
+        lt.amb[0] = 0.0f;
+        lt.amb[1] = 0.0f;
+        lt.amb[2] = f;
+        lt.amb[3] = 0.0f;
+        sceVu0CopyVector(lt.dir[0], &matrix_from_data_001F2130);
+        sceVu0CopyVector(lt.dir[1], &matrix_from_data_001F2140);
+        sceVu0CopyVector(lt.dir[2], &matrix_from_data_001F2150);
+        sceVu0CopyVector(lt.dir[3], &zero_vec_003139A0);
+        sceVu0CopyVector(lt.col[0], &zero_vec_003139A0);
+        sceVu0CopyVector(lt.col[1], &zero_vec_003139A0);
+        sceVu0CopyVector(lt.col[2], &zero_vec_003139A0);
+        sceVu0CopyVector(lt.col[3], &zero_vec_003139A0);
+        lt.unk_90[0] = 1.0f;
+        lt.unk_90[1] = 1.0f;
+        lt.unk_90[2] = 1.0f;
+        lt.unk_90[3] = 1.0f;
+        o->lights = lt;
         pk = (Qword *)GsPkt_Alloc(2);
         tag.q = 0;
         tag.w[0] = 0x10000001;
@@ -200,7 +192,7 @@ body: {
         Fx_GetWorldMatrix(b, &m2);
         sceVu0MulMatrix(&m2, &m2, &m1);
         Mdl_UpdateBoneMatricesCur(*n->xC, &m2);
-        Mdl_DrawLitWrap(o, 0, ***n->xC, o->xC0, 0, 0);
+        Mdl_DrawLitWrap(o, 0, ***n->xC, o->bones, 0, 0);
         Mdl_DrawMeshesB(***n->xC, *n->xC, o, *(u32 *)&s->x4);
         GsPkt_CloseChain();
     }

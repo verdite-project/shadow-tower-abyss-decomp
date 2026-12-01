@@ -11,14 +11,7 @@
 #include "game/math.h"
 
 typedef struct {
-    u8 pad[0x10];
-    s32 x10;
-    u8 pad14[0x28];
-    Rec1d f3C;
-} M_Map_FreeArea;
-
-typedef struct {
-    M_Map_FreeArea *m;
+    MdlRes *m;
 } O_Map_FreeArea;
 
 typedef struct {
@@ -178,8 +171,8 @@ void Map_FreeArea(S_Map_FreeArea **a0) {
             Glow_Enable(s->x18C[i]);
         }
         Mdl_ReleaseTexAnims(o);
-        if (o->m->f3C.b4) {
-            Tex_ReleaseList(o->m->x10);
+        if (o->m->b4) {
+            Tex_ReleaseList(o->m->base_i);
         }
         Mdl_DestroyInstance(map_area_load_sbss_002022D0, (s32 **)(*s->x178));
         if (s->xC) {
@@ -188,8 +181,8 @@ void Map_FreeArea(S_Map_FreeArea **a0) {
         Pool_Free((void *)(D_002022C4), (void *)((void *)s->x8));
     } else if (o) {
         Mdl_ReleaseTexAnims(o);
-        if (o->m->f3C.b4) {
-            Tex_ReleaseList(o->m->x10);
+        if (o->m->b4) {
+            Tex_ReleaseList(o->m->base_i);
         }
         Mdl_Free((s32 *)(map_area_load_sbss_002022D0), (MdlRes **)(o));
     } else if (s->x24) {

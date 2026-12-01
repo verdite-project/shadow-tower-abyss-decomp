@@ -53,7 +53,7 @@ void MapObj_PlayAnimImpl(s32 areaId, s32 index, s32 reverse) {
                 state->flags.status.value = 3;
                 state->flags52.f.b4 = 1;
             }
-            sceVu0CopyVector(&model->x30, &area->offset);
+            sceVu0CopyVector(&model->unk_30, &area->offset);
             Mdl_UpdateBoneMatricesCur(model, &state->transform);
             state->flags51.value = 2;
             if (MapState_GetField(areaId, index) == 0) {

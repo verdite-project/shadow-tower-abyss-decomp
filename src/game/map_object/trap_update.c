@@ -10,7 +10,6 @@ typedef struct {
     u8 pad54[0x2C];
 } TrapObject;
 
-void *Mdl_GetFrameData(void *);
 s32 MapObj_IsActorNear(s8 *, s32, f32);
 void MapObj_SetAnimFrame(MapObjArea *, u32, s32, s32, f32, f32);
 void Trap_UpdateIdle(MapObjArea *, s32, f32, f32);

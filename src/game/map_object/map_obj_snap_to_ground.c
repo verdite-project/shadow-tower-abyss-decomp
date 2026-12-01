@@ -25,7 +25,6 @@ typedef struct {
 
 extern MapObjArea **map_sbss_00201E88[2];
 
-void *Mdl_GetFrameData(void *);
 void MapObj_SetAnimFrame(MapObjArea *, u32, s32, s32, f32, f32);
 void Mdl_AnimateWrap(MdlInst *, u16, f32);
 void Mdl_UpdateBoneMatricesCur(void *, void *);

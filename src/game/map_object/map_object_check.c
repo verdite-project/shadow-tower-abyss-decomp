@@ -28,7 +28,6 @@ typedef struct {
 
 extern Mtx matrix_from_data_001F2170;
 
-void *Mdl_GetFrameData(void *);
 s32 MapColl_CapsuleCast(void *, void *, void *, u16, u8, u8);
 
 s32 MapObj_CheckFacing(S *a, s32 idx) {

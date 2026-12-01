@@ -63,11 +63,6 @@ typedef struct {
 } T_MapObj_GetNodeIndex;
 
 typedef struct {
-    u8 pad[0x14];
-    u16 n;
-} C;
-
-typedef struct {
     u8 pad[0x1A];
     u16 id;
     u8 pad2[0x14];
@@ -192,8 +187,6 @@ typedef struct {
 extern s32 D_002022C4;
 
 void MapObj_StopAnimImpl(s32 a0, u32 a1);
-f32 Mdl_GetMotionLength(MdlRes *, u16);
-void *Mdl_GetFrameData(void *);
 s32 Event_CheckTrigger(void *);
 void MapObj_SetAnimFrame(MapObjArea *, u32, s32, s32, f32, f32);
 void Mdl_AnimateWrap(MdlInst *, u16, f32);
@@ -416,7 +409,7 @@ void MapObj_SetNodeMatrix(s32 arg0, s32 arg1, u32 arg2, Mtx *arg3) {
     Obj_MapObj_SetNodeMatrix *o = MapObj_Find(arg0);
     u32 i = find_MapObj_SetNodeMatrix(arg0, arg1);
     void ***m;
-    C *c;
+    MdlRes *c;
     s8 *v;
 
     if (o != NULL && i < o->count) {
@@ -424,11 +417,11 @@ void MapObj_SetNodeMatrix(s32 arg0, s32 arg1, u32 arg2, Mtx *arg3) {
         if (m == NULL || *m == NULL) {
             return;
         }
-        if (**m == NULL || (c = **(C ***)*m) == NULL) {
+        if (**m == NULL || (c = **(MdlRes ***)*m) == NULL) {
             return;
         }
         v = Mdl_GetFrameData((void *)(m));
-        if (arg2 < c->n) {
+        if (arg2 < c->mesh_count) {
             sceVu0CopyMatrix((void *)arg3, (v + (arg2 + 1) * 0x140 + 0xC0));
         }
     }
