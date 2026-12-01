@@ -142,6 +142,17 @@ void Bgm_Tick(void);
 s32 *Bgm_RpcCallback(u32 cmd, s32 *p, s32 unused, s32 *size);
 void SndDrv_SetCallback(s32, void (*)(void));
 
+/* .bss */
+u8 bgm_bss_004BA000[0x40];
+u8 bgm_bss_004B9FC0[0x40];
+s32 bgm_bss_004B9FB0[0x4];
+U_gBgmBss_004B9FA0 bgm_bss_004B9FA0;
+E bgm_bss_004B9F20[4];
+s32 bgm_sbss_0020231C;
+s32 sound_driver_flush_sbss_00202318;
+s32 bgm_sbss_00202314;
+s32 bgm_sbss_00202310;
+
 s32 Bgm_DrvGetStatus(void) {
     SndDrv_Call(3, 1, 0x02070000);
 }
@@ -553,10 +564,3 @@ s32 *Bgm_RpcCallback(u32 cmd, s32 *p, s32 unused, s32 *size) {
     *size = 4;
     return &bgm_sbss_0020231C;
 }
-
-/* .bss */
-u8 bgm_bss_004BA000[0x40];
-u8 bgm_bss_004B9FC0[0x40];
-s32 bgm_bss_004B9FB0[0x4];
-U_gBgmBss_004B9FA0 bgm_bss_004B9FA0;
-E bgm_bss_004B9F20[4];

@@ -238,3 +238,5 @@ void GlowFx_Init(void) {
         ((GlowFxSlot *)glow_fx_slots_004BAC50)[i].x0 = -1;
     }
 }
+
+u8 glow_fx_sbss_002023AC;

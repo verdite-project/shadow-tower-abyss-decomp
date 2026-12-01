@@ -109,3 +109,4 @@ void Iop_Reboot(void) {
 }
 
 /* .rodata */
+s32 game_main_sbss_00201F90;

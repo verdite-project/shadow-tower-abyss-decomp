@@ -270,6 +270,18 @@ s32 movie_bss_004BDFF0[0x4];
 unsigned char movie_bss_004BDFE0[0x10 / sizeof(unsigned char)];
 s64 movie_bss_004BDFD0[0x10 / sizeof(s64)];
 s32 movie_bss_004BDF40[0x24];
+s32 D_004BDEE0[0x18];
+s32 D_004BDED0[0x4];
+u8 *D_004BDEC0[0x4]; /* also D_004BDEC4, D_004BDEC8, D_004BDECC */
+s32 D_004BD6C0[0x200];
+u32 D_004BD540[0x60];
+u32 D_004BD380[0x70];
+s32 movie_sbss_00202400;
+s32 movie_sbss_002023FC;
+s32 movie_sbss_002023F8;
+s32 movie_sbss_002023F4;
+s32 movie_sbss_002023F0;
+s32 movie_sbss_002023EC;
 
 const char movie_rodata_00201920[0x20] = { 0x73, 0x63, 0x65, 0x53, 0x69, 0x66, 0x46, 0x72, 0x65,
     0x65, 0x49, 0x6f, 0x70, 0x48, 0x65, 0x61, 0x70, 0x20, 0x45, 0x72, 0x72, 0x6f, 0x72, 0x20, 0x25,
@@ -287,13 +299,6 @@ const char str_host0_00201978[0x6] = "host0\000";
 
 extern s32 D_004BDF28[];
 extern s32 D_004BDF14[];
-
-s32 D_004BDEE0[0x18];
-s32 D_004BDED0[0x4];
-u8 *D_004BDEC0[0x4]; /* also D_004BDEC4, D_004BDEC8, D_004BDECC */
-s32 D_004BD6C0[0x200];
-u32 D_004BD540[0x60];
-u32 D_004BD380[0x70];
 
 s32 MovieFile_Open(s32 *a0, char *name) {
     RMode mode;
@@ -2014,3 +2019,4 @@ s32 Movie_Start(s32 arg0, u32 arg1, s32 arg2, s32 arg3, u32 arg4, s16 arg5, s16 
 }
 
 /* .rodata */
+s32 movie_sdata_00201E70 = 1;

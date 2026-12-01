@@ -227,3 +227,7 @@ u16 Sfx_GetFreeSlots(void) {
 
 /* .bss */
 s8 sfx_system_bss_0042D850[0x30];
+s32 sfx_all_sdata_00201CA8 = 0x49535453;
+s32 sfx_create_sdata_00201CAC = 0x61545452;
+s32 sfx_system_sdata_00201CB0 = 0x61495450;
+s32 *sfx_system_sbss_00201FE8;

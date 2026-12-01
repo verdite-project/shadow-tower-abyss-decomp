@@ -70,12 +70,20 @@ typedef struct {
 extern s16 se_dma_data_001F38F0[0x80];
 extern s16 se_dma_data_001F38F2[];
 extern s16 se_dma_data_001F39EE[];
-
-extern s32 se_dma_bss_004BAA20[0x2] __attribute__((section(".bss"))) __attribute__((aligned(16)));
-
+extern s32 se_dma_bss_004BAA20[4];
 extern s32 se_dma_bss_004BAA44[];
 extern s32 se_dma_bss_004BAA54[];
 extern s32 se_dma_bss_004BAA58[];
+
+s32 se_dma_bss_004BAA60[0x4];
+s32 se_dma_bss_004BAA50[0x4];
+s32 se_dma_bss_004BAA40[0x4];
+s32 se_dma_bss_004BAA30[0x4];
+/* .bss */
+s32 se_dma_bss_004BAA20[4];
+s32 se_dma_sbss_00202330;
+s32 se_sbss_0020232C;
+u8 *se_flush_sbss_00202328;
 
 /* Se_UploadBankB___ */
 /* Se_UploadBankB___ */
@@ -434,6 +442,3 @@ s16 se_dma_data_001F38F0[0x80] = { 0, 0xca, 0x195, 0x25f, 0x32a, 0x3f4, 0x4be, 0
     0x3b0d, 0x3b5a, 0x3ba4, 0x3bed, 0x3c33, 0x3c76, 0x3cb8, 0x3cf6, 0x3d33, 0x3d6d, 0x3da5, 0x3dda,
     0x3e0d, 0x3e3d, 0x3e6b, 0x3e97, 0x3ec0, 0x3ee6, 0x3f0a, 0x3f2c, 0x3f4b, 0x3f68, 0x3f82, 0x3f9a,
     0x3faf, 0x3fc2, 0x3fd2, 0x3fe0, 0x3feb, 0x3ff4, 0x3ffa, 0x3ffe, 0x3fff };
-
-/* .bss */
-s32 se_dma_bss_004BAA20[0x2] __attribute__((section(".bss"))) __attribute__((aligned(16)));

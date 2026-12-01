@@ -2,8 +2,12 @@
 
 static u32 Bits_Read(u32 **pp, s32 n);
 
+u8 mdl_create_instance_bss_00486940[0x40];
+u8 mdl_create_instance_bss_00486900[0x40];
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 u16 D_00486100[0x400];
+u32 lz_decompress_b_sbss_0020202C;
+u8 lz_decompress_b_sbss_00202028;
 
 static inline u32 gl(u32 **pp, u32 b) {
     if (Bits_Read(pp, 1) == 0) {

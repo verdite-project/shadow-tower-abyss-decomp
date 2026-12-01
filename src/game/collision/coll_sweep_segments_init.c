@@ -64,3 +64,5 @@ void Coll_SweepSegmentsInit(
         }
     }
 }
+
+s32 coll_sweep_segments_init_sbss_00201F24;

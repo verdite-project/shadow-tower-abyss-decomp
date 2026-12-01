@@ -290,33 +290,6 @@ Fn script_op_bss_0033F540[0x190 / sizeof(Fn)];
 /* .data */
 void MapCmd_SetLight(void);
 
-Fn script_op_data_001F2400[0x64] = { (Fn)MapCmd_GetObjectName, (Fn)MapCmd_GetItemName,
-    (Fn)MapCmd_GetSfxParamB, (Fn)MapCmd_SetSfxParamB, (Fn)MapCmd_SetSfxParamA,
-    (Fn)MapCmd_SetSfxTransform, (Fn)MapCmd_GetSfxState, (Fn)MapCmd_SetSfx, (Fn)MapCmd_GetSfxParamA,
-    (Fn)MapCmd_QueryEnemies, (Fn)MapCmd_PlayBgm, (Fn)MapCmd_GetObjectAnim,
-    (Fn)MapCmd_SetObjectAnimC, (Fn)MapCmd_SetObjectAnimB, (Fn)MapCmd_PlayObjectAnim,
-    (Fn)MapCmd_GetObjectFlag, (Fn)MapCmd_SetObjectFlag, (Fn)MapCmd_GetObjectVarB,
-    (Fn)MapCmd_GetObjectVar, (Fn)MapCmd_SetLightPos, (Fn)MapCmd_Vibrate, (Fn)MapCmd_SetCameraTarget,
-    (Fn)MapCmd_GetNodePos, (Fn)MapCmd_TranslateNodeRel, (Fn)MapCmd_GetGlobal,
-    (Fn)MapCmd_TranslateNode, (Fn)MapCmd_RotateNodeRel, (Fn)MapCmd_RotateNode,
-    (Fn)MapCmd_SetObjectsAlpha, (Fn)MapCmd_SetObjectAlpha, (Fn)MapCmd_GetPlayerPosB,
-    (Fn)MapCmd_GetPlayerVarB, (Fn)MapCmd_GetPlayerRot, (Fn)MapCmd_CopyVar,
-    (Fn)MapCmd_GetEffectState, (Fn)MapCmd_GetEquip, (Fn)MapCmd_GetPlayerFlag,
-    (Fn)MapCmd_GetDistToObject, (Fn)MapCmd_SetPlayerPosVec, (Fn)MapCmd_SetPlayerPos,
-    (Fn)MapCmd_NopC, (Fn)MapCmd_GetPlayerPos, (Fn)MapCmd_AddItem, (Fn)MapCmd_RemoveItem,
-    (Fn)MapCmd_WarpPlayer, (Fn)MapCmd_SetPlayerFlags, (Fn)MapCmd_GetPlayerStat2,
-    (Fn)MapCmd_SetPlayerVar3, (Fn)MapCmd_SetPlayerVar4, (Fn)MapCmd_GetPlayerVar,
-    (Fn)MapCmd_SetItemFlag, (Fn)MapCmd_GetWeather, (Fn)MapCmd_Random, (Fn)MapCmd_SetEffectPos,
-    (Fn)MapCmd_SetTexScroll, (Fn)MapCmd_SetFloat, (Fn)MapCmd_IsBusy, (Fn)MapCmd_ResetObjects,
-    (Fn)MapCmd_RequestEvent, (Fn)MapCmd_FadeLight, (Fn)MapCmd_SetObjParam,
-    (Fn)MapCmd_GetEnemyPosition, (Fn)MapCmd_GetEnemyRotation, (Fn)MapCmd_GetCameraState,
-    (Fn)MapCmd_SetCameraPath, (Fn)MapCmd_WaitEvent, (Fn)MapCmd_GetTimer, (Fn)MapCmd_SetObjectAnim,
-    (Fn)MapCmd_SpawnSfxOnObjectB, (Fn)MapCmd_SpawnSfxOnObject, (Fn)MapCmd_PlaySeOnObjectB,
-    (Fn)MapCmd_PlaySeAtXYZ, (Fn)MapCmd_PlaySeOnObject, (Fn)MapCmd_PlaySeAt, (Fn)MapCmd_StopSe,
-    (Fn)MapCmd_StartStream, (Fn)MapCmd_SetObjectNode, (Fn)MapCmd_HideObject, (Fn)MapCmd_ShowObject,
-    (Fn)MapCmd_GetValue, (Fn)MapCmd_SetDoor, (Fn)MapCmd_GetDoorState, (Fn)MapCmd_RotateObject,
-    (Fn)MapCmd_MoveObject, (Fn)MapCmd_SetGlow, (Fn)MapCmd_GetGlow, (Fn)MapCmd_SetLight,
-    (Fn)MapCmd_GetLight, (Fn)MapCmd_NopB, (Fn)MapCmd_NopA, (Fn)MapCmd_GetObjectState,
-    (Fn)MapCmd_StopObject, (Fn)MapCmd_GetPlayerStat, (Fn)MapCmd_SpawnItem, (Fn)MapCmd_SetFlagBits,
-    (Fn)MapCmd_GetFlagWord, (Fn)MapCmd_SetMapVar, (Fn)MapCmd_NotifyEnemies, (Fn)MapCmd_FadeTo,
-    (Fn)MapCmd_SetFlag2034 };
+extern Fn script_op_data_001F2400[0x64];
+
+const s32 texture_hash_rodata_001FB8C8[0x2] = { 0, 0 };

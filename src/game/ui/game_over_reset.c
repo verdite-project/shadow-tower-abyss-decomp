@@ -46,6 +46,12 @@ void Text_Draw(f32, const char *, f32, f32, u32, u32);
 void *Msg_GetText(int);
 void Color_Pulse(f32, UiColor *);
 
+s32 game_over_reset_sbss_0020221C;
+s32 game_over_reset_sbss_00202218;
+s32 game_over_reset_sbss_00202214;
+s32 game_over_reset_sbss_00202210;
+s32 game_over_update_sbss_0020220C;
+
 void GameOver_Reset(s32 *unused0) {
     game_over_reset_sbss_0020221C = 0;
     game_over_reset_sbss_00202210 = 0;

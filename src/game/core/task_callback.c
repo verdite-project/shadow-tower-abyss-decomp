@@ -299,3 +299,4 @@ u8 task_callback_bss_004BAC80[0x390];
 u8 glow_fx_slots_004BAC50[0x30];
 U_gTaskCallbackBss_004BAC30 task_callback_bss_004BAC30;
 u8 task_callback_bss_004BAC20[0x10];
+s32 task_callback_sbss_002023A8;

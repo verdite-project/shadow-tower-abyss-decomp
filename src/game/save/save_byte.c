@@ -263,3 +263,9 @@ void Save_BuildOptions(s8 *b_in) {
     init_Save_BuildOptions(&b->r1, save_parse_rodata_001FD998, 0xA0, 0x90, 0x80);
     init_Save_BuildOptions(&b->r2, save_parse_rodata_001FD988, 0x20, 0x10, 0);
 }
+
+const s8 save_parse_rodata_001FD9A0[0x8] = "PCSa";
+const s8 save_parse_rodata_001FD9A8[0x8] = "MAPa";
+const s8 save_parse_rodata_001FD9B0[0x8] = "ENEa";
+const s8 save_parse_rodata_001FD9B8[0x8] = "ITMa";
+const s8 save_parse_rodata_001FD9C0[0x10] = "SCHa";

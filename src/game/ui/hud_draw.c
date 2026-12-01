@@ -108,6 +108,11 @@ s16 Equip_GetSlotItem(s32);
 void Color_Pulse(f32, UiColor *);
 void Color_Double(f32, UiColor *);
 
+s32 hud_draw_sbss_002021CC;
+s32 hud_draw_sbss_002021C8;
+s32 hud_draw_sbss_002021C4;
+s32 hud_draw_sbss_002021C0;
+
 s32 Hud_IsHidden(void) {
     s32 r = hud_draw_sbss_002021C0;
 
@@ -846,3 +851,5 @@ void Hud_UpdateWeaponSlots(void) {
 /* .data */
 T_Hud_UpdateGauges hud_draw_data_001F3060 = { 0.0f, 10.0f, 0.0f, 0.0f };
 T_Hud_UpdateGauges hud_draw_data_001F3070 = { 0.0f, 10.0f, 0.0f, 0.0f };
+s32 hud_draw_sdata_00201D60 = -1;
+s32 hud_draw_sdata_00201D64 = -1;

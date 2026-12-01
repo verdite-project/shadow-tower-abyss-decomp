@@ -4,6 +4,8 @@
 #include "game/data.h"
 #include "game/core.h"
 
+extern u8 equip_draw_bss_00496B60[0x1000];
+
 typedef struct {
     s32 id;
     s32 off;
@@ -92,6 +94,18 @@ Qword2 databook_data_001F2E40 = { .w = { 0, 5, 0, (u32)databook_data_001F2E00, 7
                                           0 } };
 
 s32 databook_data_001F2E60[0x4] = { 0, 1, 2, 0 };
+Pack1952B0 **databook_sbss_00202180;
+E_ItemSort_GetEntry *databook_sbss_0020217C;
+s32 *databook_sbss_00202178;
+s16 *databook_sbss_00202174;
+s32 *databook_sbss_00202170;
+E_DbMap_GetKillRate **databook_sbss_0020216C;
+T_DbChar_Find **databook_sbss_00202168;
+s32 *databook_sbss_00202164;
+s32 *databook_sbss_00202160;
+Tbl *databook_sbss_0020215C;
+s8 *volatile databook_sbss_00202158;
+s32 databook_sbss_00202154;
 
 static inline s8 *find(s32 id) {
     u32 i;
@@ -525,3 +539,8 @@ void DbCharProc_Layout(s32 i, f32 *a1, f32 *a2) {
 }
 
 /* .rodata */
+u8 databook_sdata_00201D20[0x4] = { 0x19, 0x1a, 0x1b, 0 };
+f32 *databook_sdata_00201D24 = (f32 *)equip_draw_bss_00496B60;
+s8 *databook_sdata_00201D28 = (s8 *)databook_rodata_001FD268;
+s8 *databook_sdata_00201D2C = (s8 *)databook_rodata_001FD268;
+f32 databook_sdata_00201D30 = -2.99f;

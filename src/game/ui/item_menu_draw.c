@@ -9,6 +9,9 @@
 #include "sdk/math.h"
 #include "game/data.h"
 
+extern u8 equip_draw_bss_00496B60[0x1000];
+extern u8 equip_draw_bss_00495B60[0x1000];
+
 typedef void (*Fn)(void);
 
 typedef struct {
@@ -103,6 +106,17 @@ void Snd_PlaySe(s32, u8);
 void Player_RecalcStats(s32);
 s16 Player_UseItem(s16);
 C_ItemMenu_Open *Inventory_GetEntry(s16);
+
+s8 item_menu_proc_draw_info_bss_004A3150[0x100];
+s32 item_menu_draw_sbss_00202200;
+s32 item_menu_draw_sbss_002021FC;
+s32 item_menu_draw_sbss_002021F8;
+s32 item_menu_draw_sbss_002021F4;
+s32 item_menu_draw_sbss_002021F0;
+s32 item_menu_draw_sbss_002021EC;
+s32 item_menu_draw_sbss_002021E8;
+s32 item_menu_draw_sbss_002021E4;
+s32 item_menu_draw_sbss_002021E0;
 
 /* func_0019C6D0_ */
 /* .rodata */
@@ -726,6 +740,8 @@ U_gItemMenuDrawData_001F3100 item_menu_draw_data_001F3100 = { 1.0f, 0.0f, 0.0f, 
 
 Qword item_menu_draw_data_001F3120[0x1] = { { .w = { 0, 0, 0x44200000, 0x43f00000 } } };
 Qword item_menu_draw_data_001F3130[0x1] = { { .w = { 0, 0, 0x44200000, 0x43f00000 } } };
-
 /* .bss */
-unsigned char item_menu_draw_bss_004A1A4C[0x4] __attribute__((section(".bss")));
+s32 *item_menu_draw_sdata_00201D68 = (s32 *)equip_draw_bss_00495B60;
+f32 *item_menu_draw_sdata_00201D6C = (f32 *)equip_draw_bss_00496B60;
+f32 item_menu_draw_sdata_00201D70 = -2.99f;
+f32 item_menu_draw_sdata_00201D74 = -300.0f;

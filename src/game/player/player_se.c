@@ -10,6 +10,9 @@ extern s32 game_main_sbss_00201E94;
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 f32 D_004B5DC0[0x4];
 f32 D_004B5DB0[0x4];
+s32 player_se_sbss_002022F8;
+s32 player_se_sbss_002022F4;
+struct Obj3D *player_se_sbss_002022F0;
 
 extern s32 player_sbss_002022BC;
 

@@ -64,6 +64,8 @@ s8 *D_001F2300[0x10] = { (s8 *)ScrCmd_NopE, (s8 *)ScrCmd_NopE, (s8 *)ScrCmd_NopE
 
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 s8 *D_0033F500[0x10];
+ScriptSlot *enemy_script_sbss_00201FA8;
+s32 script_event_sbss_00201FA4;
 
 s8 *Script_ResolveOperand(s32 arg0, ScriptSlot *arg1, Ent *arg2);
 

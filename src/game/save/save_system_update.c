@@ -6,6 +6,11 @@
 extern s32 save_system_start_sbss_002023DC;
 extern s32 save_system_step_bss_004BC380[];
 
+s32 save_system_step_sbss_002023E8;
+s32 save_system_step_sbss_002023E4;
+s32 save_system_step_sbss_002023E0;
+s32 save_system_start_sbss_002023DC;
+
 s32 SaveSys_Update(void) {
     s32 r;
 

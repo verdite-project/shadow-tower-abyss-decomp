@@ -18,6 +18,9 @@ s32 PlayTime_DiffNow(void);
 s32 mktime(struct tm *);
 void sceCdReadClock(void *);
 
+Rec8a play_time_sbss_00202388;
+Rec8a play_time_sbss_00202380;
+
 s32 PlayTime_Update(void) {
     s32 r;
     Rec8a t;

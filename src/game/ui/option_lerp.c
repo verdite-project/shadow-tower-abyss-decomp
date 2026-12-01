@@ -32,6 +32,9 @@ extern Flags8 option_bss_004A10DC[];
 
 void Snd_PlaySe(s32, s32);
 
+s32 option_lerp_sbss_00202138;
+s32 option_lerp_sbss_00202134;
+
 void Option_LerpLayout(s32 i, A *a, B *b) {
     UiAnim *info;
     f32 d;
@@ -122,4 +125,4 @@ void OptionProc_Back(O *o) {
 }
 
 /* .bss */
-f32 option_lerp_bss_004A10B0[0x4];
+extern f32 option_lerp_bss_004A10B0[0x4];

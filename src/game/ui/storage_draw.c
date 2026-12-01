@@ -153,4 +153,3 @@ void StorageProc_Pos(s32 arg0, void *arg1, void *arg2) {
 }
 
 /* .rodata */
-const int storage_draw_rodata_001FD82C[0x1] = { 0 };

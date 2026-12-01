@@ -43,3 +43,4 @@ void Task_Register(s32 arg0) {
 /* .bss */
 u8 task_run_bss_002F0F50[0x10];
 s32 task_run_bss_002F0F40[0x4];
+s32 task_run_sbss_00201F20;

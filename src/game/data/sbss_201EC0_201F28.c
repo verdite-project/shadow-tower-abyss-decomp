@@ -1,0 +1,22 @@
+#include "common.h"
+
+u8 gfx_build_view_matrices_sbss_00201F74[0x4];
+u8 gfx_build_view_matrices_sbss_00201F70[0x4];
+u8 gfx_build_view_matrices_sbss_00201F6C[0x4];
+u8 gfx_build_view_matrices_sbss_00201F68[0x4];
+u8 gfx_build_view_matrices_sbss_00201F64[0x4];
+u8 gfx_build_view_matrices_sbss_00201F60[0x4];
+u8 gfx_build_view_matrices_sbss_00201F5C[0x4];
+u8 gfx_build_view_matrices_sbss_00201F58[0x4];
+u32 mdl_emit_strip_d_sbss_00201F54;
+u8 model_emit_sbss_00201F50[0x4];
+u8 model_emit_sbss_00201F4C[0x4];
+s32 model_draw_sbss_00201F48;
+u8 gfx_upload_sbss_00201F44[0x4];
+u8 sfx_draw_billboard_sbss_00201F40[0x4];
+s32 draw_sbss_00201F3C;
+u8 gfx_upload_sbss_00201F38[0x4];
+u8 gs_packet_sbss_00201F34[0x4];
+u8 gs_packet_sbss_00201F30[0x4];
+s32 sfx_all_sbss_00201F2C;
+s32 gs_packet_sbss_00201F28;

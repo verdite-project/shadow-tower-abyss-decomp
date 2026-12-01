@@ -66,35 +66,3 @@ const s32 option_rodata_001FCFD8[0x4]
 const s32 option_rodata_001FCFE8[0x2] = { 0x5f938b8e, 0xe38f };
 const s32 option_rodata_001FCFF0[0x2] = { 0x5f938b8e, 0xba89 };
 const f32 option_rodata_001FCFF8[0x2] = { 4.7034407f, 0.0f };
-
-const s32 option_rodata_001FD000[0x4]
-        __attribute__((aligned(8))) = { -0x12756f6b, 0x588dcf95, 0, 0 };
-
-const s32 option_rodata_001FD010[0x4]
-        __attribute__((aligned(8))) = { 0x78834383, 0x67839383, 0, 0 };
-
-const s32 option_rodata_001FD020[0x4]
-        __attribute__((aligned(8))) = { 0x6a838183, 0x5b818583, 0, 0 };
-
-const s32 option_rodata_001FD030[0x4]
-        __attribute__((aligned(8))) = { -0x787ca97d, 0x67835b81, 0x62834a83, 0x6783 };
-
-const s32 option_rodata_001FD040[0x2] = { 0x5b817c83, 0x5983 };
-const s32 option_rodata_001FD048[0x2] = { 0, 0 };
-const s32 option_rodata_001FD050[0x2] = { -0x7d73aa73, 0 };
-
-const s32 option_rodata_001FD058[0x4]
-        __attribute__((aligned(8))) = { -0x7d73aa73, -0x70f5ba7f, -0x700f769b, 0x9c };
-
-const s32 option_rodata_001FD068[0x4]
-        __attribute__((aligned(8))) = { -0x7d73aa73, -0x526bba7f, 0xcb8e, 0 };
-
-const s32 option_rodata_001FD078[0x4]
-        __attribute__((aligned(8))) = { -0xe760670, -0x7471ba7f, 0x5f93, 0 };
-
-const s32 option_rodata_001FD088[0x2] = { -0x66f4973, 0xf189 };
-
-const s32 option_rodata_001FD090[0x1c] __attribute__((aligned(8))) = { -0x66fba77, 0xf189, 0x4e4f,
-    0, 0x46464f, 0, 0, 0, 0x7050604, 0xb0a0908, 0xc0d0101, 0x1506140f, 0xa090807, 0xd00000b,
-    0x12100f0c, 0x9081211, 0x1010b0a, 0x10020c0d, 0x8121112, 0x10b0a09, 0x20c0d01, 0x12111210,
-    0xb0a0908, 0xc0d0000, 0x11121013, 0xa090812, 0xd00000b, 0x130c };

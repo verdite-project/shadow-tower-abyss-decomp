@@ -10,6 +10,9 @@ typedef struct {
 
 extern F D_00222A53[];
 
+s8 enemy_global_sbss_00201F1C;
+s8 enemy_global_sbss_00201F18;
+
 void Enemy_SetGlobalFlagF1C(s32 arg0) {
     enemy_global_sbss_00201F1C = arg0;
 }

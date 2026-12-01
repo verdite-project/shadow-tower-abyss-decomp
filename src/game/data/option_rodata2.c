@@ -3,8 +3,6 @@
 /* rodata_001FD118: the game's data at 0x001FD118..., one object per label. */
 /* used by: load_menu, option */
 
-const s8 option_rodata_001FD118[0x8] = "%d\000\000\000\000\000\000";
-const s8 option_rodata_001FD120[0x8] = "MAX\000\000\000\000\000";
 const s8 load_menu_rodata_001FD128[0x10] __attribute__((aligned(8))) =
         "SAVEDATA%d\000\000\000\000\000\000";
 const s8 load_menu_rodata_001FD138[0x10] __attribute__((aligned(8))) =

@@ -8,37 +8,6 @@
 void Proj_ReleaseEffect(void);
 void FxProc_SpawnRandomChild(void);
 
-s32 script_op_data_001F1CD0[0x64] = { (s32)EnemyCmd_ResetVectors, (s32)EnemyCmd_Nop,
-    (s32)EnemyCmd_Nop, (s32)EnemyCmd_Nop, (s32)EnemyCmd_ShakeCamera, (s32)EnemyCmd_SpawnItem,
-    (s32)EnemyCmd_GetModelPos, (s32)EnemyCmd_PlaySe, (s32)EnemyCmd_SetMapObjFlag,
-    (s32)EnemyCmd_Set609, (s32)EnemyCmd_SelectMotionB, (s32)EnemyCmd_SetMode,
-    (s32)EnemyCmd_GetHpPercent, (s32)EnemyCmd_AddPartValue, (s32)EnemyCmd_Get5B0b0,
-    (s32)EnemyCmd_AddHp, (s32)EnemyCmd_Set5B0b1, (s32)EnemyCmd_GetType, (s32)EnemyCmd_Random,
-    (s32)EnemyCmd_KillNow, (s32)EnemyCmd_Set5B0b7, (s32)EnemyCmd_SetDead,
-    (s32)EnemyCmd_TestGameFlag, (s32)EnemyCmd_SetGameFlag, (s32)EnemyCmd_Set5B1b0,
-    (s32)EnemyCmd_RegisterSeen, (s32)EnemyCmd_RegisterKill, (s32)EnemyCmd_UpdateParamFlags,
-    (s32)EnemyCmd_Set5B1b1, (s32)EnemyCmd_GetParamIdx, (s32)EnemyCmd_Set5B1b2Notify,
-    (s32)EnemyCmd_Set5B1b3, (s32)EnemyCmd_Set5B1b5, (s32)EnemyCmd_HealPercent,
-    (s32)EnemyCmd_Set5B0b0, (s32)EnemyCmd_BreakPart, (s32)EnemyCmd_Set5B1b6, (s32)EnemyCmd_Set5B1b7,
-    (s32)EnemyCmd_BroadcastFrame, (s32)EnemyCmd_Set5B2b0, (s32)EnemyCmd_Set5B3b3,
-    (s32)EnemyCmd_ResetState, (s32)EnemyCmd_SpawnEffectB, (s32)EnemyCmd_StopEffect,
-    (s32)EnemyCmd_SpawnEffect, (s32)EnemyCmd_GetPosition, (s32)EnemyCmd_Set5B2b4,
-    (s32)EnemyCmd_FindSpawnPoint, (s32)EnemyCmd_Set5B1b4, (s32)EnemyCmd_StoreHpToFlag,
-    (s32)EnemyCmd_ClampHpFromFlag, (s32)EnemyCmd_Set5B0b2, (s32)EnemyCmd_Set5B2b1,
-    (s32)EnemyCmd_Set5B2b2, (s32)EnemyCmd_Set5B2b6w2, (s32)EnemyCmd_ReturnToTitle,
-    (s32)EnemyCmd_SetHiddenFlags, (s32)EnemyCmd_Kill, (s32)EnemyCmd_BroadcastMotion,
-    (s32)EnemyCmd_GetTargetPos, (s32)EnemyCmd_InitPart, (s32)EnemyCmd_LoadPart,
-    (s32)EnemyCmd_UpdatePartStat, (s32)EnemyCmd_GetVec660, (s32)EnemyCmd_SetPartValue,
-    (s32)EnemyCmd_ResolveHit, (s32)EnemyCmd_GetMotionFrame, (s32)EnemyCmd_StartTimer,
-    (s32)EnemyCmd_Set5B4b4, (s32)EnemyCmd_Set5A1b5, (s32)EnemyCmd_SelectMotion,
-    (s32)EnemyCmd_GetPlayerValue, (s32)EnemyCmd_Get608, (s32)EnemyCmd_GetRelativePos,
-    (s32)EnemyCmd_Set60B, (s32)EnemyCmd_Set5B8, (s32)EnemyCmd_Set5B4b5, (s32)EnemyCmd_Set5B4b6,
-    (s32)EnemyCmd_GetGlobal, (s32)EnemyCmd_GetFlag, (s32)EnemyCmd_Set5B5b7, (s32)EnemyCmd_Nop,
-    (s32)EnemyCmd_Nop, (s32)EnemyCmd_Nop, (s32)EnemyCmd_Nop, (s32)EnemyCmd_Nop, (s32)EnemyCmd_Nop,
-    (s32)EnemyCmd_Nop, (s32)EnemyCmd_Nop, (s32)EnemyCmd_Nop, (s32)EnemyCmd_Nop, (s32)EnemyCmd_Nop,
-    (s32)EnemyCmd_Nop, (s32)EnemyCmd_Nop, (s32)EnemyCmd_Nop, (s32)EnemyCmd_Nop, (s32)EnemyCmd_Nop,
-    (s32)EnemyCmd_Nop, (s32)EnemyCmd_Nop, (s32)EnemyCmd_Nop };
-
 u16 fx_proc_data_001F1E60[0x20] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0,
     0, 0, 0, 0, 0, 3, 3, 0, 0, 0, 0 };
 

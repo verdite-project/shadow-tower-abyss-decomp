@@ -192,6 +192,18 @@ void Ui_DrawSpriteRotated(f32, s32, f32 *, s8 *, s32 *, s32);
 void Text_Draw(f32, f32, f32, s8 *, s32, u32);
 void Color_PulseB(f32, u8 *, s32);
 
+/* .bss */
+s32 ui_anim_bss_00486980[0x4];
+f32 ui_anim_sbss_0020205C;
+f32 ui_anim_sbss_00202058;
+f32 ui_anim_sbss_00202054;
+f32 ui_anim_sbss_00202050;
+s32 ui_anim_sbss_0020204C;
+s32 ui_anim_sbss_00202048;
+s32 ui_anim_sbss_00202044;
+s32 ui_anim_sbss_00202040;
+s32 ui_anim_sbss_0020203C;
+
 void Ui_DrawItemIconEx(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4) {
     Rec40l it;
     Qword v;
@@ -888,9 +900,9 @@ void UiProc_DrawText(Rec40h *o, s32 a1, u32 mode, P *p) {
     }
 }
 
-/* .bss */
-s32 ui_anim_bss_00486980[0x4];
 /* .data */
 U_gUiAnimData_001F25B0 ui_anim_data_001F25B0 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
 Qword ui_anim_data_001F25D0[0x1] = { { .f = { 40.0f, 83.0f, 52.0f, 157.0f } } };
 Qword ui_anim_data_001F25E0[0x1] = { { .f = { 40.0f, 180.0f, 52.0f, 254.0f } } };
+s32 ui_anim_sdata_00201CC8 = -2;
+s32 ui_anim_sdata_00201CCC = -2;

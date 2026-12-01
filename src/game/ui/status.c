@@ -65,3 +65,5 @@ void Status_DrawStats(f32 f, void *unused) {
     UiAnim_UpdateAll();
     Menu_DrawFrame(f, 1, 5, pause_menu_entry_bss_004A32C8[0]);
 }
+
+f32 status_sdata_00201D78 = -2.99f;

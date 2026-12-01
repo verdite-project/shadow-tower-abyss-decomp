@@ -74,6 +74,19 @@ extern s32 save_system_step_bss_004BC39C[];
 u8 save_system_step_bss_004BCF40[0x3d0];
 u8 save_system_step_bss_004BCBC0[0x380];
 char D_004BCB80[0x40];
+/* .bss */
+U_gSaveSystemStepBss_004BC380 save_system_step_bss_004BC380;
+u8 save_system_step_bss_004BC360[0x20];
+s32 save_system_step_sbss_002023D8;
+s32 save_system_step_sbss_002023D4;
+s32 save_system_start_sbss_002023D0;
+s32 save_system_start_sbss_002023CC;
+s32 save_system_step_sbss_002023C8;
+s32 save_system_step_sbss_002023C4;
+s32 save_system_step_sbss_002023C0;
+s32 save_system_step_sbss_002023BC;
+s32 save_system_start_sbss_002023B8;
+s32 save_system_step_sbss_002023B4;
 
 extern s32 D_004BC740[];
 extern s32 D_004BC3A0[];
@@ -773,7 +786,3 @@ void SaveSys_ClassifyEntry(s32 idx, s32 *pa, s32 *pb) {
         *pb = b;
     }
 }
-
-/* .bss */
-U_gSaveSystemStepBss_004BC380 save_system_step_bss_004BC380;
-u8 save_system_step_bss_004BC360[0x20];

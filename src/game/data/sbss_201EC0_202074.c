@@ -1,0 +1,21 @@
+#include "common.h"
+
+f32 ui_gauge_sbss_002020BC;
+f32 ui_gauge_sbss_002020B8;
+f32 ui_gauge_sbss_002020B4;
+f32 ui_gauge_sbss_002020B0;
+u8 ui_gauge_sbss_002020AC[0x4];
+u8 ui_gauge_sbss_002020A8[0x4];
+f32 ui_gauge_sbss_002020A4;
+f32 ui_gauge_sbss_002020A0;
+u8 ui_gauge_sbss_0020209C[0x4];
+u8 ui_gauge_sbss_00202098[0x4];
+u8 ui_gauge_sbss_00202094[0x4];
+u8 ui_gauge_sbss_00202090[0x4];
+u8 ui_gauge_sbss_0020208C[0x4];
+u8 ui_gauge_sbss_00202088[0x4];
+f32 ui_gauge_sbss_00202084;
+s32 ui_gauge_sbss_00202080;
+s32 ui_gauge_sbss_0020207C;
+u8 menu_proc_draw_weight_sbss_00202078[0x4];
+u8 menu_proc_draw_weight_sbss_00202074[0x4];

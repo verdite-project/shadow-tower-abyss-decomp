@@ -372,3 +372,8 @@ void Fx_EvalTrack(s8 *dst, FxHeader *a, f32 t) {
         Fx_EvalCurve(dst + 0x70, t, &a->values[4], base, fr, 0.0f, 0);
     }
 }
+
+Vec matrix_from_data_001F2160 = { 0.0f, 0.0f, 0.0f, 1.0f };
+
+Mtx matrix_from_data_001F2170 = { 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f,
+    0.0f, 0.0f, 0.0f, 0.0f, 1.0f };

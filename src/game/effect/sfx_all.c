@@ -529,3 +529,4 @@ s32 Sfx_LoadStam(s32 *a0, Blk **a1, u32 n) {
 
 /* .bss */
 u8 sfx_all_bss_0042D7E0[0x70];
+s32 sfx_all_sdata_00201C98 = 1;

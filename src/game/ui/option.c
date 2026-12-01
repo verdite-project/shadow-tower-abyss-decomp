@@ -235,7 +235,7 @@ void Text_DrawScaledH(f32, f32, f32, s32, void *, s32, u32);
 
 /* .data */
 extern u8 option_rodata_001FCEF0[];
-extern u8 option_rodata_001FD090[];
+extern const u8 option_rodata_001FD090[];
 
 f32 option_data_001F2A90[0xc] = { -2.0f, 5.605e-42f, -1.0f, 5.607e-42f, 0.0f, 5.608e-42f, 1.0f,
     5.61e-42f, 2.0f, 5.611e-42f, 0.0f, 0.0f };
@@ -248,6 +248,21 @@ f32 option_data_001F2B00[0x8] = { 0.0f, 5.745e-42f, 0.33f, 5.747e-42f, 0.67f, 5.
 
 f32 option_data_001F2B20[0x8] = { 1.0f, 5.745e-42f, 1.33f, 5.747e-42f, 1.67f, 5.748e-42f, 2.0f,
     5.75e-42f };
+
+s32 option_bss_004A10E0[0x4];
+s32 option_bss_004A10D0[0x4];
+s32 option_bss_004A10C0[0x4];
+f32 option_lerp_bss_004A10B0[0x4];
+/* .bss, from the top down (CodeWarrior writes it in reverse) */
+f32 D_004A1090[0x8];
+/* .bss */
+s32 option_bss_004A1080[0x4];
+u8 option_bss_004A1070[0x10];
+f32 option_bss_004A1060[0x4];
+u8 option_bss_004A1050[0x10];
+s32 option_sbss_00202130;
+s32 option_sbss_0020212C;
+s32 option_sbss_00202128;
 
 void Hud_Draw(void) {
     if (option_bss_004A10D4[0]) {
@@ -397,6 +412,24 @@ void Option_DrawFrame(u8 *arg0) {
         Ui_BeginSprites();
     }
 }
+
+const u8 option_rodata_001FD000[0x10] __attribute__((aligned(8))) = "\225\220\212\355\225\317\215X";
+const u8 option_rodata_001FD010[0x10] __attribute__((aligned(8))) = "\203C\203x\203\223\203g";
+const u8 option_rodata_001FD020[0x10] __attribute__((aligned(8))) = "\203\201\203j\203\205\201[";
+const u8 option_rodata_001FD030[0x10] __attribute__((aligned(8))) =
+        "\203V\203\207\201[\203g\203J\203b\203g";
+const u8 option_rodata_001FD040[0x8] = "\203|\201[\203Y";
+const u8 option_rodata_001FD048[0x8] = "";
+const u8 option_rodata_001FD050[0x8] = "\215U\214\202";
+const u8 option_rodata_001FD058[0x10] __attribute__((aligned(8))) =
+        "\215U\214\202\201E\012\217e\211\360\217\234";
+const u8 option_rodata_001FD068[0x10] __attribute__((aligned(8))) =
+        "\215U\214\202\201E\224\255\216\313";
+const u8 option_rodata_001FD078[0x10] __attribute__((aligned(8))) =
+        "\220\371\211\361\201E\216\213\223_";
+const u8 option_rodata_001FD088[0x8] = "\215\266\220\371\211\361";
+const u8 option_rodata_001FD090[0x70] __attribute__((aligned(8))) =
+        "\211E\220\371\211\361\000\000ON\000\000\000\000\000\000OFF\000\000\000\000\000\000\000\000\000\000\000\000\000\004\006\005\007\010\011\012\013\001\001\015\014\017\024\006\025\007\010\011\012\013\000\000\015\014\017\020\022\021\022\010\011\012\013\001\001\015\014\002\020\022\021\022\010\011\012\013\001\001\015\014\002\020\022\021\022\010\011\012\013\000\000\015\014\023\020\022\021\022\010\011\012\013\000\000\015\014\023";
 
 void Option_Update(O_Option_Update *arg0) {
     Option_Open(arg0);
@@ -762,9 +795,6 @@ void Option_SoundSetting(Rec10e *o) {
 static inline s32 UiAnim_SetTargetTo(f32 v, s32 i, s32 k) {
     return UiAnim_SetTarget(i, k, v);
 }
-
-/* .bss, from the top down (CodeWarrior writes it in reverse) */
-f32 D_004A1090[0x8];
 
 static inline void fill(void) {
     UiAnim *p;
@@ -1429,12 +1459,6 @@ void Option_DrawSliderValue(A191110_Option_DrawSliderValue *o, u32 kind, s32 alp
     }
 }
 
-/* .bss */
-s32 option_bss_004A1080[0x4];
-u8 option_bss_004A1070[0x10];
-f32 option_bss_004A1060[0x4];
-u8 option_bss_004A1050[0x10];
-
 /* .data */
 s32 option_data_001F2B50[0x4] = { (s32)str_mono_001FCE60, (s32)str_stereo_001FCE68,
     (s32)option_rodata_001FCE70, 0 };
@@ -1487,3 +1511,11 @@ s32 option_data_001F2D60[0x8] = { 5, 2, 0, (s32)option_data_001F2AC0, 8, 0, 0,
 
 Qword option_data_001F2D80[0x1] = { { .f = { 0.0f, 0.0f, 640.0f, 480.0f } } };
 Qword option_data_001F2D90[0x1] = { { .f = { 0.0f, 0.0f, 128.0f, 128.0f } } };
+const s8 option_rodata_001FD118[0x8] = "%d\000\000\000\000\000\000";
+const s8 option_rodata_001FD120[0x8] = "MAX\000\000\000\000\000";
+
+s32 option_sdata_00201CF8[0x2] = { (s32)((u8 *)option_rodata_001FCEF0 + 0x10),
+    (s32)((u8 *)option_rodata_001FCEF0 + 0x20) };
+
+s32 option_sdata_00201D00[0x2] = { (s32)((u8 *)option_rodata_001FD090 + 0x8),
+    (s32)((u8 *)option_rodata_001FD090 + 0x10) };

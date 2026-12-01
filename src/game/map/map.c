@@ -567,3 +567,4 @@ void MapObj_SpawnSfx(s16 arg0, s16 arg1, Vec *arg2_in, Vec *arg3_in) {
 
 /* .bss */
 f32 map_bss_004B4B90[0x8];
+const s32 map_area_load_rodata_001FDA5C[0x1] = { 0 };

@@ -296,3 +296,6 @@ s32 Fx_UpdateEmitter(FxParticle *o, R *r, f32 dt) {
     o->time += dt;
     return ret;
 }
+
+Vec matrix_from_data_001F2140 = { 0.0f, 1.0f, 0.0f, 0.0f };
+Vec matrix_from_data_001F2150 = { 0.0f, 0.0f, 1.0f, 0.0f };

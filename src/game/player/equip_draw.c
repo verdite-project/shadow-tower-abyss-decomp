@@ -6,6 +6,9 @@
 #include "game/math.h"
 #include "sdk/string.h"
 
+extern u8 equip_draw_bss_00496B60[0x1000];
+extern u8 equip_draw_bss_00495B60[0x1000];
+
 InventoryEntry *Inventory_GetEntry(s16);
 
 typedef union {
@@ -68,6 +71,20 @@ void Player_RecalcStats(s32);
 void Snd_PlaySe(s32, u8);
 void *Inventory_GetSlot(s16);
 void Player_CalcStatsFor(s32, s32, s32, s32, Ids *, Byte4 *, s32);
+
+FW equip_draw_bss_004A28D0[0x10 / sizeof(FW)];
+s32 equip_draw_bss_004A28C0[0x4];
+
+u8 equip_draw_bss_004A1A50[0xe70] __attribute__((aligned(4)));
+unsigned char item_menu_draw_bss_004A1A4C[0x4] __attribute__((section(".bss")));
+
+/* .bss, from the top down (CodeWarrior writes it in reverse) */
+s32 D_004A18C0[0x63];
+f32 equip_draw_sbss_002021BC;
+f32 equip_draw_sbss_002021B8;
+s32 equip_draw_sbss_002021B4;
+s32 equip_draw_sbss_002021B0;
+s32 equip_draw_sbss_002021AC;
 
 void Equip_Draw(u8 *arg0) {
     Menu_SetFlags(-1);
@@ -371,9 +388,6 @@ void Equip_Update(S *a0) {
     }
 }
 
-/* .bss, from the top down (CodeWarrior writes it in reverse) */
-s32 D_004A18C0[0x63];
-
 void Equip_SelectBest(s32 arg0) {
     s32 i;
 
@@ -528,3 +542,10 @@ u8 equip_draw_data_001F3000[0x40] = { 0, 0, 0x40, 0xc0, 0xa6, 0xf, 0, 0, 0, 0, 0
 
 Qword2 equip_draw_data_001F3040 = { .w = { 0, 5, 0, (u32)equip_draw_data_001F3000, 7, 0xc0400000, 0,
                                             0 } };
+
+s32 equip_draw_sdata_00201D48 = 6;
+s32 *equip_draw_sdata_00201D4C = (s32 *)equip_draw_bss_00495B60;
+f32 *equip_draw_sdata_00201D50 = (f32 *)equip_draw_bss_00496B60;
+f32 equip_draw_sdata_00201D54 = -2.99f;
+f32 equip_draw_sdata_00201D58 = -2.99f;
+f32 equip_draw_sdata_00201D5C = -2.99f;

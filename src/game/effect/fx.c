@@ -39,6 +39,12 @@ void Fx_GetWorldPos(FxParticle *o, Vec *out);
 void Mtx_AxisAngle(f32, Mtx *, Vec *);
 void Lightning_BuildStrip(void *, void *, void *, void *, void *);
 
+Tbl vibration_bss_003174F0;
+void *fx_sbss_00201FA0;
+s32 fx_sbss_00201F9C;
+s32 fx_sbss_00201F98;
+Entry *fx_sbss_00201F94;
+
 s32 Fx_GetParentIdx(void *arg0) {
     u16 temp_4;
 

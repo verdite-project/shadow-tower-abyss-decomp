@@ -39,12 +39,18 @@ typedef struct {
     s32 b;
 } Ent_Tex_RegisterTtix;
 
-extern s8 texture_hash_rodata_001FB90B[];
-extern s8 texture_hash_rodata_001FB911[];
-extern s8 texture_hash_rodata_001FB912[];
+extern const s8 texture_hash_rodata_001FB90B[];
+extern const s8 texture_hash_rodata_001FB911[];
+extern const s8 texture_hash_rodata_001FB912[];
 
-const s8 D_001FB913[0xd] __attribute__((aligned(1))) = { 0x49, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+const s8 texture_find_rodata_001FB908[0x8] = "TTIX";
 
+extern const s8 texture_find_rodata_001FB909[];
+extern const s8 texture_find_rodata_001FB90A[];
+
+const s8 texture_hash_rodata_001FB910[0x10] = "TXMI";
+
+extern const s8 D_001FB913[];
 extern s32 sfx_create_sdata_00201CAC, sfx_all_sdata_00201CB8, texture_hash_sdata_00201CB4;
 extern TexHashNode texture_hash_bss_004800C0[];
 extern s16 texture_hash_bss_004800DC[];
@@ -274,3 +280,4 @@ void Tex_RegisterTtix(s32 **arg0) {
 
 /* .bss */
 U_gTextureHashBss_0047F080 texture_hash_bss_0047F080[8];
+s32 texture_hash_sdata_00201CB4 = 0x43494454;

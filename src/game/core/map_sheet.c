@@ -73,3 +73,4 @@ void MapSheet_Update(S_MapSheet_Update *a) {
 
 /* .bss */
 u8 map_sheet_bss_004BE0E0[0x40];
+f32 map_sheet_sbss_00202404;

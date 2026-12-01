@@ -17,6 +17,8 @@
 #include "sdk/math.h"
 #include "game/math.h"
 
+typedef void (*Fn)(ScriptCmd *);
+
 InventoryEntry *Inventory_GetEntry(s16);
 
 typedef struct {
@@ -184,7 +186,7 @@ typedef struct {
 } Chr;
 
 extern MapObjArea **map_sbss_00201E88[2];
-extern u8 door_sbss_00202030;
+extern u8 door_sbss_00202030[4];
 extern s32 **player_sbss_002022BC;
 extern s32 map_sbss_00201E80;
 extern s32 game_main_sbss_00201E94;
@@ -232,6 +234,10 @@ void Sfx_SetParam17C(s32, f32, Chr *, s32);
 f32 Sfx_GetParam17C(s32);
 void Sfx_SetParam180(f32, s32, Chr *, s32);
 f32 Sfx_GetParam180(s32);
+
+s32 map_command_sbss_00202038;
+u8 map_command_sbss_00202034;
+u8 door_sbss_00202030[4];
 
 u8 *MapObj_FindById(s32 id, s32 key) {
     Tbl *t;
@@ -365,7 +371,7 @@ s32 Event_CheckTrigger(Q_Event_FindEnemyByMotion *q) {
         }
         break;
     case 3: {
-        s32 c = door_sbss_00202030;
+        s32 c = door_sbss_00202030[0];
 
         if ((c >= 31 && c <= 49) || (q->x4 == 99 && c == 1)) {
             if (chk(q->x8, q->x4, 0x20, 0xC80) != -1) {
@@ -2609,3 +2615,34 @@ void MapCmd_GetSfxParamB(ScriptCmd *a) {
 #undef DD
 #undef C
 #undef D
+
+Fn script_op_data_001F2400[0x64] = { (Fn)MapCmd_GetObjectName, (Fn)MapCmd_GetItemName,
+    (Fn)MapCmd_GetSfxParamB, (Fn)MapCmd_SetSfxParamB, (Fn)MapCmd_SetSfxParamA,
+    (Fn)MapCmd_SetSfxTransform, (Fn)MapCmd_GetSfxState, (Fn)MapCmd_SetSfx, (Fn)MapCmd_GetSfxParamA,
+    (Fn)MapCmd_QueryEnemies, (Fn)MapCmd_PlayBgm, (Fn)MapCmd_GetObjectAnim,
+    (Fn)MapCmd_SetObjectAnimC, (Fn)MapCmd_SetObjectAnimB, (Fn)MapCmd_PlayObjectAnim,
+    (Fn)MapCmd_GetObjectFlag, (Fn)MapCmd_SetObjectFlag, (Fn)MapCmd_GetObjectVarB,
+    (Fn)MapCmd_GetObjectVar, (Fn)MapCmd_SetLightPos, (Fn)MapCmd_Vibrate, (Fn)MapCmd_SetCameraTarget,
+    (Fn)MapCmd_GetNodePos, (Fn)MapCmd_TranslateNodeRel, (Fn)MapCmd_GetGlobal,
+    (Fn)MapCmd_TranslateNode, (Fn)MapCmd_RotateNodeRel, (Fn)MapCmd_RotateNode,
+    (Fn)MapCmd_SetObjectsAlpha, (Fn)MapCmd_SetObjectAlpha, (Fn)MapCmd_GetPlayerPosB,
+    (Fn)MapCmd_GetPlayerVarB, (Fn)MapCmd_GetPlayerRot, (Fn)MapCmd_CopyVar,
+    (Fn)MapCmd_GetEffectState, (Fn)MapCmd_GetEquip, (Fn)MapCmd_GetPlayerFlag,
+    (Fn)MapCmd_GetDistToObject, (Fn)MapCmd_SetPlayerPosVec, (Fn)MapCmd_SetPlayerPos,
+    (Fn)MapCmd_NopC, (Fn)MapCmd_GetPlayerPos, (Fn)MapCmd_AddItem, (Fn)MapCmd_RemoveItem,
+    (Fn)MapCmd_WarpPlayer, (Fn)MapCmd_SetPlayerFlags, (Fn)MapCmd_GetPlayerStat2,
+    (Fn)MapCmd_SetPlayerVar3, (Fn)MapCmd_SetPlayerVar4, (Fn)MapCmd_GetPlayerVar,
+    (Fn)MapCmd_SetItemFlag, (Fn)MapCmd_GetWeather, (Fn)MapCmd_Random, (Fn)MapCmd_SetEffectPos,
+    (Fn)MapCmd_SetTexScroll, (Fn)MapCmd_SetFloat, (Fn)MapCmd_IsBusy, (Fn)MapCmd_ResetObjects,
+    (Fn)MapCmd_RequestEvent, (Fn)MapCmd_FadeLight, (Fn)MapCmd_SetObjParam,
+    (Fn)MapCmd_GetEnemyPosition, (Fn)MapCmd_GetEnemyRotation, (Fn)MapCmd_GetCameraState,
+    (Fn)MapCmd_SetCameraPath, (Fn)MapCmd_WaitEvent, (Fn)MapCmd_GetTimer, (Fn)MapCmd_SetObjectAnim,
+    (Fn)MapCmd_SpawnSfxOnObjectB, (Fn)MapCmd_SpawnSfxOnObject, (Fn)MapCmd_PlaySeOnObjectB,
+    (Fn)MapCmd_PlaySeAtXYZ, (Fn)MapCmd_PlaySeOnObject, (Fn)MapCmd_PlaySeAt, (Fn)MapCmd_StopSe,
+    (Fn)MapCmd_StartStream, (Fn)MapCmd_SetObjectNode, (Fn)MapCmd_HideObject, (Fn)MapCmd_ShowObject,
+    (Fn)MapCmd_GetValue, (Fn)MapCmd_SetDoor, (Fn)MapCmd_GetDoorState, (Fn)MapCmd_RotateObject,
+    (Fn)MapCmd_MoveObject, (Fn)MapCmd_SetGlow, (Fn)MapCmd_GetGlow, (Fn)MapCmd_SetLight,
+    (Fn)MapCmd_GetLight, (Fn)MapCmd_NopB, (Fn)MapCmd_NopA, (Fn)MapCmd_GetObjectState,
+    (Fn)MapCmd_StopObject, (Fn)MapCmd_GetPlayerStat, (Fn)MapCmd_SpawnItem, (Fn)MapCmd_SetFlagBits,
+    (Fn)MapCmd_GetFlagWord, (Fn)MapCmd_SetMapVar, (Fn)MapCmd_NotifyEnemies, (Fn)MapCmd_FadeTo,
+    (Fn)MapCmd_SetFlag2034 };

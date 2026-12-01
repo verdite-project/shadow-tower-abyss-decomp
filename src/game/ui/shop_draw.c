@@ -6,6 +6,9 @@
 #include "game/math.h"
 #include "sdk/string.h"
 
+extern u8 equip_draw_bss_00496B60[0x1000];
+extern u8 equip_draw_bss_00495B60[0x1000];
+
 InventoryEntry *Inventory_GetEntry(s16);
 
 typedef struct {
@@ -47,6 +50,19 @@ void *Inventory_GetSlot(s16);
 void Snd_PlaySe(s32, s32);
 s32 MenuStack_Pop(void);
 void Ui_LoadItemImageSmall(s16, s32);
+
+Flags8_6x2 shop_draw_bss_004A4340[0x10 / sizeof(Flags8_6x2)];
+s32 shop_draw_bss_004A4330[0x4];
+s32 shop_draw_bss_004A3330[0x400];
+/* .bss */
+s32 shop_draw_bss_004A3320[4];
+s32 shop_draw_sbss_00202238;
+s32 shop_draw_sbss_00202234;
+s32 shop_draw_sbss_00202230;
+f32 shop_draw_sbss_0020222C;
+f32 shop_draw_sbss_00202228;
+s32 shop_draw_sbss_00202224;
+s32 shop_draw_sbss_00202220;
 
 void Shop_Draw(u8 *a) {
     Menu_SetFlags(-1);
@@ -660,5 +676,9 @@ void ShopProc_Pos(s32 i, s8 *o, s8 *p) {
     }
 }
 
-/* .bss */
-s32 shop_draw_bss_004A3320[0x1] __attribute__((section(".bss"))) __attribute__((aligned(16)));
+const int storage_draw_rodata_001FD82C[0x1] = { 0 };
+s32 *shop_draw_sdata_00201D7C = (s32 *)equip_draw_bss_00495B60;
+f32 *shop_draw_sdata_00201D80 = (f32 *)equip_draw_bss_00496B60;
+f32 shop_draw_sdata_00201D84 = -2.99f;
+f32 shop_draw_sdata_00201D88 = -2.99f;
+f32 shop_draw_sdata_00201D8C = -2.99f;

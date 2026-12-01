@@ -31,6 +31,8 @@ void Dma_SprCopy(s32, s32 *, s32);
 void MapSe_BindBank(void *, s32);
 void Task_Register(void (*)());
 
+const char map_se_stream_rodata_001FE8A0[0x10] = "se/m%3.03ds.mse\000";
+
 void MapSe_LoadTask(void) {
     s8 buf[256];
     s32 rem;

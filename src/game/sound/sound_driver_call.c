@@ -14,6 +14,18 @@ typedef struct {
 
 /* .bss */
 CD sound_driver_call_bss_004B9EF0;
+/* .bss, from the top down (CodeWarrior writes it in reverse) */
+u8 D_004B7EF0[0x2000];
+/* .bss */
+int sound_driver_call_bss_004B7EB0[0x10];
+u8 sound_driver_call_bss_004B7CB0[0x200];
+s32 sound_driver_call_bss_004B7C90[0x8];
+s32 sound_driver_call_bss_004B7C40[0x14];
+u8 sound_driver_call_bss_004B7A40[0x200];
+char sound_driver_call_bss_004B7840[0x200];
+volatile s32 sound_driver_call_bss_004B7740[0x40];
+s32 sound_driver_call_sbss_00202300[2];
+s32 sound_driver_call_sbss_002022FC;
 
 const char D_001FE6C0[0x30] = { 0x3c, 0x43, 0x61, 0x6c, 0x6c, 0x52, 0x70, 0x63, 0x53, 0x79, 0x6e,
     0x63, 0x57, 0x61, 0x69, 0x74, 0x3e, 0x20, 0x73, 0x63, 0x65, 0x53, 0x69, 0x66, 0x43, 0x68, 0x65,
@@ -25,7 +37,7 @@ extern u8 sound_driver_call_bss_004B7CB0[0x200];
 extern s32 _gp;
 extern int sound_driver_call_bss_004B7EB0[0x10];
 extern s32 sound_driver_call_sdata_00201E38;
-extern s32 sound_driver_call_sbss_00202300;
+extern s32 sound_driver_call_sbss_00202300[2];
 extern s32 sound_driver_call_sbss_002022FC;
 extern s32 sound_driver_call_bss_004B7C40[0x14];
 extern s32 sound_driver_call_bss_004B7C90[0x8];
@@ -168,9 +180,6 @@ out2:
     return p;
 }
 
-/* .bss, from the top down (CodeWarrior writes it in reverse) */
-u8 D_004B7EF0[0x2000];
-
 static inline s32 st(void) {
     TP tp;
     s32 id;
@@ -193,7 +202,7 @@ s32 SndDrv_StartThread(void) {
     s32 r, t;
     s32 n;
 
-    if (sound_driver_call_sbss_00202300 == 0) {
+    if (sound_driver_call_sbss_00202300[0] == 0) {
         if (st() != 0) {
             n = 10000000;
             goto check;
@@ -214,7 +223,7 @@ out:
             if (r >= 0) {
                 SndDrv_CallRpc(0, 1, 0, 4, 0x20000);
             }
-            sound_driver_call_sbss_00202300 = 1;
+            sound_driver_call_sbss_00202300[0] = 1;
         }
         return 1;
     }
@@ -370,14 +379,14 @@ s32 SndDrv_IsInitialized(void) {
 }
 
 s32 SndDrv_Shutdown(void) {
-    if ((sound_driver_call_sbss_002022FC != 0) && (sound_driver_call_sbss_00202300 != 0)) {
+    if ((sound_driver_call_sbss_002022FC != 0) && (sound_driver_call_sbss_00202300[0] != 0)) {
         TerminateThread(sound_driver_call_sdata_00201E38);
         DeleteThread(sound_driver_call_sdata_00201E38);
         sceSifRemoveRpc(sound_driver_call_bss_004B7C40, sound_driver_call_bss_004B7C90);
         sceSifRemoveRpcQueue(sound_driver_call_bss_004B7C90);
     }
     sound_driver_call_sbss_002022FC = 0;
-    sound_driver_call_sbss_00202300 = 0;
+    sound_driver_call_sbss_00202300[0] = 0;
     return 1;
 }
 
@@ -388,7 +397,7 @@ s32 SndDrv_Bind(void) {
     if (sound_driver_call_sbss_002022FC == 1) {
         return 0;
     }
-    sound_driver_call_sbss_00202300 = 0;
+    sound_driver_call_sbss_00202300[0] = 0;
     do {
         sceSifBindRpc(&sound_driver_call_bss_004B9EF0, 0x101A, 0);
     } while (sound_driver_call_bss_004B9EF0.serve == 0);
@@ -495,11 +504,4 @@ void SndDrv_RpcServerThread(void) {
     sceSifRpcLoop(sound_driver_call_bss_004B7C90);
 }
 
-/* .bss */
-int sound_driver_call_bss_004B7EB0[0x10];
-u8 sound_driver_call_bss_004B7CB0[0x200];
-s32 sound_driver_call_bss_004B7C90[0x8];
-s32 sound_driver_call_bss_004B7C40[0x14];
-u8 sound_driver_call_bss_004B7A40[0x200];
-char sound_driver_call_bss_004B7840[0x200];
-volatile s32 sound_driver_call_bss_004B7740[0x40];
+s32 sound_driver_call_sdata_00201E38 = -1;

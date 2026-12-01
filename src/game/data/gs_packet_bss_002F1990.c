@@ -1,12 +1,5 @@
 #include "common.h"
 
-/* bss_002F1990: the game's .bss from 0x002F1990, defined from the top down
-   (CodeWarrior writes uninitialised objects in reverse order). */
-/* used by: gfx_upload, gs_packet, gs_packet_end, screen_fx,
-   screen_fx_update */
-
-u8 gs_packet_bss_002F19AC[0x4];
-u8 gs_packet_bss_002F19A8[0x4];
-u32 gfx_upload_bss_002F19A4[0x1];
-u32 gs_packet_bss_002F19A0[0x1];
+u8 gs_packet_bss_002F19A8[0x8];
+u32 gs_packet_bss_002F19A0[0x2];
 u8 gs_packet_bss_002F1990[0x10];

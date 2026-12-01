@@ -191,6 +191,11 @@ G D_004BA780[0x40];
 s32 D_004BA700[0x20];
 u8 D_004BA500[0x200];
 s16 D_004BA300[0x100];
+/* .bss */
+s32 se_bss_004BA2F0[0x4];
+s32 se_bss_004BA2E0[0x4];
+s32 se_sbss_00202324;
+s32 se_sbss_00202320;
 
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 
@@ -710,7 +715,3 @@ s32 Se_PollTransferB(void) {
     }
     return 1;
 }
-
-/* .bss */
-s32 se_bss_004BA2F0[0x4];
-s32 se_bss_004BA2E0[0x4];

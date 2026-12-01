@@ -135,3 +135,4 @@ f32 Msg_GetAlpha(void) {
 s32 message_bss_004A0F80[0x4];
 s8 message_bss_004A0F60[0x20];
 u8 message_bss_004A0B50[0x410];
+s32 message_sbss_00202118;

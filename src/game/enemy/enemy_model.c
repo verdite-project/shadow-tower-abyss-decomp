@@ -154,3 +154,5 @@ void Enemy_UpdateSfxTransform(Actor *arg0) {
         }
     }
 }
+
+u8 *enemy_model_sbss_00202284;

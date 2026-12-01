@@ -9,9 +9,12 @@ typedef struct {
     char pad[0x18];
 } E;
 
-extern s16 stream_sbss_0020230C;
+extern s16 stream_sbss_0020230C[2];
 extern E bgm_bss_004B9F20[4];
 extern s32 bgm_bss_004B9FA0[];
+
+s16 stream_sbss_0020230C[2];
+volatile s32 sound_driver_flush_sbss_00202308;
 
 s32 SndDrv_FlushEffects(void) {
     FlushCache(0);
@@ -21,7 +24,7 @@ s32 SndDrv_FlushEffects(void) {
 
         SndDrv_CallArgs(5, 1, 0x50000, v, v);
     }
-    stream_sbss_0020230C = 0;
+    stream_sbss_0020230C[0] = 0;
     FlushCache(0);
     return 1;
 }

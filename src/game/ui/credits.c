@@ -53,6 +53,12 @@ void Text_Draw(s32, s32, f32, u32, f32, f32);
 void Color_Pulse(f32, UiColor *);
 void Strm_PlayFile(const s32 *, s32, s32);
 
+f32 credits_sbss_00202344;
+s32 credits_sbss_00202340;
+s16 credits_sbss_0020233C;
+f32 credits_sbss_00202338;
+f32 credits_sbss_00202334;
+
 /* Credits_DrawFrame__ */
 
 void Credits_DrawFrame(void) {
@@ -317,3 +323,7 @@ const u8 credits_rodata_001FE714[0x1c] __attribute__((aligned(4))) = { 0, 0, 0, 
 
 const s32 credits_rodata_001FE730[0x6]
         __attribute__((aligned(4))) = { 0x5241545c, 0x5c544547, 0x5f415453, 0x412e4954, 0x5844, 0 };
+
+f32 credits_sdata_00201E44 = -128.0f;
+f32 credits_sdata_00201E48 = -128.0f;
+s32 credits_sdata_00201E4C = (s32)((u8 *)credits_rodata_001FE714 + 0x4);

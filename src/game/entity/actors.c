@@ -168,3 +168,5 @@ void Actors_UpdateAll(f32 dt) {
         }
     }
 }
+
+u8 actors_sbss_00201F14;

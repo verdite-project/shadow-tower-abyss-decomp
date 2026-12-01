@@ -82,6 +82,11 @@ void Title_HandleEvent(S *s);
 void Title_Reset(void);
 void TitleMenu_Select(P_TitleMenu_Update *p);
 void TitleMenu_Open(s32 *arg0);
+
+const s8 title_rodata_001FD890[0x20] = { 0x5c, 0x54, 0x41, 0x52, 0x47, 0x45, 0x54, 0x5c, 0x53, 0x54,
+    0x41, 0x5f, 0x54, 0x49, 0x2e, 0x41, 0x44, 0x58, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
+    0x0, 0x0, 0x0, 0x0, 0x0 };
+
 s32 Title_CheckSaveData(void);
 void Menu_SaveOptions(void);
 void Snd_PlaySe(s32 a, u8 b);
@@ -100,6 +105,23 @@ s64 Strm_GetParam(s32);
 /* .bss */
 s16 title_bss_004A43A0[0x8];
 s32 title_bss_004A4390[0x4];
+/* .bss */
+f32 title_bss_004A4370[0x8];
+s32 title_bss_004A4360[0x4];
+s32 title_sbss_00202270;
+s32 title_sbss_0020226C;
+s32 title_sbss_00202268;
+f32 title_sbss_00202264;
+s32 title_sbss_00202260;
+s32 title_sbss_0020225C;
+s32 title_sbss_00202258;
+s32 title_sbss_00202254;
+s32 title_sbss_00202250;
+s32 title_sbss_0020224C;
+s32 title_sbss_00202248;
+s32 title_sbss_00202244;
+s32 title_sbss_00202240;
+s32 title_sbss_0020223C;
 
 extern s32 D_004A4374[];
 
@@ -654,6 +676,7 @@ u8 title_data_001F3320[0x40] = { 0, 0, 0x40, 0xc0, 0xa6, 0xf, 0, 0, 0, 0, 0, 0xc
 Qword2 title_data_001F3360 = { .w = { 0, 5, 0, (u32)title_data_001F3320, 7, 0xc0400000, 0, 0 } };
 char str_new_game_001F3380[0x10] = "NEW GAME";
 char str_load_game_001F3390[0x10] = "LOAD GAME";
-/* .bss */
-f32 title_bss_004A4370[0x8];
-s32 title_bss_004A4360[0x4];
+const s32 enemy_list_rodata_001FD8C8[0x2] = { 0, 0 };
+s32 title_sdata_00201D94 = -1;
+f32 title_sdata_00201D98 = -20.0f;
+f32 title_sdata_00201D9C = 30.0f;

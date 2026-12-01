@@ -59,6 +59,13 @@ void *Msg_GetText(int);
 void Ui_DrawSpriteRotated(f32, s32, s32 *, s32 *, UiColor *, s32);
 s32 Strm_PlayFile(const s32 *, s32, s32);
 
+f32 ending_draw_sbss_0020241C;
+f32 ending_draw_sbss_00202418;
+f32 ending_draw_sbss_00202414;
+s32 ending_draw_sbss_00202410;
+f32 ending_draw_sbss_0020240C;
+f32 ending_draw_sbss_00202408;
+
 void Ending_DrawText(void) {
     Rec4c col;
     u32 i;

@@ -164,13 +164,19 @@ typedef union {
 } U_gShopMenuData_001F3A70;
 
 extern U_gShopMenuData_001F3A70 shop_menu_data_001F3A70;
-extern s8 shop_menu_rodata_001FE748[];
-extern s8 shop_menu_rodata_001FE750[];
-extern s8 shop_menu_rodata_001FE758[];
+extern const s8 shop_menu_rodata_001FE748[];
+extern const s8 shop_menu_rodata_001FE750[];
+extern const s8 shop_menu_rodata_001FE758[];
 
 extern const s8 shop_menu_rodata_001FE760[0x8] __attribute__((aligned(4)));
 
-extern s8 shop_menu_rodata_001FE768[];
+extern const s8 shop_menu_rodata_001FE768[];
+
+const s8 shop_menu_rodata_001FE748[0x8] __attribute__((aligned(4))) = "%3d";
+const s8 shop_menu_rodata_001FE750[0x8] __attribute__((aligned(4))) = "---";
+const s8 shop_menu_rodata_001FE758[0x8] __attribute__((aligned(4))) = "/---";
+const s8 shop_menu_rodata_001FE760[0x8] __attribute__((aligned(4))) = "/%d\000\000\000\000\000";
+const s8 shop_menu_rodata_001FE768[0x8] __attribute__((aligned(4))) = "%3.1f";
 
 void ShopProc_DrawItemInfo(O_ShopProc_DrawItemInfo *o, s32 kind, u32 id, s32 a3);
 void ShopProc_DrawItemStats(Rec40k *o, s32 a1, u32 mode, s32 id);
@@ -188,6 +194,18 @@ void *Inventory_GetEntry(s32);
 f64 fptodp(f32);
 void Color_Pulse(f32, void *);
 s16 PlayerData_GetCunes(void);
+
+/* .bss */
+s8 shop_menu_bss_004BABE0[0x40];
+s32 shop_menu_bss_004BABB0[0xc];
+u8 shop_menu_bss_004BAB70[0x40];
+char shop_menu_bss_004BAA70[0x100];
+f32 shop_menu_sbss_0020236C;
+f32 shop_menu_sbss_00202368;
+f32 shop_menu_sbss_00202364;
+f32 shop_menu_sbss_00202360;
+f32 shop_menu_sbss_0020235C;
+s32 shop_menu_sbss_00202358;
 
 void Menu_DrawHelpText(s32 a0, s32 a1) {
     Word1b col;
@@ -722,8 +740,7 @@ const s8 D_001FE7D8[0x5] = "SELL\000";
 const s8 D_001FE7E0[0x8] = "PUT\000\000\000\000\000";
 const s8 D_001FE7E8[0x5] = "DRAW\000";
 const s8 D_001FE7F0[0x8] = "HEALING\000";
-const s8 D_001FE7F8[0x7] = "REPAIR\000";
-static const u8 pad_001FE7FF[0x1] __attribute__((aligned(1))) = { 0 };
+const s8 D_001FE7F8[0x8] = "REPAIR";
 
 void ShopProc_DrawCommand(O_ShopProc_DrawCommand *o, s32 sel, u32 id, u32 n) {
     ColorWord c1;
@@ -948,12 +965,6 @@ void MenuProc_DrawLabel(Rec40k *o, s32 a1, u32 mode, Rec4c a3) {
     }
 }
 
-/* .bss */
-s8 shop_menu_bss_004BABE0[0x40];
-s32 shop_menu_bss_004BABB0[0xc];
-u8 shop_menu_bss_004BAB70[0x40];
-char shop_menu_bss_004BAA70[0x100];
-
 /* .data */
 U_gShopMenuData_001F3A50 shop_menu_data_001F3A50 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f,
     0.0f };
@@ -965,3 +976,4 @@ U_gShopMenuData_001F3A90 shop_menu_data_001F3A90 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0
     0.0f };
 
 SpriteRect shop_menu_data_001F3AB0[0x1] = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f };
+s32 shop_menu_sdata_00201E50 = -1;

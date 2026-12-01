@@ -131,6 +131,9 @@ void *ItemObj_SpawnFromSource(s32, void *, u16, void *);
 s32 Inventory_CountItem(s16, s32);
 s32 Save_GetByte2E(void);
 
+MapObjArea **player_sbss_002022BC;
+u32 sound_sbss_002022B8;
+
 void Map_FreeArea(S_Map_FreeArea **a0) {
     S_Map_FreeArea *s;
     O_Map_FreeArea *o;

@@ -521,3 +521,5 @@ s32 Inventory_GetSlotCount(s16 i) {
     }
     return 0;
 }
+
+S_MapState_OffsetObjects *player_data_00201DC0 = (S_MapState_OffsetObjects *)D_004A4980;

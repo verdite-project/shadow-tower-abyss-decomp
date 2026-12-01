@@ -60,6 +60,20 @@ s32 Tex_HashName(const void *);
 s32 Tex_Find(s32, s32);
 R *Font_FindGlyph(s32, u16);
 
+u8 equip_draw_bss_00496B60[0x1000];
+u8 equip_draw_bss_00495B60[0x1000];
+E menu_draw_bss_0048DB60[0x8000 / sizeof(E)];
+/* .rodata */
+
+/* .bss */
+u16 text_render_bss_0048D360[0x400];
+s32 font_load_bss_0048D350[0x4];
+s32 font_load_sbss_002020D0;
+Hdr **font_load_sbss_002020CC;
+Hdr *font_load_sbss_002020C8;
+s32 font_load_sbss_002020C4;
+s32 menu_draw_sbss_002020C0;
+
 /* The glyph's texel size (du, dv) is finished before the entry is written:
  * du = tw * (r->x8 - u0) - 0.5f as one expression, ahead of the e->n /
  * e->f[] stores. Kept as separate subtract / multiply / bias steps at the
@@ -245,8 +259,4 @@ void Font_Load(void *a0_in) {
             (s32)((u8 *)font_load_sbss_002020C8 + font_load_sbss_002020C8->x18);
 }
 
-/* .rodata */
-
-/* .bss */
-u16 text_render_bss_0048D360[0x400];
-s32 font_load_bss_0048D350[0x4];
+f32 text_render_sdata_00201CEC = 22.0f;

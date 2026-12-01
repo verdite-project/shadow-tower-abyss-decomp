@@ -10,5 +10,4 @@ const u16 hud_draw_rodata_001FD404[0x2] = { 0, 0 };
 const s8 hud_draw_rodata_001FD408[0x8] = "HP\000\000\000\000\000\000";
 const s8 hud_draw_rodata_001FD410[0x8] = { 0x25, 0x34, 0x64, 0x2f, 0, 0, 0, 0 };
 const s8 hud_draw_rodata_001FD418[0x8] = { 0x25, 0x64, 0, 0, 0, 0, 0, 0 };
-const s8 hud_draw_rodata_001FD420[0xd] = "MP\000\000\000\000\000\000\000\000\000\000\000";
-const u8 pad_001FD42D[0x3] __attribute__((aligned(1))) = { 0, 0, 0 };
+const s8 hud_draw_rodata_001FD420[0x10] = "MP";

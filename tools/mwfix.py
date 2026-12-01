@@ -13,6 +13,9 @@ Literals: retail's linker script has ALIGNALL(0x8) before .rodata (docs/ROADMAP.
 "the linker script aligns every object to 8"), so an object CodeWarrior aligned
 to 4 lies at 8. ld 2.10 has no such directive: a .rodata section that holds only
 a compiler-local object (@123) becomes 8-aligned here.
+
+Small data: the same script has ALIGNALL(0x4) before .sdata and .sbss, so a
+1- or 2-byte object there takes 4 bytes; each such section becomes 4-aligned.
 """
 import struct
 import sys
@@ -42,6 +45,9 @@ def fix(path: str) -> int:
             changed += 1
         if typ == SHT_SYMTAB:
             symtab = hdr
+        if sname in (".sdata", ".sbss") and struct.unpack_from("<I", data, hdr + 0x20)[0] < 4:
+            struct.pack_into("<I", data, hdr + 0x20, 4)
+            changed += 1
     # .rodata sections with named symbols in them are not literals
     if symtab is not None:
         off, size, link = struct.unpack_from("<III", data, symtab + 0x10)

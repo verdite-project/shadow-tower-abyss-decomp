@@ -297,3 +297,5 @@ void Enemy_InitState(Actor *a0) {
     }
     EnemyScr_EventInit(a0);
 }
+
+u8 enemy_ai_sbss_00201F10;

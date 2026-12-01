@@ -883,3 +883,4 @@ void ScreenFx_DrawAll(void) {
 
 /* .bss */
 U_WeatherState weather_state_002F19B0;
+u64 screen_fx_update_sbss_00201F78;

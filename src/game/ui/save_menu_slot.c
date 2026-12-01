@@ -110,6 +110,14 @@ s32 MenuStack_Pop(void);
 void MenuProc_Set(s32 *, s32, s32, void (*)(), s32, f32);
 void Snd_PlaySe(s32, u8);
 
+/* .bss */
+Flags8 save_menu_slot_bss_004A1010[0x10 / sizeof(Flags8)];
+s32 save_menu_slot_bss_004A1000[0x4];
+s32 save_menu_slot_bss_004A0FF0[0x4];
+s32 save_menu_slot_bss_004A0FC0[0xc];
+s32 menu_proc_sbss_00202120[0x2];
+f32 save_menu_slot_sbss_0020211C;
+
 void MenuProc_DrawItemList(Recca *o) {
     f32 x;
     f32 y;
@@ -545,12 +553,6 @@ void MenuProc_BackOnCancel(Rec10f *o) {
         Snd_PlaySe(0x67, o->bE);
     }
 }
-
-/* .bss */
-Flags8 save_menu_slot_bss_004A1010[0x10 / sizeof(Flags8)];
-s32 save_menu_slot_bss_004A1000[0x4];
-s32 save_menu_slot_bss_004A0FF0[0x4];
-s32 save_menu_slot_bss_004A0FC0[0xc];
 
 /* .data */
 U_gSaveMenuSlotData_001F2A10 save_menu_slot_data_001F2A10 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f,

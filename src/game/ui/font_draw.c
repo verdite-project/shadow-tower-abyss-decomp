@@ -33,6 +33,10 @@ extern const u8 font_draw_rodata_001FB980[0x1000];
 
 void Font_EmitGlyph(s32 x, s32 y, s8 ch, u8 *col, s32 **pp);
 
+Ent *font_draw_sbss_00202068;
+s32 font_draw_sbss_00202064;
+s32 font_draw_sbss_00202060;
+
 static inline s32 cl(s32 n) {
     if (!(n < 0x20)) {
         return 0x20;

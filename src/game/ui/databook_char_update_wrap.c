@@ -54,6 +54,14 @@ typedef union {
 
 extern U_gDbCharProcDrawInfoData_001F2EE0 db_char_proc_draw_info_data_001F2EE0;
 
+/* .bss */
+s32 databook_char_update_wrap_bss_004A13E0[0x4];
+u8 db_char_proc_draw_info_bss_004A13A0[0x40];
+s32 databook_char_update_wrap_bss_004A11A0[0x80];
+s32 databook_char_update_wrap_sbss_0020218C;
+s32 db_char_proc_draw_info_sbss_00202188;
+u32 databook_char_update_wrap_sbss_00202184;
+
 void DbCharProc_DrawInfo(Rec40h *o, s32 a1, u32 mode, s32 a3) {
     SpriteRect t = db_char_proc_draw_info_data_001F2EE0.v;
     s8 buf[0x100] = { 0 };
@@ -274,8 +282,3 @@ Qword2 databook_char_update_wrap_data_001F2EC0 = {
 
 U_gDbCharProcDrawInfoData_001F2EE0 db_char_proc_draw_info_data_001F2EE0 = { 1.0f, 0.0f, 0.0f, 1.0f,
     0.0f, 0.0f, 0.0f, 0.0f };
-
-/* .bss */
-s32 databook_char_update_wrap_bss_004A13E0[0x4];
-u8 db_char_proc_draw_info_bss_004A13A0[0x40];
-s32 databook_char_update_wrap_bss_004A11A0[0x80];

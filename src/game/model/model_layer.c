@@ -545,6 +545,32 @@ s16 Tex_Release(void *);
 void Pool_FreeChunk(Pool *, u8 *);
 void Mtx_Lerp(f32 (*)[4], f32 (*)[4], f32 (*)[4], f32);
 
+/* .bss */
+Qword model_emit_bss_0042DDC0[0xa000 / sizeof(Qword[2])][2];
+Qword model_emit_bss_0042D8C0[0x500 / sizeof(Qword[2])][2];
+
+volatile s32 model_load_bss_0042D8B8[0x8 / sizeof(volatile s32)] __attribute__((section(".bss")));
+volatile s32 model_load_bss_0042D8B4[0x4 / sizeof(volatile s32)] __attribute__((section(".bss")));
+E8 *volatile model_load_bss_0042D8B0[0x4 / sizeof(E8 *volatile)] __attribute__((section(".bss")));
+s32 *volatile model_load_bss_0042D8AC[0x4 / sizeof(s32 *volatile)] __attribute__((section(".bss")));
+E50 *volatile model_load_bss_0042D8A8[0x4 / sizeof(E50 *volatile)] __attribute__((section(".bss")));
+s32 *volatile model_load_bss_0042D8A4[0x4 / sizeof(s32 *volatile)] __attribute__((section(".bss")));
+E8 *volatile model_load_bss_0042D8A0[0x4 / sizeof(E8 *volatile)] __attribute__((section(".bss")));
+MdlMesh *volatile model_load_bss_0042D89C[0x4 / sizeof(MdlMesh *volatile)]
+        __attribute__((section(".bss")));
+volatile s32 model_load_bss_0042D898[0x4 / sizeof(volatile s32)] __attribute__((section(".bss")));
+volatile s32 model_load_bss_0042D894[0x4 / sizeof(volatile s32)] __attribute__((section(".bss")));
+volatile s32 model_load_bss_0042D890[0x4 / sizeof(volatile s32)] __attribute__((section(".bss")));
+
+volatile s32 model_load_bss_0042D880[0x10 / sizeof(volatile s32)];
+s32 model_emit_sbss_00202008;
+s32 model_layer_sbss_00202004;
+s32 model_layer_sbss_00202000;
+s32 model_layer_sbss_00201FFC;
+s32 model_layer_sbss_00201FF8;
+s32 model_layer_sbss_00201FF4;
+s32 model_layer_sbss_00201FF0;
+
 /* model_layer */
 
 void Mdl_FlushLayer(void) {
@@ -2155,10 +2181,6 @@ void Mdl_BindTexture(
     }
 }
 
-/* .bss */
-Qword model_emit_bss_0042DDC0[0xa000 / sizeof(Qword[2])][2];
-Qword model_emit_bss_0042D8C0[0x500 / sizeof(Qword[2])][2];
-
 /* texture_load */
 
 MdlRes **Tex_LoadArchive(s32 p_in, s32 *r_in) {
@@ -2313,9 +2335,6 @@ s32 Tex_FindAnim(s32 arg0_in) {
 /* .rodata */
 const s8 texture_find_rodata_001FB8F8[8] = "TXFN";
 const s8 texture_find_rodata_001FB900[8] = "TANI";
-const s8 texture_find_rodata_001FB908[0x1] = { 0x54 };
-const s8 texture_find_rodata_001FB909[0x1] __attribute__((aligned(1))) = { 0x54 };
-const s8 texture_find_rodata_001FB90A[0x1] __attribute__((aligned(2))) = { 0x49 };
 
 /* model_load */
 /* a view of MdlRes, not merged */

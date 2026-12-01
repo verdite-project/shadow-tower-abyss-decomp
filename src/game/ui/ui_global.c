@@ -88,3 +88,5 @@ void Ui_DrawList(UiElem *o, List *l, void (*fn)(P *, s32, s32, s32), s32 arg) {
         fn(&p, o->x4, l->items[i].x0, arg);
     }
 }
+
+s32 ui_global_sbss_00202070;

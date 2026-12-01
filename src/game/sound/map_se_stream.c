@@ -221,7 +221,8 @@ void MapSe_BindBank(Ch *a0, s32 a1) {
 }
 
 /* .rodata */
-const char map_se_stream_rodata_001FE8A0[0x10] = "se/m%3.03ds.mse\000";
 /* .bss */
 E map_se_stream_bss_004BB110[16];
 S map_se_stream_bss_004BB050[0xc0 / sizeof(S)];
+s32 map_se_stream_sdata_00201E54 = -1;
+P *map_se_stream_sbss_002023B0;

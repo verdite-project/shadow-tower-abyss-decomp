@@ -58,6 +58,10 @@ extern s32 player_sbss_002022BC;
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 /* .bss */
 Obj3D item_object_spawn_bss_004AC630[4];
+/* .bss */
+volatile U_SpawnLists item_object_spawn_bss_004AC5A0;
+s32 item_object_spawn_sbss_0020228C;
+Obj3D *item_object_sbss_00202288;
 extern s16 D_004AC5A4[];
 /* Keep both banks in the same .bss block as their header when the data
  * moves into this unit. CodeWarrior emits .bss definitions in reverse. */
@@ -780,5 +784,3 @@ s32 Item_LoadTableB(s8 *a) {
 /* .data */
 Vec item_object_spawn_data_001F3820 = { 1.0f, 1.0f, 1.0f, 1.0f };
 Vec item_object_spawn_data_001F3830 = { 1.0f, 1.0f, 1.0f, 1.0f };
-/* .bss */
-volatile U_SpawnLists item_object_spawn_bss_004AC5A0;

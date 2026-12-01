@@ -164,6 +164,5 @@ void Vibe_Clear(void) {
 }
 
 /* .bss */
-u8 vibration_bss_003174F0[0x27010];
 Flags8 vibration_bss_003174E0[0x10 / sizeof(Flags8)];
 s32 vibration_bss_003172E0[0x80];

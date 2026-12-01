@@ -256,3 +256,7 @@ void Ui_DrawSpriteRotated(s32 a0, f32 *r, f32 *uv, u8 *col, f32 ang) {
     e->q[8] = q;
     ui_draw_sbss_0020206C++;
 }
+
+s32 ui_draw_sdata_00201CD4 = -1;
+s32 ui_draw_sdata_00201CD8 = 0x80;
+s32 ui_draw_sbss_0020206C;

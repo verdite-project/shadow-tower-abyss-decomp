@@ -478,3 +478,5 @@ void MapObj_Create(s32 a0, MapObjArea *o, s32 a2) {
         }
     }
 }
+
+MapObjArea *map_object_all_sbss_002022D4;

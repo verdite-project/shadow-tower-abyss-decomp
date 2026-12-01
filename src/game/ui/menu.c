@@ -138,39 +138,18 @@ s16 D_004A0AF0[0x10];
 s32 D_004A0AE0[0x4]; /* also D_004A0AE8, D_004A0AEC */
 u8 D_004A0950[0x190];
 u8 D_004A0900[0x50];
-
-extern u32 D_004A08C8[];
-
 u8 D_004A06C0[0x240];
 s32 D_004A0680[0x10];
-
-extern s32 D_004A0674[];
-
 s32 D_004A0470[0x84];
 s32 D_004A0430[0x10];
-
-extern s32 D_004A0424[];
-
 s32 D_004A0220[0x84];
 s32 D_004A01E0[0x10];
-
-extern s32 D_004A01D4[];
-
 u8 D_0049FFD0[0x210];
 s32 D_0049FF90[0x10];
-
-extern s32 D_0049FF84[];
-
 u8 D_0049FD80[0x210];
 s32 D_0049FD40[0x10];
-
-extern s32 D_0049FD34[];
-
 u8 D_0049FB30[0x210];
 s32 D_0049FAF0[0x10];
-
-extern s32 D_0049FAE4[];
-
 s32 D_0049F8E0[0x84];
 /* 0x0049F8E0..0x004A06C0 is six 0x250-byte records, likely one
    struct { u8 buf[0x204]; s32 a; u32 b; s32 c; s32 d[0x10]; } [6]
@@ -180,6 +159,19 @@ s32 D_0049F8E0[0x84];
 u8 D_0049F8A0[0x40];
 s32 D_00497C80[0x1f08];
 s32 D_00497B80[0x40];
+/* .bss */
+s32 menu_bss_00497B60[0x8];
+s32 menu_sbss_002020DC;
+f32 menu_sbss_002020D8;
+f32 hud_draw_sbss_002020D4;
+
+extern u32 D_004A08C8[];
+extern s32 D_004A0674[];
+extern s32 D_004A0424[];
+extern s32 D_004A01D4[];
+extern s32 D_0049FF84[];
+extern s32 D_0049FD34[];
+extern s32 D_0049FAE4[];
 
 void Menu_ResetTimers(void) {
     menu_bss_004A0B0C[0] = 60;
@@ -893,9 +885,6 @@ f:
     }
 }
 
-/* .bss */
-s32 menu_bss_00497B60[0x8];
-
 /* .data */
 void (*menu_data_001F2930[0x2c])(void *) = { 0, 0, 0, 0, 0, (void *)Credits_DrawBg,
     (void *)Credits_DrawBg, 0, 0, (void *)Option_DrawFrame, 0, (void *)Option_DrawFrame, 0,
@@ -903,3 +892,5 @@ void (*menu_data_001F2930[0x2c])(void *) = { 0, 0, 0, 0, 0, (void *)Credits_Draw
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 
 f32 menu_data_001F29E0[4] = { -2.89f, -2.89f, -2.89f, -2.89f };
+s32 menu_sdata_00201CF0 = -1;
+s32 menu_sdata_00201CF4 = -1;

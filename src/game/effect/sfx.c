@@ -64,6 +64,10 @@ void Mtx_FromTransform(void *);
 
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 char D_0042C910[0xed0];
+FxInstance sfx_system_bss_003407E0[0xEC130 / sizeof(FxInstance)];
+u8 sfx_system_bss_003406E0[0x100];
+u8 sfx_bss_003406D0[0x10];
+u32 sfx_system_sbss_00201FAC;
 
 s32 Sfx_Release(s32 p_in) {
     char *p = (char *)p_in;

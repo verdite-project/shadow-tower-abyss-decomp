@@ -203,6 +203,14 @@ s16 Vram_AllocBlock(s32);
 #define texture_bss_004830DC texture_bss_004830DC[0]
 #define D_004830DE D_004830DE[0]
 
+/* .bss */
+E texture_bss_0043F080[0x40000 / sizeof(E)];
+B_Tex_UploadQueued texture_bss_00438A70[0x6610 / sizeof(B_Tex_UploadQueued)];
+u8 texture_bss_00438A30[0x40];
+U_TexInfo texture_bss_00438A10;
+u64 texture_sbss_00202010;
+s32 texture_sbss_0020200C;
+
 void Tex_Upload(A *a0) {
     s32 h;
     s32 d;
@@ -840,9 +848,3 @@ s16 Tex_Release(E30 *p) {
     }
     return 0;
 }
-
-/* .bss */
-E texture_bss_0043F080[0x40000 / sizeof(E)];
-B_Tex_UploadQueued texture_bss_00438A70[0x6610 / sizeof(B_Tex_UploadQueued)];
-u8 texture_bss_00438A30[0x40];
-U_TexInfo texture_bss_00438A10;

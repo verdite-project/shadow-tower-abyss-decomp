@@ -69,3 +69,5 @@ ResidentTexture *Tex_Resident(u16 size, const GsTexture0 *tex0, const GsTexture1
     tex_resident_sbss_00202018 = 0;
     return &texture_hash_bss_004800C0[index];
 }
+
+s32 tex_resident_sbss_00202018;

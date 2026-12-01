@@ -58,6 +58,11 @@ void *Pool_Alloc(void *, s32);
 s32 Strm_PlayFile(const s8 *, s32, s32);
 void Pool_Free(void *, void *);
 
+s32 *ending_play_sbss_00202150;
+s32 *ending_play_sbss_0020214C;
+s32 ending_play_sbss_00202148;
+s32 ending_play_sbss_00202144;
+
 void Ending_PlayMovie(void *arg0) {
     if (M2C_FIELD(arg0, s32 *, 0) == 0) {
         GsPkt_EndLayer();

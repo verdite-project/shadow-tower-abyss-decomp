@@ -123,3 +123,5 @@ void DbChar_DrawRing(s32 arg, f32 ang) {
         Ui_DrawList(&e, base + l->items[i].x0 * 8, DbCharProc_DrawInfo, arg);
     }
 }
+
+f32 databook_char_draw_sdata_00201D34 = -2.99f;

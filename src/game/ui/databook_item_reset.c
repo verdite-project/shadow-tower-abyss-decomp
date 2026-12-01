@@ -93,6 +93,16 @@ void Ui_DrawList(UiElem *, s8 *, void (*)(void), s32);
 G *PlayerData_Get(void);
 void Snd_PlaySe(s32, s32);
 
+/* .rodata */
+
+/* .bss */
+s32 databook_item_reset_bss_004A18B0[0x4];
+s8 databook_item_reset_bss_004A1870[0x40];
+s8 databook_item_reset_bss_004A1770[0x100];
+s32 databook_item_reset_bss_004A1450[0xc8];
+s32 databook_item_reset_sbss_002021A8;
+u32 databook_item_reset_sbss_002021A4;
+
 /* DbItem_ResetLayout___ */
 
 /* DbItem_ResetLayout___ */
@@ -531,10 +541,4 @@ u8 databook_item_reset_data_001F2F00[0x40] = { 0, 0, 0x40, 0xc0, 0xa6, 0xf, 0, 0
 Qword2 databook_item_reset_data_001F2F40 = { .w = { 0, 5, 0, (u32)databook_item_reset_data_001F2F00,
                                                      7, 0xc0400000, 0, 0 } };
 
-/* .rodata */
-
-/* .bss */
-s32 databook_item_reset_bss_004A18B0[0x4];
-s8 databook_item_reset_bss_004A1870[0x40];
-s8 databook_item_reset_bss_004A1770[0x100];
-s32 databook_item_reset_bss_004A1450[0xc8];
+f32 databook_item_reset_sdata_00201D44 = -2.99f;
