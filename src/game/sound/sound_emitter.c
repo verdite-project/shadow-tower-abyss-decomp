@@ -52,7 +52,6 @@ void SndEmit_UpdateLooping(SndEmitter *o);
 s32 Snd_PlaySeAttached(s32 arg0, s8 arg1, f32 *arg2);
 s32 Snd_PlaySe(s32 arg0, s8 arg1);
 s32 Snd_StartRequest(void);
-s32 Se_UploadBankB(s8, void *, u32);
 s32 Rand_Next(void);
 
 s32 SndBank_IopTransferC(StamBlock *arg0, u32 arg1) {

@@ -26,10 +26,6 @@
 #include "sdk/stdlib.h"
 
 typedef struct {
-    MdlInst *h;
-} H_Player_DrawWeapon;
-
-typedef struct {
     u8 pad0[0x36];
     u8 x36[0xB6 - 0x36];
     u8 xB6, xB7, xB8, xB9;
@@ -257,7 +253,6 @@ void Player_UpdateEquipModel(ActorCtl *, s32);
 s32 Enemy_IsDead(Actor *);
 u16 Enemy_GetMaxHp(Actor *);
 u16 Rand_Next(u32);
-void Pool_Free(void *, void *);
 s32 ActorList_FromHandle(u16 *);
 void Enemy_UpdateModelMatrix(Actor *);
 void Arc_LoadFile(s32, s8 *, s8 ***, u32 *);
@@ -272,7 +267,7 @@ void *Tex_Find(u64, s32 **);
 
 void Player_DrawWeapon(Actor *o) {
     u32 sv;
-    H_Player_DrawWeapon *h;
+    MdlInst **h;
     s32 x;
     s8 *s1;
     s32 i;
@@ -292,10 +287,10 @@ void Player_DrawWeapon(Actor *o) {
         return;
     }
     h = o->body->inst;
-    x = *((s32 *)h->h->res);
-    s1 = Mdl_GetFrameData((void *)(h));
+    x = *((s32 *)(*h)->res);
+    s1 = Mdl_GetFrameData(h);
     o->unk_5A1.f.b6 = 1;
-    if (!h->h->b1) {
+    if (!(*h)->b1) {
         return;
     }
     D_00222A50[0].f.b3 = 1;
@@ -321,7 +316,7 @@ void Player_DrawWeapon(Actor *o) {
             c2 = p->unk_60;
         }
         if (!c2.f8.f.b3) {
-            Mdl_DrawMeshesC((void *)*((s32 *)h->h->res), h->h, s1, i, c2, 0);
+            Mdl_DrawMeshesC((void *)*((s32 *)(*h)->res), *h, s1, i, c2, 0);
         }
         k = o->unk_9A[2][i];
         p = o->part_defs[k];
@@ -988,7 +983,7 @@ void PlayerProc_Update(Actor *a0, f32 dt) {
     }
     Player_UpdateEquipSounds(a0);
     if (a0 != 0 && (((Flags8 *)a0)[0x5A0].b & 1) && ((Flags8 *)a0)[0x5A0].f.b2) {
-        t = Mdl_GetFrameData((void *)((void *)(*(s32 *)((s8 *)a0->body + 0xB0))));
+        t = Mdl_GetFrameData((void *)(*(s32 *)((s8 *)a0->body + 0xB0)));
         for (i = 0; i < a0->unk_78; i++) {
             ((Flags8 *)(t + (i + 1) * 0x140))[0x1F8].f.b3 = !Player_GetEquipSlot(i);
         }
@@ -2883,7 +2878,7 @@ void Player_UpdateArmBones(Actor *a0) {
         l = *(s8 ***)(o + 0x84);
         if (l != NULL) {
             h = (s8 **)*l;
-            e = Mdl_GetFrameData((void *)(l));
+            e = Mdl_GetFrameData(l);
             c = 0;
             i = 0;
             if (i < *(u16 *)(*(s8 **)*h + 0x14)) {
@@ -4497,7 +4492,7 @@ void Player_Destroy(void) {
         Tex_Release(temp_s0->unk_3B0);
         Tex_Release(temp_s0->unk_3B4);
         Tex_Release(temp_s0->unk_450);
-        Pool_Free((void *)((void *)enemy_list_sbss_00202278), temp_s0->unk_3A8);
+        Pool_Free(enemy_list_sbss_00202278, temp_s0->unk_3A8);
         Enemy_Destroy(ActorList_FromHandle(player_sbss_002022E4));
         player_sbss_002022E4 = NULL;
     }

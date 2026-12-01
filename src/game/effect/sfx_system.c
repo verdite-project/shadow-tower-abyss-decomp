@@ -17,9 +17,8 @@ extern s32 *sfx_system_sbss_00201FE8;
 extern s32 sfx_system_bss_003406E0[];
 
 void Sfx_LoadSystemStam(void);
-void Pool_Init(void *, void *, void *, u32);
 void Arc_LoadFile(s32, s8 *, s8 ***, u32 *);
-s32 Sfx_LoadStam(s32 *, Blk **, u32);
+s32 Sfx_LoadStam(s32 *, MdlRes ***, u32);
 
 s8 Sfx_BuildNodeTree(s8 *base, StamChunk *n, s8 idx, FxNode *tbl) {
     StamChunk *c = (StamChunk *)((s8 *)n + n->child_offset);
@@ -81,9 +80,9 @@ void Sfx_ClearAll(void) {
 s32 Sfx_InitSystem(s32 a0, u32 a1, s32 a2) {
     s32 t;
 
-    Pool_Init((void *)(sfx_system_bss_0042D850), (void *)(sound_bank_load_bss_00222B64[0]),
-            (void *)(sound_bank_load_bss_00222B84[0]), 0x200);
-    if (!(s32)Mdl_InitPool(sfx_all_bss_0042D7E0, sfx_system_bss_0042D850)) {
+    Pool_Init(&sfx_system_bss_0042D850, (void *)sound_bank_load_bss_00222B64[0],
+            sound_bank_load_bss_00222B84[0], 0x200);
+    if (!(s32)Mdl_InitPool(sfx_all_bss_0042D7E0, &sfx_system_bss_0042D850)) {
         return 0;
     }
     sfx_system_sbss_00201FC0 = (FxParticle *)a0;
@@ -92,7 +91,7 @@ s32 Sfx_InitSystem(s32 a0, u32 a1, s32 a2) {
     sfx_system_sbss_00201FD4 = (FxLink *)(sfx_all_sbss_00201FD0 + sfx_system_sbss_00201FAC);
     Noise_InitWrap();
     CosTable_Init();
-    Arc_LoadFile(a2, sfx_system_bss_0042D850, &sfx_system_sbss_00201FE8, &t);
+    Arc_LoadFile(a2, &sfx_system_bss_0042D850, &sfx_system_sbss_00201FE8, &t);
     Sfx_LoadSystemStam();
     GlowFx_Init();
     Sfx_ClearAll();
@@ -190,11 +189,11 @@ void Sfx_SetOwnerFlag(FxInstance *o, int v) {
 }
 
 u16 Sfx_GetFreeSlots(void) {
-    return Pool_GetBlockUsable(sfx_system_bss_0042D850) / 1728;
+    return Pool_GetBlockUsable(&sfx_system_bss_0042D850) / 1728;
 }
 
 /* .bss */
-s8 sfx_system_bss_0042D850[0x30];
+MemPool sfx_system_bss_0042D850;
 s32 sfx_all_sdata_00201CA8 = 0x49535453;
 s32 sfx_create_sdata_00201CAC = 0x61545452;
 s32 sfx_system_sdata_00201CB0 = 0x61495450;

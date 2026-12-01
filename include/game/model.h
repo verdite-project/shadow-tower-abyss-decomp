@@ -143,7 +143,7 @@ void Mdl_BlendMotion(MdlInst *obj, u16 a1, s32 start, s32 count, f32 f, f32 g);
 void Mdl_Free(s32 *a0, MdlRes **a1);
 void Mdl_GetSectionPtrs(u8 *arg0, u8 *arg1);
 s32 Mdl_InitPool(void *o_in, void *x_in);
-void Mdl_ResetBones(MdlInst *h);
+void Mdl_ResetBones(MdlInst **h);
 void Mdl_SetDrawFlag(s32 o_in, s32 v, s32 f_in);
 s32 Mdl_SetLayerForBounds(void *a0, F_model_layer a1, s32 a2);
 u16 Model_GetMotionFrames(s8 *model_in, u8 index);

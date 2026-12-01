@@ -1,7 +1,5 @@
 #include "game/input_port.h"
 
-extern InputPadRecord sound_driver_call_bss_004B6A00[];
-
-InputPadRecord *Pad_GetRecord(s32 i, s32 j) {
-    return &sound_driver_call_bss_004B6A00[i * 4 + j];
+PadRecord *Pad_GetRecord(s32 i, s32 j) {
+    return &pad_state_004B6900.ports[i * 4 + j].rec;
 }

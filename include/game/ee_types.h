@@ -5,44 +5,6 @@
 
 #include "common.h"
 
-/* One controller port (pad_state_004B6900). */
-typedef struct {
-    union { /* 0x000 */
-        s8 x0[0x124];
-        struct {
-            u8 q1_0[0x2];
-            u16 x2;
-            u8 q3_4[0x1c];
-            u16 x20;
-            u16 x22;
-            u8 q6_24[0x44];
-            s32 x68;
-            s32 x6C;
-            u8 q9_70[0xe];
-            u8 x7E;
-            u8 qB_7F[0x3];
-            u8 x82;
-        };
-    };
-    u8 x124[0x40];
-    u16 x164;
-    union { /* 0x166 */
-        s8 x166[0x5a];
-        struct {
-            u8 q10_166[0xe];
-            u8 x174;
-            u8 x175;
-            u8 q13_176[0x7];
-            u8 x17D;
-            u8 q15_17E[0x1];
-            u8 x17F;
-            s8 x180;
-            u8 q18_181[0x1];
-            u8 x182;
-        };
-    };
-} PadPort;
-
 /* credits_load_bss_004BC2F0. */
 typedef struct {
     union { /* 0x000 */

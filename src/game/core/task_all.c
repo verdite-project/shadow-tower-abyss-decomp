@@ -18,9 +18,6 @@ void Task_InitAll(void) {
     Task_Start(D_002F0F60, 0x38, 8, &q);
 }
 
-s32 Res_Free(void);
-s32 Res_Open(void);
-
 /* .data */
 Qword task_all_data_001F2010 = { .w = { (u32)Res_Open, (u32)Res_Read, (u32)Res_Free,
                                          (u32)Res_ReleaseHandle } };

@@ -41,7 +41,7 @@ void Draw_ShadowDisc(ActorPart *);
 u8 Enemy_IsAiDisabled(void);
 s32 Ent_GetTypeByte(Actor *);
 u8 EnemyScr_Event2001(Actor *, s32);
-void Mdl_ResetBones(MdlInst *);
+void Mdl_ResetBones(MdlInst **);
 /* Actor_UpdateAttachments__ */
 
 void Actor_UpdateAttachments(Actor *a0, f32 f) {
@@ -449,6 +449,6 @@ void Actor_UpdateAllVisibility(void) {
     Actor *o;
 
     for (o = ActorList_Next(&it); o; o = ActorList_Next(&it)) {
-        Mdl_ResetBones((MdlInst *)(((s32)o->body->ctl.inst_handle)));
+        Mdl_ResetBones(o->body->ctl.inst_handle);
     }
 }

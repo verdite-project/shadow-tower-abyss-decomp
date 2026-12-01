@@ -7,7 +7,6 @@ D_004B9FAA = bgm_bss_004B9FA0 + 0xA;
 /* collision_vs */
 D_00222A1A = D_00222A18 + 0x2;
 /* file */
-D_002F20C8 = file_bss_002F20C0 + 0x8;
 /* game_main */
 D_00222A68 = D_00222A60 + 0x8;
 D_00222A70 = D_00222A60 + 0x10;
@@ -217,12 +216,6 @@ D_004B627E = stats_bss_004B5DD0 + 0x4AE;
 D_004B6282 = stats_bss_004B5DD0 + 0x4B2;
 D_004B6286 = stats_bss_004B5DD0 + 0x4B6;
 D_004B628A = stats_bss_004B5DD0 + 0x4BA;
-D_004B6A02 = pad_state_004B6900 + 0x102;
-D_004B6A22 = pad_state_004B6900 + 0x122;
-D_004B6A6C = pad_state_004B6900 + 0x16C;
-D_004B6A74 = pad_state_004B6900 + 0x174;
-D_004B6A7E = pad_state_004B6900 + 0x17E;
-D_004B6A82 = pad_state_004B6900 + 0x182;
 D_004B5E8A = stats_bss_004B5DD0 + 0xBA;
 D_004B5E8B = stats_bss_004B5DD0 + 0xBB;
 D_004B6156 = stats_bss_004B5DD0 + 0x386;
@@ -484,7 +477,6 @@ gs_packet_bss_002F1124 = gs_packet_bss_002F1120 + 0x4;
 gs_packet_bss_002F1128 = gs_packet_bss_002F1120 + 0x8;
 gs_packet_bss_002F112C = gs_packet_bss_002F1120 + 0xC;
 /* file_bss_002F20C0 */
-D_002F20C4 = file_bss_002F20C0 + 0x4;
 /* light_bss_0030A3C0 */
 light_bss_0030A3C4 = light_bss_0030A3C0 + 0x4;
 /* glow_init_bss_0030D180 */
@@ -841,8 +833,6 @@ matrix_from_data_001F210C = matrix_from_data_001F2100 + 0xC;
 /* matrix_from_data_001F2150 */
 matrix_from_data_001F2154 = matrix_from_data_001F2150 + 0x4;
 matrix_from_data_001F2158 = matrix_from_data_001F2150 + 0x8;
-sound_driver_call_bss_004B6A00 = pad_state_004B6900 + 0x100;
-sound_driver_call_bss_004B6A20 = pad_state_004B6900 + 0x120;
 notify_bss_004A3324 = shop_draw_bss_004A3320 + 0x4;
 shop_bss_004A3328 = shop_draw_bss_004A3320 + 0x8;
 shop_bss_004A332C = shop_draw_bss_004A3320 + 0xC;

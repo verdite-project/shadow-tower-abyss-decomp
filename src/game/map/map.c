@@ -9,13 +9,6 @@
 #include "game/effect.h"
 
 typedef struct {
-    u8 pad[0x14];
-    s32 x14;
-    u8 b0 : 1;
-    u8 b1 : 1;
-} G2C4;
-
-typedef struct {
     u8 lo : 3;
     u8 f3 : 3;
 } BF;
@@ -38,7 +31,7 @@ typedef struct {
     s32 id;
 } O_Map_GetLightIndex;
 
-extern G2C4 *D_002022C4;
+extern MemPool *D_002022C4;
 extern BF D_00222A54[];
 extern u8 load_buf_00270F40[0x80000];
 extern f32 map_bss_004B4B90[0x8];
@@ -74,7 +67,6 @@ extern MapObjArea **map_sbss_00201E8C;
 
 s32 Task_KillWrap(s32);
 s32 Task_SetPriorityWrap(u8 *, s32, u8 *);
-void Dma_SprCopy(u8 *, u8 *, s32);
 s32 Obj_SetTimerEx(s32, s32, s32, s32);
 void Map_FreeArea(void *);
 void Task_Register(void (*)());
@@ -93,7 +85,7 @@ void Map_StreamUpdate(void) {
     if (D_002022C4 == 0) {
         return;
     }
-    if (D_002022C4->b1 && D_002022C4->x14 != 0) {
+    if (D_002022C4->planned && D_002022C4->dead_count != 0) {
         return;
     }
     if (map_bss_004B4BB0[0] != -1) {

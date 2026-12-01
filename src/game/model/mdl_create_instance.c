@@ -4,8 +4,6 @@
 #include "sdk/eekernel.h"
 #include "game/core.h"
 
-void *Pool_Alloc(void *, s32);
-
 MdlInst **Mdl_CreateInstance(s32 *pool, MdlRes **sourceHandle, s32 firstNode, s32 count) {
     s8 *entry;
     s32 nodeCount;
@@ -35,7 +33,7 @@ MdlInst **Mdl_CreateInstance(s32 *pool, MdlRes **sourceHandle, s32 firstNode, s3
     }
     FlushCache(0);
     size = (nodeCount * 0x140 + 0x200) * 2 + 0x40;
-    instanceHandle = (MdlInst **)Pool_Alloc((void *)(*pool), size);
+    instanceHandle = Pool_Alloc((MemPool *)*pool, size);
     entry = (s8 *)instanceHandle;
     if (instanceHandle == NULL) {
         return NULL;

@@ -66,14 +66,13 @@ extern s16 D_004AC5A4[];
  * moves into this unit. CodeWarrior emits .bss definitions in reverse. */
 extern Obj3D *D_004AC5A8[][16];
 extern volatile U_SpawnLists item_object_spawn_bss_004AC5A0;
-extern s32 item_object_sbss_00202290;
+extern MemPool *item_object_sbss_00202290;
 extern s16 D_004AC5A2[];
 extern s16 D_004AC5A6[];
 extern s32 *item_object_bss_004B4B80[];
 void ItemObj_ClearTables(void);
 s32 ItemObj_FindGround(s32 *, Vec_ItemObj_Drop *, f32 *);
 void Mdl_DestroyInstance(s32, s32 **);
-void Pool_Free(void *, void *);
 void Task_Register(void (*)());
 void Arc_LoadFile(s32, s8 *, s8 ***, u32 *);
 Obj3D *ItemObj_SpawnAt(s16 id, f32 *a, f32 *b) {
@@ -550,7 +549,7 @@ void ItemObj_FreeAll(void) {
     s32 i;
 
     if (*item_object_bss_004B4B80 != 0) {
-        Pool_Free((void *)item_object_sbss_00202290, (void *)*item_object_bss_004B4B80);
+        Pool_Free(item_object_sbss_00202290, *item_object_bss_004B4B80);
     }
     if (*item_object_bss_004B4B74 != 0) {
         Task_RunWrap(*item_object_bss_004B4B74);
@@ -579,10 +578,8 @@ void ItemObj_FreeAll(void) {
     *D_004AC5A6 = 0;
 }
 
-void ItemObj_SetPools(void *arg0_in, s32 arg1) {
-    s32 arg0 = (s32)arg0_in;
-
-    item_object_sbss_00202290 = arg0;
+void ItemObj_SetPools(MemPool *pool, s32 arg1) {
+    item_object_sbss_00202290 = pool;
     item_object_sbss_002022A0 = arg1;
     ItemObj_ClearTables();
 }
@@ -592,7 +589,7 @@ void ItemObj_Init(void) {
     memset(item_object_bss_004B4B70, 0, 0x1C);
     Task_Register(ItemMdl_Update);
     if ((*item_object_bss_004B4B80) != 0) {
-        Pool_Free((void *)(item_object_sbss_00202290), (void *)((*item_object_bss_004B4B80)));
+        Pool_Free(item_object_sbss_00202290, *item_object_bss_004B4B80);
     }
     if ((*item_object_bss_004B4B74) != 0) {
         Task_RunWrap((*item_object_bss_004B4B74));

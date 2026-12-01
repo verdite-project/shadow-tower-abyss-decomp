@@ -1,5 +1,6 @@
 #include "m2c.h"
 #include "game/data.h"
+#include "game/core.h"
 #include "actor.h"
 #include "sdk/libvu0.h"
 #include "sdk/string.h"
@@ -43,7 +44,7 @@ void Enemy_UpdateModelMatrix(Actor *a_in) {
     if (p->inst_handle != NULL) {
         p->inst = *p->inst_handle;
     }
-    p->frame = (s8 *)Mdl_GetFrameData((void *)(p->inst_handle));
+    p->frame = (s8 *)Mdl_GetFrameData(p->inst_handle);
     r = &p->base->rot.x;
     *r = WRAPV(p->base->rot.x, *r);
     r = &p->base->rot.y;
@@ -69,11 +70,10 @@ void Enemy_UpdateModelMatrix(Actor *a_in) {
     p->unk_D0.group_counts = 0;
 }
 
-void ActorList_Init(void *arg0_in, s32 arg1) {
-    s32 arg0 = (s32)arg0_in;
+void ActorList_Init(MemPool *pool, s32 arg1) {
     u16 i;
 
-    enemy_list_sbss_00202278 = arg0;
+    enemy_list_sbss_00202278 = pool;
     enemy_list_sbss_00202280 = arg1;
     memset(&enemy_list_bss_004A4570, 0, 0x30C);
     for (i = 0; i < 0x81; i++) {

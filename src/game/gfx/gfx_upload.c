@@ -1,6 +1,7 @@
 #include "game/data.h"
 #include "sdk/eekernel.h"
 #include "game/gfx.h"
+#include "game/core.h"
 
 typedef struct {
     u8 b0 : 6;
@@ -22,7 +23,6 @@ extern s8 D_3C70[];
 
 B *sceDmaGetChan(s32);
 void sceDmaSend(B *, s8 *);
-void Dma_SprCopy(u32, u32, u32);
 
 static inline void chain(u32 *p) {
     s32 i;
@@ -72,10 +72,10 @@ void Gfx_UploadVu1Program(s32 buf_in, s32 size_in) {
     chain((u32 *)gs_packet_002F1940.bufs[0]);
     chain((u32 *)gs_packet_002F1940.bufs[1]);
     FlushCache(0);
-    Dma_SprCopy((gs_packet_002F1940.bufs[0] - 0x19820) & 0x0FFFFFFF,
-            gs_packet_002F1940.bufs[0] & 0x0FFFFFFF, 0x1982);
-    Dma_SprCopy((gs_packet_002F1940.bufs[1] - 0x19820) & 0x0FFFFFFF,
-            gs_packet_002F1940.bufs[1] & 0x0FFFFFFF, 0x1982);
+    Dma_SprCopy((void *)((gs_packet_002F1940.bufs[0] - 0x19820) & 0x0FFFFFFF),
+            (void *)(gs_packet_002F1940.bufs[0] & 0x0FFFFFFF), 0x1982);
+    Dma_SprCopy((void *)((gs_packet_002F1940.bufs[1] - 0x19820) & 0x0FFFFFFF),
+            (void *)(gs_packet_002F1940.bufs[1] & 0x0FFFFFFF), 0x1982);
 }
 
 void Gfx_Nop(void) {}

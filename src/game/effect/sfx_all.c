@@ -58,7 +58,7 @@ void Sfx_DrawMesh(void *, void *, void *, void *);
 void Fx_GetWorldMatrix(FxParticle *, Mtx *);
 void Mdl_DestroyInstance(void *, s8 *);
 void Fx_UpdateChildren(FxInstance *, f32, s8);
-Blk *Mdl_LoadChunk(u8 *, s32 *, StamChunk *);
+MdlRes **Mdl_LoadChunk(u8 *, s32 *, StamChunk *);
 
 void Sfx_DrawAll(void) {
     s32 i;
@@ -339,11 +339,11 @@ void Sfx_CullFinished(void) {
 }
 
 void Sfx_CompactPool(void) {
-    Pool_Compact(sfx_system_bss_0042D850);
+    Pool_Compact(&sfx_system_bss_0042D850);
 }
 
 void Sfx_PlanCompactPool(void) {
-    Pool_PlanCompact(sfx_system_bss_0042D850, -1U);
+    Pool_PlanCompact(&sfx_system_bss_0042D850, -1U);
 }
 
 s32 Sfx_UpdateNode(FxInstance *o, f32 dt) {
@@ -454,12 +454,12 @@ void Sfx_RegisterList(void *p_in, s32 n_in) {
     }
 }
 
-s32 Sfx_LoadStam(s32 *a0, Blk **a1, u32 n) {
+s32 Sfx_LoadStam(s32 *a0, MdlRes ***a1, u32 n) {
     StamChunk *h;
     s32 cnt;
     StamChunk *p;
     u32 i;
-    Blk *b;
+    MdlRes **b;
 
     h = Stam_FindChunk((StamChunk *)*a0, sfx_all_sdata_00201CB8);
     for (i = 0; i < n; i++) {
@@ -474,7 +474,7 @@ s32 Sfx_LoadStam(s32 *a0, Blk **a1, u32 n) {
         if (p->tag ==
                 ("STAM"[0] | (("STAM")[1] << 8) | (("STAM")[2] << 16) | (("STAM")[3] << 24))) {
             b = Mdl_LoadChunk(sfx_all_bss_0042D7E0, a0, p);
-            b->obj->x22++;
+            (*b)->ref_count++;
             *a1++ = b;
             cnt++;
         }

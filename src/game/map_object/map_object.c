@@ -37,7 +37,7 @@ typedef struct {
     f32 f;
 } T;
 
-extern s32 D_002022C4;
+extern MemPool *D_002022C4;
 extern Mtx matrix_from_data_001F2170;
 
 const char D_001FDA80[0x20] = { 0x6d, 0x61, 0x70, 0x2f, 0x6d, 0x25, 0x34, 0x2e, 0x30, 0x34, 0x64,
@@ -51,13 +51,10 @@ f32 player_data_001F3860[0x4] = { 1000.0f, 15000.0f, 0.0f, 1.0f };
 f32 player_data_001F3870[0x4] = { 1.0f, 0.1f, 0.0f, 0.0f };
 
 s32 Sfx_LoadStam(void *, void *, u32);
-void *Pool_Alloc(void *, s32);
 void Mdl_UpdateBoneMatricesCur(void *, void *);
 void Fog_BuildPlanes(
         MdlLights *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *, Vec *);
 void Script_SendEvent(s32, s32, s32);
-void *Arc_FindByHash(s32);
-void File_Close(void *);
 
 void Map_OnAreaLoaded(MapObjArea *a, s32 a1) {
     f32 v[4];
@@ -86,7 +83,7 @@ void Map_OnAreaLoaded(MapObjArea *a, s32 a1) {
     sz = (sz + a->entry_count * 0x80 + 15) & ~15;
     sz += a->ltd_count * 0xA0;
     sz += a->animation_count * 0x10 + (a->ltp_count * 4 + a->sfx_count * 8);
-    ((s32 *)((s8 *)a->work)) = Pool_Alloc((void *)(D_002022C4), sz);
+    ((s32 *)((s8 *)a->work)) = Pool_Alloc(D_002022C4, sz);
     memset((void *)*((s32 *)((s8 *)a->work)), 0, sz);
     Map_ResetArea(a);
     saved = sfx_all_sbss_00201F2C;
@@ -97,7 +94,7 @@ void Map_OnAreaLoaded(MapObjArea *a, s32 a1) {
     j = 0;
     do {
         sfx_all_sbss_00201F2C = j;
-        m = (u8 *)Mdl_GetFrameData((void *)(a->part_states[0].model));
+        m = (u8 *)Mdl_GetFrameData(a->part_states[0].model);
         sceVu0CopyMatrix(m + 0x140, &matrix_from_data_001F2170);
         sceVu0CopyMatrix(m + 0xC0, &matrix_from_data_001F2170);
         m[0x1F0] = 0xFF;
@@ -168,7 +165,7 @@ void Map_OnAreaLoaded(MapObjArea *a, s32 a1) {
                 (Vec *)(&q->v[5]), (Vec *)(&q->v[4]));
     }
     if (a->scr_offset) {
-        a->script = Pool_Alloc((void *)(D_002022C4), (s32)(0x963C));
+        a->script = Pool_Alloc(D_002022C4, 0x963C);
         Script_InitContext((ScriptMgr **)a->script, (s32 *)a->unk_24, a->scr_offset, 0x3F);
         Script_SendEvent(*a->script, 0x7FFF, 0);
     }
@@ -208,28 +205,28 @@ void Map_LoadTextures(s32 arg0_in) {
 
 void Map_GetFile(s32 n, u8 *name, s32 *size) {
     char buf[0x100];
-    s32 h;
+    FileHandle *h;
 
     sprintf(buf, D_001FDA80, n);
     if (name) {
         strcpy(name, buf);
     }
     if (size) {
-        h = (s32)Arc_FindByHash((s32)File_HashName((s8 *)(buf)));
-        *size = File_GetSectorOrSize((void *)(h));
-        File_Close((void *)(h));
+        h = Arc_FindByHash((s32)File_HashName((s8 *)(buf)));
+        *size = File_GetSectorOrSize(h);
+        File_Close(h);
     }
 }
 
 static inline void ld(s32 n, s32 *size) {
     char buf[0x100];
-    s32 h;
+    FileHandle *h;
 
     sprintf(buf, D_001FDA80, n);
     if (size) {
-        h = (s32)Arc_FindByHash((s32)File_HashName((s8 *)(buf)));
-        *size = File_GetSectorOrSize((void *)(h));
-        File_Close((void *)(h));
+        h = Arc_FindByHash((s32)File_HashName((s8 *)(buf)));
+        *size = File_GetSectorOrSize(h);
+        File_Close(h);
     }
 }
 
@@ -240,10 +237,10 @@ s32 **Map_AllocAreaBuf(s32 n) {
 
     ld(n, &size);
     map_area_load_sbss_002022B4 = n;
-    r = Pool_Alloc((void *)(D_002022C4), (s32)(0x1E0));
+    r = Pool_Alloc(D_002022C4, 0x1E0);
     p = *r;
     memset(p, 0, 0x1E0);
-    p[9] = (s32)Pool_Alloc((void *)(D_002022C4), size);
+    p[9] = (s32)Pool_Alloc(D_002022C4, size);
     p[0] = n;
     return r;
 }
@@ -371,10 +368,8 @@ void Map_SetupLights(O_Map_SetupLights *o, s32 idx) {
     }
 }
 
-void Map_SetPools(void *arg0_in, s32 arg1) {
-    s32 arg0 = (s32)arg0_in;
-
-    D_002022C4 = arg0;
+void Map_SetPools(MemPool *pool, s32 arg1) {
+    D_002022C4 = pool;
     map_area_load_sbss_002022D0 = arg1;
 }
 
@@ -553,7 +548,7 @@ void MapObj_SetNodeMatrix(s32 arg0, s32 arg1, u32 arg2, Mtx *arg3) {
         if (**m == NULL || (c = **(MdlRes ***)*m) == NULL) {
             return;
         }
-        v = Mdl_GetFrameData((void *)(m));
+        v = Mdl_GetFrameData(m);
         if (arg2 < c->mesh_count) {
             sceVu0CopyMatrix((void *)arg3, (v + (arg2 + 1) * 0x140 + 0xC0));
         }
@@ -732,7 +727,7 @@ void MapObj_CheckProximity(MapObjEntry *a0, s32 *a1, s32 a2, s32 a3) {
         return;
     }
     e = &v->nodes[a0->node_index];
-    r = Mdl_GetFrameData((void *)((void *)a1[0x10]));
+    r = Mdl_GetFrameData((void *)a1[0x10]);
     Player_GetPos(&d);
     sceVu0SubVector(&d, &d, (Vec *)(r + 0x230));
     if (!e->unk_13.f.b3) {
@@ -790,7 +785,7 @@ void MapObj_StopAnimImpl(s32 a0, u32 a1) {
             Mdl_UpdateBoneMatricesCur(*m, e);
             e->unk_9 = 2;
             if (e->sfx != NULL) {
-                r = Mdl_GetFrameData((void *)(m));
+                r = Mdl_GetFrameData(m);
                 if (s->unk_02 < *(u16 *)(*q + 0x14)) {
                     Sfx_SetTransform((s8 *)e->sfx, r + (s->unk_02 + 1) * 0x140 + 0xC0);
                     return;

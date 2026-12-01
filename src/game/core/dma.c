@@ -1,5 +1,6 @@
 #include "common.h"
 #include "game/dma.h"
+#include "game/core.h"
 #include "sdk/string.h"
 #define REG(a) (*(volatile u32 *)(a))
 #define D_STAT 0x1000E010
@@ -19,7 +20,10 @@ static inline void Dma_Wait(void) {
 }
 
 /* qwc quadwords from src to dst through the scratchpad */
-void Dma_SprCopy(u32 dst, u32 src, u32 qwc) {
+void Dma_SprCopy(void *dst_p, const void *src_p, u32 qwc) {
+    u32 dst = (u32)dst_p;
+    u32 src = (u32)src_p;
+
     while (qwc > 0x300) {
         REG(D_PCR) = 0xFFFFFC00;
         REG(D_STAT) = 0x200;
@@ -62,7 +66,8 @@ void Dma_SprCopy(u32 dst, u32 src, u32 qwc) {
 }
 
 /* fill size bytes at dst from the scratchpad */
-void Dma_SprClear(u32 dst, u32 size) {
+void Dma_SprClear(void *dst_p, u32 size) {
+    u32 dst = (u32)dst_p;
     u32 qwc;
 
     while (size >= 0x3000) {

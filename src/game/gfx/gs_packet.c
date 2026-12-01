@@ -40,7 +40,6 @@ extern u64 gs_packet_bss_002F1580[0x8];
 extern s8 gs_packet_bss_002F1390[0x10];
 extern s8 gs_packet_bss_002F1160[0x10];
 
-void Dma_SprCopy(u32, u32, u32);
 void Gfx_BuildViewMatrices(void);
 
 /* .bss */
@@ -597,8 +596,8 @@ void Gfx_KickFrame(void) {
 
     gs_packet_002F1940.start = (s32)((u128 *)gs_packet_002F1940.base + 0x1982);
     FlushCache(0);
-    Dma_SprCopy(gs_packet_002F1940.base & 0x0FFFFFFF,
-            (gs_packet_002F1940.base - 0x19820) & 0x0FFFFFFF, 0x1982);
+    Dma_SprCopy((void *)(gs_packet_002F1940.base & 0x0FFFFFFF),
+            (void *)((gs_packet_002F1940.base - 0x19820) & 0x0FFFFFFF), 0x1982);
     gs_packet_002F1940.wp = 0;
     gs_packet_002F1940.tag = 0;
     gs_packet_002F1940.depth = 0;

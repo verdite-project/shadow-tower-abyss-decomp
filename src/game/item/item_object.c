@@ -16,20 +16,10 @@
 #include "game/map_object.h"
 
 typedef struct {
-    u8 pad[0x14];
-    s32 x14;
-    Flags8 f18;
-} A;
-
-typedef struct {
     u8 a : 3;
     u8 f : 3;
     u8 c : 2;
 } F3b;
-
-typedef struct {
-    MdlInst *a;
-} M84;
 
 typedef union {
     f32 f;
@@ -64,16 +54,8 @@ typedef struct {
 } O_ItemObj_SetRotation;
 
 typedef struct {
-    MdlRes *q;
-} R_ItemObj_SetAnim;
-
-typedef struct {
-    MdlInst *a;
-} M84_ItemObj_SetAnim;
-
-typedef struct {
     u8 pad[0x84];
-    M84_ItemObj_SetAnim *x84;
+    MdlInst **x84;
     u8 pad88[8];
     s32 x90;
     u8 pad94[0x14];
@@ -85,14 +67,6 @@ typedef struct {
     u16 x8;
     u16 xA;
 } E;
-
-typedef struct {
-    MdlRes *q;
-} R_ItemObj_Animate;
-
-typedef struct {
-    MdlInst *a;
-} M84_ItemObj_Animate;
 
 typedef struct {
     f32 p0[4];
@@ -117,7 +91,7 @@ typedef struct {
     Obj3D *t[2][16];
 } Tbl;
 
-extern A *item_object_sbss_00202290;
+extern MemPool *item_object_sbss_00202290;
 extern Obj3D *item_object_sbss_00202288;
 extern s32 *item_object_bss_004B4B80[];
 extern F3b D_00222A54[];
@@ -132,13 +106,8 @@ extern Tbl item_object_spawn_bss_004AC5A0;
 void *ItemMdl_NextRequest(void);
 void ItemMdl_Spawn(Obj3D *o, s32 *a1);
 s32 ItemObj_TestVisible(MapObjArea **a0, s16 bit);
-void Pool_Free(A *, Obj3D *);
-F_Arc_FindByHash *Arc_FindByHash(s32);
-void File_Close(F_File_Close *);
-void *Pool_Alloc(void *, s32);
 s32 Task_SetPriorityWrap(s8 *, s32, s8 *);
 u8 Task_KillWrap(s32);
-void Dma_SprCopy(s32, s8 *, s32);
 s32 Obj_SetTimerEx(s32, s32, s32, s32);
 void Mdl_UpdateBoneMatricesCur(void *, void *);
 void sceVu0MulMatrix(void *, void *, void *);
@@ -180,7 +149,7 @@ static inline void cleanup(void) {
 void ItemMdl_Update(void) {
     s8 buf2[0x100];
     s8 buf1[0x100];
-    s32 s;
+    FileHandle *s;
     u32 n;
     s32 r;
     s32 q;
@@ -192,7 +161,7 @@ void ItemMdl_Update(void) {
     if (item_object_sbss_00202290 == NULL) {
         return;
     }
-    if (item_object_sbss_00202290->f18.f.b1 && item_object_sbss_00202290->x14 != 0) {
+    if (item_object_sbss_00202290->planned && item_object_sbss_00202290->dead_count != 0) {
         return;
     }
     if (item_object_spawn_sbss_0020228C != 0) {
@@ -215,12 +184,12 @@ void ItemMdl_Update(void) {
         }
         strcpy(buf2, buf1);
         if (item_object_bss_004B4B78) {
-            s = (s32)Arc_FindByHash((s32)File_HashName((s8 *)(buf1)));
-            item_object_bss_004B4B78[0] = File_GetSectorOrSize((void *)(s));
-            File_Close((F_File_Close *)(s));
+            s = Arc_FindByHash((s32)File_HashName((s8 *)(buf1)));
+            item_object_bss_004B4B78[0] = File_GetSectorOrSize(s);
+            File_Close(s);
         }
         item_object_bss_004B4B80[0] =
-                (s32 *)Pool_Alloc((void *)(item_object_sbss_00202290), item_object_bss_004B4B78[0]);
+                Pool_Alloc(item_object_sbss_00202290, item_object_bss_004B4B78[0]);
         item_object_bss_004B4B84[0] = 0;
         item_object_bss_004B4B7C[0] = 0;
         item_object_bss_004B4B74[0] = Task_SetPriorityWrap(buf2, 0x102, load_buf_00270F40);
@@ -237,8 +206,8 @@ void ItemMdl_Update(void) {
         q = (s32)n >> 4;
         r = n - q * 16;
         FlushCache(0);
-        Dma_SprCopy(
-                *item_object_bss_004B4B80[0] + item_object_bss_004B4B7C[0], load_buf_00270F40, q);
+        Dma_SprCopy((void *)(*item_object_bss_004B4B80[0] + item_object_bss_004B4B7C[0]),
+                load_buf_00270F40, q);
         if (r > 0) {
             memcpy((void *)(*item_object_bss_004B4B80[0] + item_object_bss_004B4B7C[0] + q * 16),
                     (load_buf_00270F40 + q * 16), r);
@@ -326,7 +295,7 @@ void ItemMdl_Spawn(Obj3D *o, s32 *a1) {
     s32 i;
 
     e = ent_ItemMdl_Update(o->item_id);
-    o->mdl = (M84 *)Mdl_CreateInstance(
+    o->mdl = Mdl_CreateInstance(
             (s32 *)(item_object_sbss_002022A0), (MdlRes **)((s32)a1), (s32)(-1), (s32)(-1));
     (*o->mdl)->b2 = 0;
     save = sfx_all_sbss_00201F2C;
@@ -536,7 +505,7 @@ void ItemObj_DrawAll(Obj3D *o, s32 (*cb)(MdlInst **, P), s32 chk) {
     Flags8 *f;
     s8 **pp;
     s8 *q;
-    s8 **h;
+    MdlInst **h;
     s32 id;
     s8 *r;
     s8 *v;
@@ -605,7 +574,7 @@ void ItemObj_DrawAll(Obj3D *o, s32 (*cb)(MdlInst **, P), s32 chk) {
             }
             h = o->mdl;
             id = ***(s32 ***)h;
-            r = (s8 *)Mdl_GetFrameData((void *)(h));
+            r = (s8 *)Mdl_GetFrameData(h);
             if (o->unk_A8.f.b2 && o->item_id == 0x14A) {
                 ((Flags8 *)(r + 0x5B8))->f.b3 = 1;
                 ((Flags8 *)(r + 0x1738))->f.b3 = 1;
@@ -748,7 +717,7 @@ static inline u8 get(Node_ItemObj_SetAnim *o, s32 a1) {
     if (o->x90 != 0) {
         return a1;
     }
-    return (*(*o->x84->a->res)->base + o->x90 * 16)[a1];
+    return (*(*(*o->x84)->res)->base + o->x90 * 16)[a1];
 }
 
 void ItemObj_SetAnim(s32 o_in, s32 a1) {
@@ -758,7 +727,7 @@ void ItemObj_SetAnim(s32 o_in, s32 a1) {
 
     if (o != NULL && o->xA8.f.b0) {
         v = get(o, a1);
-        a = o->x84->a;
+        a = *o->x84;
         if ((*a->res)->motion_count != 0) {
             Mdl_SetBoneRotation(a, v, 1.0f, 0.0f, 0.0f);
             o->xA8.f.b3 = 0;
@@ -852,7 +821,7 @@ void ItemObj_Animate(Obj3D *o0, f32 dt) {
     MdlInst *a;
     Obj3D *o;
     ItemDefinition *en;
-    R_ItemObj_Animate *r;
+    MdlRes **r;
     s32 played;
     Vec e[2];
     Vec d;
@@ -869,16 +838,16 @@ void ItemObj_Animate(Obj3D *o0, f32 dt) {
         return;
     }
     a = *o->mdl;
-    r = ((R_ItemObj_Animate *)a->res);
-    if (r == NULL || r->q == NULL) {
+    r = a->res;
+    if (r == NULL || *r == NULL) {
         return;
     }
     if (o->unk_A4) {
         o->unk_A4--;
     }
     en = ent_ItemObj_OffsetAll(o->item_id);
-    if (r->q->motion_count != 0 && (o->unk_A8.f.b3 || o->unk_A8.f.b4)) {
-        len = Mdl_GetMotionLength(r->q, a->motion);
+    if ((*r)->motion_count != 0 && (o->unk_A8.f.b3 || o->unk_A8.f.b4)) {
+        len = Mdl_GetMotionLength(*r, a->motion);
         a->prev_frame = a->frame;
         if (!o->unk_A8.f.b5) {
             a->frame = a->frame + dt * a->unk_14;
@@ -929,8 +898,8 @@ void ItemObj_Animate(Obj3D *o0, f32 dt) {
         Sfx_SetTransform((void *)o->sfx, o);
     }
     if (o->sfx_weapon) {
-        if (en->weapon_ex.sfx_mesh > -1 && en->weapon_ex.sfx_mesh < r->q->mesh_count) {
-            s = (s8 *)Mdl_GetFrameData((void *)(o->mdl));
+        if (en->weapon_ex.sfx_mesh > -1 && en->weapon_ex.sfx_mesh < (*r)->mesh_count) {
+            s = (s8 *)Mdl_GetFrameData(o->mdl);
             Sfx_SetTransform(
                     (void *)o->sfx_weapon, s + (en->weapon_ex.sfx_mesh + 1) * 0x140 + 0xC0);
         } else {
@@ -945,8 +914,8 @@ void ItemObj_Animate(Obj3D *o0, f32 dt) {
 
         if (*p) {
             k = &en->armour_ex.sfx_mesh[h][l];
-            if (*k > -1 && *k < r->q->mesh_count) {
-                s = (s8 *)Mdl_GetFrameData((void *)(o->mdl));
+            if (*k > -1 && *k < (*r)->mesh_count) {
+                s = (s8 *)Mdl_GetFrameData(o->mdl);
                 Sfx_SetTransform((void *)(*p), s + (*k + 1) * 0x140 + 0xC0);
             } else {
                 Sfx_SetTransform((void *)(*p), o);

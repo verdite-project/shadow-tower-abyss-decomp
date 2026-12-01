@@ -56,7 +56,7 @@ void MapObj_SnapToGround(MapVector pos, MapVector rot, f32 scale, f32 maxHeight)
             placement = &area->entries[index];
             object = &area->states[index];
             definition = &area->nodes[placement->node_index];
-            frame = (s8 *)Mdl_GetFrameData((void *)(object->model));
+            frame = (s8 *)Mdl_GetFrameData(object->model);
             if (definition->type != 4) {
                 continue;
             }

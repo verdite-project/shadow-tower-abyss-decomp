@@ -452,7 +452,6 @@ extern s32 sound_bank_load_bss_0022F050[];
 extern s8 D_0022EC21[];
 extern s8 D_0022EC22[];
 
-void Pool_Free(void *, void *);
 void Arc_LoadFile(s32, s8 *, s8 ***, u32 *);
 
 void Snd_Update(void) {
@@ -654,22 +653,22 @@ void Snd_StartStream2(void) {
     }
 }
 
-s32 Snd_LoadSystemBank(s32 a) {
+s32 Snd_LoadSystemBank(MemPool *pool) {
     s32 sz;
     u8 *p;
 
     sound_sbss_00201ED4[0] = 1;
     SndCh_StopGroup(0);
-    Arc_LoadFile(0xE728760E, (s8 *)(a), (s8 ***)(&sound_start_sbss_00201EBC), (u32 *)(&sz));
+    Arc_LoadFile(0xE728760E, (s8 *)pool, (s8 ***)(&sound_start_sbss_00201EBC), (u32 *)(&sz));
     p = *sound_start_sbss_00201EBC;
     switch (*(s32 *)p) {
     case 0x4D415453:
         if (SndBank_LoadStam(p) == -1) {
-            Pool_Free((void *)(a), (void *)(sound_start_sbss_00201EBC));
+            Pool_Free(pool, sound_start_sbss_00201EBC);
             return -1;
         }
     }
-    Pool_Free((void *)(a), (void *)(sound_start_sbss_00201EBC));
+    Pool_Free(pool, sound_start_sbss_00201EBC);
     return 0;
 }
 
@@ -710,7 +709,6 @@ extern s8 D_00222BC5[];
 
 s32 SndBank_ParseHeader(StamBlock *a0, s32 idx);
 s32 Bgm_Play(void *, void *, void *, s32, s8, s8, Rec10b *);
-void Dma_SprCopy(void *, s32, s32);
 
 s32 Snd_Init(void) {
     s32 s1;
@@ -1046,7 +1044,7 @@ s32 SndBank_TransferStep(s32 a0_in, s32 idx_in) {
             s0->st = 0;
             break;
         }
-        Dma_SprCopy(sound_bank_load_bss_0022F090, b.x0, ((b.x8 + 15) & ~15) >> 4);
+        Dma_SprCopy(sound_bank_load_bss_0022F090, (void *)b.x0, ((b.x8 + 15) & ~15) >> 4);
         if (Bgm_SetTrackParam(0, sound_bank_load_bss_0022F090, b.x8, b.x4, b.xC, b.xE) == 0) {
             s0->st = 0;
             break;
@@ -1076,7 +1074,7 @@ s32 SndBank_TransferStep(s32 a0_in, s32 idx_in) {
             s0->st = 0;
             break;
         }
-        Dma_SprCopy(sound_bank_load_bss_0022F090, b.x0, ((b.x8 + 15) & ~15) >> 4);
+        Dma_SprCopy(sound_bank_load_bss_0022F090, (void *)b.x0, ((b.x8 + 15) & ~15) >> 4);
         if (Bgm_SetTrackParam(1, sound_bank_load_bss_0022F090, b.x8, b.x4, b.xC, b.xE) == 0) {
             s0->st = 0;
             break;

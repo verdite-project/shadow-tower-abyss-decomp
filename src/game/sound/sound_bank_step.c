@@ -1,20 +1,13 @@
 #include "m2c.h"
 #include "game/core.h"
 #include "game/data.h"
+#include "game/sound.h"
 #include "sdk/string.h"
 #include "sdk/eekernel.h"
 
 extern Word4C sound_bank_load_bss_0022F040[];
 extern u32 sound_bank_load_bss_0022F088[];
 extern u32 sound_bank_load_bss_0022F08C[];
-
-s32 SndBank_IopTransferA(StamBlock *block, u32 slot);
-s32 SndBank_IopTransferB(StamBlock *block, u32 slot);
-s32 SndBank_IopTransferC(StamBlock *block, u32 slot);
-s32 Se_SetChannel(s32, s32, s32);
-s32 Se_BindBank(s32, s32);
-s32 Se_UploadBank(s8, u8 *, u32);
-s32 Se_FindFreeBank(void);
 
 s32 SndBank_LoadStep(StamBlock *a0, u32 idx) {
     StamBlock *s3;

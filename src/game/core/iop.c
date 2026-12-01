@@ -17,9 +17,7 @@ typedef struct {
 
 extern u8 _end[];
 
-F_Arc_FindByHash *Arc_FindByHash(s32);
 s32 *memalign(s32, s32);
-void File_Close(F_File_Close *);
 void Arc_LoadFileTo(s32, s32 *, s32);
 s8 *sceSifAllocIopHeap(s32);
 void sceSifSetDma(Req *, s32);
@@ -42,14 +40,14 @@ void Iop_LoadModulesFromArc(s32 a0) {
     s8 *src;
     s32 len;
     s8 *mem;
-    s8 *h;
+    FileHandle *h;
     s32 sz;
     Req r;
 
-    h = (s8 *)Arc_FindByHash(a0);
+    h = Arc_FindByHash(a0);
     sz = File_GetSectorOrSize(h);
     buf = memalign(0x40, sz);
-    File_Close((F_File_Close *)(h));
+    File_Close(h);
     Arc_LoadFileTo(a0, buf, sz);
     switch (buf[0]) {
     case 0x53585249:

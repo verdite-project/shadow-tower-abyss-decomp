@@ -16,10 +16,6 @@
 #include "game/player.h"
 
 typedef struct {
-    MdlRes *model;
-} MapCastResource;
-
-typedef struct {
     s32 off;
     s32 pad[3];
 } Ent;
@@ -136,8 +132,7 @@ s32 MapColl_CapsuleCastAll(MapObjArea *object, CollHit *hit, Vec *endpoints, u8 
     if (object->flags.f.b1 || !object->flags.f.b0) {
         return 0;
     }
-    if (((MapCastResource *)object->res) == NULL ||
-            (model = ((MapCastResource *)object->res)->model) == NULL) {
+    if (object->res == NULL || (model = *object->res) == NULL) {
         return 0;
     }
     section = object->parts;
@@ -145,7 +140,7 @@ s32 MapColl_CapsuleCastAll(MapObjArea *object, CollHit *hit, Vec *endpoints, u8 
     meshes = (CollMeshOffsets *)((u32)model->meshes + model->mesh_count * 16 +
                                  model->motion_count * 8 + model->unk_18 * 4);
     data = *model->base;
-    frames = (MdlFrame *)Mdl_GetFrameData((void *)(element->model));
+    frames = (MdlFrame *)Mdl_GetFrameData(element->model);
     if (frames == NULL || model->unk_1C == 0) {
         return 0;
     }
@@ -188,8 +183,7 @@ s32 MapColl_SphereCastAll(MapObjArea *object, CollHit *hit, Vec *sphere, u8 mask
     if (object->flags.f.b1 || !object->flags.f.b0) {
         return 0;
     }
-    if (((MapCastResource *)object->res) == NULL ||
-            (model = ((MapCastResource *)object->res)->model) == NULL) {
+    if (object->res == NULL || (model = *object->res) == NULL) {
         return 0;
     }
     section = object->parts;
@@ -197,7 +191,7 @@ s32 MapColl_SphereCastAll(MapObjArea *object, CollHit *hit, Vec *sphere, u8 mask
     meshes = (CollMeshOffsets *)((u32)model->meshes + model->mesh_count * 16 +
                                  model->motion_count * 8 + model->unk_18 * 4);
     data = *model->base;
-    frames = (MdlFrame *)Mdl_GetFrameData((void *)(element->model));
+    frames = (MdlFrame *)Mdl_GetFrameData(element->model);
     if (frames == NULL || model->unk_1C == 0) {
         return 0;
     }
@@ -309,7 +303,7 @@ void Map_DrawArea(MapObjArea *o, s32 (*cb)(s32 **, Key)) {
     s16 id;
     s32 c0;
     s32 k;
-    s32 **fp;
+    MdlInst **fp;
     s32 i;
     MdlFrame *s1;
     MapPart *e;
@@ -352,8 +346,8 @@ void Map_DrawArea(MapObjArea *o, s32 (*cb)(s32 **, Key)) {
             m2 = a->grp[j + 0x20];
         }
     }
-    fp = ((s32 **)o->part_states->model);
-    s1 = (MdlFrame *)Mdl_GetFrameData((void *)((s32)fp));
+    fp = o->part_states->model;
+    s1 = (MdlFrame *)Mdl_GetFrameData(fp);
     e = o->parts;
     p = o->part_states;
     c0 = **(s32 **)*fp;

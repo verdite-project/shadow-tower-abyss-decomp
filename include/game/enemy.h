@@ -197,7 +197,7 @@ void Enemy_UpdateTimer5C0(Actor *a, f32 dt);
 void Enemy_UpdateTimers(Actor *, f32);
 /* Declared here by their owner, for the units that call them (the definition's spelling). */
 s32 ActorList_FromHandle(u16 *p);
-void ActorList_Init(void *arg0_in, s32 arg1);
+void ActorList_Init(struct MemPool *pool, s32 arg1);
 void ActorList_TranslateAll(Vec *arg0);
 Actor **EnemyData_Alloc(u16 id);
 void EnemyMgr_FreeSlot(Actor **arg0);

@@ -36,7 +36,7 @@ Obj3D *Chest_CheckOpen(void) {
             a = &o->entries[i];
             b = &o->states[i];
             c = &o->nodes[a->node_index];
-            p = (s8 *)Mdl_GetFrameData((void *)(b->model));
+            p = (s8 *)Mdl_GetFrameData(b->model);
             if (c->type != 5) {
                 continue;
             }

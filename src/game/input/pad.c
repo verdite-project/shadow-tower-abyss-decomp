@@ -1,5 +1,6 @@
 #include "common.h"
 #include "game/player.h"
+#include "game/input_port.h"
 
 s32 Pad_AnyButtonPressed(void) {
     Input_Poll();

@@ -11,10 +11,10 @@ How sure the name is accurate and representative:
 
 | certainty | meaning | functions |
 | ---: | --- | ---: |
-| 3 | clear evidence in the function itself (file-path strings, SDK calls, an unambiguous body) | 103 |
-| 2 | well supported by its callees and callers, or by the game data its body reads | 200 |
-| 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 715 |
-| 0 | best guess from shape and callees | 1205 |
+| 3 | clear evidence in the function itself (file-path strings, SDK calls, an unambiguous body) | 105 |
+| 2 | well supported by its callees and callers, or by the game data its body reads | 204 |
+| 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 713 |
+| 0 | best guess from shape and callees | 1201 |
 | 3 | clear evidence in the function itself (file-path strings, SDK calls, an unambiguous body) | 101 |
 | 2 | well supported by its callees and callers, or by the game data its body reads | 197 |
 | 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 717 |
@@ -124,6 +124,12 @@ A certainty change without a rename is logged the same way.
 | 2026-12-01 | `001CC830` | `Equip_DamageArmor` -> `Equip_WearArmor`, 0 -> 2 | adds wear to the head, body, arms and legs pieces with Equip_AddWear, three times as much to the part the attack hit (Attack.part, 4 = random), and unequips broken items |
 | 2026-12-01 | `001E1E70` | `GsText_SetBuffer` -> `GsText_SetFont`, 0 -> 3 | stores its argument as the text state's font, the record GsText_FindGlyph searches and GsText_DrawString takes the line height from |
 | 2026-12-01 | `00189020` | `MenuLayout_GetSub` -> `MenuLayout_GetGroups`, 1 -> 3 | returns menu_layouts[i].groups, the sprite groups array of layout i |
+| 2026-12-01 | `001D7AF0` | `Pad_GetButtons` -> `Pad_GetState`, 1 -> 3 | returns the slot's scePadGetState result (Pad_UpdateAll stores it; Input_Update compares it with 6, scePadStateStable) |
+| 2026-12-01 | `001D7B40` | `Pad_GetTrigger` -> `Pad_GetReqState`, 0 -> 3 | returns the slot's scePadGetReqState result, stored by Pad_UpdateAll |
+| 2026-12-01 | `001D7B90` | `Pad_GetStickLX` -> `Pad_GetHeld`, 0 -> 2 | returns the button word of the slot's read record (inverted to active high by Pad_Read) |
+| 2026-12-01 | `001D7BB8` | `Pad_GetStickLY` -> `Pad_GetPressed`, 0 -> 2 | returns the buttons that went down this frame (Pad_UpdateAll: buttons & ~previous) |
+| 2026-12-01 | `001D7BE0` | `Pad_GetStickR` -> `Pad_GetRepeated`, 0 -> 2 | returns the auto-repeat edges Pad_StepRepeat computes |
+| 2026-12-01 | `001D7E38` | `Pad_IsAnalog` -> `Pad_RequestPressure`, 1 -> 2 | asks Pad_UpdateAll for mode 2 (pressure) like Pad_RequestAnalog asks for 1, refusing when the pad is analog without pressure mode |
 
 ## Functions
 
@@ -2011,13 +2017,13 @@ A certainty change without a rename is logged the same way.
 | `001D7290` | Pad_Init | 3 |  |
 | `001D72F8` | Pad_PortOpen | 3 |  |
 | `001D7350` | Pad_UpdateAll | 3 |  |
-| `001D7AF0` | Pad_GetButtons | 1 |  |
+| `001D7AF0` | Pad_GetState | 3 | returns the slot's scePadGetState result (Pad_UpdateAll stores it; Input_Update compares it with 6, scePadStateStable) |
 | `001D7B18` | Pad_GetMode | 0 |  |
-| `001D7B40` | Pad_GetTrigger | 0 |  |
+| `001D7B40` | Pad_GetReqState | 3 | returns the slot's scePadGetReqState result, stored by Pad_UpdateAll |
 | `001D7B68` | Pad_GetRecord | 1 |  |
-| `001D7B90` | Pad_GetStickLX | 0 |  |
-| `001D7BB8` | Pad_GetStickLY | 0 |  |
-| `001D7BE0` | Pad_GetStickR | 0 |  |
+| `001D7B90` | Pad_GetHeld | 2 | returns the button word of the slot's read record (inverted to active high by Pad_Read) |
+| `001D7BB8` | Pad_GetPressed | 2 | returns the buttons that went down this frame (Pad_UpdateAll: buttons & ~previous) |
+| `001D7BE0` | Pad_GetRepeated | 2 | returns the auto-repeat edges Pad_StepRepeat computes |
 | `001D7C08` | Pad_SetRepeat | 3 |  |
 | `001D7C80` | Pad_ClearRepeat | 3 |  |
 | `001D7CB8` | Pad_SetActBuffer | 1 |  |
@@ -2026,7 +2032,7 @@ A certainty change without a rename is logged the same way.
 | `001D7D90` | Pad_SetEnabled | 0 |  |
 | `001D7DB8` | Pad_RequestDigital | 3 |  |
 | `001D7DE8` | Pad_RequestAnalog | 3 |  |
-| `001D7E38` | Pad_IsAnalog | 1 |  |
+| `001D7E38` | Pad_RequestPressure | 2 | asks Pad_UpdateAll for mode 2 (pressure) like Pad_RequestAnalog asks for 1, refusing when the pad is analog without pressure mode |
 | `001D7E90` | Pad_GetConnected | 1 |  |
 | `001D7EC0` | SndDrv_CallRpcSyncWait | 2 |  |
 | `001D7FD0` | SndDrv_CallRpcSyncWaitB | 2 |  |

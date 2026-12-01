@@ -1,10 +1,9 @@
 #include "game/enemy.h"
 #include "sdk/string.h"
+#include "game/core.h"
 
-extern s32 enemy_list_sbss_00202278;
+extern MemPool *enemy_list_sbss_00202278;
 extern Actor **enemy_list_bss_004A4570[0xc4];
-
-void *Pool_Alloc(void *, s32);
 
 static inline s32 registerEnemyData(Actor ***handle) {
     Actor *data;
@@ -22,7 +21,7 @@ static inline s32 registerEnemyData(Actor ***handle) {
 }
 
 Actor **EnemyData_Alloc(u16 id) {
-    Actor **handle = (Actor **)Pool_Alloc((void *)(enemy_list_sbss_00202278), sizeof(Actor));
+    Actor **handle = Pool_Alloc(enemy_list_sbss_00202278, sizeof(Actor));
 
     if (!registerEnemyData(&handle)) {
         return NULL;

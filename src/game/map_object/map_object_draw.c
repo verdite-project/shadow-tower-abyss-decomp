@@ -72,7 +72,7 @@ void MapObj_DrawAll(MapObjArea *o, s32 (*cb)(s32 **, Key), u32 m1, u32 m0, s16 s
         }
         b->drawn = 1;
         s7 = *(s32 **)*hh;
-        s3 = (s8 *)Mdl_GetFrameData((void *)(h));
+        s3 = (s8 *)Mdl_GetFrameData(h);
         if (a->flags.b1) {
             Map_BuildNodeMatrix((void *)(&m), (void *)(a));
             Player_GetPosB(&v);

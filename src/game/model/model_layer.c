@@ -12,11 +12,6 @@
 #include "game/core.h"
 
 typedef struct {
-    MdlInst *m;
-    s32 x4;
-} H_Mdl_SetLayerForMesh;
-
-typedef struct {
     u8 p[0xB0];
     s32 xB0;
     u8 pB4[0x3C];
@@ -274,10 +269,6 @@ typedef struct {
 } A2_Mdl_BindTexture;
 
 typedef struct {
-    MdlRes *obj;
-} Blk;
-
-typedef struct {
     u16 x0, x2, x4, x6, x8;
     u8 xA, xB;
     u8 xC_0 : 3;
@@ -363,11 +354,6 @@ typedef struct {
 } FrameStep;
 
 typedef struct {
-    MdlInst *o;
-    s32 base;
-} H_Mdl_ResetBones;
-
-typedef struct {
     u16 a;
     u16 b;
     u16 n;
@@ -407,8 +393,6 @@ s32 Glow_FindNear(s64, u8, s32 *, Vec *, s32);
 f32 __rsqrt(f32, f32);
 void *Tex_Find(u64, s32 **);
 s32 Fx_DrawSprites(u32, s32, Vec *);
-void *Pool_Alloc(void *, s32);
-void Pool_Free(void *, void *);
 s16 Tex_Release(void *);
 void Pool_FreeChunk(Pool *, u8 *);
 void Mtx_Lerp(f32 (*)[4], f32 (*)[4], f32 (*)[4], f32);
@@ -453,7 +437,7 @@ void Mdl_SetLayerTex(s32 a, P_Mdl_SetLayerTex p, s32 base, s32 n) {
     model_layer_sbss_00202000 = 0;
 }
 
-s32 Mdl_SetLayerForMesh(H_Mdl_SetLayerForMesh *h, F_model_layer f, s32 a2) {
+s32 Mdl_SetLayerForMesh(MdlInst **h, F_model_layer f, s32 a2) {
     Vec v;
     F_model_layer g;
     s32 k;
@@ -464,13 +448,13 @@ s32 Mdl_SetLayerForMesh(H_Mdl_SetLayerForMesh *h, F_model_layer f, s32 a2) {
 
     if (f.f.b4) {
         d = sfx_all_sbss_00201F2C;
-        if (h == NULL || (m = h->m) == NULL) {
+        if (h == NULL || (m = *h) == NULL) {
             r = NULL;
         } else {
             r = (R *)((s8 *)((s32)m + 0x40) + d * (m->bone_count * 0x140 + 0x200));
-            r->xB0 = h->x4 - (s32)m;
+            r->xB0 = ((MemPoolBlock *)h)->dest - (u8 *)m;
         }
-        sceVu0AddVector(&v, &(*h->m->res)->center, (s8 *)&r->xF0);
+        sceVu0AddVector(&v, &(*(*h)->res)->center, (s8 *)&r->xF0);
         return Mdl_SetLayerForBounds(&v, f, a2);
     }
     g = f;
@@ -2045,7 +2029,7 @@ MdlRes **Tex_LoadArchive(s32 p_in, s32 *r_in) {
     hdr = (Info *)Stam_GetChunkData(*r);
     size = hdr->xB * 8 +
            (hdr->xE * 4 + (hdr->xA * 0x50 + (hdr->x6 * 4 + (hdr->x0 * 16 + 0x40 + hdr->x2 * 8))));
-    h = (MdlRes **)Pool_Alloc((void *)(p->f0), size);
+    h = Pool_Alloc((MemPool *)p->f0, size);
     if (h == 0) {
         return 0;
     }
@@ -2074,20 +2058,21 @@ MdlRes **Tex_LoadArchive(s32 p_in, s32 *r_in) {
 
 /* tex_load_animated */
 
-void Tex_LoadAnimated(PoolContext pool, StamChunk **sourceHandle, Blk ***a2, s32 **a3, s32 **a4) {
+void Tex_LoadAnimated(
+        PoolContext pool, StamChunk **sourceHandle, MdlRes ****a2, s32 **a3, s32 **a4) {
     s8 *entry;
     s32 sourceAddress;
     u32 i;
     u32 j;
     StamChunk *chunk;
     StamChunk *child;
-    Blk *texture;
+    MdlRes **texture;
     Info *info;
     StamChunk *animation;
     StamChunk *root;
     s32 **o1;
     s32 **o2;
-    Blk ***o0;
+    MdlRes ****o0;
     const s8 *d1;
     const s8 *d2;
     const s8 *d3;
@@ -2118,28 +2103,28 @@ void Tex_LoadAnimated(PoolContext pool, StamChunk **sourceHandle, Blk ***a2, s32
                         info = (Info *)Stam_GetChunkData(child);
                         size = info->x0 * 16 + 0x40 + info->x2 * 8 + info->x6 * 4 +
                                info->xA * 0x50 + info->xE * 4;
-                        texture = (MdlRes **)Pool_Alloc((void *)(pool->poolId), size);
+                        texture = Pool_Alloc((MemPool *)pool->poolId, size);
                         entry = (s8 *)texture;
                         Pool_ArrayAppend(pool->textures, entry);
-                        memset(texture->obj, 0, size);
-                        texture->obj->base_i = sourceAddress;
-                        texture->obj->mesh_count = info->x0;
-                        texture->obj->motion_count = info->x2;
-                        texture->obj->unk_18 = info->x6;
-                        texture->obj->unk_1C = info->xA;
-                        texture->obj->unk_1E = info->xE;
-                        texture->obj->unk_1A = info->x8;
-                        texture->obj->ref_count = 0;
-                        texture->obj->textures = 0;
-                        texture->obj->flags = 0;
-                        texture->obj->kind = info->xC_3;
-                        texture->obj->b6 = 0;
+                        memset((*texture), 0, size);
+                        (*texture)->base_i = sourceAddress;
+                        (*texture)->mesh_count = info->x0;
+                        (*texture)->motion_count = info->x2;
+                        (*texture)->unk_18 = info->x6;
+                        (*texture)->unk_1C = info->xA;
+                        (*texture)->unk_1E = info->xE;
+                        (*texture)->unk_1A = info->x8;
+                        (*texture)->ref_count = 0;
+                        (*texture)->textures = 0;
+                        (*texture)->flags = 0;
+                        (*texture)->kind = info->xC_3;
+                        (*texture)->b6 = 0;
                         if (info->xC_3 == 1 && info->xD_0 == 0 && info->xD_2 == 0) {
-                            texture->obj->b6 = 1;
+                            (*texture)->b6 = 1;
                         }
-                        texture->obj->b3 = 0;
-                        texture->obj->b5 = 1;
-                        Mdl_Relocate(child, texture->obj);
+                        (*texture)->b3 = 0;
+                        (*texture)->b5 = 1;
+                        Mdl_Relocate(child, (*texture));
                         **o0 = texture;
                         if (animation != NULL) {
                             **o1 = animation->block.count;
@@ -2195,8 +2180,8 @@ typedef union {
     } f;
 } F;
 
-Blk *Mdl_LoadChunk(s32 *a0, s32 a1, StamChunk *hdr) {
-    Blk *b;
+MdlRes **Mdl_LoadChunk(s32 *a0, s32 a1, StamChunk *hdr) {
+    MdlRes **b;
     Info *info;
     s32 size;
 
@@ -2205,27 +2190,27 @@ Blk *Mdl_LoadChunk(s32 *a0, s32 a1, StamChunk *hdr) {
     case 0x4D415453:
         info = (Info *)Stam_GetChunkData(hdr);
         size = info->x0 * 16 + 0x40 + info->x2 * 8 + info->x6 * 4 + info->xA * 0x50 + info->xE * 4;
-        b = (MdlRes **)Pool_Alloc((void *)(*a0), size);
+        b = Pool_Alloc((MemPool *)*a0, size);
         Pool_ArrayAppend(a0 + 1, b);
-        memset(b->obj, 0, size);
-        b->obj->base_i = a1;
-        b->obj->mesh_count = info->x0;
-        b->obj->motion_count = info->x2;
-        b->obj->unk_18 = info->x6;
-        b->obj->unk_1C = info->xA;
-        b->obj->unk_1E = info->xE;
-        b->obj->unk_1A = info->x8;
-        b->obj->ref_count = 0;
-        b->obj->textures = 0;
-        b->obj->flags = 0;
-        b->obj->kind = info->xC_3;
-        b->obj->b6 = 0;
+        memset((*b), 0, size);
+        (*b)->base_i = a1;
+        (*b)->mesh_count = info->x0;
+        (*b)->motion_count = info->x2;
+        (*b)->unk_18 = info->x6;
+        (*b)->unk_1C = info->xA;
+        (*b)->unk_1E = info->xE;
+        (*b)->unk_1A = info->x8;
+        (*b)->ref_count = 0;
+        (*b)->textures = 0;
+        (*b)->flags = 0;
+        (*b)->kind = info->xC_3;
+        (*b)->b6 = 0;
         if (info->xC_3 == 1 && info->xD_0 == 0 && info->xD_2 == 0) {
-            b->obj->b6 = 1;
+            (*b)->b6 = 1;
         }
-        b->obj->b3 = 0;
-        b->obj->b5 = 1;
-        Mdl_Relocate(hdr, b->obj);
+        (*b)->b3 = 0;
+        (*b)->b5 = 1;
+        Mdl_Relocate(hdr, (*b));
     }
     return b;
 }
@@ -2242,7 +2227,7 @@ void Mdl_Free(s32 *a0, MdlRes **a1) {
     h->ref_count--;
     if ((*a1)->ref_count <= 0) {
         if ((*a1)->textures && (*a1)->b3) {
-            Pool_Free((void *)(*a0), (void *)((*a1)->textures));
+            Pool_Free((MemPool *)*a0, (*a1)->textures);
         }
         for (i = 0; i < (*a1)->unk_1A; i++, p++) {
             if (p->x38) {
@@ -2254,7 +2239,7 @@ void Mdl_Free(s32 *a0, MdlRes **a1) {
         }
         Pool_FreeChunk(a0 + 1, a1);
         if (!(*a1)->b5) {
-            Pool_Free((void *)(*a0), (void *)(q));
+            Pool_Free((MemPool *)*a0, q);
         }
     }
 }
@@ -2619,32 +2604,32 @@ f32 Mtx_MaxAxisScale(Vec *m) {
 /* model_animate */
 /* A MdlFrame in steps of a bone, from its start (not from its bones). */
 
-MdlFrame *Mdl_GetFrameData(MdlInstBlock *blk) {
+MdlFrame *Mdl_GetFrameData(MdlInst **handle) {
     s32 k = sfx_all_sbss_00201F2C;
     MdlInst *h;
     MdlFrame *e;
 
-    if (blk == NULL || (h = blk->inst) == NULL) {
+    if (handle == NULL || (h = *handle) == NULL) {
         return NULL;
     }
     e = (MdlFrame *)((s32)h + 0x40 + k * (h->bone_count * 0x140 + 0x200));
-    e->unk_B0 = blk->cur - (u8 *)h;
+    e->unk_B0 = ((MemPoolBlock *)handle)->dest - (u8 *)h;
     return e;
 }
 
-inline s8 *get(H_Mdl_ResetBones *h, s32 sel) {
+inline s8 *get(MdlInst **h, s32 sel) {
     MdlInst *o;
     s8 *p;
 
-    if (h == NULL || (o = h->o) == NULL) {
+    if (h == NULL || (o = *h) == NULL) {
         return NULL;
     }
     p = (s8 *)((s32)o->data + sel * (o->bone_count * 0x140 + 0x200));
-    *(s32 *)(p + 0xB0) = h->base - (s32)o;
+    *(s32 *)(p + 0xB0) = ((MemPoolBlock *)h)->dest - (u8 *)o;
     return p;
 }
 
-void Mdl_ResetBones(MdlInst *h) {
+void Mdl_ResetBones(MdlInst **h) {
     MdlRes **pp;
     s32 i;
     s8 *b;
@@ -2655,10 +2640,10 @@ void Mdl_ResetBones(MdlInst *h) {
     if (a == NULL || b == NULL) {
         return;
     }
-    if (h == NULL || ((MdlInst *)h->res) == NULL) {
+    if (h == NULL || *h == NULL) {
         return;
     }
-    pp = ((MdlInst *)h->res)->res;
+    pp = (*h)->res;
     if (pp == NULL || *pp == NULL) {
         return;
     }

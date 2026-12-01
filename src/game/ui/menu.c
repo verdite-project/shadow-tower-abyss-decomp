@@ -50,7 +50,6 @@ void Menu_DrawSlider(s32 arg0, f32 *arg1, f32 min, f32 max, f32 step);
 void Pause_Update(Arg *arg0);
 void Menu_UpdateFades(void);
 void Menu_WaitLoad(s32 *arg0);
-void Pool_Free(void *, void *);
 s16 Tex_Release(void *);
 void Arc_LoadFile(s32, s8 *, s8 ***, u32 *);
 void *Tex_Find(u64, s32 **);
@@ -74,7 +73,7 @@ s32 D_00497C80[0x1f08];
 s32 D_00497B80[0x40];
 /* .bss */
 s32 menu_bss_00497B60[0x8];
-s32 menu_sbss_002020DC;
+MemPool *menu_sbss_002020DC;
 f32 menu_sbss_002020D8;
 f32 hud_draw_sbss_002020D4;
 
@@ -134,7 +133,7 @@ void Menu_FreeSystemRes(void) {
             pl++;
         } while (i < menu_layouts[3].list_count);
     }
-    Pool_Free((void *)menu_sbss_002020DC, (void *)menu_layouts[3].tex_file);
+    Pool_Free(menu_sbss_002020DC, (void *)menu_layouts[3].tex_file);
 }
 
 void Menu_LoadSystemRes(void) {
@@ -191,7 +190,7 @@ void Menu_FreeRes(void) {
                 pl++;
             } while (i < menu_layouts[2].list_count);
         }
-        Pool_Free((void *)menu_sbss_002020DC, (void *)menu_layouts[2].tex_file);
+        Pool_Free(menu_sbss_002020DC, (void *)menu_layouts[2].tex_file);
     }
     {
         UiList **pl;
@@ -222,7 +221,7 @@ void Menu_FreeRes(void) {
                 pl++;
             } while (i < menu_layouts[1].list_count);
         }
-        Pool_Free((void *)menu_sbss_002020DC, (void *)menu_layouts[1].tex_file);
+        Pool_Free(menu_sbss_002020DC, (void *)menu_layouts[1].tex_file);
     }
     {
         UiList **pl;
@@ -253,7 +252,7 @@ void Menu_FreeRes(void) {
                 pl++;
             } while (i < menu_layouts[6].list_count);
         }
-        Pool_Free((void *)menu_sbss_002020DC, (void *)menu_layouts[6].tex_file);
+        Pool_Free(menu_sbss_002020DC, (void *)menu_layouts[6].tex_file);
     }
 }
 
@@ -353,7 +352,7 @@ void Menu_LoadLayout(MenuLayout *t, u64 key) {
     t->file = a;
 }
 
-void Menu_LoadGameRes(s32 *arg0) {
+void Menu_LoadGameRes(MemPool *pool) {
     s32 a;
     s32 b;
     s32 c;
@@ -366,7 +365,7 @@ void Menu_LoadGameRes(s32 *arg0) {
     UiSpriteGroup *g;
     u32 j;
 
-    (*(s32 **)&menu_sbss_002020DC) = arg0;
+    menu_sbss_002020DC = pool;
     Menu_LoadLayout(&menu_layouts[0], 0x13BCC6E4);
     a = 0;
     b = 0;
@@ -422,7 +421,7 @@ void Menu_LoadGameRes(s32 *arg0) {
     Menu_SetParam((s32)((s32 *)menu_sbss_002020DC));
     Msg_SetParam(((s32 *)menu_sbss_002020DC));
     Ui_Nop();
-    ImageLoader_SetFlag(((s32 *)menu_sbss_002020DC));
+    ImageLoader_SetFlag(menu_sbss_002020DC);
 }
 
 s32 MenuLayout_BindTextures(UiList *l, UiSpriteGroup *groups, s32 k) {

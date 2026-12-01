@@ -2,6 +2,7 @@
 #include "game/ee.h"
 #include "sdk/string.h"
 #include "sdk/math.h"
+#include "game/input_port.h"
 
 typedef struct {
     f32 f0;

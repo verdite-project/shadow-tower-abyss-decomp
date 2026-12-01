@@ -8,6 +8,7 @@
 #include "sdk/math.h"
 #include "sdk/eekernel.h"
 #include "game/core.h"
+#include "game/input_port.h"
 
 typedef struct {
     s32 pad[3];
@@ -41,9 +42,7 @@ void Ui_DrawCursor(f32 *arg0, s32 arg1, s32 arg2, s32 arg3);
 void UiAnim_Step(s32 i);
 void UiProc_DrawText(UiSpriteDraw *o, s32 a1, u32 mode, UiAnimEntry *p);
 void Tex_UploadQueuedWrap(void);
-void *Pool_Alloc(void *, s32);
 void Movie_Start(s32, s32, s32, void (*)(void), s32, s32, s32, s32);
-void Pool_Free(void *, void *);
 void Ui_DrawSpriteRotated(f32, s32, f32 *, s8 *, s32 *, s32);
 void Color_PulseB(f32, u8 *, s32);
 
@@ -384,11 +383,11 @@ void Movie_Play(s32 arg0) {
     }
     SndDrv_CallRpcSyncWaitB();
     DisableIntc(9);
-    blk = (s32 *)Pool_Alloc((void *)(game_main_bss_00222AF0), (s32)(0xA00000));
+    blk = Pool_Alloc(&game_main_bss_00222AF0, 0xA00000);
     Movie_SetParams(0, 0, 0, 0x1E);
     Movie_Start(arg0, *blk, 0xA00000, Pad_AnyButtonPressed, vol * 129, 2, 0, 0);
     EnableIntc(9);
-    Pool_Free((void *)(game_main_bss_00222AF0), (void *)(blk));
+    Pool_Free(&game_main_bss_00222AF0, blk);
     SndDrv_CallRpcSyncWait();
     Gfx_Nop();
     Gfx_KickFrame();

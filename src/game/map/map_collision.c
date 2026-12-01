@@ -49,10 +49,6 @@ typedef Bits8 BF_MapColl_RayCast;
 typedef Bits8 BF_MapColl_CapsuleCast;
 
 typedef struct {
-    MdlInst *h;
-} H_MapColl_CapsuleCast;
-
-typedef struct {
     u8 b0 : 1;
     u8 b1 : 1;
     u8 b2 : 6;
@@ -105,7 +101,7 @@ s32 MapObj_CheckActivate(MapObjArea *o, s32 idx, s32 a2) {
         t = PI + s->body->rot.y;
         yaw = 180.0f * ((t - TWO_PI * (s32)(INV_TWO_PI * t)) + (t < 0.0f ? TWO_PI : 0.0f) - PI) /
               PI;
-        sceVu0CopyMatrix(m, (s8 *)Mdl_GetFrameData((void *)(e->model)) + 0x200);
+        sceVu0CopyMatrix(m, (s8 *)Mdl_GetFrameData(e->model) + 0x200);
         sceVu0SubVector(&q, &m[3], &p);
         {
             f32 d = sqrtf(sceVu0InnerProduct(&q, &q));
@@ -409,7 +405,7 @@ s32 MapColl_CapsuleCast(s8 *o, CollHit *out, Vec *ray, u16 idx, u8 f1, u8 f2) {
     s8 *v;
     s32 off;
     s8 *e;
-    H_MapColl_CapsuleCast *p;
+    MdlInst **p;
     MdlInst *h;
     CollMeshOffsets *tbl;
     u8 *data;
@@ -443,7 +439,7 @@ s32 MapColl_CapsuleCast(s8 *o, CollHit *out, Vec *ray, u16 idx, u8 f1, u8 f2) {
     if (!Coll_SegmentVsSphere(ray, ray + 1, (Vec *)(s2 + 0x70), 0.0f)) {
         return 0;
     }
-    if ((p = *(H_MapColl_CapsuleCast **)(s2 + 0x40)) == NULL || (h = p->h) == NULL) {
+    if ((p = *(MdlInst ***)(s2 + 0x40)) == NULL || (h = *p) == NULL) {
         return 0;
     }
     if (h->res == NULL || (c = *h->res) == NULL) {
@@ -452,7 +448,7 @@ s32 MapColl_CapsuleCast(s8 *o, CollHit *out, Vec *ray, u16 idx, u8 f1, u8 f2) {
     tbl = (CollMeshOffsets *)((u32)c + 0x40 + *(u16 *)(c + 0x14) * 16 + *(u16 *)(c + 0x16) * 8 +
                               *(u16 *)(c + 0x18) * 4);
     data = **(u8 ***)(c + 0x10);
-    v = Mdl_GetFrameData((void *)((s32)p));
+    v = Mdl_GetFrameData(p);
     if (v == NULL || *(u16 *)(c + 0x1C) == 0) {
         return 0;
     }
@@ -529,7 +525,7 @@ s32 MapColl_SphereCast(MapObjArea *o, CollHit *out, Vec *p, u16 idx, u8 f1, u8 f
     tbl = (CollMeshOffsets *)((u32)c + 0x40 + c->mesh_count * 16 + c->motion_count * 8 +
                               c->unk_18 * 4);
     data = (u8 *)*c->base_w;
-    v = Mdl_GetFrameData((void *)((s32)e->model));
+    v = Mdl_GetFrameData(e->model);
     if (v == NULL || c->unk_1C == 0) {
         return 0;
     }

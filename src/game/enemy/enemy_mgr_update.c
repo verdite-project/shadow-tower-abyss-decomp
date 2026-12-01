@@ -8,20 +8,12 @@ enum {
 };
 
 typedef struct {
-    u8 pad00[0x14];
-    s32 unk14;
-    u8 bit0 : 1;
-    u8 bit1 : 1;
-    u8 padBits : 6;
-} EnemyPool;
-
-typedef struct {
     u8 pad0 : 3;
     u8 state : 3;
     u8 pad6 : 2;
 } EnemyLoadFlags;
 
-extern EnemyPool *enemy_list_sbss_00202278;
+extern MemPool *enemy_list_sbss_00202278;
 extern s32 enemy_mgr_update_sdata_00201DA8;
 extern volatile EnemyDataTable enemy_data_tbl_004A43B0;
 /* Alias of the task field in entry zero. */
@@ -32,10 +24,8 @@ extern u8 load_buf_00270F40[LOAD_BUFFER_SIZE];
 #define CURRENT_ENTRY (enemy_data_tbl_004A43B0.entries[enemy_mgr_update_sdata_00201DA8])
 
 void EnemyData_ParseWrap(Actor **, s32);
-void *Pool_Alloc(void *, s32);
 s32 Task_SetPriorityWrap(char *, s32, u8 *);
 u8 Task_KillWrap(s32);
-void Dma_SprCopy(void *, const void *, s32);
 s32 Obj_SetTimerEx(s32, void *, void *, s32);
 
 static inline void bindActors(u32 index) {
@@ -74,7 +64,7 @@ void EnemyMgr_Update(void) {
     if (enemy_list_sbss_00202278 == NULL) {
         return;
     }
-    if (enemy_list_sbss_00202278->bit1 && enemy_list_sbss_00202278->unk14 != 0) {
+    if (enemy_list_sbss_00202278->planned && enemy_list_sbss_00202278->dead_count != 0) {
         return;
     }
     if (enemy_mgr_update_sdata_00201DA8 == -1) {
@@ -112,8 +102,7 @@ void EnemyMgr_Update(void) {
             return;
         }
         EnemyData_GetFile(CURRENT_ENTRY.key, path, (s32 *)&CURRENT_ENTRY.fileSize);
-        CURRENT_ENTRY.dataHandle =
-                (u8 **)Pool_Alloc((void *)(enemy_list_sbss_00202278), CURRENT_ENTRY.fileSize);
+        CURRENT_ENTRY.dataHandle = Pool_Alloc(enemy_list_sbss_00202278, CURRENT_ENTRY.fileSize);
         CURRENT_ENTRY.textures = 0;
         CURRENT_ENTRY.fileOffset = 0;
         task = (s32 *)(enemy_manager_bss_004A43B8 +

@@ -22,11 +22,7 @@ typedef struct {
 } S;
 
 typedef struct {
-    Rec14 *m;
-} O;
-
-typedef struct {
-    O *o;
+    MdlRes **o;
     u8 pad4[2];
     u16 x6;
     u8 pad8[0x38];
@@ -85,7 +81,7 @@ s8 *Attack_SpawnSfx(A0 *a0, void *a1, s32 a2, u8 a3, E *e, s32 *tbl, s32 unused)
     if (Sfx_IsLoaded(id)) {
         obj = (s8 *)Sfx_Spawn(id, fl.f.b0, fl.f.b1, fl.f.b2);
     } else {
-        obj = (s8 *)Sfx_SpawnFromStam(id, (u8 **)a0->o->m->x10, a1, fl.f.b0, fl.f.b1, fl.f.b2);
+        obj = (s8 *)Sfx_SpawnFromStam(id, (*a0->o)->base, a1, fl.f.b0, fl.f.b1, fl.f.b2);
     }
     if (obj != 0) {
         pos[0] = s5[0];

@@ -48,7 +48,7 @@ void Mdl_DrawMeshesB(Rec18 *, Rec18 ***, MdlFrame *, u32);
 
 static inline MdlFrame *getO(FxPrim *n) {
     if (n) {
-        return (MdlFrame *)Mdl_GetFrameData((MdlInstBlock *)n->inst);
+        return Mdl_GetFrameData(n->inst);
     }
     return 0;
 }

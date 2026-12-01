@@ -3,15 +3,12 @@
 #include "sdk/string.h"
 #include "sdk/eekernel.h"
 
-MemPoolBlock *Pool_Alloc(MemPool *p, s32 sz);
-void Dma_SprCopy(s32, s32, u32);
-
 s32 Pool_Compact(MemPool *p) {
     u32 flag;
     MemPoolBlock *n;
     MemPoolBlock *next;
     MemPoolBlock *prev;
-    s32 dst, src;
+    u8 *dst, *src;
     u32 size;
 
     flag = p->plan_done;
@@ -45,7 +42,7 @@ s32 Pool_Compact(MemPool *p) {
                     FlushCache(0);
                     Dma_SprCopy(n->dest, n->addr, n->size >> 4);
                 } else {
-                    memcpy((void *)src, (void *)dst, size);
+                    memcpy(src, dst, size);
                 }
                 n->addr = n->dest;
             }
@@ -118,7 +115,9 @@ void Pool_PlanCompact(MemPool *o, u32 limit) {
     }
 }
 
-void Pool_Free(MemPool *a, MemPoolBlock *b) {
+void Pool_Free(MemPool *a, void *handle) {
+    MemPoolBlock *b = handle;
+
     a->free += b->size;
     b->state = 1;
     a->dead_count++;
@@ -144,12 +143,14 @@ static inline s32 avail(MemPool *h) {
     return v;
 }
 
-s32 Pool_Realloc(MemPool *h, MemPoolBlock *b, u32 n) {
+s32 Pool_Realloc(MemPool *h, void *handle, u32 n) {
+    MemPoolBlock *b = handle;
     MemPoolBlock *c;
     MemPoolBlock *prev;
     MemPoolBlock *p;
     u32 sz;
-    s32 t;
+    u8 *t;
+    s32 w;
 
     if (avail(h) <= n) {
         return 0;
@@ -166,7 +167,7 @@ s32 Pool_Realloc(MemPool *h, MemPoolBlock *b, u32 n) {
         FlushCache(0);
         Dma_SprCopy(c->addr, b->addr, (s32)sz / 16);
     } else {
-        memcpy((void *)c->addr, (void *)b->addr, sz);
+        memcpy(c->addr, b->addr, sz);
     }
     t = b->addr;
     b->addr = c->addr;
@@ -174,12 +175,12 @@ s32 Pool_Realloc(MemPool *h, MemPoolBlock *b, u32 n) {
     t = b->dest;
     b->dest = c->dest;
     c->dest = t;
-    t = b->word_14;
+    w = b->word_14;
     b->word_14 = c->word_14;
-    c->word_14 = t;
-    t = b->size;
+    c->word_14 = w;
+    w = b->size;
     b->size = c->size;
-    c->size = t;
+    c->size = w;
     prev = NULL;
     for (p = h->head; p != NULL; p = p->next) {
         if (p->next == c) {
@@ -216,7 +217,7 @@ u32 Pool_GetBlockUsable(MemPool *pool) {
     return avail(pool);
 }
 
-MemPoolBlock *Pool_Alloc(MemPool *p, s32 sz) {
+void *Pool_Alloc(MemPool *p, s32 sz) {
     MemPoolBlock *b;
 
     sz = (sz + 0x3F) & ~0x3F;
@@ -250,7 +251,7 @@ MemPoolBlock *Pool_Alloc(MemPool *p, s32 sz) {
         Dma_SprInit();
         Dma_SprClear(b->addr, sz);
     } else {
-        memset((void *)b->addr, 0, sz);
+        memset(b->addr, 0, sz);
     }
     b->dest = b->addr;
     b->size = sz;
@@ -259,7 +260,8 @@ MemPoolBlock *Pool_Alloc(MemPool *p, s32 sz) {
     return b;
 }
 
-void Pool_Init(MemPool *a0, MemPoolBlock *a1, s32 a2, u32 a3) {
+void Pool_Init(MemPool *a0, void *area, s32 a2, u32 a3) {
+    MemPoolBlock *a1 = area;
     s32 i;
 
     a0->blocks = a1;
@@ -284,7 +286,7 @@ void Pool_Init(MemPool *a0, MemPoolBlock *a1, s32 a2, u32 a3) {
         a1->next = a1 + 1;
         a1 += 1;
     }
-    a0->free_block->addr = (s32)(a0->blocks + a3);
+    a0->free_block->addr = (u8 *)(a0->blocks + a3);
     a0->free_block->dest = a0->free_block->addr;
     a0->free_block->size = a0->free;
     a1[-1].next = 0;

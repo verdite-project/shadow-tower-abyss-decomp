@@ -8,8 +8,6 @@ typedef struct {
     s32 c;
 } V3;
 
-F_Arc_FindByHash *Arc_FindByHash(s32);
-void File_Close(F_File_Close *);
 void Arc_LoadFileTo(s32, s8 *, s32);
 void SaveSys_Init(s32, s32, void *, s8 *, s32);
 
@@ -25,13 +23,13 @@ void Game_InitSaveIcon(void) {
     V3 v;
     u8 buf[0x3C4];
     s32 a;
-    s32 h;
+    FileHandle *h;
     s32 b;
 
-    h = (s32)Arc_FindByHash(0x943CDF5F);
-    a = File_GetSectorOrSize((void *)(h));
+    h = Arc_FindByHash(0x943CDF5F);
+    a = File_GetSectorOrSize(h);
     b = File_GetOffset(h);
-    File_Close((F_File_Close *)(h));
+    File_Close(h);
     Arc_LoadFileTo(0x943CDF5F, D_00209700, a);
     v = D_001F1BA0;
     sceVu0Normalize(D_001F1B30, D_001F1B30);

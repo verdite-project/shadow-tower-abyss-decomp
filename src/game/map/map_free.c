@@ -11,20 +11,12 @@
 #include "game/math.h"
 
 typedef struct {
-    MdlRes *m;
-} O_Map_FreeArea;
-
-typedef struct {
     f32 v[4];
     s32 x10;
     u8 b14;
     char p15[3];
     s32 x18;
 } Out;
-
-typedef struct {
-    Rec14 *m;
-} O_Map_SpawnSfx;
 
 typedef struct {
     u8 pad[0x18];
@@ -34,12 +26,11 @@ typedef struct {
     u8 pad21[7];
 } E28;
 
-extern s32 D_002022C4;
+extern MemPool *D_002022C4;
 extern s32 map_sbss_00201E88;
 extern MapObjArea **map_sbss_00201E8C;
 extern u32 sound_sbss_002022B8;
 
-void Pool_Free(void *, void *);
 void Enemy_Destroy(s32);
 void ItemObj_FreeOwned(s32 *);
 void Mdl_DestroyInstance(s32, s32 **);
@@ -53,14 +44,14 @@ u32 sound_sbss_002022B8;
 
 void Map_FreeArea(MapObjArea **a0) {
     MapObjArea *s;
-    O_Map_FreeArea *o;
+    MdlRes **o;
     s32 i;
     MapObjState *e;
 
     if (a0 == NULL || (s = *a0) == NULL) {
         return;
     }
-    o = ((O_Map_FreeArea *)s->res);
+    o = s->res;
     if (player_sbss_002022BC == a0) {
         player_sbss_002022BC = NULL;
     }
@@ -95,24 +86,24 @@ void Map_FreeArea(MapObjArea **a0) {
             Glow_Enable(s->glows[i]);
         }
         Mdl_ReleaseTexAnims(o);
-        if (o->m->b4) {
-            Tex_ReleaseList(o->m->base_i);
+        if ((*o)->b4) {
+            Tex_ReleaseList((*o)->base_i);
         }
         Mdl_DestroyInstance(map_area_load_sbss_002022D0, (s32 **)s->part_states->model);
         if (s->script) {
-            Pool_Free((void *)(D_002022C4), (void *)((void *)s->script));
+            Pool_Free(D_002022C4, s->script);
         }
-        Pool_Free((void *)(D_002022C4), (void *)((void *)s->work));
+        Pool_Free(D_002022C4, s->work);
     } else if (o) {
         Mdl_ReleaseTexAnims(o);
-        if (o->m->b4) {
-            Tex_ReleaseList(o->m->base_i);
+        if ((*o)->b4) {
+            Tex_ReleaseList((*o)->base_i);
         }
-        Mdl_Free((s32 *)(map_area_load_sbss_002022D0), (MdlRes **)(o));
+        Mdl_Free((s32 *)(map_area_load_sbss_002022D0), o);
     } else if (s->unk_24) {
-        Pool_Free((void *)(D_002022C4), (void *)((void *)s->unk_24));
+        Pool_Free(D_002022C4, (void *)s->unk_24);
     }
-    Pool_Free((void *)(D_002022C4), (void *)(a0));
+    Pool_Free(D_002022C4, a0);
 }
 
 void Map_FreeAll(void) {
@@ -191,8 +182,8 @@ void Map_SpawnSfx(MapObjArea *s) {
             p->effect = Sfx_Spawn(e->effect_id, e->b0, e->b1, e->b2);
             p->loaded = 1;
         } else {
-            p->effect = Sfx_SpawnFromStam(e->effect_id, (u8 **)((O_Map_SpawnSfx *)s->res)->m->x10,
-                    s->sfx_list, e->b0, e->b1, e->b2);
+            p->effect = Sfx_SpawnFromStam(
+                    e->effect_id, (*s->res)->base, s->sfx_list, e->b0, e->b1, e->b2);
             p->loaded = 0;
         }
         if (e->b0) {

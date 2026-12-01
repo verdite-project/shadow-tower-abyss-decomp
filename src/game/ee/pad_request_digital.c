@@ -1,10 +1,8 @@
-#include "game/ee_types.h"
-
-extern PadPort pad_state_004B6900[];
+#include "game/input_port.h"
 
 void Pad_RequestDigital(s32 i, s32 j, s8 v) {
-    PadPort *e = &pad_state_004B6900[i * 4 + j];
+    PadPort *e = &pad_state_004B6900.ports[i * 4 + j];
 
-    e->x180 = v;
-    e->x17F = 0;
+    e->lock = v;
+    e->req_mode = 0;
 }

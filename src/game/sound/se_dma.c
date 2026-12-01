@@ -39,7 +39,7 @@ u8 *se_flush_sbss_00202328;
 /* Se_UploadBankB___ */
 /* Se_UploadBankB__ */
 
-s32 Se_UploadBankB(s32 i, s32 a1, u32 sz) {
+s32 Se_UploadBankB(s32 i, void *a1, u32 sz) {
     SeBank *e;
     s32 ret = -1;
 
@@ -162,8 +162,8 @@ s32 Se_DmaStep(void) {
     return 0;
 }
 
-s32 Se_DmaBegin(u32 arg0, s32 arg1, s32 arg2) {
-    (*se_dma_bss_004BAA44) = arg1;
+s32 Se_DmaBegin(u32 arg0, void *arg1, s32 arg2) {
+    (*se_dma_bss_004BAA44) = (s32)arg1;
     (*se_dma_bss_004BAA40) = arg0;
     (*se_dma_bss_004BAA58) = 1;
     (*se_dma_bss_004BAA48) = arg2;

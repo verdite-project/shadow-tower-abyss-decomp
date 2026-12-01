@@ -1,8 +1,8 @@
 #include "game/sound.h"
 #include "sdk/string.h"
 #include "sdk/eekernel.h"
+#include "game/core.h"
 
-void Dma_SprCopy(s32 *, s8 *, u32);
 s32 Se_TransferBank(s8, s32 *, u32);
 
 typedef struct {

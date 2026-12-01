@@ -1,49 +1,31 @@
 #include "common.h"
 #include "game/core.h"
 
-typedef struct {
-    char pad[0x1C];
-    void *p;
-} Obj_Res_Free;
-
-typedef struct {
-    s32 x0;
-    s32 x4;
-    s32 x8;
-    char pc[0x10];
-    s32 x1c;
-    char x20[0x14];
-    s32 x34;
-} Obj_Res_Open;
-
 extern s32 game_main_sbss_00201E94;
 
-void File_Close(F_File_Close *);
-F_Arc_FindByHash *Arc_FindByHash(s32);
-
-void Res_ReleaseHandle(void *arg0) {
-    File_WaitRead(M2C_FIELD(arg0, void **, 0x1C), 0);
+void Res_ReleaseHandle(ResTask *o) {
+    File_WaitRead(o->file, 0);
 }
 
-s32 Res_Free(Obj_Res_Free *o) {
-    if (o->p) {
-        File_Close(o->p);
+s32 Res_Free(ResTask *o) {
+    if (o->file) {
+        File_Close(o->file);
     }
-    o->p = NULL;
+    o->file = NULL;
     return 1;
 }
 
-void Res_Read(void *arg0) {
-    File_Read(M2C_FIELD(arg0, void **, 0x1C), (s8 *)M2C_FIELD(arg0, s32 **, 0x14), 0x80000, 0);
+void Res_Read(ResTask *o) {
+    File_Read(o->file, o->buf, 0x80000, 0);
 }
 
-s32 Res_Open(Obj_Res_Open *o, s32 a) {
-    s32 h = (s32)Arc_FindByHash((s32)File_HashName((s8 *)(a)));
+s32 Res_Open(ResTask *o, s8 *name) {
+    FileHandle *h = Arc_FindByHash(File_HashName(name));
 
-    o->x1c = h;
-    o->x4 = File_GetOffset(h);
-    o->x8 = o->x4;
-    o->x34 = game_main_sbss_00201E94;
-    File_GetSize(o->x1c, o->x20);
+    o->file = h;
+    o->size = File_GetOffset(h);
+    o->unk_08 = o->size;
+    o->unk_34 = game_main_sbss_00201E94;
+    File_GetSize(o->file, &o->entry);
     return 1;
 }

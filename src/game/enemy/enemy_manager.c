@@ -7,8 +7,6 @@ typedef struct {
     s8 pad[0x24];
 } E;
 
-void Pool_Free(void *, void *);
-
 extern u8 enemy_data_tbl_004A43B0[0x10];
 extern u8 enemy_manager_bss_004A43B4[];
 extern u8 enemy_manager_bss_004A43B8[];
@@ -28,7 +26,7 @@ void EnemyMgr_FreeSlot(Actor **arg0) {
                 ((E *)enemy_manager_bss_004A43B4)[idx].v == 0) {
             p = &((E *)enemy_manager_bss_004A43C8)[idx];
             if (p->v != 0) {
-                Pool_Free((void *)(enemy_list_sbss_00202278), (void *)(p->v));
+                Pool_Free(enemy_list_sbss_00202278, (void *)p->v);
                 p->v = 0;
             }
             if (enemy_mgr_update_sdata_00201DA8 != -1 &&

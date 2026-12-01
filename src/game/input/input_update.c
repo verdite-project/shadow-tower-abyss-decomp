@@ -50,7 +50,7 @@ void Input_Update(s32 port) {
         state->settleFrames--;
         return;
     }
-    if (Pad_GetButtons(port, 0) != 6) {
+    if (Pad_GetState(port, 0) != 6) {
         clearInput(state);
         return;
     }
@@ -61,7 +61,7 @@ void Input_Update(s32 port) {
         state->settleFrames = 10;
         return;
     case 1:
-        Pad_IsAnalog(port, 0);
+        Pad_RequestPressure(port, 0);
         clearInput(state);
         state->settleFrames = 10;
         return;
@@ -73,7 +73,7 @@ void Input_Update(s32 port) {
         return;
     }
     if (state->mode != 0xFF && state->settleFrames == 0) {
-        InputPadRecord *record = Pad_GetRecord(port, 0);
+        PadRecord *record = Pad_GetRecord(port, 0);
 
         state->previousButtons = state->buttons;
         state->buttons = record->buttons;
@@ -82,10 +82,10 @@ void Input_Update(s32 port) {
         state->previousMask = state->previousButtons;
         state->buttonMask = state->buttons;
         if (state->mode == 1 || state->mode == 2) {
-            state->rightX = normalizeAxis(record->rightX);
-            state->rightY = normalizeAxis(record->rightY);
-            state->leftX = normalizeAxis(record->leftX);
-            state->leftY = normalizeAxis(record->leftY);
+            state->rightX = normalizeAxis(record->right_x);
+            state->rightY = normalizeAxis(record->right_y);
+            state->leftX = normalizeAxis(record->left_x);
+            state->leftY = normalizeAxis(record->left_y);
         } else {
             state->rightX = 0.0f;
             state->rightY = 0.0f;

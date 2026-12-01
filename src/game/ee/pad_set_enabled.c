@@ -1,7 +1,5 @@
-#include "game/ee_types.h"
-
-extern PadPort sound_driver_call_bss_004B6A00[];
+#include "game/input_port.h"
 
 void Pad_SetEnabled(s32 i, s32 j, u8 v) {
-    sound_driver_call_bss_004B6A00[i * 4 + j].x82 = v;
+    pad_state_004B6900.ports[i * 4 + j].unk_182 = v;
 }

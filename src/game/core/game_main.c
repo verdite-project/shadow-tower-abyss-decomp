@@ -186,7 +186,7 @@ typedef union {
 } U_gMapSbss_00201E80;
 
 extern U_gMapSbss_00201E80 map_sbss_00201E80;
-extern s8 game_main_bss_00222700[0x30];
+extern MemPool game_main_bss_00222700;
 extern s8 *sound_bank_load_bss_00222B50[];
 extern s32 sound_bank_load_bss_00222B70[0x4];
 extern s32 sound_bank_load_bss_00222B74[];
@@ -238,7 +238,7 @@ extern s32 game_main_bss_00222738[];
 extern s32 game_main_bss_0022273C[];
 extern s32 game_main_bss_00222740[0x4];
 extern s32 game_main_bss_00222744[];
-extern s8 sound_bank_load_bss_00222B20[0x30];
+extern MemPool sound_bank_load_bss_00222B20;
 extern s32 game_main_sbss_00201E94;
 extern s32 game_main_sdata_00201C10;
 extern s32 game_main_sdata_00201C34;
@@ -260,7 +260,6 @@ extern void *sound_bank_load_bss_00222B68[];
 void Frame_FlushN(s32 arg0);
 void Frame_RenderLoading(void);
 s32 memalign(s32, s32);
-void Pool_Init(void *, void *, void *, u32);
 void sceDevVif0Reset();
 void sceSdRemoteInit();
 void sceDevVu0Pause();
@@ -284,8 +283,8 @@ s8 *sound_bank_load_bss_00222B50[0x10 / sizeof(s8 *)];
    uninitialised objects in reverse order) */
 /* .bss */
 /* .bss */
-s8 sound_bank_load_bss_00222B20[0x30];
-s8 game_main_bss_00222AF0[0x30];
+MemPool sound_bank_load_bss_00222B20;
+MemPool game_main_bss_00222AF0;
 s8 D_00222A80[0x70];
 u64 D_00222A60[0x4]; /* also D_00222A68, D_00222A70, D_00222A78 */
 U_GameFlags D_00222A10;
@@ -305,7 +304,7 @@ char D_00222750[0x40];
 /* .bss */
 s32 game_main_bss_00222740[0x4];
 s32 game_main_bss_00222730[0x4];
-s8 game_main_bss_00222700[0x30];
+MemPool game_main_bss_00222700;
 unsigned char game_main_bss_00209B70[0x18b90];
 u8 game_main_sbss_00201EB8;
 f32 game_main_sbss_00201EB4;
@@ -326,7 +325,7 @@ void Mem_Init(void) {
     }
     map_sbss_00201E80.a = memalign(0x80, game_main_sdata_00201C00);
     Dma_SprInit();
-    Dma_SprClear(map_sbss_00201E80.a, (u32)game_main_sdata_00201C00);
+    Dma_SprClear((void *)map_sbss_00201E80.a, (u32)game_main_sdata_00201C00);
     sound_bank_load_bss_00222B78[0] = 0x400000;
     D_00222B88[0] = 0x180000;
     sound_bank_load_bss_00222B74[0] = 0x140000;
@@ -335,12 +334,12 @@ void Mem_Init(void) {
     sound_bank_load_bss_00222B7C[0] = 0xF00000;
     sound_bank_load_bss_00222B70[0] = 0x100000;
     Mem_LayoutRegions(sound_bank_load_bss_00222B70);
-    Pool_Init((void *)(game_main_bss_00222700), (void *)(sound_bank_load_bss_00222B50[0]),
-            (void *)(sound_bank_load_bss_00222B70[0]), 0x80);
-    Item_LoadTableB(game_main_bss_00222700);
-    Item_LoadTables(game_main_bss_00222700);
-    Databook_LoadRes(game_main_bss_00222700);
-    EnemyType_LoadTable(game_main_bss_00222700);
+    Pool_Init(&game_main_bss_00222700, sound_bank_load_bss_00222B50[0],
+            sound_bank_load_bss_00222B70[0], 0x80);
+    Item_LoadTableB(&game_main_bss_00222700);
+    Item_LoadTables(&game_main_bss_00222700);
+    Databook_LoadRes(&game_main_bss_00222700);
+    EnemyType_LoadTable(&game_main_bss_00222700);
 }
 
 void Snd_InitWrap(void) {
@@ -801,8 +800,8 @@ void Game_Shutdown(void) {
     Frame_FlushN(4);
     Task_RunWrap(0);
     Gfx_FlipBuffers();
-    Pool_Compact(game_main_bss_00222AF0);
-    Pool_Compact(sound_bank_load_bss_00222B20);
+    Pool_Compact(&game_main_bss_00222AF0);
+    Pool_Compact(&sound_bank_load_bss_00222B20);
     Sfx_CompactPool();
     Gfx_WaitDraw();
     Map_FreeAll();
@@ -810,11 +809,11 @@ void Game_Shutdown(void) {
     Player_Destroy();
     Sfx_ClearAll();
     Menu_FreeRes();
-    Pool_PlanCompact(game_main_bss_00222AF0, -1);
-    Pool_PlanCompact(sound_bank_load_bss_00222B20, -1);
+    Pool_PlanCompact(&game_main_bss_00222AF0, -1);
+    Pool_PlanCompact(&sound_bank_load_bss_00222B20, -1);
     Sfx_PlanCompactPool();
-    Pool_Compact(game_main_bss_00222AF0);
-    Pool_Compact(sound_bank_load_bss_00222B20);
+    Pool_Compact(&game_main_bss_00222AF0);
+    Pool_Compact(&sound_bank_load_bss_00222B20);
     Sfx_CompactPool();
     Snd_Shutdown();
     switch (game_request_sbss_00201EA8) {
@@ -832,12 +831,12 @@ void Frame_FlushN(s32 arg0) {
 
     for (i = 0; i < arg0; i++) {
         Gfx_FlipBuffers();
-        Pool_Compact(game_main_bss_00222AF0);
-        Pool_Compact(sound_bank_load_bss_00222B20);
+        Pool_Compact(&game_main_bss_00222AF0);
+        Pool_Compact(&sound_bank_load_bss_00222B20);
         Sfx_CompactPool();
         Gfx_WaitDraw();
-        Pool_PlanCompact(game_main_bss_00222AF0, -1);
-        Pool_PlanCompact(sound_bank_load_bss_00222B20, -1);
+        Pool_PlanCompact(&game_main_bss_00222AF0, -1);
+        Pool_PlanCompact(&sound_bank_load_bss_00222B20, -1);
         Sfx_PlanCompactPool();
         Gfx_KickFrame();
         GsPkt_DrawFadeRect(0x80000000);
@@ -864,8 +863,8 @@ void Loading_Loop(s32 arg0) {
     st = 1;
     do {
         Gfx_FlipBuffers();
-        Pool_Compact(game_main_bss_00222AF0);
-        Pool_Compact(sound_bank_load_bss_00222B20);
+        Pool_Compact(&game_main_bss_00222AF0);
+        Pool_Compact(&sound_bank_load_bss_00222B20);
         Timer_Update();
         Vram_Reset();
         Input_Poll();
@@ -954,8 +953,8 @@ void Loading_Loop(s32 arg0) {
         sceVu0MulMatrix(D_00222810, (s8 *)&game_main_bss_002F1900, &v);
         sceVu0MulMatrix(D_002227D0, (s8 *)&game_main_bss_002F1700, &v);
         Menu_ResetTimers();
-        Pool_PlanCompact(game_main_bss_00222AF0, -1);
-        Pool_PlanCompact(sound_bank_load_bss_00222B20, -1);
+        Pool_PlanCompact(&game_main_bss_00222AF0, -1);
+        Pool_PlanCompact(&sound_bank_load_bss_00222B20, -1);
         Frame_RenderLoading();
         game_main_sbss_00201E94++;
     } while (st != 0);
@@ -987,21 +986,21 @@ void Game_StartSession(s32 arg0) {
     Font_UploadTexture();
     Vibe_StopAll();
     gs_packet_sdata_00201C5C = 0x80000000;
-    Pool_Init((void *)(game_main_bss_00222AF0), (void *)((void *)sound_bank_load_bss_00222B5C[0]),
-            (void *)(sound_bank_load_bss_00222B7C[0]), 0x400);
-    Mdl_InitPool(D_00222A80, game_main_bss_00222AF0);
+    Pool_Init(&game_main_bss_00222AF0, (void *)sound_bank_load_bss_00222B5C[0],
+            sound_bank_load_bss_00222B7C[0], 0x400);
+    Mdl_InitPool(D_00222A80, &game_main_bss_00222AF0);
     if (game_main_sbss_00201EAC == 0) {
         Sfx_InitSystem(
                 sound_bank_load_bss_00222B60[0], sound_bank_load_bss_00222B80[0], 0x52BC6CE4);
         game_main_sbss_00201EAC = 1;
     }
     Sfx_ClearAll();
-    Pool_PlanCompact(game_main_bss_00222AF0, -1);
-    Pool_PlanCompact(sound_bank_load_bss_00222B20, -1);
+    Pool_PlanCompact(&game_main_bss_00222AF0, -1);
+    Pool_PlanCompact(&sound_bank_load_bss_00222B20, -1);
     Sfx_PlanCompactPool();
-    Map_SetPools(game_main_bss_00222AF0, game_main_sdata_00201C10);
-    ActorList_Init(game_main_bss_00222AF0, game_main_sdata_00201C10);
-    ItemObj_SetPools(game_main_bss_00222AF0, game_main_sdata_00201C10);
+    Map_SetPools(&game_main_bss_00222AF0, game_main_sdata_00201C10);
+    ActorList_Init(&game_main_bss_00222AF0, game_main_sdata_00201C10);
+    ItemObj_SetPools(&game_main_bss_00222AF0, game_main_sdata_00201C10);
     if (game_main_sbss_00201EA4 == 0) {
         Save_StartNewGame(game_main_sdata_00201C34);
     } else {
@@ -1043,8 +1042,8 @@ s32 Game_MainLoop(s32 arg0) {
         game_main_bss_00222734[0] = Timer_GetTicks() - t;
         D_00222A54[0].b = 0;
         Gfx_FlipBuffers();
-        Pool_Compact(game_main_bss_00222AF0);
-        Pool_Compact(sound_bank_load_bss_00222B20);
+        Pool_Compact(&game_main_bss_00222AF0);
+        Pool_Compact(&sound_bank_load_bss_00222B20);
         Sfx_CompactPool();
         game_main_bss_00222730[0] = Timer_GetTicks() - t;
         Timer_Update();
@@ -1061,8 +1060,8 @@ s32 Game_MainLoop(s32 arg0) {
         if (IS_Game_MainLoop(D)) {
             Map_UpdateFog(*D);
         }
-        Pool_PlanCompact(game_main_bss_00222AF0, -1);
-        Pool_PlanCompact(sound_bank_load_bss_00222B20, -1);
+        Pool_PlanCompact(&game_main_bss_00222AF0, -1);
+        Pool_PlanCompact(&sound_bank_load_bss_00222B20, -1);
         Sfx_PlanCompactPool();
         Frame_RenderGame();
         if ((*(u32 *)&game_main_sbss_00201E94) % 15 == 0 && sceCdSync(1) == 0) {
@@ -1081,8 +1080,8 @@ void Frame_Flush(void) {
     s32 var_16;
 
     Gfx_FlipBuffers();
-    Pool_Compact(game_main_bss_00222AF0);
-    Pool_Compact(sound_bank_load_bss_00222B20);
+    Pool_Compact(&game_main_bss_00222AF0);
+    Pool_Compact(&sound_bank_load_bss_00222B20);
     Gfx_WaitDraw();
     var_16 = 0;
     do {
@@ -1094,8 +1093,8 @@ void Frame_Flush(void) {
         var_16 += 1;
     } while (var_16 < 4);
     Menu_FreeSystemRes();
-    Pool_PlanCompact(sound_bank_load_bss_00222B20, -1U);
-    Pool_Compact(sound_bank_load_bss_00222B20);
+    Pool_PlanCompact(&sound_bank_load_bss_00222B20, -1U);
+    Pool_Compact(&sound_bank_load_bss_00222B20);
 }
 
 void Frame_RenderLoading(void) {
@@ -1169,10 +1168,10 @@ s32 Game_RunSubLoop(s32 arg0) {
     s32 t;
 
     Font_UploadTexture();
-    Pool_Init((void *)(game_main_bss_00222AF0), (void *)((void *)sound_bank_load_bss_00222B5C[0]),
-            (void *)(sound_bank_load_bss_00222B7C[0]), 0x200);
-    Pool_PlanCompact(game_main_bss_00222AF0, -1);
-    Pool_PlanCompact(sound_bank_load_bss_00222B20, -1);
+    Pool_Init(&game_main_bss_00222AF0, (void *)sound_bank_load_bss_00222B5C[0],
+            sound_bank_load_bss_00222B7C[0], 0x200);
+    Pool_PlanCompact(&game_main_bss_00222AF0, -1);
+    Pool_PlanCompact(&sound_bank_load_bss_00222B20, -1);
     Menu_LoadSystemRes();
     Menu_Open(arg0);
     t = Option_GetBgmVolume() * 2;
@@ -1186,8 +1185,8 @@ s32 Game_RunSubLoop(s32 arg0) {
         SaveSys_Update();
         D_00222A54[0].b = 0;
         Gfx_FlipBuffers();
-        Pool_Compact(game_main_bss_00222AF0);
-        Pool_Compact(sound_bank_load_bss_00222B20);
+        Pool_Compact(&game_main_bss_00222AF0);
+        Pool_Compact(&sound_bank_load_bss_00222B20);
         Timer_Update();
         Vram_Reset();
         Input_Poll();
@@ -1212,8 +1211,8 @@ s32 Game_RunSubLoop(s32 arg0) {
         sceVu0MulMatrix(D_00222810, (s8 *)&game_main_bss_002F1900, &v);
         sceVu0MulMatrix(D_002227D0, (s8 *)&game_main_bss_002F1700, &v);
         Menu_ResetTimers();
-        Pool_PlanCompact(game_main_bss_00222AF0, -1);
-        Pool_PlanCompact(sound_bank_load_bss_00222B20, -1);
+        Pool_PlanCompact(&game_main_bss_00222AF0, -1);
+        Pool_PlanCompact(&sound_bank_load_bss_00222B20, -1);
         D_00222A10.raw[0] = Option_GetByte2();
         Frame_RenderLoading();
         game_main_sbss_00201E94++;
@@ -1263,24 +1262,22 @@ void Game_Boot(void) {
     ImageLoader_Init();
     MapSe_Init();
     Vram_Init(0x3040, 0xFC0);
-    Font_Load(game_main_bss_00222700);
+    Font_Load(&game_main_bss_00222700);
 }
 
 void main(void) {
     game_main_sbss_00201E94 = 0;
     Game_Boot();
     Save_InitOptions();
-    Pool_Init((void *)(sound_bank_load_bss_00222B20), (void *)(((*sound_bank_load_bss_00222B68))),
-            (void *)((*D_00222B88)), 0x100);
-    Pool_PlanCompact(sound_bank_load_bss_00222B20, -1U);
-    Menu_LoadGameRes((s32)sound_bank_load_bss_00222B20);
-    Pool_Compact(sound_bank_load_bss_00222B20);
-    Pool_Init((void *)(game_main_bss_00222AF0),
-            (void *)(((*((void **)sound_bank_load_bss_00222B5C)))),
-            (void *)((*sound_bank_load_bss_00222B7C)), 0x200);
-    Pool_PlanCompact(game_main_bss_00222AF0, -1U);
-    Snd_LoadSystemBank((s32)game_main_bss_00222AF0);
-    Pool_Compact(game_main_bss_00222AF0);
+    Pool_Init(&sound_bank_load_bss_00222B20, *sound_bank_load_bss_00222B68, *D_00222B88, 0x100);
+    Pool_PlanCompact(&sound_bank_load_bss_00222B20, -1U);
+    Menu_LoadGameRes(&sound_bank_load_bss_00222B20);
+    Pool_Compact(&sound_bank_load_bss_00222B20);
+    Pool_Init(&game_main_bss_00222AF0, *((void **)sound_bank_load_bss_00222B5C),
+            *sound_bank_load_bss_00222B7C, 0x200);
+    Pool_PlanCompact(&game_main_bss_00222AF0, -1U);
+    Snd_LoadSystemBank(&game_main_bss_00222AF0);
+    Pool_Compact(&game_main_bss_00222AF0);
 loop_1:
     if (game_request_sbss_00201E9C == 0) {
         Game_RunSubLoop(game_request_sdata_00201C28);

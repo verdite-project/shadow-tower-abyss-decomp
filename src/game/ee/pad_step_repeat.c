@@ -1,36 +1,25 @@
-#include "common.h"
+#include "game/input_port.h"
 
-typedef struct {
-    char p0[0x102];
-    u16 x102;
-    char p104[0x1C];
-    u16 x120;
-    u16 x122;
-    Rec4a t[16];
-    char p164[0];
-    u16 x164;
-} S;
-
-void Pad_StepRepeat(S *s) {
+void Pad_StepRepeat(PadPort *s) {
     s32 i;
     u16 m;
-    Rec4a *t;
+    PadRepeat *t;
 
-    s->x122 = 0;
+    s->rec.repeated = 0;
     for (i = 0; i < 16; i++) {
         m = 1 << i;
-        if (s->x164 & m) {
-            t = &s->t[i];
-            if (!(s->x102 & m)) {
-                t->d = 0;
-            } else if (s->x120 & m) {
-                s->x122 |= m;
-                t->d = 1;
-                t->c = t->a;
-            } else if (--t->c == 0) {
-                s->x122 |= m;
-                t->d = 2;
-                t->c = t->b;
+        if (s->repeat_mask & m) {
+            t = &s->repeat[i];
+            if (!(s->rec.buttons & m)) {
+                t->state = 0;
+            } else if (s->rec.pressed & m) {
+                s->rec.repeated |= m;
+                t->state = 1;
+                t->count = t->delay;
+            } else if (--t->count == 0) {
+                s->rec.repeated |= m;
+                t->state = 2;
+                t->count = t->interval;
             }
         }
     }

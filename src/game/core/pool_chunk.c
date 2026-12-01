@@ -14,7 +14,7 @@ typedef struct {
     u8 pad4[0x14];
     u32 state : 8;
     u32 count : 24;
-    s32 x1C;
+    MemPool *pool;
     s32 pad20;
     Node *head;
     s32 pad28;
@@ -28,7 +28,7 @@ typedef struct C {
     u8 padC[0xC];
     u32 type : 8;
     u32 cnt : 24;
-    s8 *heap;
+    MemPool *pool;
     struct C *next;
     struct C *prev;
     s32 p28;
@@ -43,10 +43,6 @@ typedef struct {
     void *p20;
     void *p24;
 } Obj;
-
-void Dma_SprCopy(void *, void *, s32);
-void Pool_Free(void *, void *);
-s32 Pool_Realloc(void *, void *, u32);
 
 static inline void rm1(s32 qq, u8 *a1) {
     Pool *q = (Pool *)qq;
@@ -85,7 +81,7 @@ static inline void rm2(s32 qq, Node *a1) {
     }
     a1->next->prev = a1->prev;
     a1->prev->next = a1->next;
-    Pool_Free((void *)(q->x1C), (void *)(a1));
+    Pool_Free(q->pool, a1);
     q->count--;
 }
 
@@ -103,7 +99,7 @@ void Pool_FreeChunk(Pool *p, u8 *a1) {
 void Pool_GrowArray(C *c, C *a1, C *a2) {
     u32 esz;
     s32 off;
-    s8 *h;
+    MemPool *h;
     s32 sz;
     u32 n;
     s32 v;
@@ -113,7 +109,7 @@ void Pool_GrowArray(C *c, C *a1, C *a2) {
     switch (c->type) {
     case 1:
         esz = c->esz;
-        h = c->heap;
+        h = c->pool;
         off = (s8 *)a1 - c->base;
         n = c->size / esz;
         if (n == c->cnt) {
@@ -126,7 +122,7 @@ void Pool_GrowArray(C *c, C *a1, C *a2) {
                     goto skip;
                 }
             }
-            Pool_Realloc((void *)(h), (void *)(c), sz);
+            Pool_Realloc(h, c, sz);
         }
 skip:
         k = c->cnt - off / (s32)esz;
@@ -166,7 +162,7 @@ void Pool_ArrayAppend(void *c_in, void *a1_in) {
     C *c = (C *)c_in;
     s8 *a1 = (s8 *)a1_in;
     u32 esz;
-    s8 *h;
+    MemPool *h;
     s32 sz;
     u32 n;
     s32 v;
@@ -174,7 +170,7 @@ void Pool_ArrayAppend(void *c_in, void *a1_in) {
     switch (c->type) {
     case 1:
         esz = c->esz;
-        h = c->heap;
+        h = c->pool;
         n = c->size / esz;
         if (n == c->cnt) {
             n *= 2;
@@ -186,7 +182,7 @@ void Pool_ArrayAppend(void *c_in, void *a1_in) {
                     goto skip;
                 }
             }
-            Pool_Realloc((void *)(h), (void *)(c), sz);
+            Pool_Realloc(h, c, sz);
         }
 skip:
         memcpy(c->base + c->cnt * c->esz, a1, c->esz);

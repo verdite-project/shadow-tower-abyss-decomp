@@ -64,7 +64,7 @@ void Mdl_UpdateBoneMatricesCur(void *, void *);
 void Mdl_RunMotionEvents(MdlInst *, u16, f32, f32, void (*)(void));
 void Trap_Attack(s32, s32, s32, Key *, s32, s32);
 void Mdl_AnimateSel(s8 *, u16, f32, s32);
-void Mdl_ResetBones(MdlInst *);
+void Mdl_ResetBones(MdlInst **);
 s32 Inventory_CountItem(s16, s32);
 void ItemObj_SpawnFromMap(MapObjArea **, s32, Vec *, Vec *, u16);
 void Tex_LoadAnimated(s32, s32, s32 **, s32 **, s32 **);
@@ -139,7 +139,7 @@ void MapObj_UpdateAll(MapObjArea *o, f32 dt) {
                 break;
             }
             if (a2->flags.b6 == 2) {
-                sk = (s8 *)Mdl_GetFrameData((void *)(b2->model));
+                sk = (s8 *)Mdl_GetFrameData(b2->model);
                 Player_GetPos(&v);
                 if (Vec_DistB(&v, sk + 0x230) <= (f32)a2->unk_2A) {
                     MapObj_SetAnimFrame(o, i, 0xB, 0, 0.0f, 1.0f);
@@ -217,7 +217,7 @@ void MapObj_UpdateAll(MapObjArea *o, f32 dt) {
             map_object_all_sbss_002022D4 = o;
             Mdl_RunMotionEvents(hh, hh->motion, hh->frame, hh->prev_frame, Trap_Attack);
         }
-        sk = (s8 *)Mdl_GetFrameData((void *)(h));
+        sk = (s8 *)Mdl_GetFrameData(h);
         if (!b->b20 && b->b19 && !b->status && c->flags.f.b6) {
             sceVu0CopyVector(&b->unk_70, &c->unk_20);
             b->unk_70.w = 1.0f;

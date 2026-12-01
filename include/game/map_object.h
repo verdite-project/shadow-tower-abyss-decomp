@@ -28,7 +28,7 @@ u8 MapObj_IsSame(s32 arg0, s32 arg1);
 void MapObj_PlayAnimImpl(s32 areaId, s32 index, s32 reverse);
 void MapObj_ResetBones(s8 *p);
 s32 *Map_GetDefaultLight(void);
-void Map_SetPools(void *arg0_in, s32 arg1);
+void Map_SetPools(struct MemPool *pool, s32 arg1);
 void Trap_SetState(MapObjArea *p, u32 i, f32 dt);
 void Trap_UpdateIdle(MapObjArea *p, s32 i_in, f32 dt, f32 unused3);
 void Trap_Update(MapObjArea *area, s32 index, f32 dt, f32 x);

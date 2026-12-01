@@ -104,7 +104,7 @@ void Actors_UpdateAll(f32 dt) {
                 if (Ent_IsNull0(o) || o == sel) {
                     Actor_UpdateTransform(o, dt, 0);
                 } else if (!Ent_IsNull0(o)) {
-                    Mdl_ResetBones((MdlInst *)(*(s32 *)&o->body->ctl.inst_handle));
+                    Mdl_ResetBones(o->body->ctl.inst_handle);
                 }
                 o = ActorList_Next(&it4);
             } while (o != NULL);

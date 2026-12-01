@@ -252,7 +252,7 @@ s32 Se_PollTransfer(void) {
     return 1;
 }
 
-s32 Se_UploadBank(s32 i, s32 b, u32 sz) {
+s32 Se_UploadBank(s32 i, void *b, u32 sz) {
     SePort *e;
     s32 r;
 

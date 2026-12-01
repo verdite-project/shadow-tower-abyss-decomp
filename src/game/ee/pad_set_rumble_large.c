@@ -1,11 +1,9 @@
-#include "game/ee_types.h"
-
-extern PadPort pad_state_004B6900[];
+#include "game/input_port.h"
 
 void Pad_SetRumbleLarge(s32 i, s32 j, u16 v) {
-    PadPort *e = &pad_state_004B6900[i * 4 + j];
+    PadPort *e = &pad_state_004B6900.ports[i * 4 + j];
 
-    if (e->x182) {
-        e->x174 = v;
+    if (e->unk_182) {
+        e->act[0] = v;
     }
 }

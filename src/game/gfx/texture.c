@@ -537,8 +537,8 @@ void Tex_BeginFrame(void) {
     (*texture_bss_004830F0) = 1;
     FlushCache(0);
     Dma_SprInit();
-    Dma_SprClear((s32)texture_bss_00438A70, 0x6610U);
-    Dma_SprClear((s32)texture_bss_0043F080, 0x40000U);
+    Dma_SprClear(texture_bss_00438A70, 0x6610U);
+    Dma_SprClear(texture_bss_0043F080, 0x40000U);
     texture_sbss_0020200C = 0;
     texture_sbss_00202010 = 0;
     memset(texture_bss_00438A30, 0, 0x33);

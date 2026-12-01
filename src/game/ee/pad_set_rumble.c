@@ -1,17 +1,15 @@
-#include "game/ee_types.h"
-
-extern PadPort pad_state_004B6900[];
+#include "game/input_port.h"
 
 void Pad_SetRumble(s32 i, s32 j, u32 v_in) {
     u8 v = (u8)v_in;
-    PadPort *e = &pad_state_004B6900[i * 4 + j];
+    PadPort *e = &pad_state_004B6900.ports[i * 4 + j];
 
-    if (!e->x182) {
+    if (!e->unk_182) {
         if (v) {
-            e->x174 = 1;
+            e->act[0] = 1;
         } else {
-            e->x174 = 0;
+            e->act[0] = 0;
         }
     }
-    e->x175 = v;
+    e->act[1] = v;
 }

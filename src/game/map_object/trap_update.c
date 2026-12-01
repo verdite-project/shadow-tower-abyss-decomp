@@ -16,7 +16,7 @@ void Trap_Update(MapObjArea *area, s32 index, f32 dt, f32 x) {
     placement = &area->entries[index];
     object = &area->states[index];
     definition = &area->nodes[placement->node_index];
-    frame = (s8 *)Mdl_GetFrameData((void *)(object->model));
+    frame = (s8 *)Mdl_GetFrameData(object->model);
     if (object->b26) {
         Trap_UpdateIdle(area, index, dt, x);
         return;
