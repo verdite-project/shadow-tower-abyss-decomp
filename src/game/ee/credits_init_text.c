@@ -1,4 +1,5 @@
 #include "game/ee.h"
+
 s32 Credits_InitText(s32 arg0) {
     s32 temp_16;
 

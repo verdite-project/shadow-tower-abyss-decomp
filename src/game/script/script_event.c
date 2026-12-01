@@ -1,17 +1,31 @@
 #include "game/script.h"
 #include "sdk/string.h"
 /* a view of ScriptSlot, not merged */
-typedef struct { u8 b[0x258]; } R;
+typedef struct {
+    u8 b[0x258];
+} R;
+
 /* a view of ScriptMgr, not merged */
-typedef struct { s32 id; u32 n; s32 a; s32 b; s32 x10; u8 m[0x200]; u8 k[0x80]; R r[1]; } H;
+typedef struct {
+    s32 id;
+    u32 n;
+    s32 a;
+    s32 b;
+    s32 x10;
+    u8 m[0x200];
+    u8 k[0x80];
+    R r[1];
+} H;
+
 extern ScriptMgr *script_event_sbss_00201FA4;
 extern ScriptSlot *enemy_script_sbss_00201FA8;
 
-s32 Script_RunEvent(ScriptMgr * o, s32 i) {
+s32 Script_RunEvent(ScriptMgr *o, s32 i) {
     ScriptMgr *save;
     ScriptSlot *save2;
     ScriptSlot *s;
     s32 r;
+
     save = script_event_sbss_00201FA4;
     save2 = enemy_script_sbss_00201FA8;
     script_event_sbss_00201FA4 = o;
@@ -21,7 +35,9 @@ s32 Script_RunEvent(ScriptMgr * o, s32 i) {
         enemy_script_sbss_00201FA8 = s;
         if (s->wait == 0) {
             r = Script_Exec(o, s);
-            if (r == 0) s->event = 0;
+            if (r == 0) {
+                s->event = 0;
+            }
         } else {
             s->wait--;
         }
@@ -31,14 +47,13 @@ s32 Script_RunEvent(ScriptMgr * o, s32 i) {
     return r;
 }
 
-
 s32 Script_RunAll(s32 o_in) {
-    ScriptMgr * o = (ScriptMgr *)o_in;
-
+    ScriptMgr *o = (ScriptMgr *)o_in;
     u32 i;
     ScriptMgr *save;
     ScriptSlot *save2;
     ScriptSlot *s;
+
     save = script_event_sbss_00201FA4;
     script_event_sbss_00201FA4 = o;
     for (i = 0; i < o->count; i++) {
@@ -47,7 +62,9 @@ s32 Script_RunAll(s32 o_in) {
             s = &o->slots[i];
             enemy_script_sbss_00201FA8 = s;
             if (s->wait == 0) {
-                if (Script_Exec(o, s) == 0) s->event = 0;
+                if (Script_Exec(o, s) == 0) {
+                    s->event = 0;
+                }
             } else {
                 s->wait--;
             }
@@ -100,12 +117,13 @@ u32 Script_SendEventImpl(ScriptMgr *arg0, s32 arg1, s32 arg2) {
 }
 
 void Script_SendEvent(s32 arg0, s32 arg1, s32 arg2) {
-    Script_SendEventImpl((void *) arg0, arg1, arg2);
+    Script_SendEventImpl((void *)arg0, arg1, arg2);
 }
 
 void Script_InitContext(H **arg0, s32 arg1, s32 arg2, u32 arg3) {
     u32 i;
     H *p = *arg0;
+
     p->id = -1;
     p->n = arg3;
     p->a = arg1;

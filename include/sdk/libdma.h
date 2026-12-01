@@ -5,5 +5,4 @@
 
 int sceDmaPutStallAddr(unsigned int addr);
 int sceDmaReset(int mode);
-
 #endif

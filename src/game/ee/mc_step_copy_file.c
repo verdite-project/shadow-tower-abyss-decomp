@@ -3,8 +3,14 @@
 #include "sdk/string.h"
 #include "sdk/sifdev.h"
 #include "sdk/libmc.h"
-typedef struct { u8 p[0x10]; u32 x10; } DE;
+
+typedef struct {
+    u8 p[0x10];
+    u32 x10;
+} DE;
+
 extern DE mc_dir_buf_004B68C0[];
+
 s32 sceMcGetDir(s32, s32, s32, s32, s32, DE *);
 
 s32 Mc_StepCopyFile(void) {
@@ -18,6 +24,7 @@ s32 Mc_StepCopyFile(void) {
     s32 fd;
     s32 w;
     s32 k;
+
     switch (step) {
     case 0:
         mc_step_read_checked_bss_004B6474[0] = 0;
@@ -27,8 +34,12 @@ s32 Mc_StepCopyFile(void) {
         mc_state_004B63B8.retry = 0;
         break;
     case 1:
-        mc_state_004B63B8.x90 = Mc_StepGetInfo(i, j, &mc_state_004B63B8.type[i * 4 + j], &mc_state_004B63B8.free[i * 4 + j], &mc_state_004B63B8.format[i * 4 + j], mc_state_004B63B8.x90);
-        if (mc_state_004B63B8.x90 > 0) break;
+        mc_state_004B63B8.x90 = Mc_StepGetInfo(i, j, &mc_state_004B63B8.type[i * 4 + j],
+                &mc_state_004B63B8.free[i * 4 + j], &mc_state_004B63B8.format[i * 4 + j],
+                mc_state_004B63B8.x90);
+        if (mc_state_004B63B8.x90 > 0) {
+            break;
+        }
         e = Mc_GetInfoStatus(mc_state_004B63B8.x90);
         mc_state_004B63B8.err = e;
         if (e != 0) {
@@ -58,7 +69,9 @@ s32 Mc_StepCopyFile(void) {
         mc_state_004B63B8.step++;
         break;
     case 4:
-        if (sceMcSync(1, 0, &r) == 0) break;
+        if (sceMcSync(1, 0, &r) == 0) {
+            break;
+        }
         if (r < 0) {
             if (mc_state_004B63B8.retry == 2) {
                 if (r == -2) {
@@ -76,7 +89,9 @@ s32 Mc_StepCopyFile(void) {
             mc_state_004B63B8.step--;
             break;
         }
-        if (r == 0) mc_step_write_checked_bss_004B68D0[0] = 0;
+        if (r == 0) {
+            mc_step_write_checked_bss_004B68D0[0] = 0;
+        }
         mc_state_004B63B8.step++;
         break;
     case 5:
@@ -110,7 +125,8 @@ s32 Mc_StepCopyFile(void) {
         mc_state_004B63B8.retry = 0;
         break;
     case 8:
-        if (sceMcOpen(i, j, mc_state_004B63B8.name, mc_step_write_checked_bss_004B68D0[0] == 0 ? 0x203 : 3) != 0) {
+        if (sceMcOpen(i, j, mc_state_004B63B8.name,
+                    mc_step_write_checked_bss_004B68D0[0] == 0 ? 0x203 : 3) != 0) {
             if (mc_state_004B63B8.retry == 2) {
                 mc_state_004B63B8.cmd = 0;
                 mc_state_004B63B8.err = 0x3D;
@@ -122,11 +138,15 @@ s32 Mc_StepCopyFile(void) {
         mc_state_004B63B8.step++;
         break;
     case 9:
-        if (sceMcSync(1, 0, &r) == 0) break;
+        if (sceMcSync(1, 0, &r) == 0) {
+            break;
+        }
         if (r < 0) {
             if (mc_state_004B63B8.retry == 2) {
                 Mc_SetErrorStatus(r);
-                if (mc_state_004B63B8.err == 100) mc_state_004B63B8.err = 0x3D;
+                if (mc_state_004B63B8.err == 100) {
+                    mc_state_004B63B8.err = 0x3D;
+                }
                 mc_state_004B63B8.step = 100;
                 mc_state_004B63B8.x90 = -1;
                 break;
@@ -139,7 +159,8 @@ s32 Mc_StepCopyFile(void) {
         mc_state_004B63B8.step++;
         break;
     case 10:
-        if ((mc_step_copy_file_bss_004B63A8[0] = sceRead(mc_step_copy_file_bss_004B63A4[0], D_004B6478, 0x400)) <= 0) {
+        if ((mc_step_copy_file_bss_004B63A8[0] =
+                            sceRead(mc_step_copy_file_bss_004B63A4[0], D_004B6478, 0x400)) <= 0) {
             mc_state_004B63B8.step = 13;
             break;
         }
@@ -147,7 +168,8 @@ s32 Mc_StepCopyFile(void) {
         mc_state_004B63B8.step++;
         break;
     case 11:
-        w = sceMcWrite(mc_step_read_checked_bss_004B6474[0], D_004B6478, mc_step_copy_file_bss_004B63A8[0]);
+        w = sceMcWrite(mc_step_read_checked_bss_004B6474[0], D_004B6478,
+                mc_step_copy_file_bss_004B63A8[0]);
         if (w != 0) {
             if (mc_state_004B63B8.retry == 2) {
                 mc_state_004B63B8.x90 = -1;
@@ -160,7 +182,9 @@ s32 Mc_StepCopyFile(void) {
         mc_state_004B63B8.step++;
         break;
     case 12:
-        if (sceMcSync(1, 0, &r) == 0) break;
+        if (sceMcSync(1, 0, &r) == 0) {
+            break;
+        }
         if (r < 0) {
             if (mc_state_004B63B8.retry != 2 && r != -8) {
                 mc_state_004B63B8.retry++;
@@ -197,7 +221,9 @@ s32 Mc_StepCopyFile(void) {
         mc_state_004B63B8.step++;
         break;
     case 15:
-        if (sceMcSync(1, 0, &r) == 0) break;
+        if (sceMcSync(1, 0, &r) == 0) {
+            break;
+        }
         if (r < 0) {
             if (mc_state_004B63B8.retry == 2) {
                 mc_state_004B63B8.cmd = 0;
@@ -212,7 +238,9 @@ s32 Mc_StepCopyFile(void) {
         mc_state_004B63B8.cmd = 0;
         return 1;
     case 100:
-        if (mc_step_copy_file_bss_004B63A4[0] != 0) sceClose(mc_step_copy_file_bss_004B63A4[0]);
+        if (mc_step_copy_file_bss_004B63A4[0] != 0) {
+            sceClose(mc_step_copy_file_bss_004B63A4[0]);
+        }
         if (mc_step_read_checked_bss_004B6474[0] < 0) {
             mc_state_004B63B8.err = 0x3D;
             mc_state_004B63B8.cmd = 0;
@@ -233,7 +261,9 @@ s32 Mc_StepCopyFile(void) {
         mc_state_004B63B8.step++;
         break;
     case 102:
-        if (sceMcSync(1, 0, &r) == 0) break;
+        if (sceMcSync(1, 0, &r) == 0) {
+            break;
+        }
         mc_state_004B63B8.err = 0x3D;
         mc_state_004B63B8.cmd = 0;
         return -999;

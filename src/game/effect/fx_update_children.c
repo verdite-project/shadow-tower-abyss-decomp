@@ -1,10 +1,5 @@
 #include "game/fx.h"
 
-
-
-
-
-
 void Fx_EvalTrackB(s8 *, FxEmitter *, f32);
 s32 Fx_SpawnBurst(FxParticle *, s32, FxInstance *, FxEmitter *, FxSample *, FxNode *, s32);
 
@@ -26,7 +21,6 @@ static inline u16 childSpawnCount(s32 frame, s32 period, f32 rate, u8 loop, s32 
     if (0.0f < rate && rate <= 1.0f && emitted == 0) {
         return 1;
     }
-
     periodFrames = period;
     if (rate < periodFrames) {
         s32 interval = (s32)(periodFrames / rate);
@@ -60,7 +54,7 @@ void Fx_UpdateChildren(FxInstance *manager, s32 index, f32 dt) {
         sample = &channel->sample;
     }
     count = childSpawnCount((s32)(30.0f * manager->time), track->period,
-                            sample->rate * manager->rateScale, track->x7 & 1, (s32)channel->emitted);
+            sample->rate * manager->rateScale, track->x7 & 1, (s32)channel->emitted);
     channel->emitted += (f32)count;
     remaining = Fx_SpawnBurst(NULL, count, manager, track, sample, channel, index);
     if (remaining) {
@@ -91,7 +85,7 @@ void Fx_UpdateChildrenEx(FxParticle *owner, s32 index, s32 depth, f32 dt) {
         sample = &channel->sample;
     }
     count = childSpawnCount((s32)(30.0f * owner->time), track->period,
-                            sample->rate * manager->rateScale, track->x7 & 1, owner->emitted[depth]);
+            sample->rate * manager->rateScale, track->x7 & 1, owner->emitted[depth]);
     owner->emitted[depth] += count;
     remaining = Fx_SpawnBurst(owner, count, manager, track, sample, channel, index);
     if (remaining) {

@@ -1,22 +1,39 @@
 #include "game/ui.h"
-u16* Text_ParseColorCode(u16 *s, u8 *out);
 
-#define STEP_I if (*s != '#' || *s == 0) return s; s++; if (*s == '#') return s; switch (*s) { case 'C': case 'c': s = Text_ParseColorCode(s + 1, out); }
+u16 *Text_ParseColorCode(u16 *s, u8 *out);
+
+#define STEP_I                               \
+    if (*s != '#' || *s == 0)                \
+        return s;                            \
+    s++;                                     \
+    if (*s == '#')                           \
+        return s;                            \
+    switch (*s) {                            \
+    case 'C':                                \
+    case 'c':                                \
+        s = Text_ParseColorCode(s + 1, out); \
+    }
+
 static inline u16 *g(u16 *s, u8 *out) {
-    STEP_I
-    STEP_I
-    STEP_I
-    STEP_I
-    return Text_ParseEscape(s, out);
+    STEP_I STEP_I STEP_I STEP_I return Text_ParseEscape(s, out);
 }
 
 u16 *Text_ParseEscape(u16 *s, u8 *out) {
-    if (*s != '#' || *s == 0) return s;
+    if (*s != '#' || *s == 0) {
+        return s;
+    }
     s++;
-    if (*s == '#') return s;
-    switch (*s) { case 'C': case 'c': s = Text_ParseColorCode(s + 1, out); }
+    if (*s == '#') {
+        return s;
+    }
+    switch (*s) {
+    case 'C':
+    case 'c':
+        s = Text_ParseColorCode(s + 1, out);
+    }
     return g(s, out);
 }
+
 #undef STEP_I
 
 static inline s32 hexval(s32 c) {
@@ -57,7 +74,7 @@ u16 *Text_ParseColorCode(u16 *s, u8 *out) {
     }
     v = hexval(*s);
     if (v >= 0) {
-        u8 b[8] = {0};
+        u8 b[8] = { 0 };
         s32 i;
         u8 *p;
 

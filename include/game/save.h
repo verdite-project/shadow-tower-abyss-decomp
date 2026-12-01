@@ -5,13 +5,30 @@
 #include "common.h"
 
 /* Header of a save-data record (Save_ParseGame). */
-typedef struct { u32 tag; u32 x4; u32 a:8; u32 b:24; u16 xC; u16 xE; u32 x10; u32 x14; u32 x18; u32 x1C; } SaveRec;
+typedef struct {
+    u32 tag;
+    u32 x4;
+    u32 a : 8;
+    u32 b : 24;
+    u16 xC;
+    u16 xE;
+    u32 x10;
+    u32 x14;
+    u32 x18;
+    u32 x1C;
+} SaveRec;
 
 /* One inventory slot of PlayerData (flag bytes; b5 = in use). */
-typedef struct { u8 b0, b1, b2, b3, b4, b5, b6, b7; } InvSlot;
+typedef struct {
+    u8 b0, b1, b2, b3, b4, b5, b6, b7;
+} InvSlot;
 
 /* PlayerData's per-map-area record. */
-typedef struct { u8 pad0[0x60]; s16 ids[16]; u8 pad80[0x140]; } AreaRec;
+typedef struct {
+    u8 pad0[0x60];
+    s16 ids[16];
+    u8 pad80[0x140];
+} AreaRec;
 
 /* *player_data_00201DC0, the player's save data (0x7C1C bytes): game header fields, one
  * 0x1C0-byte record per map area at 0x10E0, inventory slots at 0x5C00.
@@ -27,9 +44,9 @@ typedef struct {
     s16 x36;
     s16 x38;
     u8 pad3A[0x10E0 - 0x3A];
-    AreaRec grp[0x2A];      /* 0x10E0 */
+    AreaRec grp[0x2A]; /* 0x10E0 */
     u8 pad5A60[0x1A0];
-    InvSlot slot[0x400];    /* 0x5C00 */
+    InvSlot slot[0x400]; /* 0x5C00 */
     u8 pad7C00[0x1C];
 } PlayerData;
 
@@ -67,23 +84,22 @@ u8 Save_GetByte2F(void);
 void Save_InitOptions();
 void Save_ParseGame(void);
 void Save_WriteOptions(void);
-
 /* Declared here by their owner, for the units that call them (the definition's spelling). */
 u32 MapState_GetCounter(s32 arg0, s16 arg1);
 s32 MapState_GetField(u32 id, u16 k);
 void MapState_SetField(s32 id, u16 k, u8 v);
-int SaveSys_GetResult(s32 * third);
-s32 SaveSys_GetSlotCount(s32 * o);
-s32 SaveSys_Init(s32 arg0, s32 arg1, s32 * arg2, s32 arg3, s32 arg4);
+int SaveSys_GetResult(s32 *third);
+s32 SaveSys_GetSlotCount(s32 *o);
+s32 SaveSys_Init(s32 arg0, s32 arg1, s32 *arg2, s32 arg3, s32 arg4);
 s32 SaveSys_StartFormat(s32 unused0);
-s32 SaveSys_StartLoad(s32 a0, void * a1_in, s32 a2);
+s32 SaveSys_StartLoad(s32 a0, void *a1_in, s32 a2);
 s32 SaveSys_StartRead(s32 arg0_in, s32 arg1_in);
-s32 SaveSys_StartWrite(s32 arg0, void * arg1_in, s32 arg2);
+s32 SaveSys_StartWrite(s32 arg0, void *arg1_in, s32 arg2);
 void SaveSys_StepCheckCard(s32 unused0);
 void SaveSys_StepCheckSpace(s32 unused0);
 void SaveSys_StepScan(s32 unused0);
 void SaveSys_StepUnformat(s32 unused0);
-void Save_BuildOptions(s8 * b_in);
+void Save_BuildOptions(s8 *b_in);
 s32 Save_GetData(void);
 void Save_ParseOptionsB(s32 p_in);
 void Save_ParseOptions(s32 p_in);
@@ -92,13 +108,13 @@ void Save_StartNewGame(s32 unused0);
 extern const s8 save_parse_rodata_001FD990[];
 extern const s8 save_parse_rodata_001FD998[];
 
-
 /* Functions the game's units call across files. */
 s16 MapState_GetObjectPos(s32 id, u32 k, Vec *a, Vec *b);
 s32 Save_TestItemBit(s16 i);
 void MapState_SetWord(s32 id, s16 k, u32 v);
 s32 Inventory_GetSlotFlag(s16 i);
 s32 Inventory_GetSlotCount(s16 i);
+
 extern s32 D_004A4980[0x438];
 extern u8 save_system_step_bss_004BCBC0[0x380];
 extern u8 save_system_step_bss_004BCF40[0x3d0];

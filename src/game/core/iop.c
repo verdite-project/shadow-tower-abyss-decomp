@@ -1,13 +1,27 @@
 #include "game/core.h"
 #include "game/data.h"
-typedef struct { s32 next; s32 len; s32 f8; s32 dsz; } Ent;
-typedef struct { s8 *src; s8 *dst; s32 len; s32 z; } Req;
+
+typedef struct {
+    s32 next;
+    s32 len;
+    s32 f8;
+    s32 dsz;
+} Ent;
+
+typedef struct {
+    s8 *src;
+    s8 *dst;
+    s32 len;
+    s32 z;
+} Req;
+
 extern u8 _end[];
-F_Arc_FindByHash * Arc_FindByHash(s32);
-s32* memalign(s32, s32);
+
+F_Arc_FindByHash *Arc_FindByHash(s32);
+s32 *memalign(s32, s32);
 void File_Close(F_File_Close *);
 void Arc_LoadFileTo(s32, s32 *, s32);
-s8* sceSifAllocIopHeap(s32);
+s8 *sceSifAllocIopHeap(s32);
 void sceSifSetDma(Req *, s32);
 void sceSifLoadModuleBuffer(s8 *, s32, s32);
 void sceSifFreeSysMemory(s8 *);
@@ -18,7 +32,7 @@ s32 sceSifSyncIop(void);
 void sceSifInitIopHeap(void);
 void sceSifLoadFileReset(void);
 void sceFsReset(void);
-s32* malloc(s32);
+s32 *malloc(s32);
 
 void Iop_LoadModulesFromArc(s32 a0) {
     s32 *buf;
@@ -59,17 +73,28 @@ void Iop_LoadModulesFromArc(s32 a0) {
     free(buf);
 }
 
-static inline s32 sub(s32 a, s32 b) { return a - b; }
-static inline s32 top(void) { return (s32)func_00100000 + 0x1000; }
-static inline s32 add(s32 a, s32 b) { return a + b; }
+static inline s32 sub(s32 a, s32 b) {
+    return a - b;
+}
+
+static inline s32 top(void) {
+    return (s32)func_00100000 + 0x1000;
+}
+
+static inline s32 add(s32 a, s32 b) {
+    return a + b;
+}
 
 void Iop_Reboot(void) {
     s32 n;
     s32 *p;
+
     sceSifInitRpc(0);
     Cd_Init(0x200, 1);
-    while (!(sceSifRebootIop("cdrom0:\\IOPRP250.IMG;1") != 0) != 0) {}
-    while (!(sceSifSyncIop() != 0) != 0) {}
+    while (!(sceSifRebootIop("cdrom0:\\IOPRP250.IMG;1") != 0) != 0) {
+    }
+    while (!(sceSifSyncIop() != 0) != 0) {
+    }
     sceSifInitRpc(0);
     sceSifInitIopHeap();
     sceSifLoadFileReset();

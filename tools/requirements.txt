@@ -5,3 +5,4 @@ splat64[mips]==0.50.1  # splits the base ELF into asm/data for the build
 spimdisasm==1.42.4
 rabbitizer==1.16.2
 ninja
+clang-format==21.1.8  # tools/format.py: other versions format differently

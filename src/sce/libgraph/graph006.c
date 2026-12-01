@@ -3,8 +3,7 @@
 
 typedef long long s_long128;
 
-int sceGsSetDefDrawEnv(sceGsDrawEnv *env, short psm, short w, short h, short ztst, short zpsm)
-{
+int sceGsSetDefDrawEnv(sceGsDrawEnv *env, short psm, short w, short h, short ztst, short zpsm) {
     env->frame_addr = 0x4C;
     env->frame = ((s_long128)(((w + 0x3F) >> 6) & 0x3F) << 16) | ((s_long128)(psm & 0xF) << 24);
     env->zbuf_addr = 0x4E;
@@ -15,8 +14,8 @@ int sceGsSetDefDrawEnv(sceGsDrawEnv *env, short psm, short w, short h, short zts
         env->zbuf = (s_long128)(short)sceGszbufaddr(psm, w, h) | ((s_long128)(zpsm & 0xF) << 24);
     }
     env->xyoffset_addr = 0x18;
-    env->xyoffset =
-        (((s_long128)0x800 - (short)(w >> 1)) << 4) | (((s_long128)0x800 - (short)(h >> 1)) << 36);
+    env->xyoffset = (((s_long128)0x800 - (short)(w >> 1)) << 4) |
+                    (((s_long128)0x800 - (short)(h >> 1)) << 36);
     env->scissor_addr = 0x40;
     env->scissor = ((s_long128)(w - 1) << 16) | ((s_long128)(h - 1) << 48);
     env->prmodecont_addr = 0x1A;

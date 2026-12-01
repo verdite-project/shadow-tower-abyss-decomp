@@ -3,38 +3,54 @@
 #include "sdk/string.h"
 #include "game/gfx.h"
 #include "game/effect.h"
+
 typedef struct {
     u8 type : 3;
     u8 rest : 5;
     u8 pad1[7];
-    union { u64 d; u16 h; } x8;
+    union {
+        u64 d;
+        u16 h;
+    } x8;
     u16 x10, x12, x14, x16;
 } Hd;
+
 typedef struct {
     f32 x, y, z, w;
     f32 uv[4];
-    union { f32 f[2]; u16 h[3]; } n;
+    union {
+        f32 f[2];
+        u16 h[3];
+    } n;
     u32 col;
     u16 prim : 11;
     u16 pr : 5;
     u16 pad2E;
 } __attribute__((aligned(16))) L;
-void * Node_FindById(void *, s32);
+void *Node_FindById(void *, s32);
 s8 Sfx_BuildNodeTree(void *, void *, s8, void *);
-void * Tex_Find(u64, s32 **);
+void *Tex_Find(u64, s32 **);
 extern s8 matrix_from_data_001F2170[];
 extern s32 sfx_create_sdata_00201CAC, sfx_all_sdata_00201CB8, texture_hash_sdata_00201CB4;
 extern FxInstance sfx_system_bss_003407E0[];
 static inline void reloc(FxInstance *e) {
     if (e != NULL) {
-        s32 n; s8 *base; s32 j;
-        n = e->nodeCount; base = *e->xE70 + e->xE7C;
+        s32 n;
+        s8 *base;
+        s32 j;
+
+        n = e->nodeCount;
+        base = *e->xE70 + e->xE7C;
         for (j = 0; j < n; j++) {
             e->emitters[j] = (FxEmitter *)(base + e->nodes[j].off);
         }
     }
 }
-static inline u32 rgba(u32 r, u32 g, u32 b, u32 a) { return (a << 24) | (b << 16) | (g << 8) | r; }
+
+static inline u32 rgba(u32 r, u32 g, u32 b, u32 a) {
+    return (a << 24) | (b << 16) | (g << 8) | r;
+}
+
 static inline void setTextureCoordinates(L *layer, const volatile Hd *header) {
     u16 u0;
     u16 v0;
@@ -53,10 +69,16 @@ static inline void setTextureCoordinates(L *layer, const volatile Hd *header) {
 
 static inline void tex(FxInstance *e, FxNode *sub, Hd *h, L *l) {
     s32 t = 0;
+
     if (h->type == 1) {
         s32 v = 0;
-        if (e->xE74 != NULL) v = (s32)Tex_Find(h->x8.d, (s32 **)(e->xE74));
-        if (v == 0) v = (s32)Tex_FindByHash(h->x8.d);
+
+        if (e->xE74 != NULL) {
+            v = (s32)Tex_Find(h->x8.d, (s32 **)(e->xE74));
+        }
+        if (v == 0) {
+            v = (s32)Tex_FindByHash(h->x8.d);
+        }
         sub->x10 = v;
         setTextureCoordinates(l, h);
         t = 1;
@@ -68,6 +90,7 @@ static inline void tex(FxInstance *e, FxNode *sub, Hd *h, L *l) {
 static inline FxInstance *alloc(void) {
     u32 i;
     FxInstance *e;
+
     for (i = 0; i < 0x100; i++) {
         e = &sfx_system_bss_003407E0[i];
         if (!e->h0) {
@@ -78,11 +101,13 @@ static inline FxInstance *alloc(void) {
             break;
         }
     }
-    if (i == 0x100) e = NULL;
+    if (i == 0x100) {
+        e = NULL;
+    }
     return e;
 }
 
-FxInstance * Sfx_Create(s8 ** a0, s32 a1, s32 * tbl, s32 a3, s32 f5, s32 f6, u16 f7) {
+FxInstance *Sfx_Create(s8 **a0, s32 a1, s32 *tbl, s32 a3, s32 f5, s32 f6, u16 f7) {
     FxInstance *e;
     s32 a, b, c;
     s8 r;
@@ -93,12 +118,17 @@ FxInstance * Sfx_Create(s8 ** a0, s32 a1, s32 * tbl, s32 a3, s32 f5, s32 f6, u16
     FxNode *sub;
     Hd *h;
     L l;
+
     e = alloc();
     a = (s32)Node_FindById((void *)(*a0 + a1), sfx_create_sdata_00201CAC);
     b = (s32)Node_FindById((void *)(*a0), sfx_all_sdata_00201CB8);
     c = (s32)Node_FindById((void *)(*a0), texture_hash_sdata_00201CB4);
-    if (a == 0) return NULL;
-    if (e == NULL) return NULL;
+    if (a == 0) {
+        return NULL;
+    }
+    if (e == NULL) {
+        return NULL;
+    }
     memset(e, 0, 0xED0);
     e->time = 0.0f;
     e->x178 = 1.0f;
@@ -114,8 +144,12 @@ FxInstance * Sfx_Create(s8 ** a0, s32 a1, s32 * tbl, s32 a3, s32 f5, s32 f6, u16
     for (k = 0; k < 24; k++) {
         e->nodes[k].head = 0xFFFF;
     }
-    if (c != 0) e->xE74 = a0;
-    if (b != 0) e->xE78 = b - (s32)e->xE70;
+    if (c != 0) {
+        e->xE74 = a0;
+    }
+    if (b != 0) {
+        e->xE78 = b - (s32)e->xE70;
+    }
     sceVu0CopyMatrix(e, matrix_from_data_001F2170);
     memset(e->xE80, 0, 0x40);
     e->x17C = 1.0f;
@@ -156,7 +190,8 @@ FxInstance * Sfx_Create(s8 ** a0, s32 a1, s32 * tbl, s32 a3, s32 f5, s32 f6, u16
         sub->x6C = mk->x5C.v;
         sub->x78 = mk->x64.v;
         sub->x7C = mk->x6C.v;
-        col = rgba(255.0f * mk->x9C.v[0] / 255.0f, 255.0f * mk->x9C.v[1] / 255.0f, 255.0f * mk->x9C.v[2] / 255.0f, 255.0f * (mk->xAC.v * m0->values[4].v) / 255.0f);
+        col = rgba(255.0f * mk->x9C.v[0] / 255.0f, 255.0f * mk->x9C.v[1] / 255.0f,
+                255.0f * mk->x9C.v[2] / 255.0f, 255.0f * (mk->xAC.v * m0->values[4].v) / 255.0f);
         l.x = mk->x34.v[0];
         l.y = mk->x34.v[1];
         l.z = mk->x34.v[2];

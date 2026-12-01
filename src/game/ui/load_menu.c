@@ -6,52 +6,90 @@
 #include "sdk/stdio.h"
 #include "sdk/math.h"
 
-typedef struct { Flags8 f; u8 pad[3]; } Rec4b;
+typedef struct {
+    Flags8 f;
+    u8 pad[3];
+} Rec4b;
+
 typedef struct {
     u8 pad[0x50];
     Rec10d e[10];
 } Row;
-typedef struct { u8 pad[0x2C]; f32 x2C; f32 x30; u8 pad34[8]; u8 c[4]; } Ent_LoadMenu_LerpLayout;
-typedef struct { u32 n; Ent_LoadMenu_LerpLayout *tbl; } Tbl;
-typedef struct { s32 x0; Tbl *t; } Res;
-typedef struct { s16 v[8]; } P_LoadMenu_Load;
+
+typedef struct {
+    u8 pad[0x2C];
+    f32 x2C;
+    f32 x30;
+    u8 pad34[8];
+    u8 c[4];
+} Ent_LoadMenu_LerpLayout;
+
+typedef struct {
+    u32 n;
+    Ent_LoadMenu_LerpLayout *tbl;
+} Tbl;
+
+typedef struct {
+    s32 x0;
+    Tbl *t;
+} Res;
+
+typedef struct {
+    s16 v[8];
+} P_LoadMenu_Load;
+
 typedef struct {
     u8 pad0[0xAC];
     Rec30f *xAC;
 } P_LoadMenu_DrawSlot;
+
 typedef struct {
     s32 idx;
     u8 pad4[0x14];
     Rec4b e[1];
 } Menu;
+
 typedef struct {
     s32 idx;
     u8 pad4[0x14];
     Rec4b e[1];
 } Menu193E80;
+
 extern Rec18a load_menu_data_001F2DA0;
 extern Row D_004A0900[];
+
 extern const s8 load_menu_rodata_001FD128[0x10] __attribute__((aligned(8)));
 extern const s8 load_menu_rodata_001FD138[0x10] __attribute__((aligned(8)));
 extern const s8 load_menu_rodata_001FD148[0x10] __attribute__((aligned(8)));
+
 extern s8 load_menu_rodata_001FD158[];
+
 extern const s8 load_menu_rodata_001FD170[0x18] __attribute__((aligned(8)));
+
 extern s8 load_menu_rodata_001FD190[];
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 /* .bss */
 extern u8 load_menu_bss_004A1194[];
+
 f32 load_menu_bss_004A1190[0x4];
 s32 load_menu_bss_004A1180[0x4];
 s32 load_menu_bss_004A1150[0xc];
 Flags8 load_menu_bss_004A1140[0x10 / sizeof(Flags8)];
 s32 load_menu_bss_004A1130[0x4];
+
 extern s32 load_menu_bss_004A1128[];
 extern s32 load_menu_bss_004A1124[];
-s32 load_menu_bss_004A1120[0x4];
 
+s32 load_menu_bss_004A1120[0x4];
 s32 D_004A10F0[0xc];
-typedef union { f32 raw[0x8]; Float6 v; } U_gLoadMenuData_001F2DE0;
+
+typedef union {
+    f32 raw[0x8];
+    Float6 v;
+} U_gLoadMenuData_001F2DE0;
+
 extern U_gLoadMenuData_001F2DE0 load_menu_data_001F2DE0;
+
 void LoadMenu_SelectSlot(Rec10e *o);
 void LoadMenu_CheckCard(Rec10e *o, s32 a1);
 void LoadMenu_ConfirmLoad(Rec10e *o);
@@ -63,19 +101,19 @@ void LoadMenu_SelectDevice(Rec10h *o);
 void LoadMenu_WaitCard(s8 *arg0);
 void Text_Draw(f32, void *, f32, f32, s32, u32);
 void *Save_GetSlotInfo(s32);
-void * Msg_GetText(int);
-E_MenuLayout_Get * MenuLayout_Get(s32);
+void *Msg_GetText(int);
+E_MenuLayout_Get *MenuLayout_Get(s32);
 s32 MenuStack_Pop(void);
 void MenuProc_Set(void *, s32, s32, void *, s32, f32);
 void Snd_PlaySe(s32, u8);
-void * PlayerData_Get(void);
+void *PlayerData_Get(void);
 void *MenuLayout_GetSub(s32);
 void Ui_DrawList(UiElem *, s8 *, void (*)(), s32);
 void LoadMenu_BackB(void);
 
 /* MATCH only with MWCC=mwcps2-3.0b38-030307 (b52 emits addiu at the switch range check) */
 
-void LoadMenu_DrawSlotInfo(A_LoadMenu_DrawSlotInfo * o, s32 unused, u32 kind, s32 idx) {
+void LoadMenu_DrawSlotInfo(A_LoadMenu_DrawSlotInfo *o, s32 unused, u32 kind, s32 idx) {
     Rec18a s;
     UiColor col;
     Rec10d *e;
@@ -86,8 +124,8 @@ void LoadMenu_DrawSlotInfo(A_LoadMenu_DrawSlotInfo * o, s32 unused, u32 kind, s3
     e = &D_004A0900[SaveSys_GetPort()].e[idx];
     c = ((s8 *)Save_GetSlotInfo(0))[idx];
     {
-        s8 buf[0x100] = {0};
-        Rec30e b = {0};
+        s8 buf[0x100] = { 0 };
+        Rec30e b = { 0 };
 
         SaveSys_GetSlotCount(&b);
         col.x0 = 0x80808080;
@@ -157,7 +195,6 @@ void LoadMenu_DrawSlotInfo(A_LoadMenu_DrawSlotInfo * o, s32 unused, u32 kind, s3
     }
 }
 
-
 void LoadMenu_LerpLayout(f32 *a0, f32 *a1, u8 *a2, f32 t) {
     s32 i;
     Tbl *tb;
@@ -176,18 +213,33 @@ void LoadMenu_LerpLayout(f32 *a0, f32 *a1, u8 *a2, f32 t) {
     g = 1.0f - f;
     *a0 = a.x2C * f + b.x2C * g;
     *a1 = a.x30 * f + b.x30 * g;
-    x = u2f(a.c[0]); y = u2f(b.c[0]); a2[0] = (s32)(x * f + y * g);
-    x = u2f(a.c[1]); y = u2f(b.c[1]); a2[1] = (s32)(x * f + y * g);
-    x = u2f(a.c[2]); y = u2f(b.c[2]); a2[2] = (s32)(x * f + y * g);
-    x = u2f(a.c[3]); y = u2f(b.c[3]); a2[3] = (s32)(x * f + y * g);
-    if (a2[0] == 0x7F) a2[0] = 0x80;
-    if (a2[1] == 0x7F) a2[1] = 0x80;
-    if (a2[2] == 0x7F) a2[2] = 0x80;
-    if (a2[3] == 0x7F) a2[3] = 0x80;
+    x = u2f(a.c[0]);
+    y = u2f(b.c[0]);
+    a2[0] = (s32)(x * f + y * g);
+    x = u2f(a.c[1]);
+    y = u2f(b.c[1]);
+    a2[1] = (s32)(x * f + y * g);
+    x = u2f(a.c[2]);
+    y = u2f(b.c[2]);
+    a2[2] = (s32)(x * f + y * g);
+    x = u2f(a.c[3]);
+    y = u2f(b.c[3]);
+    a2[3] = (s32)(x * f + y * g);
+    if (a2[0] == 0x7F) {
+        a2[0] = 0x80;
+    }
+    if (a2[1] == 0x7F) {
+        a2[1] = 0x80;
+    }
+    if (a2[2] == 0x7F) {
+        a2[2] = 0x80;
+    }
+    if (a2[3] == 0x7F) {
+        a2[3] = 0x80;
+    }
 }
 
-void LoadMenu_HandleEvent(Word2 * a) {
-
+void LoadMenu_HandleEvent(Word2 *a) {
     switch (a->x0) {
     case 25:
         load_menu_draw_sbss_0020213C = 0.0f;
@@ -205,9 +257,8 @@ void LoadMenu_HandleEvent(Word2 * a) {
     }
 }
 
-
 void LoadMenu_SelectSlot(Rec10e *o) {
-    Word12B buf = {0};
+    Word12B buf = { 0 };
     s32 fl;
     s32 c;
     s32 k;
@@ -290,7 +341,6 @@ void LoadMenu_SelectSlot(Rec10e *o) {
     }
 }
 
-
 void LoadMenu_CheckCard(Rec10e *o, s32 a1) {
     s32 k;
 
@@ -309,7 +359,6 @@ void LoadMenu_CheckCard(Rec10e *o, s32 a1) {
         load_menu_bss_004A1140[0].f.b0 = 0;
     }
 }
-
 
 void LoadMenu_ConfirmLoad(Rec10e *o) {
     LoadMenu_CheckCard(o, 0);
@@ -339,6 +388,7 @@ static inline void start(O_LoadMenu_Load *o, s32 s) {
         load_menu_bss_004A1140[0].f.b0 = 0;
     }
 }
+
 static inline void ok(O_LoadMenu_Load *o) {
     MenuProc_Set(D_004A10F0, 0x6F, 2, LoadMenu_Retry, 0, 1.0f);
     MenuProc_Run(D_004A10F0);
@@ -358,11 +408,15 @@ void LoadMenu_Load(O_LoadMenu_Load *o) {
     load_menu_bss_004A1140[0].f.b1 = 0;
     switch (load_menu_bss_004A1128[0]) {
     case 0:
-        if (SaveSys_StartRead(0, 0) == 0) load_menu_bss_004A1128[0]++;
+        if (SaveSys_StartRead(0, 0) == 0) {
+            load_menu_bss_004A1128[0]++;
+        }
         break;
     case 1:
         SaveSys_GetResult(&s);
-        if (s == 0) load_menu_bss_004A1128[0]++;
+        if (s == 0) {
+            load_menu_bss_004A1128[0]++;
+        }
         start(o, s);
         break;
     case 2:
@@ -378,7 +432,9 @@ void LoadMenu_Load(O_LoadMenu_Load *o) {
             SaveSys_Update();
             SaveSys_GetResult(&s);
         } while (s == 2);
-        if (s == 0) load_menu_bss_004A1128[0]++;
+        if (s == 0) {
+            load_menu_bss_004A1128[0]++;
+        }
         start(o, s);
         break;
     case 4:
@@ -395,7 +451,9 @@ void LoadMenu_Load(O_LoadMenu_Load *o) {
             SaveSys_Update();
             SaveSys_GetResult(&s);
         } while (s == 2);
-        if (s == 0) load_menu_bss_004A1128[0]++;
+        if (s == 0) {
+            load_menu_bss_004A1128[0]++;
+        }
         start(o, s);
         break;
     case 6:
@@ -416,7 +474,9 @@ void LoadMenu_Load(O_LoadMenu_Load *o) {
             SaveSys_Update();
             SaveSys_GetResult(&s);
         } while (s == 2);
-        if (s == 0) load_menu_bss_004A1128[0]++;
+        if (s == 0) {
+            load_menu_bss_004A1128[0]++;
+        }
         start(o, s);
         break;
     case 8:
@@ -443,8 +503,7 @@ void LoadMenu_Load(O_LoadMenu_Load *o) {
     }
 }
 
-void LoadMenu_Back(Rec10f *o)
-{
+void LoadMenu_Back(Rec10f *o) {
     if (o->flags & 0x2000) {
         o->bA = 2;
         o->b8 = MenuStack_Pop();
@@ -454,9 +513,7 @@ void LoadMenu_Back(Rec10f *o)
     }
 }
 
-
-void LoadMenu_Retry(Rec10g *o)
-{
+void LoadMenu_Retry(Rec10g *o) {
     LoadMenu_CheckCard(o, 0);
     if (o->flags & 0x2000) {
         o->bA = 2;
@@ -465,17 +522,16 @@ void LoadMenu_Retry(Rec10g *o)
     }
 }
 
-void LoadMenu_SetFromTitle(int v)
-{
+void LoadMenu_SetFromTitle(int v) {
     load_menu_sbss_00202140 = v != 0;
     ((Rec10H *)load_menu_bss_004A1194)->f = 1;
 }
 
-
-void LoadMenu_DrawFrame(Recca * o) {
+void LoadMenu_DrawFrame(Recca *o) {
     u32 i;
     UiList *l;
     s8 *b;
+
     l = *(UiList **)MenuLayout_Get(4);
     b = MenuLayout_GetSub(4);
     if (o->x8 == 10) {
@@ -485,15 +541,15 @@ void LoadMenu_DrawFrame(Recca * o) {
     }
     Ui_SetAlphaClamped(load_menu_bss_004A118C[0]);
     for (i = 0; i < l->n; i++) {
-        Ui_DrawList(&l->items[i], b + l->items[i].x0i * 8, LoadMenu_DrawSlot, load_menu_bss_004A1180[0]);
+        Ui_DrawList(&l->items[i], b + l->items[i].x0i * 8, LoadMenu_DrawSlot,
+                load_menu_bss_004A1180[0]);
     }
     Menu_DrawBackground(0);
     Ui_BeginSprites();
     Ui_SetAlphaClamped(0x80);
 }
 
-
-void LoadMenu_Open(Obj1939B0 * o) {
+void LoadMenu_Open(Obj1939B0 *o) {
     LoadMenu_UpdateCardFlags(0, load_menu_bss_004A1198);
     LoadMenu_UpdateCardFlags(1, load_menu_bss_004A119C);
     switch (o->x0) {
@@ -517,7 +573,6 @@ void LoadMenu_Open(Obj1939B0 * o) {
         break;
     }
 }
-
 
 void LoadMenu_DrawSlot(A_LoadMenu_DrawSlot *o, s32 idx, u32 kind) {
     f32 *py;
@@ -564,21 +619,21 @@ void LoadMenu_DrawSlot(A_LoadMenu_DrawSlot *o, s32 idx, u32 kind) {
         col.x0 = (idx == ((Menu *)load_menu_bss_004A1180)[0].idx) ? 0x40808000 : 0x30808080;
         Ui_DrawSprite(e->x4, e->v10, e->v20, &col, &s, kind);
         {
-        s8 buf[16] = {0};
-        col.x0 = 0x80808080;
-        f = load_menu_bss_004A118C[0];
-        if (f <= 0.0f) {
-            col.x3 = 0;
-        } else if (f < 128.0f) {
-            col.x3 = col.x3 * (s32)f / 128.0f;
-        }
-        sprintf(buf, load_menu_rodata_001FD208, idx + 1);
-        Text_Draw(8.0f + *px, buf, 4.0f + *py, 1.0f, 0, col.x0);
+            s8 buf[16] = { 0 };
+
+            col.x0 = 0x80808080;
+            f = load_menu_bss_004A118C[0];
+            if (f <= 0.0f) {
+                col.x3 = 0;
+            } else if (f < 128.0f) {
+                col.x3 = col.x3 * (s32)f / 128.0f;
+            }
+            sprintf(buf, load_menu_rodata_001FD208, idx + 1);
+            Text_Draw(8.0f + *px, buf, 4.0f + *py, 1.0f, 0, col.x0);
         }
         break;
     }
 }
-
 
 void LoadMenu_SelectDevice(Rec10h *o) {
     s32 fl;
@@ -599,9 +654,13 @@ void LoadMenu_SelectDevice(Rec10h *o) {
         load_menu_bss_004A1190[0] = 0.0f;
         Snd_PlaySe(0x66, o->xE);
     } else if (fl & 0x2000) {
-        if (((Menu193E80 *)load_menu_bss_004A1180)[0].e[((Menu193E80 *)load_menu_bss_004A1180)[0].idx].f.f.b0) {
+        if (((Menu193E80 *)load_menu_bss_004A1180)[0]
+                        .e[((Menu193E80 *)load_menu_bss_004A1180)[0].idx]
+                        .f.f.b0) {
             SaveSys_SetPort(((Menu193E80 *)load_menu_bss_004A1180)[0].idx);
-            if (((Menu193E80 *)load_menu_bss_004A1180)[0].e[((Menu193E80 *)load_menu_bss_004A1180)[0].idx].f.f.b1) {
+            if (((Menu193E80 *)load_menu_bss_004A1180)[0]
+                            .e[((Menu193E80 *)load_menu_bss_004A1180)[0].idx]
+                            .f.f.b1) {
                 MenuProc_Set(load_menu_bss_004A1150, 0x7A, 0, LoadMenu_LoadB, 0, 1.0f);
                 MenuProc_Run(load_menu_bss_004A1150);
                 load_menu_bss_004A1188[0] = 0;
@@ -615,7 +674,9 @@ void LoadMenu_SelectDevice(Rec10h *o) {
                 o->xB = 1;
             }
         } else {
-            MenuProc_Set(load_menu_bss_004A1150, ((Menu193E80 *)load_menu_bss_004A1180)[0].idx + 0x81, 2, LoadMenu_RetryB, 0, 1.0f);
+            MenuProc_Set(load_menu_bss_004A1150,
+                    ((Menu193E80 *)load_menu_bss_004A1180)[0].idx + 0x81, 2, LoadMenu_RetryB, 0,
+                    1.0f);
             MenuProc_Run(load_menu_bss_004A1150);
             o->xA = 1;
             o->xB = 1;
@@ -638,7 +699,6 @@ void LoadMenu_SelectDevice(Rec10h *o) {
     }
     o->x4 = 0;
 }
-
 
 void LoadMenu_SelectSlotB(Rec10i *o) {
     s32 idx;
@@ -677,7 +737,6 @@ void LoadMenu_SelectSlotB(Rec10i *o) {
     }
 }
 
-
 void LoadMenu_Format(s8 *arg0) {
     s32 r = 0;
 
@@ -711,7 +770,6 @@ void LoadMenu_Format(s8 *arg0) {
         break;
     }
 }
-
 
 void LoadMenu_WaitCard(s8 *arg0) {
     s32 st;
@@ -750,4 +808,5 @@ void LoadMenu_WaitCard(s8 *arg0) {
 }
 
 /* .data */
-U_gLoadMenuData_001F2DE0 load_menu_data_001F2DE0 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
+U_gLoadMenuData_001F2DE0 load_menu_data_001F2DE0 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f,
+    0.0f };

@@ -45,7 +45,8 @@ void Vu0_LightColor(void *d, Vec *n, Vec *c) {
     VU0_LIGHT_COLOR(d, n, c);
 }
 
-void Vu0_LightColor3(void *d0, void *d1, void *d2, Vec *n0, Vec *n1, Vec *n2, Vec *c0, Vec *c1, Vec *c2) {
+void Vu0_LightColor3(
+        void *d0, void *d1, void *d2, Vec *n0, Vec *n1, Vec *n2, Vec *c0, Vec *c1, Vec *c2) {
     VU0_LIGHT_COLOR3(d0, d1, d2, n0, n1, n2, c0, c1, c2);
 }
 

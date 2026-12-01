@@ -4,14 +4,14 @@
 
 /* An EE syscall leaf (`addiu $3,$zero,NUM; syscall 0`) issued inline, for
    the calls that act on its result.  The syscall returns in $2. */
-#define SYSCALL_INLINE(num, dst)                                                                   \
-    {                                                                                              \
-        register int __sc_ret __asm__("$2");                                                       \
-        __asm__ __volatile__("addiu $3, $0, " #num "\n\tsyscall 0"                                 \
-                             : "=r"(__sc_ret)                                                      \
-                             :                                                                     \
-                             : "$3", "memory");                                                    \
-        (dst) = __sc_ret;                                                                          \
+#define SYSCALL_INLINE(num, dst)                                   \
+    {                                                              \
+        register int __sc_ret __asm__("$2");                       \
+        __asm__ __volatile__("addiu $3, $0, " #num "\n\tsyscall 0" \
+                : "=r"(__sc_ret)                                   \
+                :                                                  \
+                : "$3", "memory");                                 \
+        (dst) = __sc_ret;                                          \
     }
 
 typedef struct { /* field names derived */
@@ -31,11 +31,9 @@ typedef struct { /* field names derived */
 static char kernEventStack[0x400] __attribute__((aligned(16))); /* derived name */
 
 static int kernEventSema; /* derived name */
-
 static KernEventRing kernEventRing; /* derived name */
 
-void topThread(void *arg)
-{
+void topThread(void *arg) {
     KernEventRing *ring = (KernEventRing *)arg;
     int i;
 
@@ -66,8 +64,7 @@ static int kernEventThreadId = 0; /* derived name */
 /* The link's small-data base, which no header declares */
 extern char _gp[];
 
-int InitThread(void)
-{
+int InitThread(void) {
     struct ThreadParam th;
     struct SemaParam sm;
     int tid;
@@ -75,14 +72,12 @@ int InitThread(void)
     if (kernEventThreadId > 0) {
         return -1;
     }
-
     sm.maxCount = 0xFF;
     sm.initCount = 0;
     kernEventSema = CreateSema(&sm);
     if (kernEventSema < 0) {
         return -1;
     }
-
     th.entry = topThread;
     th.stack = kernEventStack;
     th.stackSize = 0x400;
@@ -94,7 +89,6 @@ int InitThread(void)
         DeleteSema(kernEventSema);
         return -1;
     }
-
     kernEventRing.ridx = 0;
     kernEventRing.widx = 0;
     StartThread(tid, &kernEventRing);
@@ -102,10 +96,10 @@ int InitThread(void)
     return kernEventThreadId;
 }
 
-int iWakeupThread(int id)
-{
+int iWakeupThread(int id) {
     int r;
     int i;
+
     SYSCALL_INLINE(-0x2F, r);
     if (r != id) {
         return _iWakeupThread();
@@ -127,9 +121,9 @@ post:
     return r;
 }
 
-int iRotateThreadReadyQueue(int id)
-{
+int iRotateThreadReadyQueue(int id) {
     int i;
+
     if ((unsigned int)id >= 0x80) {
         goto fail;
     }
@@ -147,10 +141,10 @@ post:
     return id;
 }
 
-int iSuspendThread(int id)
-{
+int iSuspendThread(int id) {
     int r;
     int i;
+
     SYSCALL_INLINE(-0x2F, r);
     if (r != id) {
         return _iSuspendThread();

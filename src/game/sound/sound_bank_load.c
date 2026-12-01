@@ -4,15 +4,48 @@
 #include "sdk/libvu0.h"
 #include "sdk/string.h"
 #include "sdk/eekernel.h"
-typedef struct { u8 pad[0xC]; u16 xC; u8 pad2[2]; s32 x10; } H_SndBank_LoadStam;
+
 typedef struct {
-    s8 on; s8 idx; s8 x2; s8 x3;
+    u8 pad[0xC];
+    u16 xC;
+    u8 pad2[2];
+    s32 x10;
+} H_SndBank_LoadStam;
+
+typedef struct {
+    s8 on;
+    s8 idx;
+    s8 x2;
+    s8 x3;
     u8 p4[0x7C];
 } Snd_SndBank_RegisterSet;
-typedef struct { u8 b0:1; u8 b1:7; } F;
-typedef struct { s32 pad[3]; F f; u8 p[3]; } S_SndBank_UploadIndexed;
-typedef struct { s32 a; s32 b; s32 c8; s32 c; } H_SndBank_ParseHeader;
-typedef struct { s32 st; s32 p4; s32 p8; Flags8 fC; u8 pD[3]; } S_SndBank_ParseHeader;
+
+typedef struct {
+    u8 b0 : 1;
+    u8 b1 : 7;
+} F;
+
+typedef struct {
+    s32 pad[3];
+    F f;
+    u8 p[3];
+} S_SndBank_UploadIndexed;
+
+typedef struct {
+    s32 a;
+    s32 b;
+    s32 c8;
+    s32 c;
+} H_SndBank_ParseHeader;
+
+typedef struct {
+    s32 st;
+    s32 p4;
+    s32 p8;
+    Flags8 fC;
+    u8 pD[3];
+} S_SndBank_ParseHeader;
+
 extern s32 sound_bank_load_bss_00222BC0[0x2800];
 extern SndCh sound_bank_load_bss_0022CBC0[];
 extern SndCh sound_bank_load_bss_0022EB40[];
@@ -36,6 +69,7 @@ extern u32 sound_bank_load_bss_0022F08C[];
 extern s8 D_00222BC1[];
 extern s8 sound_bank_load_bss_00222BC4[];
 extern s8 D_00222BC5[];
+
 s32 SndBank_ParseHeader(Word4 *a0, s32 idx);
 void sceSdRemoteInit(void);
 s32 sceSdRemote(s32, s32, s32, ...);
@@ -146,7 +180,6 @@ s32 Snd_Init(void) {
     return 0;
 }
 
-
 typedef struct {
     s32 id;
     s32 size;
@@ -186,9 +219,8 @@ extern SoundBankParams D_0022EC28 __attribute__((aligned(4)));
 
 #define BANK_TAG(s) ((s)[0] | ((s)[1] << 8) | ((s)[2] << 16) | ((s)[3] << 24))
 
-void Snd_LoadBank(void * request_in) {
-    SoundBankRequest * request = (SoundBankRequest *)request_in;
-
+void Snd_LoadBank(void *request_in) {
+    SoundBankRequest *request = (SoundBankRequest *)request_in;
     SoundBankData *data;
     SoundBankChunk *root;
     u32 i;
@@ -196,20 +228,26 @@ void Snd_LoadBank(void * request_in) {
     SoundBankChunk *section;
     SoundBankParams params;
 
-    if (request == NULL) return;
+    if (request == NULL) {
+        return;
+    }
     root = *(*request->source)->chunks;
-    if (root->id != BANK_TAG("STAM")) return;
+    if (root->id != BANK_TAG("STAM")) {
+        return;
+    }
     section = (SoundBankChunk *)((u8 *)root + root->childOffset);
     for (i = 0; i < root->childCount; i++) {
         if (section->id == BANK_TAG("STMI")) {
             SoundBankChunk *chunk;
             s32 result;
+
             chunk = (SoundBankChunk *)((u8 *)section + section->childOffset);
             for (j = 0; j < section->childCount; j++) {
                 data = (SoundBankData *)(chunk + 1);
                 if (chunk->id == BANK_TAG("SEEa")) {
                     if (data->size != 0) {
                         u8 *payload;
+
                         payload = (u8 *)((u32)data + 0x10) + ((data->headerSize + 15) & ~15);
                         params.active = 1;
                         params.bank = *(u16 *)payload;
@@ -219,8 +257,10 @@ void Snd_LoadBank(void * request_in) {
                         params.param7 = (s8)payload[7];
                         Se_RegisterBank(sound_bank_load_bss_0022EC3C[0]);
                         result = Se_RegisterSfx(params.bank, params.param2, params.param4,
-                                                          params.param6, params.param7, params.active);
-                        if (result < 0) return;
+                                params.param6, params.param7, params.active);
+                        if (result < 0) {
+                            return;
+                        }
                         sound_bank_load_bss_0022EC3C[0] = result;
                         D_0022EC16[0] = 1;
                         D_0022EC28 = params;
@@ -236,14 +276,12 @@ void Snd_LoadBank(void * request_in) {
 
 #undef BANK_TAG
 
-
 s32 SndBank_RegisterSet(s32 arg0_in, s32 arg1) {
-    s8 * arg0 = (s8 *)arg0_in;
-
+    s8 *arg0 = (s8 *)arg0_in;
     s8 *temp_v1;
 
     temp_v1 = arg0 + 0x10;
-    if ((s32) M2C_FIELD(arg0, u16 *, 0xC) < 4) {
+    if ((s32)M2C_FIELD(arg0, u16 *, 0xC) < 4) {
         return -1;
     }
     if (M2C_FIELD(temp_v1, s32 *, 4) == 0) {
@@ -254,15 +292,18 @@ s32 SndBank_RegisterSet(s32 arg0_in, s32 arg1) {
     return 0;
 }
 
-s32 SndBank_LoadStam(u8 * a_in) {
-    H_SndBank_LoadStam * a = (H_SndBank_LoadStam *)a_in;
-
+s32 SndBank_LoadStam(u8 *a_in) {
+    H_SndBank_LoadStam *a = (H_SndBank_LoadStam *)a_in;
     u8 *p = (u8 *)&a->x10;
-    if (a->xC != 4) return -1;
+
+    if (a->xC != 4) {
+        return -1;
+    }
     SndBank_ParseHeader(p, 0);
     p += *(s32 *)p;
     sound_bank_load_bss_0022F040[0] = 0;
-    while (SndBank_LoadStep(p, 0) == 0) {}
+    while (SndBank_LoadStep(p, 0) == 0) {
+    }
     return 0;
 }
 
@@ -292,10 +333,8 @@ void SndCh_StopGroup(s32 arg0) {
     *p = -1;
 }
 
-
 s32 SndBank_UploadIndexed(s32 arg0_in, s32 arg1) {
-    H_SndBank_UploadIndexed * arg0 = (H_SndBank_UploadIndexed *)arg0_in;
-
+    H_SndBank_UploadIndexed *arg0 = (H_SndBank_UploadIndexed *)arg0_in;
     s32 i;
     s32 n;
     s32 v;
@@ -327,7 +366,6 @@ s32 SndBank_UploadIndexed(s32 arg0_in, s32 arg1) {
     return 0;
 }
 
-
 s32 SndBank_ParseHeader(Word4 *a0, s32 idx) {
     s32 i;
     s32 *p;
@@ -337,13 +375,21 @@ s32 SndBank_ParseHeader(Word4 *a0, s32 idx) {
 
     p = (s32 *)((u8 *)((s32)a0 + 0x10) + ((a0->c + 15) & ~15));
     end = (s32 *)((u8 *)p + a0->b);
-    if (a0->b == 0) return -1;
+    if (a0->b == 0) {
+        return -1;
+    }
     n = *p++;
     for (i = 0; i < n; i++) {
-        if (!(p < end)) return -1;
+        if (!(p < end)) {
+            return -1;
+        }
         k = p[0];
-        if (!(p + 1 < end)) return -1;
-        if (k >= 0x2800) return -1;
+        if (!(p + 1 < end)) {
+            return -1;
+        }
+        if (k >= 0x2800) {
+            return -1;
+        }
         sound_bank_load_bss_00222BC0[k] = p[1];
         p += 2;
     }
@@ -355,9 +401,8 @@ s32 SndBank_ParseHeader(Word4 *a0, s32 idx) {
 #define DATA(h) ((u8 *)((s32)(h) + 0x10) + (((h)->c + 15) & ~15))
 
 s32 SndBank_TransferStep(s32 a0_in, s32 idx_in) {
-    H_SndBank_ParseHeader * a0 = (H_SndBank_ParseHeader *)a0_in;
+    H_SndBank_ParseHeader *a0 = (H_SndBank_ParseHeader *)a0_in;
     u32 idx = (u32)idx_in;
-
     H_SndBank_ParseHeader *s3;
     H_SndBank_ParseHeader *s2;
     s32 ret;
@@ -372,11 +417,14 @@ s32 SndBank_TransferStep(s32 a0_in, s32 idx_in) {
     x0 = a0->b;
     x1 = s3->b;
     x2 = s2->b;
-    if (x0 == 0 || x1 == 0 || x2 == 0) return -1;
+    if (x0 == 0 || x1 == 0 || x2 == 0) {
+        return -1;
+    }
     ret = -1;
     switch (s0->st) {
     case 0:
-        if (Bgm_Play(DATA(s2), DATA(a0), DATA(s3), x1, sound_bank_load_bss_00222BC0[0], D_00222BC1[0], &b) == 0) {
+        if (Bgm_Play(DATA(s2), DATA(a0), DATA(s3), x1, sound_bank_load_bss_00222BC0[0],
+                    D_00222BC1[0], &b) == 0) {
             s0->st = 0;
             break;
         }
@@ -405,7 +453,8 @@ s32 SndBank_TransferStep(s32 a0_in, s32 idx_in) {
             break;
         }
     case 3:
-        if (Bgm_Play(DATA(s2), DATA(a0), DATA(s3), x1, sound_bank_load_bss_00222BC4[0], D_00222BC5[0], &b) == 0) {
+        if (Bgm_Play(DATA(s2), DATA(a0), DATA(s3), x1, sound_bank_load_bss_00222BC4[0],
+                    D_00222BC5[0], &b) == 0) {
             s0->st = 0;
             break;
         }

@@ -24,7 +24,6 @@ typedef struct {
     int sign;
     int normal_exp;
     int pad;
-
     /* libgcc's fp_number_type keeps the fraction in a union of the 64-bit
        value and its two 32-bit halves (public GCC fp-bit.c). */
     union {
@@ -33,18 +32,15 @@ typedef struct {
     } fraction;
 } fp_number_type_d;
 
-static __inline__ int isnan_d(fp_number_type_d *x)
-{
+static __inline__ int isnan_d(fp_number_type_d *x) {
     return x->class == CLASS_SNAN || x->class == CLASS_QNAN;
 }
 
-static __inline__ int isinf_d(fp_number_type_d *x)
-{
+static __inline__ int isinf_d(fp_number_type_d *x) {
     return x->class == CLASS_INFINITY;
 }
 
-static __inline__ int iszero_d(fp_number_type_d *x)
-{
+static __inline__ int iszero_d(fp_number_type_d *x) {
     return x->class == CLASS_ZERO;
 }
 
@@ -52,8 +48,7 @@ static __inline__ int iszero_d(fp_number_type_d *x)
    __thenan_df (its own member, _thenan_df.o) */
 extern const fp_number_type_d __thenan_df;
 
-static __inline__ fp_number_type_d *nan_d(void)
-{
+static __inline__ fp_number_type_d *nan_d(void) {
     return (fp_number_type_d *)&__thenan_df;
 }
 
@@ -63,14 +58,11 @@ typedef union {
         unsigned int exp : 11;
         unsigned int sign : 1;
     } bits;
-
     long long value;
 } FLO_union_type_d;
-
 
 long long __pack_d(void *s);
 void __unpack_d(void *in, void *out);
 fp_number_type_d *_fpadd_parts(fp_number_type_d *a, fp_number_type_d *b, fp_number_type_d *tmp);
 int __fpcmp_parts_d(fp_number_type_d *a, fp_number_type_d *b);
-
 #endif

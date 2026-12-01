@@ -6,10 +6,31 @@
 
 /* Argument block the menu procs pass around (p is an index here; some units read it as a pointer). */
 /* The GS TEX0 register: the field names are sceGsSetDefTexEnv's parameters. */
-typedef struct { u64 tbp:14; u64 tbw:6; u64 psm:6; u64 tw:4; u64 th:4; u64 rest:30; } GsTex0;
+typedef struct {
+    u64 tbp : 14;
+    u64 tbw : 6;
+    u64 psm : 6;
+    u64 tw : 4;
+    u64 th : 4;
+    u64 rest : 30;
+} GsTex0;
+
 /* One option row as the draw functions read it: kind (x0), a value (x4), the row height (x8). */
-typedef struct { s32 x0; s32 x4; s32 x8; } OptionRow;
-typedef struct { s32 p; s32 n; f32 f; void *fn; s32 a; s32 b; void *cb; } UiArg;
+typedef struct {
+    s32 x0;
+    s32 x4;
+    s32 x8;
+} OptionRow;
+
+typedef struct {
+    s32 p;
+    s32 n;
+    f32 f;
+    void *fn;
+    s32 a;
+    s32 b;
+    void *cb;
+} UiArg;
 
 void Hud_DrawQuad(s32 x0, s32 y0, s32 x1, s32 y1, u32 color, s32 textured, void *texture);
 
@@ -17,24 +38,64 @@ void Hud_DrawQuad(s32 x0, s32 y0, s32 x1, s32 y1, u32 color, s32 textured, void 
 #include "game/gfx_types.h"
 #include "game/ui_types.h"
 
-typedef struct { u8 pad[0x418]; s16 max; s16 hp; } Stats_MenuProc_DrawWeight;
+typedef struct {
+    u8 pad[0x418];
+    s16 max;
+    s16 hp;
+} Stats_MenuProc_DrawWeight;
 
 typedef struct {
     u32 count;
     u8 *entries;
 } UiElementList;
 
-typedef struct { s32 x0; s32 x4; u8 x8; u8 pad[5]; u8 xE; } P_TitleMenu_Update;
+typedef struct {
+    s32 x0;
+    s32 x4;
+    u8 x8;
+    u8 pad[5];
+    u8 xE;
+} P_TitleMenu_Update;
 
-typedef struct { s32 x0; s32 x4; u8 b8; char p9[3]; u8 bC; } Obj_Title_CheckSaveData;
+typedef struct {
+    s32 x0;
+    s32 x4;
+    u8 b8;
+    char p9[3];
+    u8 bC;
+} Obj_Title_CheckSaveData;
 
-typedef struct { u32 w; } C_Text_Draw;
+typedef struct {
+    u32 w;
+} C_Text_Draw;
 
-typedef struct { u8 pad[0x10]; u8 p10[0x18]; s32 x28; u8 c[4]; f32 x30, x34, x38, x3C; } O_ShopProc_DrawItemInfo;
+typedef struct {
+    u8 pad[0x10];
+    u8 p10[0x18];
+    s32 x28;
+    u8 c[4];
+    f32 x30, x34, x38, x3C;
+} O_ShopProc_DrawItemInfo;
 
-typedef struct { u8 p0[0x10]; s8 x10[0x18]; s32 x28; ColorWord c; f32 x30, x34, x38, x3C; } O_ShopProc_DrawCommand;
+typedef struct {
+    u8 p0[0x10];
+    s8 x10[0x18];
+    s32 x28;
+    ColorWord c;
+    f32 x30, x34, x38, x3C;
+} O_ShopProc_DrawCommand;
 
-typedef struct { s32 ev; s32 btn; u8 x8; u8 x9; u8 xA; u8 xB; u8 xC; u8 xD; u8 xE; } In;
+typedef struct {
+    s32 ev;
+    s32 btn;
+    u8 x8;
+    u8 x9;
+    u8 xA;
+    u8 xB;
+    u8 xC;
+    u8 xD;
+    u8 xE;
+} In;
 
 typedef struct {
     u8 pad0[0x28];
@@ -44,13 +105,44 @@ typedef struct {
     f32 x30, x34, x38, x3C;
 } O_MenuProc_DrawItemList;
 
-typedef struct { u8 pad0[0xA]; u8 xA; } O_SaveMenu_HandleEvent;
+typedef struct {
+    u8 pad0[0xA];
+    u8 xA;
+} O_SaveMenu_HandleEvent;
 
-typedef struct { s32 x0; s32 x4; u8 x8; u8 pad9; u8 xA; u8 padB[3]; u8 xE; u8 padF[5]; Flags8 x14; } O_SaveMenu_Exit;
+typedef struct {
+    s32 x0;
+    s32 x4;
+    u8 x8;
+    u8 pad9;
+    u8 xA;
+    u8 padB[3];
+    u8 xE;
+    u8 padF[5];
+    Flags8 x14;
+} O_SaveMenu_Exit;
 
-typedef struct { s32 x0; s32 x4; s8 x8; u8 p9; s8 xA; u8 pB; s8 xC; u8 xD; u8 xE; } O_Option_MainMenu;
+typedef struct {
+    s32 x0;
+    s32 x4;
+    s8 x8;
+    u8 p9;
+    s8 xA;
+    u8 pB;
+    s8 xC;
+    u8 xD;
+    u8 xE;
+} O_Option_MainMenu;
 
-typedef struct { s32 x0; s32 x4; s8 x8; u8 p9; s8 xA; u8 pB; s8 xC; } O_Option_Open;
+typedef struct {
+    s32 x0;
+    s32 x4;
+    s8 x8;
+    u8 p9;
+    s8 xA;
+    u8 pB;
+    s8 xC;
+} O_Option_Open;
 
 typedef struct {
     f32 v0[4];
@@ -79,7 +171,9 @@ typedef struct {
     f32 x30, x34, x38, x3C;
 } A191110_Option_DrawSliderValue;
 
-typedef struct { char pad[0x250]; } E_MenuLayout_Get;
+typedef struct {
+    char pad[0x250];
+} E_MenuLayout_Get;
 
 typedef struct {
     Vec v0;
@@ -115,82 +209,275 @@ typedef struct {
     f32 x30, x34, x38, x3C;
 } A_LoadMenu_DrawSlot;
 
-typedef struct { s32 state; s32 x4; u8 x8; u8 x9; u8 pad[4]; u8 xE; u8 xF; } P_Hud_HandleInput;
+typedef struct {
+    s32 state;
+    s32 x4;
+    u8 x8;
+    u8 x9;
+    u8 pad[4];
+    u8 xE;
+    u8 xF;
+} P_Hud_HandleInput;
 
 typedef struct {
     u8 pad0[8];
     u8 x8;
 } Obj1952B0;
 
-typedef struct { s32 id; char p[0x2C]; } E_DbChar_Find;
+typedef struct {
+    s32 id;
+    char p[0x2C];
+} E_DbChar_Find;
 
-typedef struct { s32 id; s32 o1; s32 o2; } Word3B;
+typedef struct {
+    s32 id;
+    s32 o1;
+    s32 o2;
+} Word3B;
 
-typedef struct { s32 a[4]; s32 arr[8]; } Word12B;
+typedef struct {
+    s32 a[4];
+    s32 arr[8];
+} Word12B;
 
-typedef struct { s32 x0; } Word1;
+typedef struct {
+    s32 x0;
+} Word1;
 
-typedef struct { s32 idx; u8 pad4[0x3C]; } Rec40f;
+typedef struct {
+    s32 idx;
+    u8 pad4[0x3C];
+} Rec40f;
 
-typedef struct { s32 idx; u8 pad[0x3C]; } Rec40g;
+typedef struct {
+    s32 idx;
+    u8 pad[0x3C];
+} Rec40g;
 
-typedef struct { s32 x0; s32 x4; u8 x8; u8 pad9[5]; u8 xE; } Rec10c;
+typedef struct {
+    s32 x0;
+    s32 x4;
+    u8 x8;
+    u8 pad9[5];
+    u8 xE;
+} Rec10c;
 
-typedef struct { u8 pad0[0x10]; u8 x10[0x18]; s32 x28; u8 x2C; u8 x2D; u8 x2E; u8 x2F; f32 x30; f32 x34; f32 x38; f32 x3C; } Rec40h;
+typedef struct {
+    u8 pad0[0x10];
+    u8 x10[0x18];
+    s32 x28;
+    u8 x2C;
+    u8 x2D;
+    u8 x2E;
+    u8 x2F;
+    f32 x30;
+    f32 x34;
+    f32 x38;
+    f32 x3C;
+} Rec40h;
 
-typedef struct { u8 pad0[4]; s32 x4; u8 pad8[8]; u8 x10[0x10]; u8 x20[0x10]; } Rec30d;
+typedef struct {
+    u8 pad0[4];
+    s32 x4;
+    u8 pad8[8];
+    u8 x10[0x10];
+    u8 x20[0x10];
+} Rec30d;
 
-typedef struct { u8 x0; } Byte1;
+typedef struct {
+    u8 x0;
+} Byte1;
 
-typedef struct { u8 pad[0x14]; f32 x14; f32 x18; u8 pad1C[0x10]; f32 x2C; f32 x30; u8 pad34[8]; u32 x3C; } Rec40i;
+typedef struct {
+    u8 pad[0x14];
+    f32 x14;
+    f32 x18;
+    u8 pad1C[0x10];
+    f32 x2C;
+    f32 x30;
+    u8 pad34[8];
+    u32 x3C;
+} Rec40i;
 
-typedef union { u32 w; s8 b[4]; } Rec4c;
+typedef union {
+    u32 w;
+    s8 b[4];
+} Rec4c;
 
-typedef union { s32 w; u8 b[4]; } Rec4d;
+typedef union {
+    s32 w;
+    u8 b[4];
+} Rec4d;
 
-typedef struct { u64 a, b; f32 x, y; } Rec18a;
+typedef struct {
+    u64 a, b;
+    f32 x, y;
+} Rec18a;
 
-typedef struct { u32 idx; s32 f4; u8 pad8[0x24]; f32 x; f32 y; u8 pad34[0xC]; } Rec40j;
+typedef struct {
+    u32 idx;
+    s32 f4;
+    u8 pad8[0x24];
+    f32 x;
+    f32 y;
+    u8 pad34[0xC];
+} Rec40j;
 
-typedef struct { s16 x0, x2, x4, x6; u16 x8; u8 xA, xB; u8 padC[2]; u8 xE, xF; } Rec10d;
+typedef struct {
+    s16 x0, x2, x4, x6;
+    u16 x8;
+    u8 xA, xB;
+    u8 padC[2];
+    u8 xE, xF;
+} Rec10d;
 
-typedef struct { u8 pad0[0xC]; s32 xC; s32 arr[8]; } Rec30e;
+typedef struct {
+    u8 pad0[0xC];
+    s32 xC;
+    s32 arr[8];
+} Rec30e;
 
-typedef struct { s32 x0; s32 x4; u8 x8; u8 pad9; u8 xA; u8 padB[3]; u8 xE; } Rec10e;
+typedef struct {
+    s32 x0;
+    s32 x4;
+    u8 x8;
+    u8 pad9;
+    u8 xA;
+    u8 padB[3];
+    u8 xE;
+} Rec10e;
 
-typedef struct { s32 x0; u32 flags; u8 b8; char p9; u8 bA; char pB[3]; u8 bE; } Rec10f;
+typedef struct {
+    s32 x0;
+    u32 flags;
+    u8 b8;
+    char p9;
+    u8 bA;
+    char pB[3];
+    u8 bE;
+} Rec10f;
 
-typedef struct { s32 x0; u32 flags; char p8[2]; u8 bA; char pB[3]; u8 bE; } Rec10g;
+typedef struct {
+    s32 x0;
+    u32 flags;
+    char p8[2];
+    u8 bA;
+    char pB[3];
+    u8 bE;
+} Rec10g;
 
-typedef struct { s32 x0; s32 x4; u8 x8; } Recca;
+typedef struct {
+    s32 x0;
+    s32 x4;
+    u8 x8;
+} Recca;
 
-typedef struct { f32 m[4]; f32 x; f32 y; } Float6;
+typedef struct {
+    f32 m[4];
+    f32 x;
+    f32 y;
+} Float6;
 
-typedef struct { s32 x0; s32 x4; u8 pad8[8]; f32 v10[4]; f32 v20[4]; } Rec30f;
+typedef struct {
+    s32 x0;
+    s32 x4;
+    u8 pad8[8];
+    f32 v10[4];
+    f32 v20[4];
+} Rec30f;
 
-typedef struct { s32 x0; s32 x4; u8 x8; u8 pad9; u8 xA; u8 xB; u8 padC[2]; u8 xE; } Rec10h;
+typedef struct {
+    s32 x0;
+    s32 x4;
+    u8 x8;
+    u8 pad9;
+    u8 xA;
+    u8 xB;
+    u8 padC[2];
+    u8 xE;
+} Rec10h;
 
-typedef struct { s32 x0; s32 x4; u8 x8; u8 x9; u8 xA; u8 xB; u8 xC; u8 xD; u8 xE; } Rec10i;
+typedef struct {
+    s32 x0;
+    s32 x4;
+    u8 x8;
+    u8 x9;
+    u8 xA;
+    u8 xB;
+    u8 xC;
+    u8 xD;
+    u8 xE;
+} Rec10i;
 
-typedef struct { s32 x0; s32 x4; u8 x8; u8 x9; u8 xA; u8 xB; } Reccb;
+typedef struct {
+    s32 x0;
+    s32 x4;
+    u8 x8;
+    u8 x9;
+    u8 xA;
+    u8 xB;
+} Reccb;
 
-typedef struct { u8 a:3; u8 b:5; } Rec1g;
+typedef struct {
+    u8 a : 3;
+    u8 b : 5;
+} Rec1g;
 
-typedef struct { u8 b[256]; } Byte256;
+typedef struct {
+    u8 b[256];
+} Byte256;
 
-typedef union { u128 q[2]; s32 w[8]; f32 f[8]; void *p[8]; } Rec20a;
+typedef union {
+    u128 q[2];
+    s32 w[8];
+    f32 f[8];
+    void *p[8];
+} Rec20a;
 
-typedef struct { u8 pad0[4]; s32 x4; u8 pad8[2]; u8 xA; u8 padB[3]; u8 xE; } Rec10j;
+typedef struct {
+    u8 pad0[4];
+    s32 x4;
+    u8 pad8[2];
+    u8 xA;
+    u8 padB[3];
+    u8 xE;
+} Rec10j;
 
-typedef struct { u8 pad[5]; u8 kind; } Byte6a;
+typedef struct {
+    u8 pad[5];
+    u8 kind;
+} Byte6a;
 
-typedef struct { u8 a:3; u8 c:1; u8 d:1; u8 e:3; } Rec1h;
+typedef struct {
+    u8 a : 3;
+    u8 c : 1;
+    u8 d : 1;
+    u8 e : 3;
+} Rec1h;
 
-typedef struct { u8 pad0[0x10]; u8 x10[0x18]; s32 x28; u8 x2C[4]; f32 x30; f32 x34; f32 x38; f32 x3C; } Rec40k;
+typedef struct {
+    u8 pad0[0x10];
+    u8 x10[0x18];
+    s32 x28;
+    u8 x2C[4];
+    f32 x30;
+    f32 x34;
+    f32 x38;
+    f32 x3C;
+} Rec40k;
 
-typedef struct { s32 idx; u8 pad4[0x28]; f32 f2C; f32 f30; u8 pad34[0xC]; } Rec40l;
+typedef struct {
+    s32 idx;
+    u8 pad4[0x28];
+    f32 f2C;
+    f32 f30;
+    u8 pad34[0xC];
+} Rec40l;
 
-typedef struct { u8 pad[0x6C]; s8 *p; } Byte108;
+typedef struct {
+    u8 pad[0x6C];
+    s8 *p;
+} Byte108;
 
 extern u8 D_004A0950[];
 extern s32 D_004A0FAC[];
@@ -305,40 +592,39 @@ void Ui_Nop(void);
 void Ui_SetAlphaClamped(s32);
 void Ui_SetOffsetA(s32, s32);
 void Ui_SetScrollSpeed(f32);
-
 /* Declared here by their owner, for the units that call them (the definition's spelling). */
-void Databook_Draw(Obj1952B0 * o);
-void DbChar_Draw(u8 * arg0);
-char * DbChar_GetName(s32 id);
-void DbItem_Draw(u8 * arg0);
-void DbMap_Draw(u8 * arg0);
-void Ending_OpenLoadMenu(void * arg0);
-void Ending_PlayMovie(void * arg0);
-void Font_Load(void * a0_in);
-void Hud_AddMarker(f32 * a0, s32 a1);
-void ItemMenu_Draw(u8 * arg0);
-void ItemMenu_Open(s32 * arg0);
-void LoadMenu_DrawFrame(Recca * o);
-void LoadMenu_DrawList(Recca * o);
-void LoadMenu_HandleEvent(Word2 * a);
-void LoadMenu_Open(Obj1939B0 * o);
-void Loading_Nop(s32 * state);
-void MenuProc_DrawItemList(Recca * o);
-void MenuProc_DrawList(s8 * arg0);
+void Databook_Draw(Obj1952B0 *o);
+void DbChar_Draw(u8 *arg0);
+char *DbChar_GetName(s32 id);
+void DbItem_Draw(u8 *arg0);
+void DbMap_Draw(u8 *arg0);
+void Ending_OpenLoadMenu(void *arg0);
+void Ending_PlayMovie(void *arg0);
+void Font_Load(void *a0_in);
+void Hud_AddMarker(f32 *a0, s32 a1);
+void ItemMenu_Draw(u8 *arg0);
+void ItemMenu_Open(s32 *arg0);
+void LoadMenu_DrawFrame(Recca *o);
+void LoadMenu_DrawList(Recca *o);
+void LoadMenu_HandleEvent(Word2 *a);
+void LoadMenu_Open(Obj1939B0 *o);
+void Loading_Nop(s32 *state);
+void MenuProc_DrawItemList(Recca *o);
+void MenuProc_DrawList(s8 *arg0);
 void Menu_DrawWrap(void);
 void Menu_Open(u8 arg0);
 s32 Option_GetMoveEffect(void);
-void PauseMenu_Open(Word1 * arg0);
-void SaveMenu_DrawFrame(u8 * a0);
-void SaveMenu_HandleEvent(s32 * a);
-void SaveMenu_Open(Word2 * a);
-void Shop_Draw(u8 * a);
-void Status_Draw(Byte9 * e);
-void Storage_Draw(u8 * arg0);
-void Storage_Open(Word1 * p);
-TextColourSlot * TextColour_Get(int colour);
-f32 Text_MeasureWidth(u16 * s, s32 a1, f32 scale, f32 k);
-u16 * Text_ParseEscape(u16 * s, u8 * out);
+void PauseMenu_Open(Word1 *arg0);
+void SaveMenu_DrawFrame(u8 *a0);
+void SaveMenu_HandleEvent(s32 *a);
+void SaveMenu_Open(Word2 *a);
+void Shop_Draw(u8 *a);
+void Status_Draw(Byte9 *e);
+void Storage_Draw(u8 *arg0);
+void Storage_Open(Word1 *p);
+TextColourSlot *TextColour_Get(int colour);
+f32 Text_MeasureWidth(u16 *s, s32 a1, f32 scale, f32 k);
+u16 *Text_ParseEscape(u16 *s, u8 *out);
 
 extern s32 databook_char_update_wrap_bss_004A11A0[];
 extern s32 databook_char_update_wrap_bss_004A13E0[];
@@ -364,7 +650,6 @@ extern s32 save_menu_slot_bss_004A0FF0[];
 extern s32 save_menu_slot_bss_004A0FF4[];
 extern s32 shop_bss_004A331C[];
 extern s32 shop_draw_bss_004A3320[];
-
 
 /* Functions the game's units call across files. */
 void UiAnim_SetColor(s32 arg0, void *a1_in, void *a2_in);
@@ -432,7 +717,10 @@ void Title_StartNewGame(Obj_Title_CheckSaveData *o);
 u8 Option_GetSeVolume(void);
 void Menu_DrawHelpText(s32 a0, s32 a1);
 void Menu_DrawItemFrame(f32 f, s32 a0);
+
 extern const s8 databook_rodata_001FD268[0x8];
+
 extern const u8 credits_rodata_001FE714[0x1c] __attribute__((aligned(4)));
+
 extern u16 shop_bss_004A3310[0x8];
 #endif

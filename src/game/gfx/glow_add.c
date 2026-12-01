@@ -3,7 +3,11 @@
 #include "sdk/libvu0.h"
 #include "sdk/string.h"
 /* one list of glow indices per kind */
-typedef struct { u16 n; u16 l[0x40]; } GlowList;
+typedef struct {
+    u16 n;
+    u16 l[0x40];
+} GlowList;
+
 extern GlowList glow_init_bss_0030D588[];
 extern TextColourSlot text_colour_bss_0030D9A0[];
 
@@ -37,4 +41,3 @@ s32 Glow_Add(s32 kind, f32 *a, f32 *b, f32 r, f32 h) {
     sceVu0CopyVector(o->x40, v80);
     return idx;
 }
-

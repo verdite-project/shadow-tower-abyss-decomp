@@ -1,8 +1,18 @@
-typedef struct { unsigned char v : 3; } BF_0_3;
-typedef struct { unsigned char p : 3; unsigned char v : 1; } BF_3_1;
-typedef struct { unsigned char p : 4; unsigned char v : 1; } BF_4_1;
+typedef struct {
+    unsigned char v : 3;
+} BF_0_3;
 
-void TextParam_Init(char * a0, int a1, int a2) {
+typedef struct {
+    unsigned char p : 3;
+    unsigned char v : 1;
+} BF_3_1;
+
+typedef struct {
+    unsigned char p : 4;
+    unsigned char v : 1;
+} BF_4_1;
+
+void TextParam_Init(char *a0, int a1, int a2) {
     *(long long *)a0 = 0;
     *(int *)(a0 + 0x14) = 0;
     *(int *)(a0 + 0x24) = 0x3f800000;

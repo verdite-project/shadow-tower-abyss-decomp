@@ -8,13 +8,35 @@
 #include "actor.h"
 #include "game/fx.h"
 
-typedef struct { Vec a; Vec b; f32 c[2]; s32 hit; f32 pad; } Res_Combat_TraceWeaponHit;
+typedef struct {
+    Vec a;
+    Vec b;
+    f32 c[2];
+    s32 hit;
+    f32 pad;
+} Res_Combat_TraceWeaponHit;
 
-typedef struct { u8 pad[0xA]; u16 hA; u8 bC; u8 pD; u16 hE; } Key_Combat_UpdateAttack;
+typedef struct {
+    u8 pad[0xA];
+    u16 hA;
+    u8 bC;
+    u8 pD;
+    u16 hE;
+} Key_Combat_UpdateAttack;
 
-typedef struct { u8 pad[6]; u16 h6; u8 pad8[0x38]; s8 x40[1]; } Arg0;
+typedef struct {
+    u8 pad[6];
+    u16 h6;
+    u8 pad8[0x38];
+    s8 x40[1];
+} Arg0;
 
-typedef struct { u8 pad[8]; u16 h8; u8 pA[4]; u16 hE; } Key_Combat_DispatchAttack;
+typedef struct {
+    u8 pad[8];
+    u16 h8;
+    u8 pA[4];
+    u16 hE;
+} Key_Combat_DispatchAttack;
 
 extern u8 actor_bss_002704D0[];
 
@@ -26,27 +48,25 @@ s32 Enemy_TurnTowardTarget(Actor *, f32);
 void Proj_AttachToBone(FxParticle *);
 void Proj_UpdateHoming(FxParticle *, f32);
 void Proj_Update(FxParticle *);
-
 /* Declared here by their owner, for the units that call them (the definition's spelling). */
-u8 Actor_CanTarget(FxInstance * a0, Actor * a1);
-s32 Actor_GetBoneWorldMatrix(s32 a_in, u8 idx, void * out_in);
-MdlBone * Actor_GetBone(s32 a_in, u32 idx_in);
-void Actor_ResolveActorCollisionB(Actor * arg0_in, f32 unused1);
-void Actor_ResolveActorCollision(Actor * arg0_in, f32 unused1);
-void Actor_ResolveGround(Actor * a, f32 unused1);
-void Actor_ResolveWallCollision(Actor * a, f32 unused1);
-void Actor_Translate(s8 * arg0, s32 arg1_in);
-void Actor_UpdateAttachedColliders(Actor * arg0);
-void Actor_UpdateBones(Actor * a_in);
-void Actor_UpdateTransform(Actor * a, f32 f, s32 flag);
-s32 Combat_ApplyDamage(s8 * a0, s32 a1, s8 * a2, u8 a3, s32 * out);
-void Combat_ApplyHitEffect(s32 a0_in, u8 a1_in, s8 * a2_in, s8 * a3_in, s8 * t0_in, s8 * t1_in);
-void Combat_DispatchAttack(f32 f, s32 a0, s32 a1, u8 a2, Key_Combat_DispatchAttack * a3, s32 * t0, s32 t1);
-s32 Combat_RandomizeDamage(s8 * a0_in, u16 * a1, s32 a2);
-void Combat_ResolveHit(s32 a, u8 mm, void * b_in, void * c_in, void * d_in, void * e_in);
-s32 Combat_SumResist(void * a_in, void * b_in);
-
-
+u8 Actor_CanTarget(FxInstance *a0, Actor *a1);
+s32 Actor_GetBoneWorldMatrix(s32 a_in, u8 idx, void *out_in);
+MdlBone *Actor_GetBone(s32 a_in, u32 idx_in);
+void Actor_ResolveActorCollisionB(Actor *arg0_in, f32 unused1);
+void Actor_ResolveActorCollision(Actor *arg0_in, f32 unused1);
+void Actor_ResolveGround(Actor *a, f32 unused1);
+void Actor_ResolveWallCollision(Actor *a, f32 unused1);
+void Actor_Translate(s8 *arg0, s32 arg1_in);
+void Actor_UpdateAttachedColliders(Actor *arg0);
+void Actor_UpdateBones(Actor *a_in);
+void Actor_UpdateTransform(Actor *a, f32 f, s32 flag);
+s32 Combat_ApplyDamage(s8 *a0, s32 a1, s8 *a2, u8 a3, s32 *out);
+void Combat_ApplyHitEffect(s32 a0_in, u8 a1_in, s8 *a2_in, s8 *a3_in, s8 *t0_in, s8 *t1_in);
+void Combat_DispatchAttack(
+        f32 f, s32 a0, s32 a1, u8 a2, Key_Combat_DispatchAttack *a3, s32 *t0, s32 t1);
+s32 Combat_RandomizeDamage(s8 *a0_in, u16 *a1, s32 a2);
+void Combat_ResolveHit(s32 a, u8 mm, void *b_in, void *c_in, void *d_in, void *e_in);
+s32 Combat_SumResist(void *a_in, void *b_in);
 /* Functions the game's units call across files. */
 f32 Combat_CalcHitAngle(s8 *a, f32 *o1, f32 *o2, f32 *o3);
 u8 Enemy_UpdateMovement(Actor *a_in);

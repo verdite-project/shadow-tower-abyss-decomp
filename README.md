@@ -129,6 +129,35 @@ libgraph, libdma and libsdr, all 2.5.0.0. More than 540 library functions
 compiled from ICO's reconstructed sources (SDK 2.2.x) are **byte-identical**
 to code in this ELF and are named in `config/symbol_addrs.txt`.
 
+## Formatting
+
+Every `.c` and `.h` under `src/` and `include/` is laid out by
+`tools/format.py`; nothing is formatted by hand.
+
+```sh
+tools/format.py                  # format the whole tree
+tools/format.py src/game/foo.c   # format one file (or a directory)
+tools/format.py --check          # change nothing, exit 1 if a file is not formatted
+```
+
+It needs **clang-format 21.1.8 exactly** (another version lays some code out
+differently): `tools/setup.sh` installs it into `.venv` from
+`tools/requirements.txt`, or `.venv/bin/pip install clang-format==21.1.8`. The
+script also takes `clang-format-21`/`clang-format` from `PATH`, or
+`$CLANG_FORMAT`, when its version is exactly that; it stops otherwise.
+
+The result depends only on the tokens, not on the input's layout: a pre-pass
+joins the code (and each `#define` body) and decides the blank lines itself,
+then clang-format (`.clang-format`) breaks the lines. What is kept from the
+input: comments and whether each starts or ends its line, preprocessor lines
+other than `#define` bodies, blank lines between two comments or preprocessor
+lines, the text under `#if 0`, and anything between `/* clang-format off */`
+and `/* clang-format on */`. Style: 4 spaces, 100
+columns, `void f(void) {`, `*` on the name, `case` level with `switch`, braces
+around every body (clang-format adds them), one blank line around functions
+and struct definitions and after a block's declarations, no other blank lines
+in code. The docstring in `tools/format.py` has the exact rules.
+
 ## Layout
 
 ```

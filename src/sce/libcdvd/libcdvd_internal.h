@@ -26,6 +26,7 @@ extern int _sceCd_Read_cur_pos[];
 extern sceSifRpcClientData _sceCd_cd_ncmd;
 extern int _sceCd_scmdrdata[];
 extern sceSifRpcClientData _sceCd_cd_scmd;
+
 int _sceCd_ncmd_prechk(int cmd);
 int _sceCd_scmd_prechk(int cmd);
 void _sceCd_cd_callback(void *data);
@@ -37,5 +38,4 @@ int PowerOffCB(void);
 void _Cdvd_cbLoop(void *arg);
 void cdvd_exit(void);
 void cmd_sem_init(void);
-
 #endif /* SCE_LIBCDVD_LIBCDVD_INTERNAL_H */

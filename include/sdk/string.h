@@ -10,5 +10,4 @@ char *strcpy(void *, const void *);
 char *strcat(void *, const void *);
 s32 strcmp(const void *, const void *);
 u32 strlen(const void *);
-
 #endif

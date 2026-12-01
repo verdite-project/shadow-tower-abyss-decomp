@@ -3,8 +3,7 @@
 #include <stdio.h>
 #include <eeregs.h>
 
-int sceGsExecLoadImage(void *pkt, void *img)
-{
+int sceGsExecLoadImage(void *pkt, void *img) {
     unsigned int i = 0;
 
     while (*D2_CHCR & 0x100) {

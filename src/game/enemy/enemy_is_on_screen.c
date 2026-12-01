@@ -2,8 +2,6 @@
 #include "sdk/libvu0.h"
 #include "sdk/math.h"
 
-
-
 typedef struct {
     MapObjArea *table;
 } ScreenSizeHeader;
@@ -12,8 +10,6 @@ typedef struct {
     u8 pad00[0x198];
     Vec *position;
 } PositionState;
-
-
 
 static inline MapSpawn *getScreenSizeEntry(ScreenSizeHeader *header, u16 index) {
     return header ? &header->table->spawns[index] : NULL;
@@ -25,6 +21,7 @@ static inline void getScreenSize(Actor *actor, f32 *outWidth, f32 *outHeight) {
 
     if (!actor->flags5A1.f.b3) {
         MapSpawn *entry = getScreenSizeEntry((ScreenSizeHeader *)actor->unk4A8, actor->unk4AC);
+
         if (entry) {
             width = u2f(entry->width);
             height = u2f(entry->height);

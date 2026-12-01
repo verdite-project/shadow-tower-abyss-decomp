@@ -5,5 +5,4 @@
 
 s32 printf(const void *, ...);
 s32 sprintf(void *, const void *, ...);
-
 #endif

@@ -1,4 +1,5 @@
 #include "game/item.h"
+
 ItemDefinition *Item_GetTable(void);
 
 s32 Equip_CheckAmmo(s32 arg0) {
@@ -21,10 +22,24 @@ s32 Equip_CheckAmmo(s32 arg0) {
         m = base[i].x30[0];
         r = 0;
     }
-    if (m < base[i].x30[1]) { m = base[i].x30[1]; r = 1; }
-    if (m < base[i].x30[2]) { m = base[i].x30[2]; r = 2; }
-    if (m < base[i].x30[3]) { m = base[i].x30[3]; r = 3; }
-    if (m < base[i].x30[4]) { m = base[i].x30[4]; r = 4; }
-    if (base[i].x30[5] > m) { r = 5; }
+    if (m < base[i].x30[1]) {
+        m = base[i].x30[1];
+        r = 1;
+    }
+    if (m < base[i].x30[2]) {
+        m = base[i].x30[2];
+        r = 2;
+    }
+    if (m < base[i].x30[3]) {
+        m = base[i].x30[3];
+        r = 3;
+    }
+    if (m < base[i].x30[4]) {
+        m = base[i].x30[4];
+        r = 4;
+    }
+    if (base[i].x30[5] > m) {
+        r = 5;
+    }
     return r;
 }

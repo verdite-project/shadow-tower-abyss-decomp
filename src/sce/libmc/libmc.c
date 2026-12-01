@@ -6,7 +6,6 @@
 #include <libmc.h>
 #include <string.h>
 
-
 /* R5900 opcodes with no C spelling.  Defined in this member. */
 #define SYNC() __asm__ __volatile__("sync" : : : "memory")
 #define EI() __asm__ __volatile__(".word 0x42000038" : : : "memory")
@@ -34,9 +33,7 @@ typedef struct { /* field names derived */
    in flight that sceMcSync completes, and the semaphore every entry point
    takes, -1 until sceMcInit creates it. */
 static char sceMcVersion[16] = "PsIIlibmc   2500"; /* derived name */
-
 static int mcFunc = 0; /* derived name */
-
 static int mcSema = -1; /* derived name */
 
 /* The member's .bss in link order, all file statics: the mcserv client
@@ -46,25 +43,19 @@ static int mcSema = -1; /* derived name */
 static sceSifRpcClientData mcClient __attribute__((aligned(64))); /* derived name */
 
 static int *mcInfoType; /* derived name */
-
 static int *mcInfoFree; /* derived name */
-
 static int *mcInfoFormat; /* derived name */
 
 static AuxReq mcAux __attribute__((aligned(64))); /* derived name */
-
 static char mcCmd[0x30] __attribute__((aligned(64))); /* derived name */
 
 static NameReq mcName; /* derived name */
 
 static char mcRecv[0xC0] __attribute__((aligned(64))); /* derived name */
-
 static char mcPwd[0x1000] __attribute__((aligned(64))); /* derived name */
-
 static char mcRdata[0x40] __attribute__((aligned(64))); /* derived name */
 
-int sceMcInit(void)
-{
+int sceMcInit(void) {
     struct SemaParam sema;
     sceSifRpcClientData *cd;
     sceSifRpcClientData *dev;
@@ -83,13 +74,15 @@ int sceMcInit(void)
     while (1) {
         if (sceSifBindRpc(&mcClient, 0x80000400, 0) < 0) {
             scePrintf("bind error libmc \n");
-            for (;;) {}
+            for (;;) {
+            }
         }
         cd = &mcClient;
         if (cd->serve != 0) {
             break;
         }
-        for (i = 0x100000; i != 0; i--) {}
+        for (i = 0x100000; i != 0; i--) {
+        }
     }
     dev = &mcClient;
     r = sceSifCallRpc(dev, 0xFE, 0, mcCmd, 0x30, mcRdata, 0xC, 0, 0);
@@ -112,8 +105,7 @@ int sceMcInit(void)
 }
 
 /* STA: SDK 2.5 adds sceMcEnd here. */
-int sceMcEnd(void)
-{
+int sceMcEnd(void) {
     if (mcSema >= 0) {
         DeleteSema(mcSema);
         mcSema = -1;
@@ -123,19 +115,18 @@ int sceMcEnd(void)
 
 /* The two answer words are stored as integers: typed as pointer stores, the
    mcSema load below moves above the first of them. */
-void *_lmcGetClientPtr(int *rdata, int *func)
-{
+void *_lmcGetClientPtr(int *rdata, int *func) {
     rdata[0] = (int)mcRdata;
     func[0] = (int)&mcFunc;
     *(int *)(mcRdata + 0x3C) = mcSema;
     return &mcClient;
 }
 
-int sceMcChangeThreadPriority(int arg)
-{
+int sceMcChangeThreadPriority(int arg) {
     sceSifRpcClientData *dev;
     char *blk;
     int r;
+
     if (PollSema(mcSema) < 0) {
         return -0xC8;
     }
@@ -158,11 +149,11 @@ done:
     return r;
 }
 
-int sceMcGetSlotMax(int arg)
-{
+int sceMcGetSlotMax(int arg) {
     sceSifRpcClientData *dev;
     char *blk;
     int r;
+
     if (PollSema(mcSema) < 0) {
         return -0xC8;
     }
@@ -182,10 +173,10 @@ int sceMcGetSlotMax(int arg)
     return *(int *)mcRdata;
 }
 
-int sceMcOpen(int port, int slot, char *name, int flags)
-{
+int sceMcOpen(int port, int slot, char *name, int flags) {
     sceSifRpcClientData *dev;
     int r;
+
     if (PollSema(mcSema) < 0) {
         return -0xC8;
     }
@@ -221,19 +212,19 @@ done:
     return r;
 }
 
-int sceMcMkdir(int port, int slot, char *name)
-{
+int sceMcMkdir(int port, int slot, char *name) {
     int ret = sceMcOpen(port, slot, name, 0x40);
+
     if (ret == 0) {
         mcFunc = 0xB;
     }
     return ret;
 }
 
-int sceMcClose(int arg)
-{
+int sceMcClose(int arg) {
     sceSifRpcClientData *dev;
     int r;
+
     if (PollSema(mcSema) < 0) {
         return -0xC8;
     }
@@ -255,10 +246,10 @@ done:
     return r;
 }
 
-int sceMcSeek(int fd, int offset, int origin)
-{
+int sceMcSeek(int fd, int offset, int origin) {
     sceSifRpcClientData *dev;
     int r;
+
     if (PollSema(mcSema) < 0) {
         return -0xC8;
     }
@@ -282,17 +273,16 @@ done:
     return r;
 }
 
-typedef struct {   /* field names derived */
-    int n0;        /* 0x00 */
-    int n1;        /* 0x04 */
-    char *d0;      /* 0x08 */
-    char *d1;      /* 0x0C */
+typedef struct { /* field names derived */
+    int n0; /* 0x00 */
+    int n1; /* 0x04 */
+    char *d0; /* 0x08 */
+    char *d1; /* 0x0C */
     char b0[0x40]; /* 0x10 */
     char b1[0x70]; /* 0x50 */
-} FixAlign;        /* derived name */
+} FixAlign; /* derived name */
 
-void mceIntrReadFixAlign(void *arg)
-{
+void mceIntrReadFixAlign(void *arg) {
     FixAlign *p;
     char *d;
     int i;
@@ -317,22 +307,22 @@ void mceIntrReadFixAlign(void *arg)
    by address.  The words sceMcWrite leaves alone are named after the other
    calls that fill the same block: the card sceMcGetSlotMax, sceMcFormat and
    sceMcUnformat put at 0x04 and 0x08, the offset sceMcSeek puts at 0x10. */
-typedef struct {          /* field names derived */
-    int fd;               /* 0x00 */
-    int port;             /* 0x04 */
-    int slot;             /* 0x08 */
-    int size;             /* 0x0C */
-    int offset;           /* 0x10 */
+typedef struct { /* field names derived */
+    int fd; /* 0x00 */
+    int port; /* 0x04 */
+    int slot; /* 0x08 */
+    int size; /* 0x0C */
+    int offset; /* 0x10 */
     unsigned int headLen; /* 0x14 */
-    void *addr;           /* 0x18 */
-    void *recv;           /* 0x1C */
-    char head[16];        /* 0x20 */
-} McCmd;                  /* derived name */
+    void *addr; /* 0x18 */
+    void *recv; /* 0x1C */
+    char head[16]; /* 0x20 */
+} McCmd; /* derived name */
 
-int sceMcRead(int fd, void *buf, int len)
-{
+int sceMcRead(int fd, void *buf, int len) {
     sceSifRpcClientData *dev;
     int r;
+
     if (PollSema(mcSema) < 0) {
         return -0xC8;
     }
@@ -359,12 +349,12 @@ done:
     return r;
 }
 
-int sceMcWrite(int fd, void *buf, int len)
-{
+int sceMcWrite(int fd, void *buf, int len) {
     sceSifRpcClientData *dev;
     int n;
     unsigned int i;
     int r;
+
     if (PollSema(mcSema) < 0) {
         return -0xC8;
     }
@@ -400,30 +390,30 @@ done:
     return r;
 }
 
-void mcHearAlarm(int id, unsigned short time, void *arg)
-{
+void mcHearAlarm(int id, unsigned short time, void *arg) {
     iWakeupThread((int)arg);
     SYNC();
     EI();
 }
 
-void mcDelayThread(int time)
-{
+void mcDelayThread(int time) {
     SetAlarm(time, mcHearAlarm, (void *)GetThreadId());
     SleepThread();
 }
 
-int sceMcSync(int mode, int *cmd, int *result)
-{
+int sceMcSync(int mode, int *cmd, int *result) {
     int r;
+
     if (mcFunc == 0) {
         return 0xFFFFFFFF;
     }
     r = sceSifCheckStatRpc(&mcClient);
-    if (mode != 0)
+    if (mode != 0) {
         goto L050;
-    if (r == 0)
+    }
+    if (r == 0) {
         goto L050;
+    }
     while (sceSifCheckStatRpc(&mcClient) != 0) {
         mcDelayThread(0x3C);
     }
@@ -443,34 +433,36 @@ L050:
     return r;
 }
 
-void mceGetInfoApdx(void *arg)
-{
+void mceGetInfoApdx(void *arg) {
     int *info = (int *)((unsigned int)arg | 0x20000000);
-    if (mcInfoType)
+
+    if (mcInfoType) {
         *mcInfoType = info[0];
-    if (mcInfoFree)
+    }
+    if (mcInfoFree) {
         *mcInfoFree = info[1];
-    if (mcInfoFormat)
+    }
+    if (mcInfoFormat) {
         *mcInfoFormat = info[36];
+    }
 }
 
 /* sceMcGetInfo's view of the same 0x30-byte command block: the card to ask,
    a flag per answer wanted, and the result buffer.  The file and buffer words
    at 0x00 and 0x18, which sceMcGetInfo leaves alone, are named as sceMcWrite's
    view names them. */
-typedef struct {    /* field names derived */
-    int fd;         /* 0x00 */
-    int port;       /* 0x04 */
-    int slot;       /* 0x08 */
+typedef struct { /* field names derived */
+    int fd; /* 0x00 */
+    int port; /* 0x04 */
+    int slot; /* 0x08 */
     int wantFormat; /* 0x0C */
-    int wantFree;   /* 0x10 */
-    int wantType;   /* 0x14 */
-    void *addr;     /* 0x18 */
-    char *result;   /* 0x1C */
-} McInfoCmd;        /* derived name */
+    int wantFree; /* 0x10 */
+    int wantType; /* 0x14 */
+    void *addr; /* 0x18 */
+    char *result; /* 0x1C */
+} McInfoCmd; /* derived name */
 
-int sceMcGetInfo(int port, int slot, int *type, int *free, int *format)
-{
+int sceMcGetInfo(int port, int slot, int *type, int *free, int *format) {
     sceSifRpcClientData *dev;
     int r;
 
@@ -514,8 +506,7 @@ int sceMcGetInfo(int port, int slot, int *type, int *free, int *format)
 }
 
 /* STA: new in SDK 2.5. */
-int sceMcUdCheckNewCard(void)
-{
+int sceMcUdCheckNewCard(void) {
     if (sceSifCallRpc(&mcClient, 0x35, 0, mcCmd, 0x30, mcRdata, 4, 0, 0) != 0) {
         scePrintf("sceMcUdCheckNewCard RPC faild\n");
         return -1;
@@ -523,10 +514,10 @@ int sceMcUdCheckNewCard(void)
     return *(int *)mcRdata;
 }
 
-int sceMcGetDir(int port, int slot, char *name, int flags, int nblk, struct sceMcTblGetDir *table)
-{
+int sceMcGetDir(int port, int slot, char *name, int flags, int nblk, struct sceMcTblGetDir *table) {
     sceSifRpcClientData *dev;
     int r;
+
     if (PollSema(mcSema) < 0) {
         return -0xC8;
     }
@@ -567,10 +558,10 @@ done:
     return r;
 }
 
-void mceStorePwd(void *arg)
-{
+void mceStorePwd(void *arg) {
     char *pwd = arg;
     int n;
+
     if (pwd != 0) {
         if ((unsigned int)strlen((char *)((int)mcPwd | 0x20000000)) < 0x400) {
             n = strlen((char *)((int)mcPwd | 0x20000000));
@@ -582,10 +573,10 @@ void mceStorePwd(void *arg)
     }
 }
 
-int sceMcChdir(int port, int slot, char *name, char *pwd)
-{
+int sceMcChdir(int port, int slot, char *name, char *pwd) {
     sceSifRpcClientData *dev;
     int r;
+
     if (PollSema(mcSema) < 0) {
         return -0xC8;
     }
@@ -622,11 +613,11 @@ done:
     return r;
 }
 
-int sceMcFormat(int port, int slot)
-{
+int sceMcFormat(int port, int slot) {
     sceSifRpcClientData *dev;
     char *blk;
     int r;
+
     if (PollSema(mcSema) < 0) {
         return -0xC8;
     }
@@ -650,10 +641,10 @@ done:
     return r;
 }
 
-int sceMcDelete(int port, int slot, char *name)
-{
+int sceMcDelete(int port, int slot, char *name) {
     sceSifRpcClientData *dev;
     int r;
+
     if (PollSema(mcSema) < 0) {
         return -0xC8;
     }
@@ -689,10 +680,10 @@ done:
     return r;
 }
 
-int sceMcFlush(int arg)
-{
+int sceMcFlush(int arg) {
     sceSifRpcClientData *dev;
     int r;
+
     if (PollSema(mcSema) < 0) {
         return -0xC8;
     }
@@ -714,10 +705,10 @@ done:
     return r;
 }
 
-int sceMcSetFileInfo(int port, int slot, char *name, void *src, int flags)
-{
+int sceMcSetFileInfo(int port, int slot, char *name, void *src, int flags) {
     sceSifRpcClientData *dev;
     int r;
+
     if (PollSema(mcSema) < 0) {
         return -0xC8;
     }
@@ -757,10 +748,10 @@ done:
     return r;
 }
 
-int sceMcRename(int port, int slot, char *name, char *newname)
-{
+int sceMcRename(int port, int slot, char *name, char *newname) {
     sceSifRpcClientData *dev;
     int r;
+
     if (PollSema(mcSema) < 0) {
         return -0xC8;
     }
@@ -803,11 +794,11 @@ done:
     return r;
 }
 
-int sceMcUnformat(int port, int slot)
-{
+int sceMcUnformat(int port, int slot) {
     sceSifRpcClientData *dev;
     char *blk;
     int r;
+
     if (PollSema(mcSema) < 0) {
         return -0xC8;
     }
@@ -831,10 +822,10 @@ done:
     return r;
 }
 
-int sceMcGetEntSpace(int port, int slot, char *name)
-{
+int sceMcGetEntSpace(int port, int slot, char *name) {
     sceSifRpcClientData *dev;
     int r;
+
     if (PollSema(mcSema) < 0) {
         return -0xC8;
     }

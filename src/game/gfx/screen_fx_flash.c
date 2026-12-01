@@ -1,19 +1,24 @@
 #include "game/gfx.h"
 #include "game/data.h"
 #include "game/core.h"
+
 u64 __fixunssfdi(f32);
 
-static inline s32 wd_ScreenFx_DrawFlash(void) { return sfx_all_sbss_00201F2C ? 0 : 0x1180; }
+static inline s32 wd_ScreenFx_DrawFlash(void) {
+    return sfx_all_sbss_00201F2C ? 0 : 0x1180;
+}
 
 void ScreenFx_DrawFlash(void) {
     Qword q;
     Qword *p;
     f32 f;
+
     GsPkt_BeginAD();
     GsPkt_SetReg(0x4C, (s64)(wd_ScreenFx_DrawFlash() / 32) | 0xA0000);
     GsPkt_SetReg(0x4E, 0x3A000118);
     f = game_main_sbss_00201E90;
-    GsPkt_SetReg(0x40, 0x27F0000 | ((u64)__fixunssfdi(f) << 32) | ((u64)__fixunssfdi(448.0f - f - 1.0f) << 48));
+    GsPkt_SetReg(0x40, 0x27F0000 | ((u64)__fixunssfdi(f) << 32) |
+                               ((u64)__fixunssfdi(448.0f - f - 1.0f) << 48));
     GsPkt_SetReg(0x47, 0x31001);
     GsPkt_SetReg(6, 0xA8016BC0 | ((u64)0xA << 32));
     GsPkt_SetReg(0x14, 0x60);
@@ -49,12 +54,15 @@ void ScreenFx_DrawFlash(void) {
     Tex_FlushAll();
 }
 
-static inline s32 wd_ScreenFx_DrawDistort(void) { return sfx_all_sbss_00201F2C ? 0 : 0x1180; }
+static inline s32 wd_ScreenFx_DrawDistort(void) {
+    return sfx_all_sbss_00201F2C ? 0 : 0x1180;
+}
 
 void ScreenFx_DrawDistort(void) {
     Qword q;
     Qword *p;
     f32 f;
+
     GsPkt_BeginAD();
     GsPkt_SetReg(0x3F, 0xFFFFFFFF);
     GsPkt_SetReg(0x4C, 0x5015E);
@@ -102,16 +110,20 @@ void ScreenFx_DrawDistort(void) {
     GsPkt_SetReg(0x4C, (s64)(wd_ScreenFx_DrawDistort() / 32) | 0xA0000);
     GsPkt_SetReg(0x4E, 0x3A000118);
     f = game_main_sbss_00201E90;
-    GsPkt_SetReg(0x40, 0x27F0000 | ((u64)__fixunssfdi(f) << 32) | ((u64)__fixunssfdi(448.0f - f - 1.0f) << 48));
+    GsPkt_SetReg(0x40, 0x27F0000 | ((u64)__fixunssfdi(f) << 32) |
+                               ((u64)__fixunssfdi(448.0f - f - 1.0f) << 48));
     GsPkt_EndAD();
     Tex_FlushAll();
 }
 
-static inline s32 wd_ScreenFx_DrawFade(void) { return sfx_all_sbss_00201F2C ? 0 : 0x1180; }
+static inline s32 wd_ScreenFx_DrawFade(void) {
+    return sfx_all_sbss_00201F2C ? 0 : 0x1180;
+}
 
 void ScreenFx_DrawFade(void) {
     Qword q;
     Qword *p;
+
     if (D_00222A10.raw[0] == 2) {
         GsPkt_BeginAD();
         GsPkt_SetReg(0x4C, (s64)(wd_ScreenFx_DrawFade() / 32) | 0xA0000);
@@ -157,11 +169,11 @@ void ScreenFx_DrawFade(void) {
     }
 }
 
-
 void ScreenFx_DrawBars(u8 a0) {
     Qword *p;
     Qword q;
     u16 x;
+
     if (a0 != 0x80) {
         GsPkt_BeginAD();
         GsPkt_SetReg(0x4C, (s64)((sfx_all_sbss_00201F2C ? 0 : 0x1180) / 32) | 0xA0000);

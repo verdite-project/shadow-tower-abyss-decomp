@@ -1,17 +1,52 @@
 #include "game/map_object.h"
 #include "sdk/string.h"
 #include "game/save.h"
-typedef struct { s32 type; s32 a; s32 b; s32 c; u8 pad[0x20]; } Msg;
-typedef struct { u8 pad[0x53]; u8 f; u8 pad2[0x2C]; } E80_Door_CheckOpen;
-typedef struct { u8 pad[0x18]; u16 x18; u16 v; u8 pad1C[8]; u8 p24:6; u8 k24:2; u8 pad25[3]; s16 x28; u8 pad2A[6]; } E30_Door_UpdateLocked;
-typedef struct { u8 pad[0x52]; u8 a0:5; u8 b5:1; u8 b6:1; u8 b7:1; u8 c0:1; u8 c1:1; u8 c2:6; u8 pad2[0x2C]; } E80_Door_UpdateLocked;
+
+typedef struct {
+    s32 type;
+    s32 a;
+    s32 b;
+    s32 c;
+    u8 pad[0x20];
+} Msg;
+
+typedef struct {
+    u8 pad[0x53];
+    u8 f;
+    u8 pad2[0x2C];
+} E80_Door_CheckOpen;
+
+typedef struct {
+    u8 pad[0x18];
+    u16 x18;
+    u16 v;
+    u8 pad1C[8];
+    u8 p24 : 6;
+    u8 k24 : 2;
+    u8 pad25[3];
+    s16 x28;
+    u8 pad2A[6];
+} E30_Door_UpdateLocked;
+
+typedef struct {
+    u8 pad[0x52];
+    u8 a0 : 5;
+    u8 b5 : 1;
+    u8 b6 : 1;
+    u8 b7 : 1;
+    u8 c0 : 1;
+    u8 c1 : 1;
+    u8 c2 : 6;
+    u8 pad2[0x2C];
+} E80_Door_UpdateLocked;
+
 extern s32 map_sbss_00201E80;
 extern s8 door_sbss_00202030;
+
 s32 Event_CheckTrigger(void *);
 s32 MapObj_CheckFacing(void *, s32);
 void MapObj_SetAnimFrame(MapObjArea *, u32, s32, s32, f32, f32);
 void MapObj_SpawnContainedItem(void *, s32, s32, void *, s32);
-
 
 s32 Door_CheckOpen(s16 arg0) {
     Msg msg;
@@ -34,7 +69,8 @@ s32 Door_CheckOpen(s16 arg0) {
             if (o != NULL) {
                 for (i = 0; i < o->entryCount; i++) {
                     e = &((Rec30a *)o->entries)[i];
-                    if (((u64)((s64)((E80_Door_CheckOpen *)o->states)[i].f << 0x3E) >> 0x3F) == 0 && MapObj_CheckFacing((void *)(o), i) != 0) {
+                    if (((u64)((s64)((E80_Door_CheckOpen *)o->states)[i].f << 0x3E) >> 0x3F) == 0 &&
+                            MapObj_CheckFacing((void *)(o), i) != 0) {
                         m = e->v % 100;
                         id = o->id;
                         if (m == 0) {
@@ -58,7 +94,6 @@ s32 Door_CheckOpen(s16 arg0) {
     } while (j < 2);
     return ret;
 }
-
 
 s32 Door_UpdateLocked(void) {
     Msg msg;
@@ -91,7 +126,8 @@ s32 Door_UpdateLocked(void) {
                             MapObj_SetAnimFrame(o, i, 10, 0, 0.0f, 1.0f);
                             f->b5 = 1;
                             MapState_SetField(o->id, i, 1);
-                            MapObj_SpawnContainedItem((void *)(o), i, e->x28, (void *)(e), (s32)(1));
+                            MapObj_SpawnContainedItem(
+                                    (void *)(o), i, e->x28, (void *)(e), (s32)(1));
                         }
                         m = e->v % 100;
                         id = o->id;

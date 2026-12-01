@@ -11,13 +11,11 @@
 #ifndef SCE_LIBC_STRING_H
 #define SCE_LIBC_STRING_H
 
-void *memcpy(
-    void *dst, const void *src,
-    unsigned int
-        n); /* newlib's prototype; the game compiles with builtins live, so small fixed copies expand inline */
-
+void *memcpy(void *dst, const void *src,
+        unsigned int
+                n); /* newlib's prototype; the game compiles with builtins live, so small fixed copies expand inline */
 void *memmove(void *dst, const void *src, unsigned int n);
-void *memset(void *dst, int c, unsigned int n);             /* newlib's prototype */
+void *memset(void *dst, int c, unsigned int n); /* newlib's prototype */
 int memcmp(const void *s1, const void *s2, unsigned int n); /* newlib's prototype */
 char *strcat(char *dst, const char *src);
 int strcmp(const char *a, const char *b);
@@ -26,8 +24,7 @@ unsigned int strlen(const char *s);
 int strncmp(const char *a, const char *b, unsigned int n);
 char *strncpy(char *d, const char *s, unsigned int n);
 char *strstr(const char *searchee, const char *lookfor); /* definition in sce/ */
-char *strrchr(const char *s, int i);                     /* definition in sce/ */
+char *strrchr(const char *s, int i); /* definition in sce/ */
 void *memchr(const void *s, int c, int n);
 int strtok_r(int str, int sep, int lastp); /* definition in sce/ */
-
 #endif /* SCE_LIBC_STRING_H */

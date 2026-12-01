@@ -3,7 +3,12 @@
 #include "game/sound.h"
 #include "game/ui.h"
 #include "game/gfx.h"
-typedef struct { u32 n; Rec40f *items; } List_Credits_DrawFrame;
+
+typedef struct {
+    u32 n;
+    Rec40f *items;
+} List_Credits_DrawFrame;
+
 typedef struct {
     s32 x0;
     s32 x4;
@@ -13,7 +18,12 @@ typedef struct {
     u8 padF[5];
     Flags8 f14;
 } O;
-typedef struct { u32 n; Rec40g *items; } List_Credits_DrawBg;
+
+typedef struct {
+    u32 n;
+    Rec40g *items;
+} List_Credits_DrawBg;
+
 typedef struct {
     f32 v0[4];
     f32 v10[4];
@@ -22,27 +32,28 @@ typedef struct {
     u32 x2C;
     f32 x30, x34, x38, x3C;
 } A;
+
 extern s16 D_00202352;
 extern s16 D_00202356;
+
 SpriteRect credits_data_001F39F0[0x1] = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f };
 SpriteRect credits_data_001F3A10 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f };
+
 extern const s32 credits_rodata_001FE730[0x6] __attribute__((aligned(4)));
-void CreditsProc_DrawText(A * o, s32 idx, u32 kind);
+void CreditsProc_DrawText(A *o, s32 idx, u32 kind);
 void TitleProc_DrawPushStart(s8 *a0, s32 a1, s32 a2);
 void Credits_HandleEvent(s32 *arg0);
-List_Credits_DrawFrame** MenuLayout_Get(s32);
-void * MenuLayout_GetSub(s32);
+List_Credits_DrawFrame **MenuLayout_Get(s32);
+void *MenuLayout_GetSub(s32);
 void Ui_DrawList(void *, s32, void (*)(), s32);
 void Snd_PlaySe(s32, u8);
-void * Msg_GetText(int);
+void *Msg_GetText(int);
 void Text_DrawScaledH(f32 x, s16 h, s8 *str, u32 a, Word1b col, f32 y, f32 sc);
 void Text_Draw(s32, s32, f32, u32, f32, f32);
 void Color_Pulse(f32, UiColor *);
 void Strm_PlayFile(const s32 *, s32, s32);
 
 /* Credits_DrawFrame__ */
-
-
 
 void Credits_DrawFrame(void) {
     u32 i;
@@ -99,11 +110,13 @@ void Credits_DrawFrame(void) {
     }
 }
 
-void Credits_Update(O * o) {
+void Credits_Update(O *o) {
     s16 v;
 
     Credits_HandleEvent(o);
-    if (o->x0 != 0x16) return;
+    if (o->x0 != 0x16) {
+        return;
+    }
     if (credits_sbss_00202348 != 5) {
         D_00202356 = (127.0f * (15.0f - (credits_sbss_00202334 - credits_sbss_00202338))) / 15.0f;
         if (!(credits_sbss_00202334 < 15.0f + credits_sbss_00202338)) {
@@ -154,7 +167,6 @@ void Credits_Update(O * o) {
     credits_sbss_00202334 += 1.0f;
 }
 
-
 void Credits_DrawBg(void) {
     u32 i;
     List_Credits_DrawBg *l;
@@ -164,9 +176,13 @@ void Credits_DrawBg(void) {
     l = MenuLayout_Get(3)[1];
     base = (s32)MenuLayout_GetSub((s32)(3));
     credits_sdata_00201E48 += 4.0f;
-    if (!(credits_sdata_00201E48 <= 128.0f)) credits_sdata_00201E48 = 128.0f;
+    if (!(credits_sdata_00201E48 <= 128.0f)) {
+        credits_sdata_00201E48 = 128.0f;
+    }
     credits_sdata_00201E44 += 4.0f;
-    if (!(credits_sdata_00201E44 <= 128.0f)) credits_sdata_00201E44 = 128.0f;
+    if (!(credits_sdata_00201E44 <= 128.0f)) {
+        credits_sdata_00201E44 = 128.0f;
+    }
     for (i = 0; i < l->n; i++) {
         it = &l->items[i];
         Ui_DrawList(it, base + it->idx * 8, CreditsProc_DrawText, 0);
@@ -174,10 +190,11 @@ void Credits_DrawBg(void) {
     Menu_DrawBackground(0);
 }
 
+static inline f32 mu(u32 x, f32 k) {
+    return x * k / 128.0f;
+}
 
-static inline f32 mu(u32 x, f32 k) { return x * k / 128.0f; }
-
-void CreditsProc_DrawText(A * o, s32 idx, u32 kind) {
+void CreditsProc_DrawText(A *o, s32 idx, u32 kind) {
     f32 f;
     SpriteRect s;
     Word1b col;
@@ -241,7 +258,6 @@ void CreditsProc_DrawText(A * o, s32 idx, u32 kind) {
     }
 }
 
-
 void TitleProc_DrawPushStart(s8 *a0, s32 a1, s32 a2) {
     SpriteRect t;
     Vec v;
@@ -264,11 +280,11 @@ void TitleProc_DrawPushStart(s8 *a0, s32 a1, s32 a2) {
         break;
     case 0xC9:
         col.x0b[3] = D_00202356;
-        Text_Draw(credits_sdata_00201E4C, 0, *(f32 *)(a0 + 0x38), col.x0, *(f32 *)(a0 + 0x3C), 1.0f);
+        Text_Draw(
+                credits_sdata_00201E4C, 0, *(f32 *)(a0 + 0x38), col.x0, *(f32 *)(a0 + 0x3C), 1.0f);
         break;
     }
 }
-
 
 void Credits_HandleEvent(s32 *arg0) {
     switch (*arg0) {
@@ -296,5 +312,8 @@ void Credits_HandleEvent(s32 *arg0) {
 }
 
 /* .rodata */
-const u8 credits_rodata_001FE714[0x1c] __attribute__((aligned(4))) = { 0, 0, 0, 0, 0x50, 0x55, 0x53, 0x48, 0x20, 0x53, 0x54, 0x41, 0x52, 0x54, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
-const s32 credits_rodata_001FE730[0x6] __attribute__((aligned(4))) = { 0x5241545c, 0x5c544547, 0x5f415453, 0x412e4954, 0x5844, 0 };
+const u8 credits_rodata_001FE714[0x1c] __attribute__((aligned(4))) = { 0, 0, 0, 0, 0x50, 0x55, 0x53,
+    0x48, 0x20, 0x53, 0x54, 0x41, 0x52, 0x54, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+
+const s32 credits_rodata_001FE730[0x6]
+        __attribute__((aligned(4))) = { 0x5241545c, 0x5c544547, 0x5f415453, 0x412e4954, 0x5844, 0 };

@@ -4,31 +4,30 @@
 /* Float<->word access, the public-domain fdlibm idiom (netlib's fdlibm,
    math_private.h), defined in this member. */
 
-#define GET_FLOAT_WORD(i, d)                                                                       \
-    do {                                                                                           \
-        ieee_float_shape_type gf_u;                                                                \
-        gf_u.value = (d);                                                                          \
-        (i) = gf_u.word;                                                                           \
+#define GET_FLOAT_WORD(i, d)        \
+    do {                            \
+        ieee_float_shape_type gf_u; \
+        gf_u.value = (d);           \
+        (i) = gf_u.word;            \
     } while (0)
-#define SET_FLOAT_WORD(d, i)                                                                       \
-    do {                                                                                           \
-        ieee_float_shape_type sf_u;                                                                \
-        sf_u.word = (i);                                                                           \
-        (d) = sf_u.value;                                                                          \
+#define SET_FLOAT_WORD(d, i)        \
+    do {                            \
+        ieee_float_shape_type sf_u; \
+        sf_u.word = (i);            \
+        (d) = sf_u.value;           \
     } while (0)
 
 /* STA: macros, not a table: this game's libm build emits no .rodata for
    these (the code loads every constant as an immediate) */
 #define half ((float)5.0000000000e-01) /* 0x3f000000 */
-#define S1 ((float)-1.6666667163e-01)  /* 0xbe2aaaab */
-#define S2 ((float)8.3333337680e-03)   /* 0x3c088889 */
-#define S3 ((float)-1.9841270114e-04)  /* 0xb9500d01 */
-#define S4 ((float)2.7557314297e-06)   /* 0x3638ef1b */
-#define S5 ((float)-2.5050759689e-08)  /* 0xb2d72f34 */
-#define S6 ((float)1.5896910177e-10)   /* 0x2f2ec9d3 */
+#define S1 ((float)-1.6666667163e-01) /* 0xbe2aaaab */
+#define S2 ((float)8.3333337680e-03) /* 0x3c088889 */
+#define S3 ((float)-1.9841270114e-04) /* 0xb9500d01 */
+#define S4 ((float)2.7557314297e-06) /* 0x3638ef1b */
+#define S5 ((float)-2.5050759689e-08) /* 0xb2d72f34 */
+#define S6 ((float)1.5896910177e-10) /* 0x2f2ec9d3 */
 
-float __kernel_sinf(float x, float y, int iy)
-{
+float __kernel_sinf(float x, float y, int iy) {
     float z, r, v;
     int ix;
 

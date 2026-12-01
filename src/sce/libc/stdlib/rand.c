@@ -7,13 +7,11 @@
 
 #define RAND_NEXT(r) (*(unsigned long long *)((char *)(r) + 0xA8))
 
-void srand(unsigned int seed)
-{
+void srand(unsigned int seed) {
     RAND_NEXT(_impure_ptr) = seed;
 }
 
-int rand(void)
-{
+int rand(void) {
     Reent *r = _impure_ptr;
 
     RAND_NEXT(r) = RAND_NEXT(r) * 6364136223846793005LL + 1;

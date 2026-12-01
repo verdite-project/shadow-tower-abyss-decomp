@@ -5,17 +5,17 @@
 /* Float<->word access, the public-domain fdlibm idiom (netlib's fdlibm,
    math_private.h), defined in this member. */
 
-#define GET_FLOAT_WORD(i, d)                                                                       \
-    do {                                                                                           \
-        ieee_float_shape_type gf_u;                                                                \
-        gf_u.value = (d);                                                                          \
-        (i) = gf_u.word;                                                                           \
+#define GET_FLOAT_WORD(i, d)        \
+    do {                            \
+        ieee_float_shape_type gf_u; \
+        gf_u.value = (d);           \
+        (i) = gf_u.word;            \
     } while (0)
-#define SET_FLOAT_WORD(d, i)                                                                       \
-    do {                                                                                           \
-        ieee_float_shape_type sf_u;                                                                \
-        sf_u.word = (i);                                                                           \
-        (d) = sf_u.value;                                                                          \
+#define SET_FLOAT_WORD(d, i)        \
+    do {                            \
+        ieee_float_shape_type sf_u; \
+        sf_u.word = (i);            \
+        (d) = sf_u.value;           \
     } while (0)
 
 /* STA: the tables as hex literals: this compiler rounds some of fdlibm's
@@ -50,8 +50,7 @@ static const float aT[] = {
 
 static const float one = 1.0, huge = 1.0e30;
 
-float atanf(float x)
-{
+float atanf(float x) {
     float w, s1, s2, z;
     int ix, hx, id;
 

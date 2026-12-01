@@ -1,10 +1,13 @@
 #include "game/data.h"
 #include "game/ui.h"
+
 typedef UiArg Arg;
+
 s32 UiAnim_SetTarget(f32, s32, s32);
+
 extern f32 D_004A32CC[];
 
-void PauseMenu_Open(Word1 * arg0) {
+void PauseMenu_Open(Word1 *arg0) {
     Qword2 q;
     Arg a;
 

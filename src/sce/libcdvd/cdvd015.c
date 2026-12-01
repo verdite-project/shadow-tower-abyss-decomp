@@ -5,10 +5,10 @@
 #include <libcdvd_internal.h>
 #include <libcdvd.h>
 
-int sceCdGetError(void)
-{
+int sceCdGetError(void) {
     int *p;
     int v;
+
     if (_sceCd_scmd_prechk(3) == 0) {
         return -1;
     }

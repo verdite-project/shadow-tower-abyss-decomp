@@ -3,9 +3,12 @@
 #include "sdk/libvu0.h"
 #include "game/entity.h"
 
-typedef struct { Vec position; u8 pad10[0x110]; } SfxInstance;
+typedef struct {
+    Vec position;
+    u8 pad10[0x110];
+} SfxInstance;
 
-extern FxLink * sfx_system_sbss_00201FD4;
+extern FxLink *sfx_system_sbss_00201FD4;
 extern SfxInstance *sfx_system_sbss_00201FC0;
 
 static inline void finishSwap(u16 left, u16 right) {
@@ -36,7 +39,9 @@ void Sfx_SortByDepth(u16 id) {
     Vec leftPosition;
     Vec rightPosition;
 
-    if (id == 0xFFFF) return;
+    if (id == 0xFFFF) {
+        return;
+    }
     Actor_BuildRotMatrix(player_sbss_002022E4, &inverseRotation);
     sceVu0InversMatrix(&inverseRotation, &inverseRotation);
     sceVu0MulMatrix(&transform, &D_002229D0, &inverseRotation);

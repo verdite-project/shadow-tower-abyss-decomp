@@ -2,14 +2,29 @@
 #include "game/sound.h"
 #include "game/ui.h"
 #include "game/math.h"
-typedef struct { u8 v:1; } BF0;
-typedef struct { s32 type; s32 pad; s8 st; u8 pad9[5]; u8 eE; u8 padF[5]; BF0 x14; } Arg;
+
+typedef struct {
+    u8 v : 1;
+} BF0;
+
+typedef struct {
+    s32 type;
+    s32 pad;
+    s8 st;
+    u8 pad9[5];
+    u8 eE;
+    u8 padF[5];
+    BF0 x14;
+} Arg;
+
 void Snd_PlaySe(s32, s32);
 s32 Strm_PlayFile(s32, s32, s32);
+
 const s8 D_001FD680[0x13] = "\\TARGET\\STA_GO.ADX\000";
+
 extern f32 game_over_reset_sbss_0020221C;
 
-void GameOver_Update(Arg * arg0) {
+void GameOver_Update(Arg *arg0) {
     s32 b;
 
     switch (arg0->type) {

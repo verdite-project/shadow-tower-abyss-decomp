@@ -7,17 +7,17 @@
 
 /* STA: macros: this game's libm emits no .rodata for these constants (the
    code loads them as immediates) */
-#define GET_FLOAT_WORD(i, d)                                                                       \
-    do {                                                                                           \
-        ieee_float_shape_type gf_u;                                                                \
-        gf_u.value = (d);                                                                          \
-        (i) = gf_u.word;                                                                           \
+#define GET_FLOAT_WORD(i, d)        \
+    do {                            \
+        ieee_float_shape_type gf_u; \
+        gf_u.value = (d);           \
+        (i) = gf_u.word;            \
     } while (0)
-#define SET_FLOAT_WORD(d, i)                                                                       \
-    do {                                                                                           \
-        ieee_float_shape_type sf_u;                                                                \
-        sf_u.word = (i);                                                                           \
-        (d) = sf_u.value;                                                                          \
+#define SET_FLOAT_WORD(d, i)        \
+    do {                            \
+        ieee_float_shape_type sf_u; \
+        sf_u.word = (i);            \
+        (d) = sf_u.value;           \
     } while (0)
 
 #define one ((float)1.0000000000e+00) /* 0x3F800000 */
@@ -51,8 +51,7 @@
 
 #define qS4 ((float)7.7038154006e-02) /* 0x3D9DC62E */
 
-float __ieee754_asinf(float x)
-{
+float __ieee754_asinf(float x) {
     float t, w, p, q, c, r, s;
     int hx, ix;
 
@@ -64,7 +63,7 @@ float __ieee754_asinf(float x)
     } else if (ix > 0x3f800000) { /* |x| >= 1 */
         return (x - x) / (x - x); /* asin(x) = NaN */
     } else if (ix < 0x3f000000) { /* |x| < 0.5 */
-        if (ix < 0x32000000) {    /* if |x| < 2**-27 */
+        if (ix < 0x32000000) { /* if |x| < 2**-27 */
             if (huge + x > one) {
                 return x; /* return x with inexact if x != 0 */
             }
@@ -87,6 +86,7 @@ float __ieee754_asinf(float x)
         t = pio2_hi - ((float)2.0 * (s + s * w) - pio2_lo);
     } else {
         int iw;
+
         w = s;
         GET_FLOAT_WORD(iw, w);
         SET_FLOAT_WORD(w, iw & 0xfffff000);

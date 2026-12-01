@@ -1,3 +1,1 @@
-void Title_Nop(void) {
-
-}
+void Title_Nop(void) {}

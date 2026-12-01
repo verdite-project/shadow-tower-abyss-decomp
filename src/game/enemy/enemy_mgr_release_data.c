@@ -1,7 +1,5 @@
 #include "game/enemy.h"
 
-
-
 extern volatile EnemyDataTable enemy_data_tbl_004A43B0;
 
 /* Retail also writes these three words when the search exhausts all eleven

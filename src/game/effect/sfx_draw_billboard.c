@@ -2,23 +2,84 @@
 #include "game/fx.h"
 #include "game/gfx.h"
 #include "game/map_object.h"
+
 typedef struct {
-    u32 t:3; u32 b3:1; u32 A:2; u32 B:2; u32 C:2; u32 D:2; u32 fix:8; u32 b20:1; u32 r:11;
-    u8 e0:5; u8 e5:1; u8 e6:1; u8 e7:1;
+    u32 t : 3;
+    u32 b3 : 1;
+    u32 A : 2;
+    u32 B : 2;
+    u32 C : 2;
+    u32 D : 2;
+    u32 fix : 8;
+    u32 b20 : 1;
+    u32 r : 11;
+    u8 e0 : 5;
+    u8 e5 : 1;
+    u8 e6 : 1;
+    u8 e7 : 1;
 } S;
-typedef struct { u8 pad[7]; u8 g0:7; u8 g7:1; u8 pad8[2]; u8 a0:1; u8 a1:7; u8 padB[0x39]; f32 x44; } M;
-typedef struct { u8 pad[8]; u16 x8; u8 padA[6]; s8 *x10; } Sub;
-typedef struct { u8 pad[0x17C]; f32 x17C; u8 pad180[8]; u8 g0:2; u8 g2:1; u8 g3:5; u8 pad189[0x87]; FxEmitter *x210; } E;
-typedef struct { u8 pad[0x4C]; f32 x4C; u8 pad50[0x120 - 0x50]; } B;
-typedef struct { f32 x, y, z; u8 pad[0x2B - 12]; u8 a; u8 pad2[4]; } C;
-typedef struct { C c[2]; } CC;
-typedef struct { u8 pad[0x20]; f32 x20; f32 x24; f32 x28; f32 x2C; } R;
+
+typedef struct {
+    u8 pad[7];
+    u8 g0 : 7;
+    u8 g7 : 1;
+    u8 pad8[2];
+    u8 a0 : 1;
+    u8 a1 : 7;
+    u8 padB[0x39];
+    f32 x44;
+} M;
+
+typedef struct {
+    u8 pad[8];
+    u16 x8;
+    u8 padA[6];
+    s8 *x10;
+} Sub;
+
+typedef struct {
+    u8 pad[0x17C];
+    f32 x17C;
+    u8 pad180[8];
+    u8 g0 : 2;
+    u8 g2 : 1;
+    u8 g3 : 5;
+    u8 pad189[0x87];
+    FxEmitter *x210;
+} E;
+
+typedef struct {
+    u8 pad[0x4C];
+    f32 x4C;
+    u8 pad50[0x120 - 0x50];
+} B;
+
+typedef struct {
+    f32 x, y, z;
+    u8 pad[0x2B - 12];
+    u8 a;
+    u8 pad2[4];
+} C;
+
+typedef struct {
+    C c[2];
+} CC;
+
+typedef struct {
+    u8 pad[0x20];
+    f32 x20;
+    f32 x24;
+    f32 x28;
+    f32 x2C;
+} R;
+
 extern s32 sfx_all_sbss_00201F2C;
 extern s32 sfx_draw_billboard_sbss_00201F40;
 extern B *sfx_system_sbss_00201FC0;
 extern CC *sfx_all_sbss_00201FD0;
 extern FxLink *sfx_system_sbss_00201FD4;
 extern f32 matrix_from_data_001F2160[0x4];
+
 f32 Vec_Distance(Vec *, Vec *);
 
 void Sfx_DrawBillboard(E *e, Sub *sub, M *m, S *s) {
@@ -93,16 +154,27 @@ void Sfx_DrawBillboard(E *e, Sub *sub, M *m, S *s) {
             a0 = r->x28;
             a1 = r->x2C;
             ok = 0;
-            if (player_sbss_002022E4 && player_sbss_002022E4->unk518) ok = 1;
+            if (player_sbss_002022E4 && player_sbss_002022E4->unk518) {
+                ok = 1;
+            }
             if (ok) {
                 ap = &player_sbss_002022E4->body->ctl.pos;
             } else {
                 ap = matrix_from_data_001F2160;
             }
             f = (Vec_Distance(ap, &t) - lo) / (hi - lo);
-            if (1.0f < f) f = 1.0f;
-if (0.0f < f) { f = a0 + f * (a1 - a0); g = 1.0f - f; } else { g = 1.0f; }
-            if (g < 0.05f) g = 0.05f;
+            if (1.0f < f) {
+                f = 1.0f;
+            }
+            if (0.0f < f) {
+                f = a0 + f * (a1 - a0);
+                g = 1.0f - f;
+            } else {
+                g = 1.0f;
+            }
+            if (g < 0.05f) {
+                g = 0.05f;
+            }
             *pa = e->x17C * (bp->x4C * e->x210->x84.v[2]);
             *pa = u2fScale(*pa, g);
         }
@@ -111,6 +183,7 @@ if (0.0f < f) { f = a0 + f * (a1 - a0); g = 1.0f - f; } else { g = 1.0f; }
         c = &cp->c[sfx_all_sbss_00201F2C];
         {
             Qword *q = (Qword *)GsPkt_Alloc(6);
+
             tag.q = 0;
             tag.w[0] = 0x10000001;
             tag.w[3] = 0x6C018000;

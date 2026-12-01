@@ -20,7 +20,6 @@ void Fx_RandomInSphere(Vec *out, f32 radius, f32 exponent) {
         z = diameter * randomOffset();
         lengthSquared = x * x + y * y + z * z;
     } while (lengthSquared > radiusSquared + 0.01f);
-
     if (exponent != 1.0f && !(radius <= 0.01f)) {
         scale = powf(sqrtf(lengthSquared) / radius, exponent);
         x *= scale;

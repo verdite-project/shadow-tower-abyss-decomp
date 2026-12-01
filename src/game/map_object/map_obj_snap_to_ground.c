@@ -3,9 +3,12 @@
 #include "sdk/math.h"
 
 typedef f32 MapVector[4] __attribute__((aligned(16)));
+
 typedef union {
     u8 raw;
-    struct { u8 state : 2; } bits;
+    struct {
+        u8 state : 2;
+    } bits;
 } ObjectStatus;
 
 typedef struct {
@@ -36,14 +39,12 @@ typedef struct {
     u8 pad60[0x20];
 } MapObject;
 
-
 extern MapObjArea **map_sbss_00201E88[2];
-void * Mdl_GetFrameData(void *);
+
+void *Mdl_GetFrameData(void *);
 void MapObj_SetAnimFrame(MapObjArea *, u32, s32, s32, f32, f32);
 void Mdl_AnimateWrap(MdlInst *, u16, f32);
 void Mdl_UpdateBoneMatricesCur(void *, void *);
-
-
 
 void MapObj_SnapToGround(MapVector pos, MapVector rot, f32 scale, f32 maxHeight) {
     ObjectDefinition *definition;
@@ -67,20 +68,36 @@ void MapObj_SnapToGround(MapVector pos, MapVector rot, f32 scale, f32 maxHeight)
     Vec delta;
 
     for (slot = 0, areaHandle = map_sbss_00201E88; slot < 2; slot++, areaHandle++) {
-        if (*areaHandle == NULL) continue;
+        if (*areaHandle == NULL) {
+            continue;
+        }
         area = **areaHandle;
-        if (area == NULL) continue;
-        if (area->x1D8.b1) continue;
-        if (!area->x1D8.b0) continue;
+        if (area == NULL) {
+            continue;
+        }
+        if (area->x1D8.b1) {
+            continue;
+        }
+        if (!area->x1D8.b0) {
+            continue;
+        }
         for (index = 0; index < area->entryCount; index++) {
             placement = &((ObjectPlacement *)area->entries)[index];
             object = &((MapObject *)area->states)[index];
             definition = &((ObjectDefinition *)area->nodes)[placement->definitionIndex];
             frame = (s8 *)Mdl_GetFrameData((void *)(object->model));
-            if (definition->type != 4) continue;
-            if (!object->flags52.b3) continue;
-            if (object->status.raw & 3) continue;
-            if (object->flags53.b2) continue;
+            if (definition->type != 4) {
+                continue;
+            }
+            if (!object->flags52.b3) {
+                continue;
+            }
+            if (object->status.raw & 3) {
+                continue;
+            }
+            if (object->flags53.b2) {
+                continue;
+            }
             scaleX = (1.0f / 4096.0f) * u2f(placement->scaleX);
             objectScale = (1.0f / 4096.0f) * u2f(placement->scaleZ);
             /* Keep the retail branch layout for the maximum of the X and Z scales. */
@@ -91,20 +108,28 @@ void MapObj_SnapToGround(MapVector pos, MapVector rot, f32 scale, f32 maxHeight)
             }
             range = scale * objectScale;
             sceVu0SubVector(&delta, pos, (Vec *)(frame + 0x230));
-            if (!(fabsf(delta.y) <= maxHeight)) continue;
+            if (!(fabsf(delta.y) <= maxHeight)) {
+                continue;
+            }
             delta.y = 0.0f;
-            if (!(sceVu0InnerProduct(&delta, &delta) <= range * range)) continue;
+            if (!(sceVu0InnerProduct(&delta, &delta) <= range * range)) {
+                continue;
+            }
             sceVu0ScaleVector(&delta, &delta, -1.0f);
             range = PI + rot[1];
             turn = range < 0.0f ? TWO_PI : 0.0f;
             wrapped = range - TWO_PI * (s32)(INV_TWO_PI * range);
             angleDiff = atan2f(-delta.x, -delta.z) - (wrapped + turn - PI);
-            if (!(fabsf(WRAP(angleDiff)) <= 1.39626348f)) continue;
+            if (!(fabsf(WRAP(angleDiff)) <= 1.39626348f)) {
+                continue;
+            }
             object->status.bits.state = 1;
             currentObject = &((MapObject *)area->states)[index];
-            currentDefinition = &((ObjectDefinition *)area->nodes)[((ObjectPlacement *)area->entries)[index].definitionIndex];
+            currentDefinition = &((ObjectDefinition *)
+                            area->nodes)[((ObjectPlacement *)area->entries)[index].definitionIndex];
             if ((currentObject->status.raw & 3) && currentDefinition->flags.b3) {
-                currentDefinition = &((ObjectDefinition *)area->nodes)[currentDefinition->alternateIndex];
+                currentDefinition =
+                        &((ObjectDefinition *)area->nodes)[currentDefinition->alternateIndex];
                 modelHandle = currentObject->alternateModel;
             } else {
                 modelHandle = currentObject->model;

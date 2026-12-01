@@ -1,9 +1,8 @@
 /* libgcc.a member _mul_df.o (from fp-bit.c, double) */
 #include "dp-bit.h"
 
-static __inline__ fp_number_type_d *_fpmul_parts(fp_number_type_d *a, fp_number_type_d *b,
-                                                 fp_number_type_d *tmp)
-{
+static __inline__ fp_number_type_d *_fpmul_parts(
+        fp_number_type_d *a, fp_number_type_d *b, fp_number_type_d *tmp) {
     unsigned long long low;
     unsigned long long high;
     unsigned long long nl;
@@ -48,17 +47,14 @@ static __inline__ fp_number_type_d *_fpmul_parts(fp_number_type_d *a, fp_number_
         b->sign = a->sign != b->sign;
         return b;
     }
-
     nl = a->fraction.ll & 0xFFFFFFFF;
     nh = a->fraction.ll >> 32;
     ml = b->fraction.ll & 0xFFFFFFFF;
     mh = b->fraction.ll >> 32;
-
     pp_ll = ml * nl;
     pp_hl = mh * nl;
     pp_lh = ml * nh;
     pp_hh = mh * nh;
-
     res2 = 0;
     ps = pp_hl + pp_lh;
     if (ps < pp_hl) {
@@ -72,11 +68,9 @@ static __inline__ fp_number_type_d *_fpmul_parts(fp_number_type_d *a, fp_number_
     res2 += ((ps >> 32) & 0xFFFFFFFF) + pp_hh;
     high = res2;
     low = res0;
-
     tmp->normal_exp = a->normal_exp + b->normal_exp;
     tmp->sign = a->sign != b->sign;
     tmp->normal_exp += 4;
-
     while (high >= 0x2000000000000000ULL) {
         tmp->normal_exp++;
         if (high & 1) {
@@ -99,8 +93,7 @@ static __inline__ fp_number_type_d *_fpmul_parts(fp_number_type_d *a, fp_number_
     return tmp;
 }
 
-long long dpmul(long arg_a, long arg_b)
-{
+long long dpmul(long arg_a, long arg_b) {
     fp_number_type_d x, y, z;
 
     __unpack_d(&arg_a, &x);

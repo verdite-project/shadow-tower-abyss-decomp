@@ -48,6 +48,7 @@ void Noise_Eval(Noise *p, u32 n, f32 *out, f32 x, f32 lo, f32 hi) {
     if (p->f4 != 0) {
         for (i = 0; i < n; i++) {
             f32 r = Noise_Fbm(xs + (f32)noise_fbm_bss_00316A20[idx[i]], 1.0f - f1C, 2.0f, 6.0f);
+
             out[i] = amp * (r * m) + base * m;
         }
     } else {
@@ -60,6 +61,7 @@ void Noise_Eval(Noise *p, u32 n, f32 *out, f32 x, f32 lo, f32 hi) {
             f32 d = (f - 1.0f) * noise_fbm_bss_003139E0[noise_fbm_bss_00316A20[(u8)(a + 1)]] - g0;
             f32 s = (3.0f - 2.0f * f) * (f * f);
             f32 r = g0 + s * d;
+
             out[i] = amp * (r * m) + base * m;
         }
     }

@@ -3,7 +3,10 @@
 #include "game/save.h"
 #include "game/map_object.h"
 
-typedef enum { AnimationForward, AnimationReverse } AnimationDirection;
+typedef enum {
+    AnimationForward,
+    AnimationReverse
+} AnimationDirection;
 
 void MapObj_SetAnimFrame(MapObjArea *, u32, s32, s32, f32, f32);
 void Mdl_AnimateWrap(MdlInst *, u16, f32);
@@ -41,7 +44,7 @@ void MapObj_PlayAnimImpl(s32 areaId, s32 index, s32 reverse) {
             model = *handle;
             if (currentNode->flags.f.b2) {
                 MapObj_SetAnimFrame(area, index, 1,
-                    (u8)(reverse ? AnimationReverse : AnimationForward), 0.0f, 1.0f);
+                        (u8)(reverse ? AnimationReverse : AnimationForward), 0.0f, 1.0f);
                 Mdl_AnimateWrap(model, model->motion, model->frame);
             } else if (currentNode->flags.f.b7) {
                 state->flags.status.value = 2;

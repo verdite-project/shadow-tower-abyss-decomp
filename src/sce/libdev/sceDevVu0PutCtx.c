@@ -8,8 +8,7 @@ int sceDevVu0IsRunning(void);
 
 /* Loads VU0's 32 float registers and its integer and control registers from
    the record sceDevVu0GetCtx fills.  Fails while VU0 runs. */
-int sceDevVu0PutCtx(void *cnd)
-{
+int sceDevVu0PutCtx(void *cnd) {
     void *p = cnd;
     int v;
 

@@ -19,22 +19,22 @@ void sceDeci2Poll(int s);
 int sceDeci2ReqSend(int s, signed char a1);
 int sceDelDrv(void *name);
 int sceDevctl(unsigned char *name, int cmd, unsigned char *arg, unsigned int arglen, void *bufp,
-              unsigned int buflen);
+        unsigned int buflen);
 int sceDopen(void *name);
 int sceDread(unsigned int fd, int dbuf);
 int sceFormat(unsigned char *dev, unsigned char *blockdev, unsigned char *arg, int arglen);
 int sceFsInit(void);
 int sceFsReset(void);
-void * sceFsSetIntrCallback(void (*func)(void *), void *arg);
+void *sceFsSetIntrCallback(void (*func)(void *), void *arg);
 int sceGetstat(unsigned char *name, void *stat);
 int sceIoctl(unsigned int fd, int request, void *argp);
 int sceIoctl2(unsigned int fd, int request, void *argp, unsigned int arglen, void *bufp,
-              unsigned int buflen);
+        unsigned int buflen);
 int sceLseek(unsigned int fd, int offset, int whence);
 long long sceLseek64(int fd, long long offset, int whence);
 int sceMkdir(char *name, int mode);
-int sceMount(unsigned char *fsname, unsigned char *devname, int flag, unsigned char *arg,
-             int arglen);
+int sceMount(
+        unsigned char *fsname, unsigned char *devname, int flag, unsigned char *arg, int arglen);
 int sceOpen(unsigned char *name, int flags, ...);
 void scePrintf(char *fmt, ...);
 int sceRead(int fd, void *buf, int nbyte);
@@ -45,12 +45,12 @@ void sceResetttyinit(void);
 int sceRmdir(void *name);
 void sceSifAddCmdHandler(int cid, void (*fn)(), void *data);
 int sceSifAllocIopHeap(int size);
-void * sceSifAllocSysMemory(int type, int size, void *addr);
+void *sceSifAllocSysMemory(int type, int size, void *addr);
 void sceSifExitCmd(void);
 void sceSifExitRpc(void);
 int sceSifFreeIopHeap(int addr);
 int sceSifFreeSysMemory(int addr);
-void * sceSifGetDataTable(void);
+void *sceSifGetDataTable(void);
 int sceSifGetIopAddr(int addr, void *data, int type);
 int sceSifGetSreg(int reg);
 void sceSifInitCmd(void);
@@ -89,5 +89,4 @@ int sceTtyRead(void *buf, int size);
 int sceTtyWrite(const char *buf, int len);
 int sceUmount(void *name);
 int sceWrite(int fd, void *buf, int nbyte);
-
 #endif

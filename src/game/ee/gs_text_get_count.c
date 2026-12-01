@@ -1,4 +1,5 @@
 #include "game/ee.h"
+
 extern GsTextState *gs_text_00201E5C;
 
 s32 GsText_GetCount(void) {

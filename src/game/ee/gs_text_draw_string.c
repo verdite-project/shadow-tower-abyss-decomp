@@ -1,23 +1,23 @@
 #include "game/ee.h"
 
-typedef struct { u8 pad[8]; u16 height; } Font;
+typedef struct {
+    u8 pad[8];
+    u16 height;
+} Font;
 
 extern GsTextState *gs_text_00201E5C;
 extern GsTextStyle *gs_text_style_00201E60;
 
-
 #define AUTO_FLUSH (1ULL << 48)
 
-s32 GsText_DrawString(f32 *pos, u16 *text)
-{
+s32 GsText_DrawString(f32 *pos, u16 *text) {
     GsTextColor color;
     f32 width, height, line_height;
     u16 code;
     void *glyph;
     s32 result = 0;
 
-    if (!(gs_text_00201E5C->u.d & AUTO_FLUSH) &&
-        gs_text_00201E5C->u.h.b >= gs_text_00201E5C->x14) {
+    if (!(gs_text_00201E5C->u.d & AUTO_FLUSH) && gs_text_00201E5C->u.h.b >= gs_text_00201E5C->x14) {
         return 0;
     }
     if (GsText_Begin() == -1) {
@@ -37,9 +37,8 @@ s32 GsText_DrawString(f32 *pos, u16 *text)
         }
     }
     color = GsText_GetColor();
-    line_height = (((Font *)gs_text_00201E5C->x28)->height + gs_text_style_00201E60->x64)
-                * gs_text_style_00201E60->x34;
-
+    line_height = (((Font *)gs_text_00201E5C->x28)->height + gs_text_style_00201E60->x64) *
+                  gs_text_style_00201E60->x34;
     while ((code = *(text = GsText_ParseEscape(text, color.v))) != 0) {
         GsText_SetColorQ(color.v);
         if (code == '\n') {

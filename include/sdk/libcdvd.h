@@ -22,5 +22,4 @@ int sceCdStStat(void);
 int sceCdStStop(void);
 int sceCdSync(int mode);
 int sceCdSyncS(int mode);
-
 #endif

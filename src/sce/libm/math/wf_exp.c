@@ -2,7 +2,6 @@
  * wrapper only calls the kernel) */
 float __ieee754_expf(float);
 
-float expf(float x)
-{
+float expf(float x) {
     return __ieee754_expf(x);
 }

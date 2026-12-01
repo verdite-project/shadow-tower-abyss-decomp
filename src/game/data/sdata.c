@@ -44,7 +44,11 @@ f32 gs_text_reset_state_sdata_00201B80 = 0.3333333f;
 s32 gs_text_emit_glyph_sdata_00201B84[0x1] = { 0x3d7fffff };
 f32 credits_load_sdata_00201B88 = 16.666666f;
 f32 credits_load_sdata_00201B8C = 33.333332f;
-f32 credits_cb_draw_text_sdata_00201B90[0x1c] = { 0.79999995f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f };
+
+f32 credits_cb_draw_text_sdata_00201B90[0x1c] = { 0.79999995f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+    0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+    0.0f, 0.0f, 0.0f, 0.0f, 0.0f };
+
 s32 game_main_sdata_00201C00[0x4] = { 0x1900000, 0, 0, 0 };
 s32 game_main_sdata_00201C10 = (s32)D_00222A80;
 f32 game_main_sdata_00201C14 = 450.0f;
@@ -99,8 +103,13 @@ s32 ui_gauge_sdata_00201CE8 = -1;
 f32 text_render_sdata_00201CEC = 22.0f;
 s32 menu_sdata_00201CF0 = -1;
 s32 menu_sdata_00201CF4 = -1;
-s32 option_sdata_00201CF8[0x2] = { (s32)((u8 *)option_rodata_001FCEF0 + 0x10), (s32)((u8 *)option_rodata_001FCEF0 + 0x20) };
-s32 option_sdata_00201D00[0x2] = { (s32)((u8 *)option_rodata_001FD090 + 0x8), (s32)((u8 *)option_rodata_001FD090 + 0x10) };
+
+s32 option_sdata_00201CF8[0x2] = { (s32)((u8 *)option_rodata_001FCEF0 + 0x10),
+    (s32)((u8 *)option_rodata_001FCEF0 + 0x20) };
+
+s32 option_sdata_00201D00[0x2] = { (s32)((u8 *)option_rodata_001FD090 + 0x8),
+    (s32)((u8 *)option_rodata_001FD090 + 0x10) };
+
 s32 option_sdata_00201D08[0x2] = { 2, 0 };
 s32 option_sdata_00201D10[0x2] = { 0, 1 };
 s32 option_sdata_00201D18 = 1;
@@ -142,7 +151,10 @@ s32 enemy_mgr_update_sdata_00201DA8 = -1;
 f32 enemy_list_sdata_00201DAC[0x5] __attribute__((aligned(4))) = { 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
 s32 player_data_00201DC0[0x1] = { (s32)D_004A4980 };
 s32 save_byte_sdata_00201DC4[0x1] = { (s32)save_byte_bss_004A5A60 };
-s32 map_state_sdata_00201DC8[0xe] __attribute__((aligned(8))) = { (s32)map_state_bss_004AA440, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+
+s32 map_state_sdata_00201DC8[0xe] __attribute__((aligned(8))) = { (s32)map_state_bss_004AA440, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+
 s32 save_parse_sdata_00201E00[0x4] = { (s32)D_004A4880, 0, 0, 0 };
 s32 option_mode_sdata_00201E10[0x4] = { (s32)option_mode_bss_004A48A0, 0, 0, 0 };
 s32 player_sdata_00201E20[0x1] = { (s32)player_bss_004B4D10 };

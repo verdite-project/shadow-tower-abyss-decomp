@@ -49,7 +49,6 @@ __asm__(".section .text\n"
         "    .size _GetGsDxDyOffset, . - _GetGsDxDyOffset\n"
         "    .set reorder\n"
         "    .set at\n");
-
 /* the message sceGsSetDefDispEnv prints for an unknown mode (named for the
    inline asm below) */
 static const char defDispEnvMsg[] = "sceGsDefDispEnv:Not support displaymode for 0x%x!!\n";
@@ -149,6 +148,7 @@ void sceGsSetDefDispEnv(sceGsDispEnv *disp, short psm, short w, short h, short d
     disp->bgcolor = 0;
 }
 #endif
+
 __asm__(".section .text\n"
         "    .set noat\n"
         "    .set noreorder\n"

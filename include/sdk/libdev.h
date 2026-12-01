@@ -24,5 +24,4 @@ void sceDevVu0PutDbf(int on);
 void sceDevVu0PutStop(int on);
 int sceDevVu0Reset(void);
 void sceDevVu0Start(unsigned int addr);
-
 #endif

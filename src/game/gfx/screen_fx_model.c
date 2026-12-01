@@ -1,8 +1,9 @@
 #include "game/data.h"
 #include "game/gfx.h"
+
 extern s8 D_33C0[];
 
-void ScreenFx_DrawModelOverlay(s8 * arg0) {
+void ScreenFx_DrawModelOverlay(s8 *arg0) {
     Qword a;
     Qword b;
     s8 *e = *(s8 **)(arg0 + 0xC);
@@ -10,7 +11,9 @@ void ScreenFx_DrawModelOverlay(s8 * arg0) {
     u128 *p;
 
     if (*(u16 *)(*(s8 **)arg0 + 0x1E) != 0) {
-        if (*(s32 *)(e + 4) != 0) goto setup;
+        if (*(s32 *)(e + 4) != 0) {
+            goto setup;
+        }
         return;
 loop:
         do {
@@ -22,8 +25,10 @@ loop:
             *p = a.q;
             GsPkt_Commit();
             Tex_FlushAll();
-            ScreenFx_DrawSprite((Word2 *)(e), screen_fx_begin_sbss_00201F04, screen_fx_begin_sbss_00201F08, (A3 *)(arg0));
-            p = (u128 *)GsPkt_Alloc(1); *p = b.q;
+            ScreenFx_DrawSprite((Word2 *)(e), screen_fx_begin_sbss_00201F04,
+                    screen_fx_begin_sbss_00201F08, (A3 *)(arg0));
+            p = (u128 *)GsPkt_Alloc(1);
+            *p = b.q;
             GsPkt_Commit();
             Tex_FlushAll();
             if (*(s32 *)(e + 8) == 0) {
@@ -41,4 +46,3 @@ setup:
     }
 end:;
 }
-

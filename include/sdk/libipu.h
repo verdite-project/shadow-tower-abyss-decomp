@@ -5,5 +5,4 @@
 
 void sceIpuInit(void);
 int sceIpuSync(int mode, unsigned short timeout);
-
 #endif

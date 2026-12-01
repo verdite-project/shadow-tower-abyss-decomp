@@ -2,7 +2,6 @@
 #include "game/entity.h"
 #include "game/map_object.h"
 
-
 typedef struct {
     s32 type;
     s32 triggerId;

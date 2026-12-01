@@ -12,12 +12,12 @@ struct TaskRecord {
 };
 
 extern s32 (*task_callback_bss_004BAC20[])(struct TaskRecord *, s32);
+
 extern u8 *task_callback_bss_004BAC30[];
 extern s32 task_callback_bss_004BAC34[];
 extern u32 task_callback_bss_004BAC38[];
 
-struct TaskRecord *Task_Find(s32 arg, s16 id, s32 value)
-{
+struct TaskRecord *Task_Find(s32 arg, s16 id, s32 value) {
     s32 i;
     struct TaskRecord *record;
     s32 accepted;

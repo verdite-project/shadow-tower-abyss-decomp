@@ -9,7 +9,7 @@
 #ifndef SCE_LIBC_ERRNO_H
 #define SCE_LIBC_ERRNO_H
 
-extern int errno;   /* definition in sce/ (reent/sbrkr.c) */
-int *__errno(void); /* definition in sce/ (errno/errno.c) */
+extern int errno; /* definition in sce/ (reent/sbrkr.c) */
 
+int *__errno(void); /* definition in sce/ (errno/errno.c) */
 #endif /* SCE_LIBC_ERRNO_H */

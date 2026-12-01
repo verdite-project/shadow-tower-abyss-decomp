@@ -3,16 +3,27 @@
 #include "game/player.h"
 #include "game/ui.h"
 #include "game/math.h"
-typedef struct { s32 state; s32 input; s8 b8; s8 b9; u8 pad[4]; u8 bE; } S;
+
+typedef struct {
+    s32 state;
+    s32 input;
+    s8 b8;
+    s8 b9;
+    u8 pad[4];
+    u8 bE;
+} S;
+
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 s32 D_004A4350[0x4];
+
 extern Rec20a storage_draw_data_001F32F0;
+
 void Storage_DrawStatus(u8 *unused, f32 f);
 void Storage_Update(S *arg0);
 void StorageProc_Pos(s32 arg0, void *arg1, void *arg2);
 void Text_Draw(s32, s32, u32, f32, f32, f32);
-void * Msg_GetText(int);
-void * PlayerData_Get(void);
+void *Msg_GetText(int);
+void *PlayerData_Get(void);
 void Menu_DrawStatRing(f32, s8 *, s8 *, s8 *, s8 *);
 void Menu_DrawRingD(f32, s8 *);
 void Menu_DrawRingE(f32, s8 *);
@@ -20,9 +31,7 @@ void Menu_DrawFrame(f32, s32, s32, s32);
 s32 UiAnim_SetTarget(f32, s32, s32);
 void Snd_PlaySe(s32, s32);
 
-
-
-void Storage_Draw(u8 * arg0) {
+void Storage_Draw(u8 *arg0) {
     ColorWord c;
 
     Menu_SetFlags(0xC);
@@ -40,10 +49,30 @@ void Storage_Draw(u8 * arg0) {
     }
 }
 
-void Storage_DrawStatus(u8 *unused, f32 f) { s8 *p; s8 *q; s8 *a; s8 *b; PlayerData_Get(); a = (s8 *)Player_GetBodyState(); b = PlayerData_Get(); if (Player_Exists()) { p = a + 0x460; q = a + 0x470; } else { return; } Menu_DrawStatRing(f, p, q, 0, 0); Menu_DrawRingD(f, b); Menu_SetOffset(0, 0); Menu_DrawRingE(f, a); UiAnim_UpdateAll(); Menu_DrawFrame(f, 1, 4, D_004A4350[0]); }
+void Storage_DrawStatus(u8 *unused, f32 f) {
+    s8 *p;
+    s8 *q;
+    s8 *a;
+    s8 *b;
 
+    PlayerData_Get();
+    a = (s8 *)Player_GetBodyState();
+    b = PlayerData_Get();
+    if (Player_Exists()) {
+        p = a + 0x460;
+        q = a + 0x470;
+    } else {
+        return;
+    }
+    Menu_DrawStatRing(f, p, q, 0, 0);
+    Menu_DrawRingD(f, b);
+    Menu_SetOffset(0, 0);
+    Menu_DrawRingE(f, a);
+    UiAnim_UpdateAll();
+    Menu_DrawFrame(f, 1, 4, D_004A4350[0]);
+}
 
-void Storage_Open(Word1 * p) {
+void Storage_Open(Word1 *p) {
     Rec20a q;
     Rec1ca a;
 
@@ -68,8 +97,9 @@ void Storage_Open(Word1 * p) {
     }
 }
 
-static inline s32 UiAnim_SetTargetTo(s32 i, s32 k, f32 v) { return UiAnim_SetTarget(v, i, k); }
-
+static inline s32 UiAnim_SetTargetTo(s32 i, s32 k, f32 v) {
+    return UiAnim_SetTarget(v, i, k);
+}
 
 void Storage_Update(S *arg0) {
     s32 temp_v1;
@@ -119,7 +149,7 @@ void StorageProc_Pos(s32 arg0, void *arg1, void *arg2) {
     void *sp4C;
 
     UiAnim_Get(0, &sp4C);
-    M2C_FIELD(arg1, f32 *, 0x14) = (f32) (M2C_FIELD(arg2, f32 *, 8) - (f32) arg0);
+    M2C_FIELD(arg1, f32 *, 0x14) = (f32)(M2C_FIELD(arg2, f32 *, 8) - (f32)arg0);
 }
 
 /* .rodata */

@@ -1,5 +1,6 @@
 #include "m2c.h"
-s32 Snd_PlaySe(s32, s32);            /* extern */
+
+s32 Snd_PlaySe(s32, s32); /* extern */
 
 void Player_PlayLevelUpSe(s32 arg0) {
     if (arg0 != 0) {

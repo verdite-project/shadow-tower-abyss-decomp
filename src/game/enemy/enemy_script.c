@@ -14,28 +14,84 @@
 #include "game/core.h"
 #include "game/sound.h"
 #include "game/effect.h"
+
 InventoryEntry *Inventory_GetEntry(s16);
-typedef struct { u8 pad[0x10]; u8 tbl[1][0x100]; } T;
-typedef struct { u8 pad[0x10010]; Vec tbl[1]; } Obj;
-typedef struct { u8 pad[0x10010]; Vec s[1]; } Big;
-typedef struct { u8 pad[0xC]; f32 xC; } Q;
-typedef struct { Q *p; s32 pad[2]; } QP __attribute__((aligned(16)));
-typedef struct { u8 pad0[0x34]; u16 x34; u16 x36; u8 x38; u8 x39; u8 x3A; u8 x3B; u8 pad3C[4]; } T_EnemyCmd_FindSpawnPoint;
-typedef struct { u8 pad0[0x24]; s32 x24; u8 pad28[0x18]; } Buf;
-typedef struct { u8 pad[2]; u8 x2; } C_EnemyCmd_Nop;
-typedef struct { char p[0x154]; s32 x154; } S_EnemyCmd_PlaySe;
+
+typedef struct {
+    u8 pad[0x10];
+    u8 tbl[1][0x100];
+} T;
+
+typedef struct {
+    u8 pad[0x10010];
+    Vec tbl[1];
+} Obj;
+
+typedef struct {
+    u8 pad[0x10010];
+    Vec s[1];
+} Big;
+
+typedef struct {
+    u8 pad[0xC];
+    f32 xC;
+} Q;
+
+typedef struct {
+    Q *p;
+    s32 pad[2];
+} QP __attribute__((aligned(16)));
+
+typedef struct {
+    u8 pad0[0x34];
+    u16 x34;
+    u16 x36;
+    u8 x38;
+    u8 x39;
+    u8 x3A;
+    u8 x3B;
+    u8 pad3C[4];
+} T_EnemyCmd_FindSpawnPoint;
+
+typedef struct {
+    u8 pad0[0x24];
+    s32 x24;
+    u8 pad28[0x18];
+} Buf;
+
+typedef struct {
+    u8 pad[2];
+    u8 x2;
+} C_EnemyCmd_Nop;
+
+typedef struct {
+    char p[0x154];
+    s32 x154;
+} S_EnemyCmd_PlaySe;
+
 /* a view of ScriptCmd, not merged */
-typedef struct { char p[8]; u16 x8; char p2[6]; u8 x10; } A_EnemyCmd_Nop;
-typedef struct { u8 b[12]; f32 v; } T_EnemyCmd_ShakeCamera;
+typedef struct {
+    char p[8];
+    u16 x8;
+    char p2[6];
+    u8 x10;
+} A_EnemyCmd_Nop;
+
+typedef struct {
+    u8 b[12];
+    f32 v;
+} T_EnemyCmd_ShakeCamera;
+
 extern ScriptSlot *enemy_script_sbss_00201FA8;
 extern s32 map_sbss_00201E80;
 extern Float2 enemy_script_sdata_00201C50;
+
 u8 Enemy_PickRandomWaypoint(T *arg0, Vec *pos);
 u8 Enemy_FindWaypointDir(Obj *o, Vec *pos, u8 a, u8 b);
 u8 Enemy_FindNearestWaypoint(Obj *o, Vec *pos);
-Vec* Player_GetRotationPtr(void);
+Vec *Player_GetRotationPtr(void);
 void Player_CopyPosition(s8 *);
-void sceVu0SubVector(void *, void*, void*);
+void sceVu0SubVector(void *, void *, void *);
 f32 sceVu0InnerProduct(void *, void *);
 void sceVu0CopyVector(void *, void *);
 s32 Script_SendEvent(void *, s32, void *);
@@ -59,68 +115,80 @@ s8 Player_HoldItem(s16, u8, Vec *, Vec *);
 s32 Player_PlaceItem(s16, Vec *, Vec *, s32);
 u16 Enemy_GetMaxHp(Actor *);
 u16 Enemy_GetCurrentParamIdx(s8 *);
-void * PlayerData_Get(void);
+void *PlayerData_Get(void);
 s32 Snd_PlaySeAt(s32 a, s32 b, f32 *v);
-void* MapObj_FindById(u16, u16);
+void *MapObj_FindById(u16, u16);
 u8 Msg_ShowWrap(void *, s32);
 
-
-void * Enemy_Ptr700(void * arg0) {
+void *Enemy_Ptr700(void *arg0) {
     return (u8 *)arg0 + 0x700;
 }
 
-Vec * Enemy_Ptr6F0(void * arg0) {
+Vec *Enemy_Ptr6F0(void *arg0) {
     return (u8 *)arg0 + 0x6F0;
 }
 
-Vec * Enemy_Ptr6E0(Actor * arg0) {
+Vec *Enemy_Ptr6E0(Actor *arg0) {
     return (u8 *)arg0 + 0x6E0;
 }
 
+f32 Enemy_GetAngleToPlayer(Actor *a0_in) {
+    s8 *a0 = (s8 *)a0_in;
+    Vec v;
+    f32 y;
+    f32 d;
+    f32 a;
 
-f32 Enemy_GetAngleToPlayer(Actor * a0_in) {
-    s8 * a0 = (s8 *)a0_in;
-
- Vec v; f32 y; f32 d; f32 a;
- y = Player_GetRotationPtr()->y;
- Player_CopyPosition(&v);
- sceVu0SubVector(&v, *(Vec **)(*(s8 **)(a0 + 0x518) + 0x198), &v);
- a = PI + atan2f(v.x, v.z); a = WRAP(a); y = WRAP(y); y = a - y;
- if (y > PI) y -= TWO_PI;
- if (y < -PI) y += TWO_PI;
- y /= PI; return y;
+    y = Player_GetRotationPtr()->y;
+    Player_CopyPosition(&v);
+    sceVu0SubVector(&v, *(Vec **)(*(s8 **)(a0 + 0x518) + 0x198), &v);
+    a = PI + atan2f(v.x, v.z);
+    a = WRAP(a);
+    y = WRAP(y);
+    y = a - y;
+    if (y > PI) {
+        y -= TWO_PI;
+    }
+    if (y < -PI) {
+        y += TWO_PI;
+    }
+    y /= PI;
+    return y;
 }
-
 
 f32 Enemy_GetYawToPlayer(Actor *a) {
     f32 r;
     f32 d;
     Vec v;
+
     r = *(f32 *)(*(s8 **)&a->body->ctl.body + 0x24);
     Player_CopyPosition(&v);
     sceVu0SubVector(&v, &v, a->body->ctl.body);
     d = PI + atan2f(v.x, v.z);
     d = WRAP(d) - r;
-    if (!(d <= PI)) d -= TWO_PI;
-    if (d < -PI) d += TWO_PI;
+    if (!(d <= PI)) {
+        d -= TWO_PI;
+    }
+    if (d < -PI) {
+        d += TWO_PI;
+    }
     d /= PI;
     return d;
 }
 
-
-f32 Enemy_GetDistSqToPlayer(Actor *o)
-{
+f32 Enemy_GetDistSqToPlayer(Actor *o) {
     f32 v[4];
+
     Player_CopyPosition(v);
     sceVu0SubVector(v, v, &o->body->ctl.body->pos.x);
     return sqrtf(sceVu0InnerProduct(v, v));
 }
 
-void Enemy_CopyVec690(s8 * obj, s8 * v) {
+void Enemy_CopyVec690(s8 *obj, s8 *v) {
     sceVu0CopyVector(v, (f32 *)(obj + 0x690));
 }
 
-void Enemy_CopyVec680(s8 * obj, s8 * v) {
+void Enemy_CopyVec680(s8 *obj, s8 *v) {
     sceVu0CopyVector(v, (f32 *)(obj + 0x680));
 }
 
@@ -128,23 +196,23 @@ void *Enemy_PtrVec670(void *arg0) {
     return (u8 *)arg0 + 0x670;
 }
 
-void Enemy_CopyVec670(s8 * obj, s8 * v) {
+void Enemy_CopyVec670(s8 *obj, s8 *v) {
     sceVu0CopyVector(v, (f32 *)(obj + 0x670));
 }
 
-Vec * Enemy_PtrVec660(s8 * arg0) {
+Vec *Enemy_PtrVec660(s8 *arg0) {
     return (u8 *)arg0 + 0x660;
 }
 
-void Enemy_CopyVec660(s8 * obj, s8 * v) {
+void Enemy_CopyVec660(s8 *obj, s8 *v) {
     sceVu0CopyVector(v, (f32 *)(obj + 0x660));
 }
 
-void Enemy_GetRightVector(s8 * o_in, Vec * v_in) {
-    Actor * o = (Actor *)o_in;
-    f32 * v = (f32 *)v_in;
-
+void Enemy_GetRightVector(s8 *o_in, Vec *v_in) {
+    Actor *o = (Actor *)o_in;
+    f32 *v = (f32 *)v_in;
     f32 a = o->body->ctl.body->rot.y;
+
     a += 1.5707964f;
     v[0] = -sinf(a);
     v[1] = 0.0f;
@@ -153,58 +221,69 @@ void Enemy_GetRightVector(s8 * o_in, Vec * v_in) {
 
 /* Warning: Gap in callee-saved word stack region.
  * Saved: [0x0, 0x10, 0x14, 0x18, 0x1c, 0x20, 0x24], gap at: 0x8. */
-void Enemy_GetForwardVector(s8 * arg0, Vec * arg1) {
+void Enemy_GetForwardVector(s8 *arg0, Vec *arg1) {
     f32 temp_f20;
 
     temp_f20 = M2C_FIELD(M2C_FIELD(M2C_FIELD(arg0, void **, 0x518), void **, 0x198), f32 *, 0x24);
-    M2C_FIELD(arg1, f32 *, 0) = (f32) -sinf(temp_f20);
+    M2C_FIELD(arg1, f32 *, 0) = (f32)-sinf(temp_f20);
     M2C_FIELD(arg1, s32 *, 4) = 0;
-    M2C_FIELD(arg1, f32 *, 8) = (f32) -cosf(temp_f20);
+    M2C_FIELD(arg1, f32 *, 8) = (f32)-cosf(temp_f20);
 }
 
 s32 Enemy_GetRotationPtr(void *arg0) {
     return M2C_FIELD(M2C_FIELD(arg0, void **, 0x518), s32 *, 0x198) + 0x20;
 }
 
-
 void Enemy_CopyRotation(void *arg0, s32 arg1) {
-    sceVu0CopyVector((void *)arg1, (void *)(M2C_FIELD(M2C_FIELD(arg0, void **, 0x518), s32 *, 0x198) + 0x20));
+    sceVu0CopyVector((void *)arg1,
+            (void *)(M2C_FIELD(M2C_FIELD(arg0, void **, 0x518), s32 *, 0x198) + 0x20));
 }
 
 s32 Enemy_GetPositionPtr(void *arg0) {
     return M2C_FIELD(M2C_FIELD(arg0, void **, 0x518), s32 *, 0x198);
 }
 
-
-void Enemy_CopyPosition(Actor * arg0, Vec * arg1) {
+void Enemy_CopyPosition(Actor *arg0, Vec *arg1) {
     sceVu0CopyVector(arg1, (void *)(M2C_FIELD(M2C_FIELD(arg0, void **, 0x518), s32 *, 0x198)));
 }
 
+static inline u32 cv(f32 x) {
+    return (u32)x;
+}
 
-static inline u32 cv(f32 x) { return (u32)x; }
 /* An actor's script context. */
 #define H(a) (*(a)->script)
 
-u8 EnemyScr_Event2026(Actor * a0, s32 a1, u32 a2, f32 f0, f32 f1, f32 f2, f32 f3) {
+u8 EnemyScr_Event2026(Actor *a0, s32 a1, u32 a2, f32 f0, f32 f1, f32 f2, f32 f3) {
     s32 id;
+
     id = Script_SendEvent(H(a0), 0x2026, a0);
     Script_SetArgU8(H(a0), id, 0, a1);
-    if (f0 > 1.0f) f0 = 1.0f;
-    if (f0 < 0.0f) f0 = 0.0f;
+    if (f0 > 1.0f) {
+        f0 = 1.0f;
+    }
+    if (f0 < 0.0f) {
+        f0 = 0.0f;
+    }
     Script_SetArgU8(H(a0), id, 1, cv(100.0f * f0));
-    if (f1 > 1.2f) f1 = 1.2f;
+    if (f1 > 1.2f) {
+        f1 = 1.2f;
+    }
     Script_SetArgU8(H(a0), id, 2, cv(100.0f * f1));
-    if (f2 > 1.2f) f2 = 1.2f;
+    if (f2 > 1.2f) {
+        f2 = 1.2f;
+    }
     Script_SetArgU8(H(a0), id, 3, cv(100.0f * f2));
     Script_SetArgU16(H(a0), id, 4, f3);
     Script_SetArgU8(H(a0), id, 5, a2);
-    while ((s8)Script_RunEvent(H(a0), id) != 0) {}
+    while ((s8)Script_RunEvent(H(a0), id) != 0) {
+    }
     return Script_GetResultU8(H(a0), id, 0);
 }
 
-
 void EnemyScr_Event2025(Actor *a0, s8 *a1, u32 a2, u32 a3, u32 a4) {
     s32 id;
+
     id = Script_SendEvent(H(a0), 0x2025, a0);
     Script_SetArgS8(H(a0), id, 0, a1[0]);
     Script_SetArgS8(H(a0), id, 1, a1[1]);
@@ -216,7 +295,8 @@ void EnemyScr_Event2025(Actor *a0, s8 *a1, u32 a2, u32 a3, u32 a4) {
     Script_SetArgU8(H(a0), id, 7, a2);
     Script_SetArgU8(H(a0), id, 8, a3);
     Script_SetArgU8(H(a0), id, 9, a4);
-    while ((s8)Script_RunEvent(H(a0), id) != 0) {}
+    while ((s8)Script_RunEvent(H(a0), id) != 0) {
+    }
     a1[0] = Script_GetResultS8(H(a0), id, 0);
     a1[1] = Script_GetResultS8(H(a0), id, 1);
     a1[2] = Script_GetResultS8(H(a0), id, 2);
@@ -226,16 +306,20 @@ void EnemyScr_Event2025(Actor *a0, s8 *a1, u32 a2, u32 a3, u32 a4) {
     a1[6] = Script_GetResultS8(H(a0), id, 6);
 }
 
-static inline u16 mk_EnemyScr_Event2024GetMove(u16 lo, u16 hi) { return (u8)lo | ((u8)hi << 8); }
+static inline u16 mk_EnemyScr_Event2024GetMove(u16 lo, u16 hi) {
+    return (u8)lo | ((u8)hi << 8);
+}
 
 u16 EnemyScr_Event2024GetMove(Actor *a0, s32 a1, f32 *px, f32 *py, f32 *pz) {
     s32 h4;
     s32 h5;
     u16 r;
+
     h5 = Script_SendEvent(H(a0), 0x2024, a0);
     h4 = Script_SendEvent(H(a0), 0x2020, a0);
     Script_SetArgU8(H(a0), h4, 0, 0);
-    while ((s8)Script_RunEvent(H(a0), h4) != 0) {}
+    while ((s8)Script_RunEvent(H(a0), h4) != 0) {
+    }
     if ((u8)Script_GetResultU8(H(a0), h4, 0) != 0) {
         Script_SetArgU8(H(a0), h5, 0, 1);
         Script_SetArgU8(H(a0), h5, 1, 1);
@@ -251,48 +335,61 @@ u16 EnemyScr_Event2024GetMove(Actor *a0, s32 a1, f32 *px, f32 *py, f32 *pz) {
         Script_SetArgF32(H(a0), h5, 4, ((f32 *)Enemy_PtrVec660(a0))[2]);
         Script_SetArgF32(H(a0), h5, 5, ((f32 *)Enemy_PtrVec670(a0))[1]);
     }
-    while ((s8)Script_RunEvent(H(a0), h5) != 0) {}
+    while ((s8)Script_RunEvent(H(a0), h5) != 0) {
+    }
     h4 = (u8)Script_GetResultU8(H(a0), h5, 0);
     r = mk_EnemyScr_Event2024GetMove(h4, (u8)Script_GetResultU8(H(a0), h5, 1));
-    if (px) *px = Script_GetResultF32(H(a0), h5, 3);
-    if (py) *py = Script_GetResultF32(H(a0), h5, 4);
-    if (pz) *pz = Script_GetResultF32(H(a0), h5, 5);
+    if (px) {
+        *px = Script_GetResultF32(H(a0), h5, 3);
+    }
+    if (py) {
+        *py = Script_GetResultF32(H(a0), h5, 4);
+    }
+    if (pz) {
+        *pz = Script_GetResultF32(H(a0), h5, 5);
+    }
     return r;
 }
 
-
 void EnemyScr_Event2023(Actor *a0, u8 *pa, f32 *pb, f32 *pc) {
     s32 h;
+
     h = Script_SendEvent(H(a0), 0x2023, a0);
     Script_SetArgU8(H(a0), h, 0, 0);
     Script_SetArgF32(H(a0), h, 1, 2.0f);
     Script_SetArgF32(H(a0), h, 2, 0.0f);
-    while ((s8)Script_RunEvent(H(a0), h) != 0) {}
-    if (pa) *pa = Script_GetResultU8(H(a0), h, 0);
-    if (pb) *pb = Script_GetResultF32(H(a0), h, 1);
-    if (pc) *pc = Script_GetResultF32(H(a0), h, 2);
+    while ((s8)Script_RunEvent(H(a0), h) != 0) {
+    }
+    if (pa) {
+        *pa = Script_GetResultU8(H(a0), h, 0);
+    }
+    if (pb) {
+        *pb = Script_GetResultF32(H(a0), h, 1);
+    }
+    if (pc) {
+        *pc = Script_GetResultF32(H(a0), h, 2);
+    }
 }
 
-
-void EnemyScr_Event2022(Actor *o)
-{
+void EnemyScr_Event2022(Actor *o) {
     s32 h = Script_SendEvent((void *)(*o->scripti), 0x2022, o);
+
     while ((s8)(s32)(s8)Script_RunEvent((void *)(*o->scripti), h)) {
     }
 }
 
-
-s32 EnemyScr_Event2021(Actor * o) {
+s32 EnemyScr_Event2021(Actor *o) {
     s32 h = Script_SendEvent((void *)(*o->scripti), 0x2021, o);
+
     Script_SetArgU8((void *)(*o->scripti), h, 0, 0);
     while ((s8)(s32)(s8)Script_RunEvent((void *)(*o->scripti), h)) {
     }
     return (u8)Script_GetResultU8((void *)(*o->scripti), h, 0);
 }
 
-
-s32 EnemyScr_Event2020(Actor * o) {
+s32 EnemyScr_Event2020(Actor *o) {
     s32 h = Script_SendEvent((void *)(*o->scripti), 0x2020, o);
+
     Script_SetArgU8((void *)(*o->scripti), h, 0, 0);
     while ((s8)(s32)(s8)Script_RunEvent((void *)(*o->scripti), h)) {
     }
@@ -305,6 +402,7 @@ void EnemyScr_BroadcastMotionEvent(u8 a, u8 b, u32 c, u32 d) {
     s32 it;
     s8 *o;
     s32 h;
+
     it = 0;
     o = ActorList_Next(&it);
     while (o != NULL) {
@@ -320,52 +418,51 @@ void EnemyScr_BroadcastMotionEvent(u8 a, u8 b, u32 c, u32 d) {
     }
 }
 
-
 void EnemyScr_BroadcastFrameEvent(u8 a0, u8 a1, u32 a2, u32 a3) {
     s32 it;
     Actor *cur;
     s32 id;
+
     it = 0;
     cur = ActorList_Next(&it);
     if (cur != NULL) {
         do {
-            if (!Ent_IsNull0(cur) && Enemy_GetTargetHandle(cur) == a0 && (u8)Enemy_GetMotionFrame(cur) == a1) {
+            if (!Ent_IsNull0(cur) && Enemy_GetTargetHandle(cur) == a0 &&
+                    (u8)Enemy_GetMotionFrame(cur) == a1) {
                 id = Script_SendEvent(H(cur), 0x2019, cur);
                 Script_SetArgU8(H(cur), id, 0, a2);
                 Script_SetArgU8(H(cur), id, 1, a3);
-                while ((s8)Script_RunEvent(H(cur), id) != 0) {}
+                while ((s8)Script_RunEvent(H(cur), id) != 0) {
+                }
             }
             cur = ActorList_Next(&it);
         } while (cur != NULL);
     }
 }
 
-
-void EnemyScr_Event2018(Actor *o)
-{
+void EnemyScr_Event2018(Actor *o) {
     s32 h = Script_SendEvent((void *)(*o->scripti), 0x2018, o);
+
     while ((s8)(s32)(s8)Script_RunEvent((void *)(*o->scripti), h)) {
     }
 }
 
-
-void EnemyScr_Event2017OnDeath(Actor *o, s32 d)
-{
+void EnemyScr_Event2017OnDeath(Actor *o, s32 d) {
     s32 h = Script_SendEvent((void *)(*o->scripti), 0x2017, o);
+
     Script_SetArgU8((void *)(*o->scripti), h, 0, d);
     while ((s8)(s32)(s8)Script_RunEvent((void *)(*o->scripti), h)) {
     }
 }
 
-
-u32 EnemyScr_Event2016(Actor * o) {
+u32 EnemyScr_Event2016(Actor *o) {
     s32 h = Script_SendEvent((void *)(*o->scripti), 0x2016, o);
+
     Script_SetArgU8((void *)(*o->scripti), h, 0, 0);
     while ((s8)(s32)(s8)Script_RunEvent((void *)(*o->scripti), h)) {
     }
     return (u8)Script_GetResultU8((void *)(*o->scripti), h, 0);
 }
-
 
 u8 EnemyScr_BroadcastQuery(u32 a0, u32 a1) {
     s32 it;
@@ -374,6 +471,7 @@ u8 EnemyScr_BroadcastQuery(u32 a0, u32 a1) {
     s32 k;
     s32 id;
     u8 v;
+
     n = 0;
     it = 0;
     cur = ActorList_Next(&it);
@@ -388,7 +486,8 @@ u8 EnemyScr_BroadcastQuery(u32 a0, u32 a1) {
                     Script_SetArgU8(H(cur), id, 1, k);
                     Script_SetArgU8(H(cur), id, 2, a0);
                     Script_SetArgU8(H(cur), id, 3, a1);
-                    while ((s8)Script_RunEvent(H(cur), id) != 0) {}
+                    while ((s8)Script_RunEvent(H(cur), id) != 0) {
+                    }
                     n += (u8)Script_GetResultU8(H(cur), id, 0);
                 }
             }
@@ -398,43 +497,46 @@ u8 EnemyScr_BroadcastQuery(u32 a0, u32 a1) {
     return n;
 }
 
-
 u8 EnemyScr_Event2015(Actor *a0, u32 a1, u32 a2, u32 a3) {
     s32 id;
+
     id = Script_SendEvent(H(a0), 0x2015, a0);
     Script_SetArgU8(H(a0), id, 0, 0);
     Script_SetArgU8(H(a0), id, 1, a1);
     Script_SetArgU8(H(a0), id, 2, a2);
     Script_SetArgU8(H(a0), id, 3, a3);
-    while ((s8)Script_RunEvent(H(a0), id) != 0) {}
+    while ((s8)Script_RunEvent(H(a0), id) != 0) {
+    }
     return Script_GetResultU8(H(a0), id, 0);
 }
 
-
-u8 EnemyScr_Event2014(Actor *o)
-{
+u8 EnemyScr_Event2014(Actor *o) {
     s32 h = Script_SendEvent((void *)(*o->scripti), 0x2014, o);
+
     Script_SetArgU8((void *)(*o->scripti), h, 0, 0);
     while ((s8)(s32)(s8)Script_RunEvent((void *)(*o->scripti), h)) {
     }
     return (u8)Script_GetResultU8((void *)(*o->scripti), h, 0);
 }
 
-static inline u16 mk_EnemyScr_Event2013GetMove(u16 lo, u16 hi) { return (u8)lo | ((u8)hi << 8); }
+static inline u16 mk_EnemyScr_Event2013GetMove(u16 lo, u16 hi) {
+    return (u8)lo | ((u8)hi << 8);
+}
 
-u16 EnemyScr_Event2013GetMove(s8 * a0_in, s32 a1, s32 * px_in, s32 * py_in, s32 * pz_in) {
-    Actor * a0 = (Actor *)a0_in;
-    f32 * px = (f32 *)px_in;
-    f32 * py = (f32 *)py_in;
-    f32 * pz = (f32 *)pz_in;
-
+u16 EnemyScr_Event2013GetMove(s8 *a0_in, s32 a1, s32 *px_in, s32 *py_in, s32 *pz_in) {
+    Actor *a0 = (Actor *)a0_in;
+    f32 *px = (f32 *)px_in;
+    f32 *py = (f32 *)py_in;
+    f32 *pz = (f32 *)pz_in;
     s32 h4;
     s32 h5;
     u16 r;
+
     h5 = Script_SendEvent(H(a0), 0x2013, a0);
     h4 = Script_SendEvent(H(a0), 0x2020, a0);
     Script_SetArgU8(H(a0), h4, 0, 0);
-    while ((s8)Script_RunEvent(H(a0), h4) != 0) {}
+    while ((s8)Script_RunEvent(H(a0), h4) != 0) {
+    }
     if ((u8)Script_GetResultU8(H(a0), h4, 0) != 0) {
         Script_SetArgU8(H(a0), h5, 0, 1);
         Script_SetArgU8(H(a0), h5, 1, 1);
@@ -450,62 +552,82 @@ u16 EnemyScr_Event2013GetMove(s8 * a0_in, s32 a1, s32 * px_in, s32 * py_in, s32 
         Script_SetArgF32(H(a0), h5, 4, ((f32 *)Enemy_PtrVec660(a0))[2]);
         Script_SetArgF32(H(a0), h5, 5, ((f32 *)Enemy_PtrVec670(a0))[1]);
     }
-    while ((s8)Script_RunEvent(H(a0), h5) != 0) {}
+    while ((s8)Script_RunEvent(H(a0), h5) != 0) {
+    }
     h4 = (u8)Script_GetResultU8(H(a0), h5, 0);
     r = mk_EnemyScr_Event2013GetMove(h4, (u8)Script_GetResultU8(H(a0), h5, 1));
-    if (px) *px = Script_GetResultF32(H(a0), h5, 3);
-    if (py) *py = Script_GetResultF32(H(a0), h5, 4);
-    if (pz) *pz = Script_GetResultF32(H(a0), h5, 5);
+    if (px) {
+        *px = Script_GetResultF32(H(a0), h5, 3);
+    }
+    if (py) {
+        *py = Script_GetResultF32(H(a0), h5, 4);
+    }
+    if (pz) {
+        *pz = Script_GetResultF32(H(a0), h5, 5);
+    }
     return r;
 }
 
 void EnemyScr_Event2012(Actor *a0, f32 f) {
     s32 id;
+
     id = Script_SendEvent(H(a0), 0x2012, a0);
     Script_SetArgF32(H(a0), id, 0, f);
-    while ((s8)Script_RunEvent(H(a0), id) != 0) {}
+    while ((s8)Script_RunEvent(H(a0), id) != 0) {
+    }
 }
-
 
 void EnemyScr_Event2011GetWeights(Actor *a0, f32 *p0, f32 *p1, f32 *p2, f32 *p3, f32 *p4) {
     s32 h;
     u32 v0, v1, v2, v3, v4;
+
     h = Script_SendEvent(H(a0), 0x2011, a0);
     Script_SetArgU8(H(a0), h, 0, 100);
     Script_SetArgU8(H(a0), h, 1, 100);
     Script_SetArgU8(H(a0), h, 2, 100);
     Script_SetArgU8(H(a0), h, 3, 100);
     Script_SetArgU8(H(a0), h, 4, 100);
-    while ((s8)Script_RunEvent(H(a0), h) != 0) {}
+    while ((s8)Script_RunEvent(H(a0), h) != 0) {
+    }
     v0 = (u8)Script_GetResultU8(H(a0), h, 0);
     v1 = (u8)Script_GetResultU8(H(a0), h, 1);
     v2 = (u8)Script_GetResultU8(H(a0), h, 2);
     v3 = (u8)Script_GetResultU8(H(a0), h, 3);
     v4 = (u8)Script_GetResultU8(H(a0), h, 4);
-    if (p0) *p0 = v0 / 100.0f;
-    if (p1) *p1 = v1 / 100.0f;
-    if (p2) *p2 = v2 / 100.0f;
-    if (p3) *p3 = v3 / 100.0f;
-    if (p4) *p4 = v4 / 100.0f;
-    if (((u8)Enemy_Get5B5mF(a0) & 2) && p0) *p0 /= 2.0f;
-}
-
-
-void EnemyScr_Event2010(Actor *o)
-{
-    s32 h = Script_SendEvent((void *)(*o->scripti), 0x2010, o);
-    while ((s8)(s32)(s8)Script_RunEvent((void *)(*o->scripti), h)) {
+    if (p0) {
+        *p0 = v0 / 100.0f;
+    }
+    if (p1) {
+        *p1 = v1 / 100.0f;
+    }
+    if (p2) {
+        *p2 = v2 / 100.0f;
+    }
+    if (p3) {
+        *p3 = v3 / 100.0f;
+    }
+    if (p4) {
+        *p4 = v4 / 100.0f;
+    }
+    if (((u8)Enemy_Get5B5mF(a0) & 2) && p0) {
+        *p0 /= 2.0f;
     }
 }
 
+void EnemyScr_Event2010(Actor *o) {
+    s32 h = Script_SendEvent((void *)(*o->scripti), 0x2010, o);
+
+    while ((s8)(s32)(s8)Script_RunEvent((void *)(*o->scripti), h)) {
+    }
+}
 
 void EnemyScr_Event200F(Actor *a, s32 a1, f32 x, f32 y, f32 z, f32 w) {
     s32 h;
     u16 p;
     s32 q;
+
     h = Script_SendEvent((void *)(*a->scripti), 0x200F, a);
     p = (x < 30000.0f) ? (u16)(u32)x : 30000;
-
     q = (z < 30000.0f) ? (u16)(u32)z : 30000;
     Script_SetArgU8((void *)(*a->scripti), h, 0, a1);
     Script_SetArgU16((void *)*a->scripti, h, 1, p);
@@ -516,121 +638,135 @@ void EnemyScr_Event200F(Actor *a, s32 a1, f32 x, f32 y, f32 z, f32 w) {
     }
 }
 
-
-void EnemyScr_Event200E(Actor *o, s32 d)
-{
+void EnemyScr_Event200E(Actor *o, s32 d) {
     s32 h = Script_SendEvent((void *)(*o->scripti), 0x200E, o);
+
     Script_SetArgU8((void *)(*o->scripti), h, 0, d);
     while ((s8)(s32)(s8)Script_RunEvent((void *)(*o->scripti), h)) {
     }
 }
 
-
-void EnemyScr_Event200DGetStats(Actor * a0, f32 * p0, f32 * p1, f32 * p2, f32 * p3) {
+void EnemyScr_Event200DGetStats(Actor *a0, f32 *p0, f32 *p1, f32 *p2, f32 *p3) {
     s32 id;
     u32 a, b, c, d;
+
     id = Script_SendEvent(H(a0), 0x200D, a0);
     Script_SetArgU8(H(a0), id, 0, 100);
     Script_SetArgU8(H(a0), id, 1, 100);
     Script_SetArgU8(H(a0), id, 2, 100);
     Script_SetArgU8(H(a0), id, 3, 100);
-    while ((s8)Script_RunEvent(H(a0), id) != 0) {}
+    while ((s8)Script_RunEvent(H(a0), id) != 0) {
+    }
     a = (u8)Script_GetResultU8(H(a0), id, 0);
     b = (u8)Script_GetResultU8(H(a0), id, 1);
     c = (u8)Script_GetResultU8(H(a0), id, 2);
     d = (u8)Script_GetResultU8(H(a0), id, 3);
-    if (p0) *p0 = u2f(a) / 100.0f;
-    if (p1) *p1 = u2f(b) / 100.0f;
-    if (p2) *p2 = u2f(c) / 100.0f;
-    if (p3) *p3 = u2f(d) / 100.0f;
+    if (p0) {
+        *p0 = u2f(a) / 100.0f;
+    }
+    if (p1) {
+        *p1 = u2f(b) / 100.0f;
+    }
+    if (p2) {
+        *p2 = u2f(c) / 100.0f;
+    }
+    if (p3) {
+        *p3 = u2f(d) / 100.0f;
+    }
 }
 
 void EnemyScr_Event200COnHit(Actor *a0, s32 a1, s32 a2) {
     s32 id;
+
     id = Script_SendEvent(H(a0), 0x200C, a0);
     Script_SetArgU8(H(a0), id, 0, a1);
     Script_SetArgU8(H(a0), id, 1, a2);
-    while ((s8)Script_RunEvent(H(a0), id) != 0) {}
+    while ((s8)Script_RunEvent(H(a0), id) != 0) {
+    }
     Enemy_Set5D8(a0, Enemy_GetParam298(a0));
     Enemy_IncCounter6B8(a0);
 }
 
-
-void EnemyScr_Event200B(Actor *o, s32 d)
-{
+void EnemyScr_Event200B(Actor *o, s32 d) {
     s32 h = Script_SendEvent((void *)(*o->scripti), 0x200B, o);
+
     Script_SetArgU8((void *)(*o->scripti), h, 0, d);
     while ((s8)(s32)(s8)Script_RunEvent((void *)(*o->scripti), h)) {
     }
     Enemy_IncCounter6B9(o);
 }
 
-u8 EnemyScr_Event2009Move(Actor * a0, s32 a1) {
+u8 EnemyScr_Event2009Move(Actor *a0, s32 a1) {
     s32 id;
+
     id = Script_SendEvent(H(a0), 0x2009, a0);
     Script_SetArgU8(H(a0), id, 0, 0);
     Script_SetArgS16(H(a0), id, 1, a1);
-    while ((s8)Script_RunEvent(H(a0), id) != 0) {}
+    while ((s8)Script_RunEvent(H(a0), id) != 0) {
+    }
     return Script_GetResultU8(H(a0), id, 0);
 }
 
 u8 EnemyScr_Event2005Turn(Actor *a0, s32 a1) {
     s32 id;
+
     id = Script_SendEvent(H(a0), 0x2005, a0);
     Script_SetArgU8(H(a0), id, 0, 0);
     Script_SetArgS16(H(a0), id, 1, a1);
-    while ((s8)Script_RunEvent(H(a0), id) != 0) {}
+    while ((s8)Script_RunEvent(H(a0), id) != 0) {
+    }
     return Script_GetResultU8(H(a0), id, 0);
 }
 
-
-u8 EnemyScr_Event2004Attack(Actor * a0, u8 a1, s32 a2) {
+u8 EnemyScr_Event2004Attack(Actor *a0, u8 a1, s32 a2) {
     s32 id;
+
     id = Script_SendEvent(H(a0), 0x2004, a0);
     Script_SetArgU8(H(a0), id, 0, 0);
     Script_SetArgS16(H(a0), id, 1, a2);
     Script_SetArgU8(H(a0), id, 2, (u8)a2);
-    while ((s8)Script_RunEvent(H(a0), id) != 0) {}
+    while ((s8)Script_RunEvent(H(a0), id) != 0) {
+    }
     return Script_GetResultU8(H(a0), id, 0);
 }
 
 u8 EnemyScr_Event2003React(Actor *a0, s32 a1) {
     s32 id;
+
     id = Script_SendEvent(H(a0), 0x2003, a0);
     Script_SetArgU8(H(a0), id, 0, 0);
     Script_SetArgS16(H(a0), id, 1, a1);
-    while ((s8)Script_RunEvent(H(a0), id) != 0) {}
+    while ((s8)Script_RunEvent(H(a0), id) != 0) {
+    }
     return Script_GetResultU8(H(a0), id, 0);
 }
 
-
-u32 EnemyScr_Event2002(Actor * o) {
+u32 EnemyScr_Event2002(Actor *o) {
     s32 h = Script_SendEvent((void *)(*o->scripti), 0x2002, o);
+
     Script_SetArgU8((void *)(*o->scripti), h, 0, 0);
     while ((s8)(s32)(s8)Script_RunEvent((void *)(*o->scripti), h)) {
     }
     return (u8)Script_GetResultU8((void *)(*o->scripti), h, 0);
 }
 
-
-u8 EnemyScr_Event2001(Actor *o, s32 d)
-{
+u8 EnemyScr_Event2001(Actor *o, s32 d) {
     s32 h = Script_SendEvent((void *)(*o->scripti), 0x2001, o);
+
     Script_SetArgU8((void *)(*o->scripti), h, 0, d);
     while ((s8)(s32)(s8)Script_RunEvent((void *)(*o->scripti), h)) {
     }
     return (u8)Script_GetResultU8((void *)(*o->scripti), h, 0);
 }
 
-
-void EnemyScr_EventInit(Actor *o)
-{
+void EnemyScr_EventInit(Actor *o) {
     s32 h = Script_SendEvent((void *)(*o->scripti), 0x7FFF, o);
+
     while ((s8)(s32)(s8)Script_RunEvent((void *)(*o->scripti), h)) {
     }
 }
 
-void EnemyScr_GetScriptPath(u8 arg0, u8 * arg1) {
+void EnemyScr_GetScriptPath(u8 arg0, u8 *arg1) {
     s32 temp_16;
 
     sprintf(arg1, "scr/chrtest_.bin");
@@ -889,14 +1025,12 @@ void EnemyScr_GetScriptPath(u8 arg0, u8 * arg1) {
     }
 }
 
-
-
-u8 Enemy_PickWaypointToward(s8 * a, s8 * b, s8 * c) {
+u8 Enemy_PickWaypointToward(s8 *a, s8 *b, s8 *c) {
     f32 v[4];
+
     sceVu0SubVector(v, c, b);
     Enemy_PickRandomWaypoint(a, (Vec *)c);
 }
-
 
 u8 Enemy_PickRandomWaypoint(T *arg0, Vec *pos) {
     u8 buf[16];
@@ -910,7 +1044,6 @@ u8 Enemy_PickRandomWaypoint(T *arg0, Vec *pos) {
     if (r != 0xFF) {
         buf[0] = r;
         i = 0;
-
         n = 1;
         for (; i < 0xFF; i++) {
             c = arg0->tbl[r][i];
@@ -921,8 +1054,8 @@ u8 Enemy_PickRandomWaypoint(T *arg0, Vec *pos) {
                     }
                 }
                 if (j == n) {
-                buf[n++] = c;
-            }
+                    buf[n++] = c;
+                }
             }
         }
         r = buf[(u8)((u32)Rand_Next() % n)];
@@ -930,15 +1063,22 @@ u8 Enemy_PickRandomWaypoint(T *arg0, Vec *pos) {
     return r;
 }
 
-
-s32 Enemy_PickWaypointDir(s8 * a, s8 * b, Vec * c, u8 d, u8 e) {
+s32 Enemy_PickWaypointDir(s8 *a, s8 *b, Vec *c, u8 d, u8 e) {
     f32 v[4];
+
     sceVu0SubVector(v, c, b);
     Enemy_FindWaypointDir(a, (Vec *)v, d, e);
 }
 
-static inline Vec *get_Enemy_FindWaypointDir(Obj *o, u8 i)
-{ Vec *p = &o->tbl[i]; if (o->tbl[i].w <= 0.0f) p = 0; return p; }
+static inline Vec *get_Enemy_FindWaypointDir(Obj *o, u8 i) {
+    Vec *p = &o->tbl[i];
+
+    if (o->tbl[i].w <= 0.0f) {
+        p = 0;
+    }
+    return p;
+}
+
 static inline u8 inner(Obj *o, Vec *pos, u8 a, u8 b) {
     Vec d;
     Vec e;
@@ -947,31 +1087,39 @@ static inline u8 inner(Obj *o, Vec *pos, u8 a, u8 b) {
     f32 w;
     u8 r;
     Vec *p;
-    if (a == b) return 1;
+
+    if (a == b) {
+        return 1;
+    }
     if (a != 0xFF && b != 0xFF) {
-    sceVu0SubVector(&d, get_Enemy_FindWaypointDir(o, b), get_Enemy_FindWaypointDir(o, a));
-    sceVu0SubVector(&e, pos, get_Enemy_FindWaypointDir(o, a));
-    len = sqrtf(sceVu0InnerProduct(&d, &d));
-    sceVu0Normalize(&d, &d);
-    {
-        f32 t = sceVu0InnerProduct(&d, &e);
-        if (!(t < 0.0f) && t <= len) return 1;
-    }
-    r = 0;
-    if (a != 0xFF) {
-        p = get_Enemy_FindWaypointDir(o, a);
-        w = p->w;
-        sceVu0SubVector(&f, p, pos);
-        if (sqrtf(sceVu0InnerProduct(&f, &f)) - w < 0.0f) r = 1;
-    }
-    return r;
+        sceVu0SubVector(&d, get_Enemy_FindWaypointDir(o, b), get_Enemy_FindWaypointDir(o, a));
+        sceVu0SubVector(&e, pos, get_Enemy_FindWaypointDir(o, a));
+        len = sqrtf(sceVu0InnerProduct(&d, &d));
+        sceVu0Normalize(&d, &d);
+        {
+            f32 t = sceVu0InnerProduct(&d, &e);
+
+            if (!(t < 0.0f) && t <= len) {
+                return 1;
+            }
+        }
+        r = 0;
+        if (a != 0xFF) {
+            p = get_Enemy_FindWaypointDir(o, a);
+            w = p->w;
+            sceVu0SubVector(&f, p, pos);
+            if (sqrtf(sceVu0InnerProduct(&f, &f)) - w < 0.0f) {
+                r = 1;
+            }
+        }
+        return r;
     }
     return 1;
 }
 
-u8 Enemy_FindWaypointDir(Obj *o, Vec *pos, u8 a, u8 b)
-{ return inner(o, pos, a, b); }
-
+u8 Enemy_FindWaypointDir(Obj *o, Vec *pos, u8 a, u8 b) {
+    return inner(o, pos, a, b);
+}
 
 u8 Enemy_IsWaypointReachable(Big *b, Vec *p1, Vec *p2, u8 idx) {
     Vec a;
@@ -996,19 +1144,30 @@ u8 Enemy_IsWaypointReachable(Big *b, Vec *p1, Vec *p2, u8 idx) {
     return hit;
 }
 
-
-u8 Enemy_PickNearestWaypointToward(s8 * a, s8 * b, Vec * c) {
+u8 Enemy_PickNearestWaypointToward(s8 *a, s8 *b, Vec *c) {
     f32 v[4];
+
     sceVu0SubVector(v, c, b);
     Enemy_FindNearestWaypoint(a, v);
 }
 
-static inline Vec *get_Enemy_FindNearestWaypoint(Obj *o, u8 i)
-{ Vec *p = &o->tbl[i]; if (o->tbl[i].w <= 0.0f) p = 0; return p; }
-static inline s32 ok(Obj *o, u8 i) { return o->tbl[i].w > 0.001f; }
+static inline Vec *get_Enemy_FindNearestWaypoint(Obj *o, u8 i) {
+    Vec *p = &o->tbl[i];
+
+    if (o->tbl[i].w <= 0.0f) {
+        p = 0;
+    }
+    return p;
+}
+
+static inline s32 ok(Obj *o, u8 i) {
+    return o->tbl[i].w > 0.001f;
+}
+
 static inline u8 next(Obj *o, u8 *it) {
     u8 r = 0xFF;
     u8 i = *it;
+
     while (i < 0xFF) {
         if (ok(o, i)) {
             r = i++;
@@ -1029,6 +1188,7 @@ u8 Enemy_FindNearestWaypoint(Obj *o, Vec *pos) {
     f32 w;
     f32 dist;
     Vec *p;
+
     best = 0xFF;
     bd = -100000.0f;
     it = 0;
@@ -1047,11 +1207,10 @@ u8 Enemy_FindNearestWaypoint(Obj *o, Vec *pos) {
     return best;
 }
 
-u8 Waypoint_GetLink(s8 * arg0_in, u8 arg1_in, u8 arg2_in) {
+u8 Waypoint_GetLink(s8 *arg0_in, u8 arg1_in, u8 arg2_in) {
     s32 arg0 = (s32)arg0_in;
     s32 arg1 = (s32)arg1_in;
     s32 arg2 = (s32)arg2_in;
-
     s32 temp_2;
     s32 temp_3;
 
@@ -1063,10 +1222,9 @@ u8 Waypoint_GetLink(s8 * arg0_in, u8 arg1_in, u8 arg2_in) {
     return M2C_FIELD((temp_3 + ((temp_2 << 8) + arg0)), u8 *, 0x10);
 }
 
-s32 Waypoint_Get(s8 * arg0_in, u8 arg1_in) {
+s32 Waypoint_Get(s8 *arg0_in, u8 arg1_in) {
     s32 arg0 = (s32)arg0_in;
     s32 arg1 = (s32)arg1_in;
-
     s32 var_v0;
     s8 *temp_v1;
 
@@ -1078,34 +1236,30 @@ s32 Waypoint_Get(s8 * arg0_in, u8 arg1_in) {
     return var_v0;
 }
 
-
-void EnemyCmd_Nop(void) {
-
-}
+void EnemyCmd_Nop(void) {}
 
 void EnemyCmd_Set5B5b7(void) {
     Enemy_Set5B5b7(enemy_script_sbss_00201FA8->owner, 1);
 }
 
-void EnemyCmd_GetFlag(ScriptCmd *o)
-{
+void EnemyCmd_GetFlag(ScriptCmd *o) {
     u16 v = o->args[0].v.us;
     s8 *q = Script_GetArgPtr(o, 1);
+
     *q = Save_TestItemBit(v);
 }
 
-
-void EnemyCmd_GetGlobal(ScriptCmd *a)
-{
+void EnemyCmd_GetGlobal(ScriptCmd *a) {
     s8 *p = Script_GetArgPtr((void *)a, 0);
+
     *p = Save_GetByte2E();
 }
 
-void EnemyCmd_Set5B4b6(ScriptCmd *arg0) { Enemy_Set5B4b6(enemy_script_sbss_00201FA8->owner, arg0->args[0].v.uc); }
+void EnemyCmd_Set5B4b6(ScriptCmd *arg0) {
+    Enemy_Set5B4b6(enemy_script_sbss_00201FA8->owner, arg0->args[0].v.uc);
+}
 
-
-void EnemyCmd_Set5B4b5(ScriptCmd *arg0)
-{
+void EnemyCmd_Set5B4b5(ScriptCmd *arg0) {
     Enemy_Set5B4b5(enemy_script_sbss_00201FA8->owner, arg0->args[0].v.uc);
 }
 
@@ -1116,7 +1270,6 @@ void EnemyCmd_Set5B8(ScriptCmd *arg0) {
 void EnemyCmd_Set60B(ScriptCmd *arg0) {
     Enemy_Set60B(enemy_script_sbss_00201FA8->owneri, arg0->args[0].v.uc);
 }
-
 
 void EnemyCmd_GetRelativePos(ScriptCmd *arg0) {
     Word1a d;
@@ -1140,7 +1293,8 @@ void EnemyCmd_GetRelativePos(ScriptCmd *arg0) {
         sceVu0AddVector(Enemy_Ptr700(o), Enemy_PtrVec660(o), &d);
         break;
     case 2: {
-        Vec v = {0};
+        Vec v = { 0 };
+
         Enemy_GetForwardVector(o, &t);
         v.x += t.x * d.x;
         v.z += t.z * d.x;
@@ -1154,87 +1308,81 @@ void EnemyCmd_GetRelativePos(ScriptCmd *arg0) {
     }
 }
 
-
-void EnemyCmd_Get608(ScriptCmd *a)
-{
+void EnemyCmd_Get608(ScriptCmd *a) {
     void *p = enemy_script_sbss_00201FA8->owner;
     s8 *q = Script_GetArgPtr((void *)a, 0);
+
     *q = Enemy_Get608(p);
 }
 
-
-void EnemyCmd_GetPlayerValue(ScriptCmd *a)
-{
+void EnemyCmd_GetPlayerValue(ScriptCmd *a) {
     s8 *p = Script_GetArgPtr((void *)a, 0);
+
     *p = Player_GetFlag521b5();
 }
 
 void EnemyCmd_SelectMotion(ScriptCmd *arg0) {
-    Enemy_SelectMotion(enemy_script_sbss_00201FA8->owner, (s32) arg0->args[0].v.uc, (s64) arg0->args[1].v.s, 2);
+    Enemy_SelectMotion(
+            enemy_script_sbss_00201FA8->owner, (s32)arg0->args[0].v.uc, (s64)arg0->args[1].v.s, 2);
 }
 
-
-void EnemyCmd_Set5A1b5(ScriptCmd *arg0)
-{
+void EnemyCmd_Set5A1b5(ScriptCmd *arg0) {
     Enemy_Set5A1b5(enemy_script_sbss_00201FA8->owner, arg0->args[0].v.uc);
 }
 
-
-void EnemyCmd_Set5B4b4(ScriptCmd *arg0)
-{
+void EnemyCmd_Set5B4b4(ScriptCmd *arg0) {
     Enemy_Set5B4b4(enemy_script_sbss_00201FA8->owner, arg0->args[0].v.uc);
 }
 
-
-void EnemyCmd_StartTimer(ScriptCmd *o)
-{
+void EnemyCmd_StartTimer(ScriptCmd *o) {
     f32 f = o->args[0].v.f;
     void *p = enemy_script_sbss_00201FA8->owner;
+
     Enemy_Set5B4b3(p, 1);
     Enemy_Set5C8(p, f);
     Enemy_Set5C0(p, 0.0f);
 }
 
-
-void EnemyCmd_GetMotionFrame(ScriptCmd *a)
-{
+void EnemyCmd_GetMotionFrame(ScriptCmd *a) {
     void *p = enemy_script_sbss_00201FA8->owner;
     s8 *q = Script_GetArgPtr((void *)a, 0);
+
     *q = Enemy_GetMotionFrame(p);
 }
 
-
-void EnemyCmd_ResolveHit(ScriptCmd *o)
-{
+void EnemyCmd_ResolveHit(ScriptCmd *o) {
     s32 h = enemy_script_sbss_00201FA8->owneri;
     u8 m = o->args[0].v.uc;
     void *p = Script_GetArgPtr(o, 1);
     void *q = Script_GetArgPtr(o, 2);
     void *r = Script_GetArgPtr(o, 3);
+
     Combat_ResolveHit(h, m, p, q, r, Script_GetArgPtr(o, 4));
 }
 
 void EnemyCmd_SetPartValue(ScriptCmd *arg0) {
-    Enemy_SetPartValue(enemy_script_sbss_00201FA8->owneri, (s32) arg0->args[0].v.uc, (arg0->args[1].v.uc | ((arg0->args[2].v.uc * 8) | ((arg0->args[3].v.uc << 6) | ((arg0->args[5].v.uc << 0xA) | (arg0->args[4].v.uc << 9))))) & 0xFFFF);
+    Enemy_SetPartValue(enemy_script_sbss_00201FA8->owneri, (s32)arg0->args[0].v.uc,
+            (arg0->args[1].v.uc |
+                    ((arg0->args[2].v.uc * 8) |
+                            ((arg0->args[3].v.uc << 6) |
+                                    ((arg0->args[5].v.uc << 0xA) | (arg0->args[4].v.uc << 9))))) &
+                    0xFFFF);
 }
 
-
-void EnemyCmd_GetVec660(ScriptCmd *o)
-{
+void EnemyCmd_GetVec660(ScriptCmd *o) {
     void *q = enemy_script_sbss_00201FA8->owner;
     f32 *x = Script_GetArgPtr(o, 0);
     f32 *y = Script_GetArgPtr(o, 1);
     f32 *z = Script_GetArgPtr(o, 2);
     f32 v[4];
+
     Enemy_CopyVec660(q, v);
     *x = v[0];
     *y = v[1];
     *z = v[2];
 }
 
-
-void EnemyCmd_UpdatePartStat(ScriptCmd *arg0)
-{
+void EnemyCmd_UpdatePartStat(ScriptCmd *arg0) {
     Enemy_UpdatePartStat(enemy_script_sbss_00201FA8->owner, arg0->args[0].v.uc);
 }
 
@@ -1242,12 +1390,9 @@ void EnemyCmd_LoadPart(ScriptCmd *arg0) {
     Enemy_LoadPartWrap(enemy_script_sbss_00201FA8->owneri, arg0->args[0].v.uc);
 }
 
-
-void EnemyCmd_InitPart(ScriptCmd *arg0)
-{
+void EnemyCmd_InitPart(ScriptCmd *arg0) {
     Enemy_InitPart(enemy_script_sbss_00201FA8->owner, arg0->args[0].v.uc);
 }
-
 
 void EnemyCmd_FindTargetInCone(s8 *a0, s32 a1, s32 a2, s32 a3, s32 t0, s32 t1, f32 ang) {
     u8 k;
@@ -1270,7 +1415,8 @@ void EnemyCmd_FindTargetInCone(s8 *a0, s32 a1, s32 a2, s32 a3, s32 t0, s32 t1, f
     cur = ActorList_Next(&it);
     if (cur != NULL) {
         do {
-            if (Ent_IsNull0(cur) == 0 && Enemy_GetTargetHandle(cur) == k && (u8)Enemy_GetMotionId(cur) == (u8)a2) {
+            if (Ent_IsNull0(cur) == 0 && Enemy_GetTargetHandle(cur) == k &&
+                    (u8)Enemy_GetMotionId(cur) == (u8)a2) {
                 Enemy_CopyPosition(a0, &p);
                 Enemy_GetForwardVector(a0, &m);
                 p.x += m.x * t1;
@@ -1285,10 +1431,12 @@ void EnemyCmd_FindTargetInCone(s8 *a0, s32 a1, s32 a2, s32 a3, s32 t0, s32 t1, f
                 b.e.w = 1.0f;
                 memset(&r, 0, 0x40);
                 if (((s32 **)&map_sbss_00201E80)[2] != NULL) {
-                    Enemy_RaycastMapC((s8 *)(*((s32 **)&map_sbss_00201E80)[2]), (Word16 *)(&r), (Ray_Enemy_RaycastMapC *)(&b), (s32)(6), 3);
+                    Enemy_RaycastMapC((s8 *)(*((s32 **)&map_sbss_00201E80)[2]), (Word16 *)(&r),
+                            (Ray_Enemy_RaycastMapC *)(&b), (s32)(6), 3);
                 }
                 if (r.hit == 0 && ((s32 **)&map_sbss_00201E80)[3] != NULL) {
-                    Enemy_RaycastMapC((s8 *)(*((s32 **)&map_sbss_00201E80)[3]), (Word16 *)(&r), (Ray_Enemy_RaycastMapC *)(&b), (s32)(6), 3);
+                    Enemy_RaycastMapC((s8 *)(*((s32 **)&map_sbss_00201E80)[3]), (Word16 *)(&r),
+                            (Ray_Enemy_RaycastMapC *)(&b), (s32)(6), 3);
                 }
                 if (r.hit != 0) {
                     sceVu0SubVector(&p, &r, &b);
@@ -1300,8 +1448,12 @@ void EnemyCmd_FindTargetInCone(s8 *a0, s32 a1, s32 a2, s32 a3, s32 t0, s32 t1, f
                     q1.p = NULL;
                     q2.p = NULL;
                     Enemy_GetCollider(cur, i, &q1, &q2);
-                    if (q1.p != NULL) q1.p->xC = -100.0f;
-                    if (q2.p != NULL) q2.p->xC = -100.0f;
+                    if (q1.p != NULL) {
+                        q1.p->xC = -100.0f;
+                    }
+                    if (q2.p != NULL) {
+                        q2.p->xC = -100.0f;
+                    }
                 }
                 sceVu0CopyVector((Vec *)Enemy_GetPositionPtr(cur), &p);
                 sceVu0CopyVector((Vec *)(*(s8 **)(cur + 0x518) + 0x1C0), &p);
@@ -1313,7 +1465,6 @@ void EnemyCmd_FindTargetInCone(s8 *a0, s32 a1, s32 a2, s32 a3, s32 t0, s32 t1, f
         } while (cur != NULL);
     }
 }
-
 
 void EnemyCmd_GetTargetPos(ScriptCmd *arg0) {
     s32 type;
@@ -1346,59 +1497,49 @@ void EnemyCmd_GetTargetPos(ScriptCmd *arg0) {
     }
 }
 
-
-void EnemyCmd_BroadcastMotion(ScriptCmd *o)
-{
+void EnemyCmd_BroadcastMotion(ScriptCmd *o) {
     u8 a = o->args[0].v.uc;
     u32 b = o->args[1].v.uc;
     void *p = enemy_script_sbss_00201FA8->owner;
     u8 x = Enemy_GetTargetHandle(p);
+
     EnemyScr_BroadcastMotionEvent(x, a, (u8)Enemy_GetMotionId(p), b);
 }
 
-
-void EnemyCmd_Kill(ScriptCmd *arg0)
-{
+void EnemyCmd_Kill(ScriptCmd *arg0) {
     Enemy_Kill(enemy_script_sbss_00201FA8->owner, arg0->args[0].v.uc);
 }
 
-
-void EnemyCmd_SetHiddenFlags(ScriptCmd *o)
-{
+void EnemyCmd_SetHiddenFlags(ScriptCmd *o) {
     void *p = enemy_script_sbss_00201FA8->owner;
     u8 a = o->args[0].v.uc;
     u8 b = o->args[1].v.uc;
-    if (a)
+
+    if (a) {
         Enemy_Set5B3b6(p, 1);
-    if (b)
+    }
+    if (b) {
         Enemy_Set5B6b1(p, 1);
+    }
 }
 
 void EnemyCmd_ReturnToTitle(void) {
     Game_RequestTitle();
 }
 
-
-void EnemyCmd_Set5B2b6w2(ScriptCmd *arg0)
-{
+void EnemyCmd_Set5B2b6w2(ScriptCmd *arg0) {
     Enemy_Set5B2b6w2(enemy_script_sbss_00201FA8->owner, arg0->args[0].v.uc);
 }
 
-
-void EnemyCmd_Set5B2b2(ScriptCmd *arg0)
-{
+void EnemyCmd_Set5B2b2(ScriptCmd *arg0) {
     Enemy_Set5B2b2(enemy_script_sbss_00201FA8->owner, arg0->args[0].v.uc);
 }
 
-
-void EnemyCmd_Set5B2b1(ScriptCmd *arg0)
-{
+void EnemyCmd_Set5B2b1(ScriptCmd *arg0) {
     Enemy_Set5B2b1(enemy_script_sbss_00201FA8->owner, arg0->args[0].v.uc);
 }
 
-
-void EnemyCmd_Set5B0b2(ScriptCmd *arg0)
-{
+void EnemyCmd_Set5B0b2(ScriptCmd *arg0) {
     Enemy_Set5B0b2(enemy_script_sbss_00201FA8->owner, arg0->args[0].v.uc);
 }
 
@@ -1406,23 +1547,22 @@ void EnemyCmd_ClampHpFromFlag(ScriptCmd *o) {
     void *p = enemy_script_sbss_00201FA8->owner;
     u16 a = GameFlag_GetHalf(o->args[0].v.uc, o->args[1].v.uc);
     u16 b = Enemy_GetHp(p);
+
     if (a < b && a > 0) {
         Enemy_AddHp(p, a - b);
     }
 }
 
-
-void EnemyCmd_StoreHpToFlag(ScriptCmd *o)
-{
+void EnemyCmd_StoreHpToFlag(ScriptCmd *o) {
     u8 a = o->args[0].v.uc;
     u8 b = o->args[1].v.uc;
+
     GameFlag_GetWordWrap(a, b, (s32)Enemy_GetHp(enemy_script_sbss_00201FA8->owner));
 }
 
 void EnemyCmd_Set5B1b4(void) {
     Enemy_Set5B1b4IfUnlocked(enemy_script_sbss_00201FA8->owner, 1);
 }
-
 
 void EnemyCmd_FindSpawnPoint(ScriptCmd *m) {
     u8 list[8];
@@ -1462,7 +1602,9 @@ void EnemyCmd_FindSpawnPoint(ScriptCmd *m) {
     o->x5FC[5] = 0;
     o->x5FC[6] = 0;
     o->x604 = id;
-    if (mask == 0) return;
+    if (mask == 0) {
+        return;
+    }
     for (i = 0; i < 7; i++) {
         if (mask & (1 << i)) {
             o->x5FC[i] |= 1;
@@ -1473,8 +1615,12 @@ void EnemyCmd_FindSpawnPoint(ScriptCmd *m) {
             }
         }
     }
-    if (Enemy_Get5B0b7(o) != 0) return;
-    if (Enemy_Get5B1b5(o) != 0) return;
+    if (Enemy_Get5B0b7(o) != 0) {
+        return;
+    }
+    if (Enemy_Get5B1b5(o) != 0) {
+        return;
+    }
     for (i = 0; i < 7; i++) {
         if (mask & 1) {
             ok = 0;
@@ -1492,13 +1638,13 @@ void EnemyCmd_FindSpawnPoint(ScriptCmd *m) {
             if (ok) {
                 r = (s32)Rand_Range(100);
                 if (r <= e->x3A) {
-                if (best > e->x39) {
-                    list[0] = i;
-                    best = e->x39;
-                    n = 1;
-                } else if (best == e->x39) {
-                    list[n++] = i;
-                }
+                    if (best > e->x39) {
+                        list[0] = i;
+                        best = e->x39;
+                        n = 1;
+                    } else if (best == e->x39) {
+                        list[n++] = i;
+                    }
                 }
             }
         }
@@ -1510,40 +1656,54 @@ void EnemyCmd_FindSpawnPoint(ScriptCmd *m) {
     } else {
         *res = 0xFF;
     }
-    if (*res == 0xFF) return;
+    if (*res == 0xFF) {
+        return;
+    }
     flag = 1;
-    if ((u8)Ent_GetTypeByte(o) == 0x69) flag = 0;
-    if (!flag) return;
-    if (!Enemy_Get5B6b4(o)) return;
+    if ((u8)Ent_GetTypeByte(o) == 0x69) {
+        flag = 0;
+    }
+    if (!flag) {
+        return;
+    }
+    if (!Enemy_Get5B6b4(o)) {
+        return;
+    }
     sceVu0CopyVector(&A_EnemyCmd_Nop, (Vec *)Enemy_GetPositionPtr(o));
     A_EnemyCmd_Nop.y -= 100.0f;
     A_EnemyCmd_Nop.w = 1.0f;
     sceVu0CopyVector(&B, (Vec *)Player_GetBody());
     B.w = 1.0f;
     memset(&buf, 0, 0x40);
-    if ((&map_sbss_00201E80)[2]) Enemy_RaycastMapB((Obj_Enemy_RaycastMapB *)(*(s32 *)(&map_sbss_00201E80)[2]), (Res_Enemy_RaycastMapB *)(&buf), (Rec20B *)(&A_EnemyCmd_Nop), (s32)(6), 7);
-    if (buf.x24 == 0 && (&map_sbss_00201E80)[3]) Enemy_RaycastMapB((Obj_Enemy_RaycastMapB *)(*(s32 *)(&map_sbss_00201E80)[3]), (Res_Enemy_RaycastMapB *)(&buf), (Rec20B *)(&A_EnemyCmd_Nop), (s32)(6), 7);
-    if (buf.x24) *res = 0xFF;
+    if ((&map_sbss_00201E80)[2]) {
+        Enemy_RaycastMapB((Obj_Enemy_RaycastMapB *)(*(s32 *)(&map_sbss_00201E80)[2]),
+                (Res_Enemy_RaycastMapB *)(&buf), (Rec20B *)(&A_EnemyCmd_Nop), (s32)(6), 7);
+    }
+    if (buf.x24 == 0 && (&map_sbss_00201E80)[3]) {
+        Enemy_RaycastMapB((Obj_Enemy_RaycastMapB *)(*(s32 *)(&map_sbss_00201E80)[3]),
+                (Res_Enemy_RaycastMapB *)(&buf), (Rec20B *)(&A_EnemyCmd_Nop), (s32)(6), 7);
+    }
+    if (buf.x24) {
+        *res = 0xFF;
+    }
 }
 
 void EnemyCmd_Set5B2b4(void) {
     Enemy_Set5B2b4(enemy_script_sbss_00201FA8->owner, 1);
 }
 
-
-void EnemyCmd_GetPosition(ScriptCmd *o)
-{
+void EnemyCmd_GetPosition(ScriptCmd *o) {
     void *q = enemy_script_sbss_00201FA8->owner;
     f32 *x = Script_GetArgPtr(o, 0);
     f32 *y = Script_GetArgPtr(o, 1);
     f32 *z = Script_GetArgPtr(o, 2);
     f32 v[4];
+
     Enemy_CopyPosition(q, v);
     *x = v[0];
     *y = v[1];
     *z = v[2];
 }
-
 
 void EnemyCmd_SpawnEffect(ScriptCmd *a0) {
     Vec A_EnemyCmd_Nop;
@@ -1557,6 +1717,7 @@ void EnemyCmd_SpawnEffect(ScriptCmd *a0) {
     f32 f2 = a0->args[4].v.f;
     f32 f3 = a0->args[5].v.f;
     s8 r = Player_ThrowItem();
+
     if (r == -1) {
         Enemy_CopyPosition(o, &A_EnemyCmd_Nop);
         Enemy_GetForwardVector(o, &B);
@@ -1576,10 +1737,11 @@ void EnemyCmd_SpawnEffect(ScriptCmd *a0) {
     }
 }
 
-void EnemyCmd_StopEffect(u16 * a0) {
+void EnemyCmd_StopEffect(u16 *a0) {
     u16 v;
     u8 *p;
     u8 b;
+
     v = a0[4];
     p = Script_GetArgPtr(a0, 1);
     b = Inventory_GetEntry(v)->x2;
@@ -1590,7 +1752,6 @@ void EnemyCmd_StopEffect(u16 * a0) {
     *p = b;
 }
 
-
 void EnemyCmd_SpawnEffectB(ScriptCmd *a0) {
     char *pl = *(char **)(((char *)enemy_script_sbss_00201FA8) + 0x154);
     u16 n = a0->args[0].v.us;
@@ -1599,10 +1760,12 @@ void EnemyCmd_SpawnEffectB(ScriptCmd *a0) {
     f32 f21 = a0->args[3].v.f;
     f32 f20 = a0->args[4].v.f;
     s8 r = Player_DropItem();
+
     if (r == -1) {
         Vec p;
         Vec d;
         Vec q;
+
         Enemy_CopyPosition(pl, &p);
         Enemy_GetForwardVector(pl, &d);
         p.x += d.x * f22;
@@ -1629,43 +1792,32 @@ void EnemyCmd_Set5B3b3(void) {
     Enemy_Set5B3b3(enemy_script_sbss_00201FA8->owner, 1);
 }
 
-
-void EnemyCmd_Set5B2b0(ScriptCmd *arg0)
-{
+void EnemyCmd_Set5B2b0(ScriptCmd *arg0) {
     Enemy_Set5B2b0(enemy_script_sbss_00201FA8->owner, arg0->args[0].v.uc);
 }
 
-
-void EnemyCmd_BroadcastFrame(ScriptCmd *o)
-{
+void EnemyCmd_BroadcastFrame(ScriptCmd *o) {
     u8 a = o->args[0].v.uc;
     u32 b = o->args[1].v.uc;
     void *p = enemy_script_sbss_00201FA8->owner;
     u8 x = Enemy_GetTargetHandle(p);
+
     EnemyScr_BroadcastFrameEvent(x, a, (u8)Enemy_GetMotionId(p), b);
 }
 
-
-void EnemyCmd_Set5B1b7(ScriptCmd *arg0)
-{
+void EnemyCmd_Set5B1b7(ScriptCmd *arg0) {
     Enemy_Set5B1b7(enemy_script_sbss_00201FA8->owner, arg0->args[0].v.uc);
 }
 
-
-void EnemyCmd_Set5B1b6(ScriptCmd *arg0)
-{
+void EnemyCmd_Set5B1b6(ScriptCmd *arg0) {
     Enemy_Set5B1b6(enemy_script_sbss_00201FA8->owner, arg0->args[0].v.uc);
 }
 
-
-void EnemyCmd_BreakPart(ScriptCmd *arg0)
-{
+void EnemyCmd_BreakPart(ScriptCmd *arg0) {
     Enemy_BreakPart(enemy_script_sbss_00201FA8->owner, arg0->args[0].v.uc, 1);
 }
 
-
-void EnemyCmd_Set5B0b0(ScriptCmd *arg0)
-{
+void EnemyCmd_Set5B0b0(ScriptCmd *arg0) {
     Enemy_Set5B0b0(enemy_script_sbss_00201FA8->owner, arg0->args[0].v.uc);
 }
 
@@ -1673,11 +1825,14 @@ void EnemyCmd_HealPercent(ScriptCmd *o) {
     void *p;
     u8 pct;
     u16 hp;
+
     pct = o->args[0].v.uc;
     p = enemy_script_sbss_00201FA8->owner;
     hp = Enemy_GetMaxHp(p);
     Enemy_AddHp(p, -hp);
-    if (pct > 100) pct = 100;
+    if (pct > 100) {
+        pct = 100;
+    }
     Enemy_AddHp(p, hp * pct / 100);
 }
 
@@ -1689,122 +1844,99 @@ void EnemyCmd_Set5B1b3(void) {
     Enemy_Set5B1b3IfUnlocked(enemy_script_sbss_00201FA8->owner, 1);
 }
 
-
-void EnemyCmd_Set5B1b2Notify(ScriptCmd *a)
-{
+void EnemyCmd_Set5B1b2Notify(ScriptCmd *a) {
     void *p = enemy_script_sbss_00201FA8->owner;
     int v = a->args[0].v.uc;
-    if (!(unsigned char)Enemy_Get5B1b2(p) && v)
+
+    if (!(unsigned char)Enemy_Get5B1b2(p) && v) {
         Msg_Close();
+    }
     Enemy_Set5B1b2(p, v);
 }
 
-
-void EnemyCmd_GetParamIdx(ScriptCmd *a)
-{
+void EnemyCmd_GetParamIdx(ScriptCmd *a) {
     void *p = enemy_script_sbss_00201FA8->owner;
     s16 *q = Script_GetArgPtr((void *)a, 0);
+
     *q = Enemy_GetCurrentParamIdx(p);
 }
 
-
-void EnemyCmd_Set5B1b1(ScriptCmd *arg0)
-{
+void EnemyCmd_Set5B1b1(ScriptCmd *arg0) {
     Enemy_Set5B1b1(enemy_script_sbss_00201FA8->owner, arg0->args[0].v.uc);
 }
 
-
-void EnemyCmd_UpdateParamFlags(ScriptCmd *arg0)
-{
+void EnemyCmd_UpdateParamFlags(ScriptCmd *arg0) {
     Enemy_UpdateParamFlags(enemy_script_sbss_00201FA8->owner, arg0->args[0].v.uc);
 }
 
-
-void EnemyCmd_RegisterKill(void)
-{
+void EnemyCmd_RegisterKill(void) {
     s16 i = (u8)Ent_GetTypeByte(enemy_script_sbss_00201FA8->owner);
+
     Bestiary_SetKilled(i);
     Bestiary_IsSeen(i);
     Bestiary_SetSeen(i);
 }
 
-
-void EnemyCmd_RegisterSeen(void)
-{
+void EnemyCmd_RegisterSeen(void) {
     s16 i = (u8)Ent_GetTypeByte(enemy_script_sbss_00201FA8->owner);
+
     Bestiary_IsKilled(i);
     Bestiary_SetKilled(i);
 }
 
-
-void EnemyCmd_Set5B1b0(ScriptCmd *arg0)
-{
+void EnemyCmd_Set5B1b0(ScriptCmd *arg0) {
     Enemy_Set5B1b0(enemy_script_sbss_00201FA8->owner, arg0->args[0].v.uc);
 }
 
-void EnemyCmd_SetGameFlag(ScriptCmd *arg0)
-{
+void EnemyCmd_SetGameFlag(ScriptCmd *arg0) {
     GameFlag_SetBit(arg0->args[0].v.uc, arg0->args[1].v.uc);
 }
 
-
-void EnemyCmd_TestGameFlag(ScriptCmd *o)
-{
+void EnemyCmd_TestGameFlag(ScriptCmd *o) {
     u8 a = o->args[0].v.uc;
     u8 b = o->args[1].v.uc;
     s8 *p = Script_GetArgPtr(o, 2);
+
     *p = GameFlag_TestBit(a, b);
 }
 
-
-void EnemyCmd_SetDead(ScriptCmd *arg0)
-{
+void EnemyCmd_SetDead(ScriptCmd *arg0) {
     Enemy_SetDeadFlag(enemy_script_sbss_00201FA8->owner, arg0->args[0].v.uc);
 }
 
-
-void EnemyCmd_Set5B0b7(ScriptCmd *arg0)
-{
+void EnemyCmd_Set5B0b7(ScriptCmd *arg0) {
     Enemy_Set5B0b7(enemy_script_sbss_00201FA8->owner, arg0->args[0].v.uc);
 }
-
 
 void EnemyCmd_KillNow(void) {
     Enemy_Kill(enemy_script_sbss_00201FA8->owner, 0xFF);
 }
 
-
-void EnemyCmd_Random(ScriptCmd *a)
-{
+void EnemyCmd_Random(ScriptCmd *a) {
     s8 *p = Script_GetArgPtr(a, 0);
+
     *p = (s32)Rand_Range(a->args[1].v.uc);
 }
 
-
-void EnemyCmd_GetType(ScriptCmd *a)
-{
+void EnemyCmd_GetType(ScriptCmd *a) {
     void *p = enemy_script_sbss_00201FA8->owner;
     s8 *q = Script_GetArgPtr((void *)a, 0);
+
     *q = Ent_GetTypeByte(p);
 }
 
-
-void EnemyCmd_Set5B0b1(ScriptCmd *arg0)
-{
+void EnemyCmd_Set5B0b1(ScriptCmd *arg0) {
     Enemy_Set5B0b1(enemy_script_sbss_00201FA8->owner, arg0->args[0].v.uc);
 }
 
-
-void EnemyCmd_AddHp(ScriptCmd *arg0)
-{
+void EnemyCmd_AddHp(ScriptCmd *arg0) {
     Enemy_AddHp(enemy_script_sbss_00201FA8->owner, arg0->args[0].v.uc);
 }
 
-
-void EnemyCmd_Get5B0b0(ScriptCmd *a)
-{
+void EnemyCmd_Get5B0b0(ScriptCmd *a) {
     void *p = enemy_script_sbss_00201FA8->owner;
     s8 *q = Script_GetArgPtr((void *)a, 0);
+
     *q = Enemy_Get5B0m1(p);
 }
 
@@ -1814,40 +1946,45 @@ void EnemyCmd_AddPartValue(ScriptCmd *arg0) {
     s32 d;
     u8 b;
     u8 c;
+
     p = enemy_script_sbss_00201FA8->actor;
     a = arg0->args[1].v.uc;
     d = arg0->args[0].v.uc;
     b = arg0->args[2].v.uc;
     c = arg0->args[3].v.uc;
-    if (a != 0xFF) p->x610 = a;
-    if ((b & 0xFF) != 0xFF) p->x612 = b;
-    if (c & 0xFF) p->x613 = c;
+    if (a != 0xFF) {
+        p->x610 = a;
+    }
+    if ((b & 0xFF) != 0xFF) {
+        p->x612 = b;
+    }
+    if (c & 0xFF) {
+        p->x613 = c;
+    }
     if (d != 0) {
         p->x611 = 0;
         p->x614i = 0;
     }
 }
 
-
-void EnemyCmd_GetHpPercent(ScriptCmd *a)
-{
+void EnemyCmd_GetHpPercent(ScriptCmd *a) {
     void *p = enemy_script_sbss_00201FA8->owner;
     s8 *q = Script_GetArgPtr((void *)a, 0);
+
     *q = Enemy_GetHpPercent(p);
 }
 
-
-void EnemyCmd_SetMode(ScriptCmd *arg0)
-{
+void EnemyCmd_SetMode(ScriptCmd *arg0) {
     Enemy_SetMode(enemy_script_sbss_00201FA8->owner, arg0->args[0].v.uc);
 }
 
 void EnemyCmd_SelectMotionB(ScriptCmd *arg0) {
-    Enemy_SelectMotion(enemy_script_sbss_00201FA8->owner, (s32) arg0->args[0].v.uc, (s64) arg0->args[1].v.s, 1);
+    Enemy_SelectMotion(
+            enemy_script_sbss_00201FA8->owner, (s32)arg0->args[0].v.uc, (s64)arg0->args[1].v.s, 1);
 }
 
 void EnemyCmd_Set609(ScriptCmd *arg0) {
-    M2C_FIELD(enemy_script_sbss_00201FA8->owner, s8 *, 0x609) = (s8) arg0->args[0].v.c;
+    M2C_FIELD(enemy_script_sbss_00201FA8->owner, s8 *, 0x609) = (s8)arg0->args[0].v.c;
 }
 
 void EnemyCmd_SetMapObjFlag(ScriptCmd *o) {
@@ -1855,10 +1992,23 @@ void EnemyCmd_SetMapObjFlag(ScriptCmd *o) {
     s16 *p = PlayerData_Get();
     u8 fl = 0;
     u8 i;
-    if (m & 1) { fl |= 1; p[2] = p[0]; }
-    if (m & 2) { fl |= 2; p[3] = p[1]; }
-    if (fl) Player_PlayLevelUpSe(0);
-    for (i = 0; i < 3; i++) if (fl & (1 << i)) Sfx_Spawn(i + 0x1EA, 0, 1, 0);
+
+    if (m & 1) {
+        fl |= 1;
+        p[2] = p[0];
+    }
+    if (m & 2) {
+        fl |= 2;
+        p[3] = p[1];
+    }
+    if (fl) {
+        Player_PlayLevelUpSe(0);
+    }
+    for (i = 0; i < 3; i++) {
+        if (fl & (1 << i)) {
+            Sfx_Spawn(i + 0x1EA, 0, 1, 0);
+        }
+    }
 }
 
 void EnemyCmd_PlaySe(ScriptCmd *a) {
@@ -1868,6 +2018,7 @@ void EnemyCmd_PlaySe(ScriptCmd *a) {
     f32 v[4];
     Float2 p;
     s32 k;
+
     s = enemy_script_sbss_00201FA8;
     k = s->x154;
     h = a->args[0].v.us;
@@ -1877,49 +2028,54 @@ void EnemyCmd_PlaySe(ScriptCmd *a) {
     SndCh_GetPosition(Snd_PlaySeAt(h, b, v), &p);
 }
 
-
 void EnemyCmd_GetModelPos(ScriptCmd *a0) {
     s32 o;
     f32 *x, *y, *z;
     Vec *s;
+
     o = *(s32 *)(((s8 *)enemy_script_sbss_00201FA8) + 0x154);
     x = Script_GetArgPtr((void *)a0, 0);
     y = Script_GetArgPtr((void *)a0, 1);
     z = Script_GetArgPtr((void *)a0, 2);
     {
-        Vec v = {0};
+        Vec v = { 0 };
+
         s = (Vec *)Enemy_GetModelData((Actor *)(o));
-        if (s) sceVu0CopyVector(&v, s);
+        if (s) {
+            sceVu0CopyVector(&v, s);
+        }
         *x = v.x;
         *y = v.y;
         *z = v.z;
     }
 }
 
-
 void EnemyCmd_SpawnItem(ScriptCmd *a) {
     u32 v = a->args[0].v.u;
     u8 *p = Script_GetArgPtr(a, 1);
     u8 k = a->args[2].v.u;
     void *o = MapObj_FindById(v / 1000, v % 1000);
+
     if (o) {
-        if (k == 0) *p = Msg_ShowWrap(o, 0);
-        if (k == 1) *p = Msg_ShowWrap(o, -1);
+        if (k == 0) {
+            *p = Msg_ShowWrap(o, 0);
+        }
+        if (k == 1) {
+            *p = Msg_ShowWrap(o, -1);
+        }
     } else {
         *p = 3;
     }
 }
 
-void EnemyCmd_ShakeCamera(ScriptCmd *o)
-{
+void EnemyCmd_ShakeCamera(ScriptCmd *o) {
     T_EnemyCmd_ShakeCamera t = { 0 };
+
     t.v = 256.0f * o->args[0].v.f;
     Camera_SetShake(&t);
 }
 
-
-void EnemyCmd_ResetVectors(ScriptCmd *arg0)
-{
+void EnemyCmd_ResetVectors(ScriptCmd *arg0) {
     Enemy_ResetVectors(enemy_script_sbss_00201FA8->owner, arg0->args[0].v.uc);
 }
 

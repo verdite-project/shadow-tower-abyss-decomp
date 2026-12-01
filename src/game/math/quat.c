@@ -3,7 +3,6 @@
 #include "sdk/math.h"
 #include "game/math.h"
 
-
 void Quat_ToMatrix(Mtx *out, Vec *q) {
     Mtx m;
     f32 w;
@@ -11,8 +10,12 @@ void Quat_ToMatrix(Mtx *out, Vec *q) {
     Vec v;
     f32 y;
     f32 z;
+
     sceVu0CopyVector(&v, q);
-    x = v.x; y = v.y; z = v.z; w = v.w;
+    x = v.x;
+    y = v.y;
+    z = v.z;
+    w = v.w;
     m.m[0].x = 1.0f - 2.0f * (y * y + z * z);
     m.m[0].y = 2.0f * (x * y + z * w);
     m.m[0].z = 2.0f * (x * z - y * w);
@@ -90,9 +93,9 @@ void Quat_FromAxisAngle(void *arg0, void *arg1, f32 fparg0) {
 
     temp_f20 = 0.5f * fparg0;
     temp_f0 = sinf(temp_f20);
-    M2C_FIELD(arg0, f32 *, 0) = (f32) (M2C_FIELD(arg1, f32 *, 0) * temp_f0);
-    M2C_FIELD(arg0, f32 *, 4) = (f32) (M2C_FIELD(arg1, f32 *, 4) * temp_f0);
-    M2C_FIELD(arg0, f32 *, 8) = (f32) (M2C_FIELD(arg1, f32 *, 8) * temp_f0);
+    M2C_FIELD(arg0, f32 *, 0) = (f32)(M2C_FIELD(arg1, f32 *, 0) * temp_f0);
+    M2C_FIELD(arg0, f32 *, 4) = (f32)(M2C_FIELD(arg1, f32 *, 4) * temp_f0);
+    M2C_FIELD(arg0, f32 *, 8) = (f32)(M2C_FIELD(arg1, f32 *, 8) * temp_f0);
     M2C_FIELD(arg0, f32 *, 0xC) = cosf(temp_f20);
 }
 
@@ -101,12 +104,25 @@ void Quat_ToMatrixB(f32 *m, Vec *q) {
     f32 xs, ys, zs;
     f32 wx, wy, wz, xx, xy, xz, yy, yz, zz;
     f32 x, y, z, w;
-    x = q->x; y = q->y; z = q->z; w = q->w;
+
+    x = q->x;
+    y = q->y;
+    z = q->z;
+    w = q->w;
     n = x * x + y * y + z * z + w * w;
     s = n > 1e-5f ? 2.0f / n : 0.0f;
-    xs = x * s; ys = y * s; zs = z * s;
-    wx = w * xs; xx = x * xs; wy = w * ys; wz = w * zs;
-    xy = x * ys; xz = x * zs; zz = z * zs; yy = y * ys; yz = y * zs;
+    xs = x * s;
+    ys = y * s;
+    zs = z * s;
+    wx = w * xs;
+    xx = x * xs;
+    wy = w * ys;
+    wz = w * zs;
+    xy = x * ys;
+    xz = x * zs;
+    zz = z * zs;
+    yy = y * ys;
+    yz = y * zs;
     m[0] = 1.0f - (yy + zz);
     m[4] = xy - wz;
     m[8] = xz + wy;

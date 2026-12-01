@@ -3,8 +3,7 @@
 #include <stdlib.h>
 #include <libc_internal.h>
 
-int __swsetup(Fil *fp)
-{
+int __swsetup(Fil *fp) {
     do {
         if (fp->data == 0) {
             fp->data = _impure_ptr;
@@ -13,7 +12,6 @@ int __swsetup(Fil *fp)
             __sinit(fp->data);
         }
     } while (0);
-
     if ((fp->flags & 8) == 0) {
         if ((fp->flags & 0x10) == 0) {
             return -1;
@@ -31,7 +29,6 @@ int __swsetup(Fil *fp)
         }
         fp->flags |= 8;
     }
-
     if (fp->bf.base == 0) {
         __smakebuf(fp);
     }

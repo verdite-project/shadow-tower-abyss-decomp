@@ -2,16 +2,25 @@
 #include "game/effect.h"
 #include "game/math.h"
 #include "sdk/math.h"
-typedef struct { f32 t; f32 v[3]; } Key_Fx_EvalCurveVec;
-typedef struct { f32 t; f32 v; } Key_Fx_EvalCurve;
+
+typedef struct {
+    f32 t;
+    f32 v[3];
+} Key_Fx_EvalCurveVec;
+
+typedef struct {
+    f32 t;
+    f32 v;
+} Key_Fx_EvalCurve;
+
 extern FxParticle *sfx_system_sbss_00201FC0;
 extern FxLink *sfx_system_sbss_00201FD4;
 extern u16 sfx_system_sbss_00201FD8;
 extern u32 game_main_sbss_00201E94;
+
 void Fx_EvalCurveVec(f32 t, Word1a *out, FxCurveVec *h, FxMod *mods, s32 *keys, s32 loop, f32 len);
 void Fx_EvalCurve(f32 t, f32 *out, FxCurve *h, FxMod *mods, s32 *keys, s32 loop, f32 len);
 s32 Rand_Next(void);
-
 
 void Fx_EvalTrackB(s8 *a0, FxEmitter *a1, f32 f) {
     s8 *base;
@@ -57,8 +66,13 @@ s32 Fx_SpawnBurst(s32 p0, s32 n, s32 p2, FxEmitter *a, s32 p4, FxNode *h, s32 p6
     s32 o;
     u16 id;
     u16 nx;
-    if (n == 0) return 0;
-    if (a->rate.v == 0.0f && 0 < h->count) return 0;
+
+    if (n == 0) {
+        return 0;
+    }
+    if (a->rate.v == 0.0f && 0 < h->count) {
+        return 0;
+    }
     if (sfx_system_sbss_00201FD8 < n) {
         rest = n - sfx_system_sbss_00201FD8;
         n = sfx_system_sbss_00201FD8;
@@ -90,7 +104,8 @@ s32 Fx_SpawnBurst(s32 p0, s32 n, s32 p2, FxEmitter *a, s32 p4, FxNode *h, s32 p6
             rest = m;
             break;
         }
-        if (Fx_SpawnParticle(id, p6, (FxParticle *)(p0), (FxInstance *)(p2), (FxEmitter *)(a), (FxNode *)(h), (FxSample *)(p4)) == 0) {
+        if (Fx_SpawnParticle(id, p6, (FxParticle *)(p0), (FxInstance *)(p2), (FxEmitter *)(a),
+                    (FxNode *)(h), (FxSample *)(p4)) == 0) {
             Sfx_ListInsert(h->head, id, a->x14b4);
             rest = m;
             break;
@@ -103,12 +118,14 @@ s32 Fx_SpawnBurst(s32 p0, s32 n, s32 p2, FxEmitter *a, s32 p4, FxNode *h, s32 p6
     return rest;
 }
 
-static inline void interp_Fx_EvalCurveVec(Word1a *out, FxCurveVec *h, s32 *keys, f32 *pt, s32 loop, f32 len) {
+static inline void interp_Fx_EvalCurveVec(
+        Word1a *out, FxCurveVec *h, s32 *keys, f32 *pt, s32 loop, f32 len) {
     s32 n = h->n;
     Key_Fx_EvalCurveVec *lo = (Key_Fx_EvalCurveVec *)&keys[h->keys];
     Key_Fx_EvalCurveVec *hi = lo + n - 1;
     Key_Fx_EvalCurveVec *prev;
     f32 t;
+
     if (loop) {
         while (len < *pt) {
             *pt -= len;
@@ -142,6 +159,7 @@ static inline void interp_Fx_EvalCurveVec(Word1a *out, FxCurveVec *h, s32 *keys,
             out->z = lo->v[2];
         } else {
             f32 r = (t - lo->t) / (hi->t - lo->t);
+
             out->x = lo->v[0] + r * (hi->v[0] - lo->v[0]);
             out->y = lo->v[1] + r * (hi->v[1] - lo->v[1]);
             out->z = lo->v[2] + r * (hi->v[2] - lo->v[2]);
@@ -174,7 +192,8 @@ void Fx_EvalCurveVec(f32 t, Word1a *out, FxCurveVec *h, FxMod *mods, s32 *keys, 
             p.idx[1] = b + 1;
             p.idx[2] = b + 2;
             if (m->f.b2) {
-                Noise_Eval(&p, 3, res, t + 0.033333335f * u2f(game_main_sbss_00201E94), 0.0f, 1000000.0f);
+                Noise_Eval(&p, 3, res, t + 0.033333335f * u2f(game_main_sbss_00201E94), 0.0f,
+                        1000000.0f);
             } else {
                 Noise_Eval(&p, 3, res, t, 0.0f, 1000000.0f);
             }
@@ -194,7 +213,8 @@ void Fx_EvalCurveVec(f32 t, Word1a *out, FxCurveVec *h, FxMod *mods, s32 *keys, 
         } else {
             p.idx[0] = b;
             if (m->f.b2) {
-                Noise_Eval(&p, 1, res, t + 0.033333335f * u2f(game_main_sbss_00201E94), 0.0f, 1000000.0f);
+                Noise_Eval(&p, 1, res, t + 0.033333335f * u2f(game_main_sbss_00201E94), 0.0f,
+                        1000000.0f);
             } else {
                 Noise_Eval(&p, 1, res, t, 0.0f, 1000000.0f);
             }
@@ -217,12 +237,14 @@ void Fx_EvalCurveVec(f32 t, Word1a *out, FxCurveVec *h, FxMod *mods, s32 *keys, 
     }
 }
 
-static inline void interp_Fx_EvalCurve(f32 *out, FxCurve *h, s32 *keys, f32 *pt, s32 loop, f32 len) {
+static inline void interp_Fx_EvalCurve(
+        f32 *out, FxCurve *h, s32 *keys, f32 *pt, s32 loop, f32 len) {
     s32 n = h->n;
     Key_Fx_EvalCurve *lo = (Key_Fx_EvalCurve *)&keys[h->keys];
     Key_Fx_EvalCurve *hi = lo + n - 1;
     Key_Fx_EvalCurve *prev;
     f32 t;
+
     if (loop) {
         while (len < *pt) {
             *pt -= len;
@@ -251,6 +273,7 @@ static inline void interp_Fx_EvalCurve(f32 *out, FxCurve *h, s32 *keys, f32 *pt,
             *out = lo->v;
         } else {
             f32 r = (t - lo->t) / (hi->t - lo->t);
+
             *out = lo->v + r * (hi->v - lo->v);
         }
     }
@@ -292,7 +315,8 @@ void Fx_EvalCurve(f32 t, f32 *out, FxCurve *h, FxMod *mods, s32 *keys, s32 loop,
         p.f1C = m->xC;
         p.base = m->x10;
         if (m->f.b2) {
-            Noise_Eval(&p, 1, &res, t + 0.033333335f * u2f(game_main_sbss_00201E94), 0.0f, 1000000.0f);
+            Noise_Eval(
+                    &p, 1, &res, t + 0.033333335f * u2f(game_main_sbss_00201E94), 0.0f, 1000000.0f);
         } else {
             Noise_Eval(&p, 1, &res, t, 0.0f, 1000000.0f);
         }

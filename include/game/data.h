@@ -45,7 +45,7 @@ extern u32 databook_item_reset_sbss_002021A4;
 extern s32 databook_item_reset_sbss_002021A8;
 extern f32 databook_item_reset_sdata_00201D44;
 extern s32 databook_sbss_00202154;
-extern s8 * volatile databook_sbss_00202158;
+extern s8 *volatile databook_sbss_00202158;
 extern s32 *databook_sbss_00202160;
 extern s32 *databook_sbss_00202164;
 extern s32 *databook_sbss_00202170;
@@ -117,7 +117,10 @@ extern s32 game_request_sbss_00201E9C;
 extern s32 game_request_sbss_00201EA0;
 extern s32 game_request_sbss_00201EA8;
 extern s32 game_request_sdata_00201C28;
-extern f32 gfx_build_view_matrices_sbss_00201F58, gfx_build_view_matrices_sbss_00201F5C, gfx_build_view_matrices_sbss_00201F60, gfx_build_view_matrices_sbss_00201F64, gfx_build_view_matrices_sbss_00201F68, gfx_build_view_matrices_sbss_00201F6C, gfx_build_view_matrices_sbss_00201F70, gfx_build_view_matrices_sbss_00201F74;
+extern f32 gfx_build_view_matrices_sbss_00201F58, gfx_build_view_matrices_sbss_00201F5C,
+        gfx_build_view_matrices_sbss_00201F60, gfx_build_view_matrices_sbss_00201F64,
+        gfx_build_view_matrices_sbss_00201F68, gfx_build_view_matrices_sbss_00201F6C,
+        gfx_build_view_matrices_sbss_00201F70, gfx_build_view_matrices_sbss_00201F74;
 extern s32 gfx_build_view_matrices_sbss_002022C0;
 extern u32 gfx_upload_bss_002F19A4[];
 extern s8 gfx_upload_data_001F4B80[];
@@ -129,7 +132,8 @@ extern s32 gs_packet_sbss_00201F28;
 extern f32 gs_packet_sbss_00201F30, gs_packet_sbss_00201F34;
 extern s32 gs_packet_sdata_00201C58;
 extern f32 gs_packet_sdata_00201C60;
-extern s32 gs_packet_sdata_00201C64, gs_packet_sdata_00201C68, gs_packet_sdata_00201C6C, gs_packet_sdata_00201C70, gs_packet_sdata_00201C74, gs_packet_sdata_00201C78;
+extern s32 gs_packet_sdata_00201C64, gs_packet_sdata_00201C68, gs_packet_sdata_00201C6C,
+        gs_packet_sdata_00201C70, gs_packet_sdata_00201C74, gs_packet_sdata_00201C78;
 extern s32 gs_text_alloc_sdata_00201E58;
 extern const f32 gs_text_emit_glyph_sdata_00201B84;
 extern const f32 gs_text_reset_state_sdata_00201B80;
@@ -233,9 +237,9 @@ extern volatile s32 model_load_bss_0042D880[];
 extern volatile s32 model_load_bss_0042D890[];
 extern volatile s32 model_load_bss_0042D894[];
 extern volatile s32 model_load_bss_0042D898[];
-extern MdlMesh * volatile model_load_bss_0042D89C[];
-extern s32 * volatile model_load_bss_0042D8A4[];
-extern s32 * volatile model_load_bss_0042D8AC[];
+extern MdlMesh *volatile model_load_bss_0042D89C[];
+extern s32 *volatile model_load_bss_0042D8A4[];
+extern s32 *volatile model_load_bss_0042D8AC[];
 extern volatile s32 model_load_bss_0042D8B4[];
 extern volatile s32 model_load_bss_0042D8B8[];
 extern s32 movie_bss_004BD314[];
@@ -482,5 +486,4 @@ s32 Mc_StepWriteChecked(void);
 extern SpriteRect db_item_proc_draw_info_data_001F2F60[] __attribute__((aligned(16)));
 extern void (*menu_data_001F27D0[])(void *);
 extern void (*menu_data_001F2880[])(void *);
-
 #endif

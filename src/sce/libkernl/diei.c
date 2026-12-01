@@ -10,8 +10,7 @@
 #define DI() __asm__ __volatile__(".word 0x42000039" : : : "memory")
 #define SYNCP() __asm__ __volatile__("sync.p" : : : "memory")
 
-int DIntr(void)
-{
+int DIntr(void) {
     int eie;
     int st;
 
@@ -28,9 +27,9 @@ int DIntr(void)
     return eie != 0;
 }
 
-int EIntr(void)
-{
+int EIntr(void) {
     int eie;
+
     MFC0_STATUS(eie);
     eie &= COP0_STATUS_EIE;
     EI();

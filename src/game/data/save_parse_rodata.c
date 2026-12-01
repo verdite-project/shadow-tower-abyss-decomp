@@ -23,4 +23,6 @@ const u8 save_parse_rodata_001FD9BB[0x5] __attribute__((aligned(1))) = { 0x61, 0
 const s8 save_parse_rodata_001FD9C0[0x1] = { 0x53 };
 const u8 save_parse_rodata_001FD9C1[0x1] __attribute__((aligned(1))) = { 0x43 };
 const u8 save_parse_rodata_001FD9C2[0x1] __attribute__((aligned(2))) = { 0x48 };
-const u8 save_parse_rodata_001FD9C3[0xd] __attribute__((aligned(1))) = { 0x61, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+
+const u8 save_parse_rodata_001FD9C3[0xd]
+        __attribute__((aligned(1))) = { 0x61, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };

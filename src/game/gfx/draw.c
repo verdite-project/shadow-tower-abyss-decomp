@@ -5,7 +5,10 @@
 #include "sdk/string.h"
 #include "sdk/math.h"
 
-typedef struct { s32 x, y, z, w; } Rec10E;
+typedef struct {
+    s32 x, y, z, w;
+} Rec10E;
+
 typedef struct {
     Rec10E xy[4];
     s32 prim;
@@ -13,6 +16,7 @@ typedef struct {
     Rec10E uv[3];
     s32 col[4];
 } Pkt;
+
 typedef struct {
     s32 x0, x4, x8, xC, x10, x14, x18, x1C, x20, x24, x28, x2C, x30, x34, x38, x3C, x40;
     s32 col;
@@ -21,20 +25,47 @@ typedef struct {
     u8 b1 : 1;
     u8 b2 : 1;
 } Src;
-typedef struct { Rec10E v[3]; s32 x30[4]; u32 fl; s32 x44[3]; Rec10E uv[3]; u32 col[3]; } Tri;
-typedef struct { Vec a; Vec b; s32 mode; u32 c0; u32 c1; s32 pad; } V_Draw_SelectionRing;
+
+typedef struct {
+    Rec10E v[3];
+    s32 x30[4];
+    u32 fl;
+    s32 x44[3];
+    Rec10E uv[3];
+    u32 col[3];
+} Tri;
+
+typedef struct {
+    Vec a;
+    Vec b;
+    s32 mode;
+    u32 c0;
+    u32 c1;
+    s32 pad;
+} V_Draw_SelectionRing;
+
 typedef f32 Mtx_Draw_ShadowDisc[4][4];
-typedef struct { f32 x0[3]; f32 xC; f32 x10[3]; f32 x1C; Mtx_Draw_ShadowDisc x20; s32 x60; } S;
+
+typedef struct {
+    f32 x0[3];
+    f32 xC;
+    f32 x10[3];
+    f32 x1C;
+    Mtx_Draw_ShadowDisc x20;
+    s32 x60;
+} S;
+
 extern s32 draw_sbss_00201F3C;
 extern f32 matrix_from_data_001F2140[0x4];
 extern f32 matrix_from_data_001F2130[0x4];
 extern u8 game_main_bss_002F1840[];
-void Draw_Prim(Tri *t);
 
+void Draw_Prim(Tri *t);
 
 void Draw_Rect(s32 a0, s32 a1, s32 a2, s32 a3, s32 col) {
     Pkt p;
     s32 x0, y0, x1, y1;
+
     p.prim = 0x46;
     p.col[0] = col;
     p.xy[0].z = 0;
@@ -68,13 +99,12 @@ void Draw_Rect(s32 a0, s32 a1, s32 a2, s32 a3, s32 col) {
     Draw_Prim(&p);
 }
 
-
-void Draw_Sprite(void * s_in) {
-    Src * s = (Src *)s_in;
-
+void Draw_Sprite(void *s_in) {
+    Src *s = (Src *)s_in;
     Pkt p;
 
-    p.prim = (u64)6 | ((u64)s->b0 << 3) | ((u64)s->b1 << 4) | ((u64)0 << 5) | ((u64)s->b2 << 6) | ((u64)0 << 7) | ((u64)1 << 8);
+    p.prim = (u64)6 | ((u64)s->b0 << 3) | ((u64)s->b1 << 4) | ((u64)0 << 5) | ((u64)s->b2 << 6) |
+             ((u64)0 << 7) | ((u64)1 << 8);
     p.col[0] = s->col;
     p.xy[0].z = 0;
     p.xy[0].w = 0x10;
@@ -125,9 +155,15 @@ void Draw_Prim(Tri *t) {
     u32 fl;
     u32 c;
 
-    if (t->v[0].z < 0 || t->v[0].z > 0xFFFF0) return;
-    if (t->v[1].z < 0 || t->v[1].z > 0xFFFF0) return;
-    if (t->v[2].z < 0 || t->v[2].z > 0xFFFF0) return;
+    if (t->v[0].z < 0 || t->v[0].z > 0xFFFF0) {
+        return;
+    }
+    if (t->v[1].z < 0 || t->v[1].z > 0xFFFF0) {
+        return;
+    }
+    if (t->v[2].z < 0 || t->v[2].z > 0xFFFF0) {
+        return;
+    }
     q.q = 0;
     fl = t->fl;
     if (fl & 0x10) {
@@ -288,7 +324,6 @@ void Draw_Prim(Tri *t) {
     GsPkt_CloseChain();
 }
 
-
 void Draw_SelectionRing(void *p, u32 col, f32 h) {
     V_Draw_SelectionRing v180;
     V_Draw_SelectionRing v150;
@@ -310,7 +345,9 @@ void Draw_SelectionRing(void *p, u32 col, f32 h) {
     f32 ty;
 
     x = 0;
-    if ((col >> 24) < 0x80) x = 1;
+    if ((col >> 24) < 0x80) {
+        x = 1;
+    }
     v180.c0 = col;
     v180.c1 = col;
     v180.mode = ((u64)x << 6) | 2;
@@ -349,8 +386,11 @@ void Draw_SelectionRing(void *p, u32 col, f32 h) {
             }
             d0.x = e0.x * cs[j];
             d0.y = e0.y * cs[j];
-            if (h < 0.0f) d0.z = sn[j];
-            else d0.z = -sn[j];
+            if (h < 0.0f) {
+                d0.z = sn[j];
+            } else {
+                d0.z = -sn[j];
+            }
             d0.w = 1.0f;
             Vu0_ProjectToScreen(&v150.b, &d0);
         }
@@ -375,8 +415,11 @@ void Draw_SelectionRing(void *p, u32 col, f32 h) {
                 }
                 d0.x = b0.x * cs[j];
                 d0.y = b0.y * cs[j];
-                if (h < 0.0f) d0.z = b0.z - sn[j];
-                else d0.z = b0.z + sn[j];
+                if (h < 0.0f) {
+                    d0.z = b0.z - sn[j];
+                } else {
+                    d0.z = b0.z + sn[j];
+                }
                 d0.w = 1.0f;
                 Vu0_ProjectToScreen(&v150.b, &d0);
             }
@@ -397,12 +440,12 @@ void Draw_SelectionRing(void *p, u32 col, f32 h) {
     }
 }
 
-
 void Draw_ShadowDisc(S *s) {
     Mtx_Draw_ShadowDisc a;
     Mtx_Draw_ShadowDisc b;
     Mtx_Draw_ShadowDisc d;
     Mtx_Draw_ShadowDisc c;
+
     sceVu0UnitMatrix(a);
     a[0][0] = s->xC;
     a[1][1] = s->xC;

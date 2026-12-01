@@ -15,8 +15,7 @@
 #define __SMOD 0x0080
 #define BUFSIZ 1024
 
-void __smakebuf(Fil *fp)
-{
+void __smakebuf(Fil *fp) {
     unsigned int size;
     int couldbetty;
     void *p;

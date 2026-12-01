@@ -1,7 +1,9 @@
 #include "game/gfx.h"
+
 void Gfx_EndScene(void) {
     Qword q;
     Qword *p;
+
     q.q = 0;
     GsPkt_EndLayerEx(0);
     p = (Qword *)GsPkt_Alloc(1);
@@ -12,4 +14,3 @@ void Gfx_EndScene(void) {
     GsPkt_CloseChain();
     GsPkt_EndLayer();
 }
-

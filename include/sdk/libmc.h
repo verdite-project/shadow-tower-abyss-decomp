@@ -9,5 +9,4 @@ s32 sceMcOpen(s32, s32, void *, s32);
 s32 sceMcClose(s32);
 s32 sceMcRead(s32, void *, s32);
 s32 sceMcWrite(s32, void *, s32);
-
 #endif

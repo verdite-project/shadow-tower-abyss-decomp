@@ -3,11 +3,13 @@
 #include "game/map.h"
 #include "game/math.h"
 #include "game/enemy.h"
-void * ActorList_Next(void *);
+
+void *ActorList_Next(void *);
 s32 Enemy_IsBusy(u16 *);
 f32 Vec_Distance(Vec *, Vec *);
 
-u16 *Proj_FindEnemyInCone(Vec *pos, Vec *dir, s32 checkLineOfSight, f32 maxDistance, f32 pitchSpan, f32 yawSpan) {
+u16 *Proj_FindEnemyInCone(
+        Vec *pos, Vec *dir, s32 checkLineOfSight, f32 maxDistance, f32 pitchSpan, f32 yawSpan) {
     f32 yawError;
     f32 pitchError;
     s32 iterator;

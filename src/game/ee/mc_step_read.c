@@ -1,6 +1,7 @@
 #include "game/ee.h"
 #include "sdk/string.h"
 #include "sdk/libmc.h"
+
 extern s32 mc_step_read_bss_004B63B4[];
 
 s32 Mc_StepRead(void) {
@@ -9,6 +10,7 @@ s32 Mc_StepRead(void) {
     s32 i = mc_state_004B63B8.port;
     s32 r;
     s32 e;
+
     switch (step) {
     case 0:
         mc_step_read_checked_bss_004B6474[0] = 0;
@@ -16,8 +18,12 @@ s32 Mc_StepRead(void) {
         mc_state_004B63B8.step++;
         mc_state_004B63B8.retry = 0;
     case 1:
-        mc_state_004B63B8.x90 = Mc_StepGetInfo(i, j, &mc_state_004B63B8.type[i * 4 + j], &mc_state_004B63B8.free[i * 4 + j], &mc_state_004B63B8.format[i * 4 + j], mc_state_004B63B8.x90);
-        if (mc_state_004B63B8.x90 > 0) break;
+        mc_state_004B63B8.x90 = Mc_StepGetInfo(i, j, &mc_state_004B63B8.type[i * 4 + j],
+                &mc_state_004B63B8.free[i * 4 + j], &mc_state_004B63B8.format[i * 4 + j],
+                mc_state_004B63B8.x90);
+        if (mc_state_004B63B8.x90 > 0) {
+            break;
+        }
         e = Mc_GetInfoStatus(mc_state_004B63B8.x90);
         mc_state_004B63B8.err = e;
         if (e != 0) {
@@ -42,11 +48,15 @@ s32 Mc_StepRead(void) {
         mc_state_004B63B8.step++;
         break;
     case 3:
-        if (sceMcSync(1, 0, &r) == 0) break;
+        if (sceMcSync(1, 0, &r) == 0) {
+            break;
+        }
         if (r < 0) {
             if (mc_state_004B63B8.retry == 2) {
                 Mc_SetErrorStatus(r);
-                if (mc_state_004B63B8.err == 100) mc_state_004B63B8.err = 0x47;
+                if (mc_state_004B63B8.err == 100) {
+                    mc_state_004B63B8.err = 0x47;
+                }
                 mc_state_004B63B8.step = 100;
                 mc_state_004B63B8.x90 = -1;
                 mc_state_004B63B8.cmd = 0;
@@ -76,7 +86,9 @@ s32 Mc_StepRead(void) {
         mc_state_004B63B8.step++;
         break;
     case 6:
-        if (sceMcSync(1, 0, &r) == 0) break;
+        if (sceMcSync(1, 0, &r) == 0) {
+            break;
+        }
         if (r < 0) {
             if (mc_state_004B63B8.retry == 2) {
                 mc_state_004B63B8.x90 = r;
@@ -115,7 +127,9 @@ s32 Mc_StepRead(void) {
         mc_state_004B63B8.step++;
         break;
     case 9:
-        if (sceMcSync(1, 0, &r) == 0) break;
+        if (sceMcSync(1, 0, &r) == 0) {
+            break;
+        }
         mc_state_004B63B8.cmd = 0;
         if (r < 0) {
             if (mc_state_004B63B8.retry == 2) {
@@ -149,7 +163,9 @@ s32 Mc_StepRead(void) {
         mc_state_004B63B8.step++;
         break;
     case 102:
-        if (sceMcSync(1, 0, &r) == 0) break;
+        if (sceMcSync(1, 0, &r) == 0) {
+            break;
+        }
         mc_state_004B63B8.err = 0x47;
         mc_state_004B63B8.cmd = 0;
         return -100;

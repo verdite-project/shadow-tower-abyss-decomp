@@ -10,75 +10,284 @@ typedef struct Blk_Pool_Realloc {
     u32 size;
     struct Blk_Pool_Realloc *next;
     s32 x10;
-    union { s32 w; struct { u32 st : 2; } f; } x14;
+    union {
+        s32 w;
+        struct {
+            u32 st : 2;
+        } f;
+    } x14;
 } Blk_Pool_Realloc;
 
-typedef struct Blk_Pool_Alloc { s32 addr; s32 cur; u32 size; struct Blk_Pool_Alloc *next; s32 pad; u8 bf:2; } Blk_Pool_Alloc;
-
-typedef struct { u8 stat, second, minute, hour, pad, day, month, year; } Rec8a;
-
-typedef struct { s32 w[4]; } Q_Movie_BuildUploadPacket;
-
-typedef struct { s32 lo, hi, reg, pad; } Q_Movie_BuildCopyPacket;
-
-typedef struct { char pad[0x38]; u32 w; s32 h; } O_Movie_ClearScreen;
-
-typedef struct { u8 pad[0x30]; s32 x30, x34, x38, x3C, x40, x44; } O_Movie_SetupDisplayPackets;
-
-typedef struct { char pad[8]; u64 a; u64 b; } Obj_MovieCb_Image;
-
-typedef struct { char pad[0x48]; char sub[0x60]; s32 xa8; } Obj_Movie_DecodeWrap;
-
-typedef struct { u8 pad[0x48]; u8 x48[0x14]; s32 x5C; u8 p60[0x28]; s32 x88; u8 p8C[0x1C]; s32 xA8; } P_MovieVideo_PutData;
-
-typedef struct { s64 x0; s64 x8; s32 x10; s32 x14; } E_MovieVideo_GetFrame;
-
-typedef struct { s64 x0; s64 x8; } O_MovieVideo_GetFrame;
-
-typedef struct { char p0[0x10]; s32 pos; s32 len; } B_MovieVideo_FindTimestamp;
-
-typedef struct { u32 x0; u32 x4; s32 x8; s32 xC; s32 x10; s32 p14[2]; u32 x1C; u32 x20; u32 x24; u32 x28; s32 x2C; s32 x30; s32 x34; u32 x38; s32 x3C; s32 sema; s32 x44; } S_MovieVideo_DmaHandler;
-
-typedef struct { u8 pad[0x1C]; s32 r[8]; s32 a; s32 sema; s32 x44; } S_MovieVideo_Reset;
-
-typedef struct { u32 base; u32 tags; s32 n; s32 xC, x10, x14; s32 pad[10]; s32 sema; s32 x44; } S_MovieVideo_IpuHandler;
-
-typedef struct { s32 x0; s32 x4; s32 x8; s32 xC; s32 x10; s32 x14; s32 x18; u8 pad[0x24]; s32 x40; } S_MovieVideo_GetSpace;
-
-typedef struct { u32 base; u32 tags; s32 n; s32 xC, x10, x14, x18, x1C, x20, x24, x28; s32 pad[6]; s32 x44; u64 x48; } S_MovieVideo_Clear;
+typedef struct Blk_Pool_Alloc {
+    s32 addr;
+    s32 cur;
+    u32 size;
+    struct Blk_Pool_Alloc *next;
+    s32 pad;
+    u8 bf : 2;
+} Blk_Pool_Alloc;
 
 typedef struct {
-    s32 state; char pad[0x2C];
-    s32 x30; s32 x34; s32 x38; s32 x3c; s32 x40;
-    s32 buf; s32 size; s32 pos; s32 x50; s32 x54;
+    u8 stat, second, minute, hour, pad, day, month, year;
+} Rec8a;
+
+typedef struct {
+    s32 w[4];
+} Q_Movie_BuildUploadPacket;
+
+typedef struct {
+    s32 lo, hi, reg, pad;
+} Q_Movie_BuildCopyPacket;
+
+typedef struct {
+    char pad[0x38];
+    u32 w;
+    s32 h;
+} O_Movie_ClearScreen;
+
+typedef struct {
+    u8 pad[0x30];
+    s32 x30, x34, x38, x3C, x40, x44;
+} O_Movie_SetupDisplayPackets;
+
+typedef struct {
+    char pad[8];
+    u64 a;
+    u64 b;
+} Obj_MovieCb_Image;
+
+typedef struct {
+    char pad[0x48];
+    char sub[0x60];
+    s32 xa8;
+} Obj_Movie_DecodeWrap;
+
+typedef struct {
+    u8 pad[0x48];
+    u8 x48[0x14];
+    s32 x5C;
+    u8 p60[0x28];
+    s32 x88;
+    u8 p8C[0x1C];
+    s32 xA8;
+} P_MovieVideo_PutData;
+
+typedef struct {
+    s64 x0;
+    s64 x8;
+    s32 x10;
+    s32 x14;
+} E_MovieVideo_GetFrame;
+
+typedef struct {
+    s64 x0;
+    s64 x8;
+} O_MovieVideo_GetFrame;
+
+typedef struct {
+    char p0[0x10];
+    s32 pos;
+    s32 len;
+} B_MovieVideo_FindTimestamp;
+
+typedef struct {
+    u32 x0;
+    u32 x4;
+    s32 x8;
+    s32 xC;
+    s32 x10;
+    s32 p14[2];
+    u32 x1C;
+    u32 x20;
+    u32 x24;
+    u32 x28;
+    s32 x2C;
+    s32 x30;
+    s32 x34;
+    u32 x38;
+    s32 x3C;
+    s32 sema;
+    s32 x44;
+} S_MovieVideo_DmaHandler;
+
+typedef struct {
+    u8 pad[0x1C];
+    s32 r[8];
+    s32 a;
+    s32 sema;
+    s32 x44;
+} S_MovieVideo_Reset;
+
+typedef struct {
+    u32 base;
+    u32 tags;
+    s32 n;
+    s32 xC, x10, x14;
+    s32 pad[10];
+    s32 sema;
+    s32 x44;
+} S_MovieVideo_IpuHandler;
+
+typedef struct {
+    s32 x0;
+    s32 x4;
+    s32 x8;
+    s32 xC;
+    s32 x10;
+    s32 x14;
+    s32 x18;
+    u8 pad[0x24];
+    s32 x40;
+} S_MovieVideo_GetSpace;
+
+typedef struct {
+    u32 base;
+    u32 tags;
+    s32 n;
+    s32 xC, x10, x14, x18, x1C, x20, x24, x28;
+    s32 pad[6];
+    s32 x44;
+    u64 x48;
+} S_MovieVideo_Clear;
+
+typedef struct {
+    s32 state;
+    char pad[0x2C];
+    s32 x30;
+    s32 x34;
+    s32 x38;
+    s32 x3c;
+    s32 x40;
+    s32 buf;
+    s32 size;
+    s32 pos;
+    s32 x50;
+    s32 x54;
 } S_MovieAudio_Send;
 
-typedef struct { s32 x0; u8 pad[0x28]; s32 x2C; s32 x30; s32 x34; s32 x38; s32 x3C; } S_MovieAudio_GetSpace;
+typedef struct {
+    s32 x0;
+    u8 pad[0x28];
+    s32 x2C;
+    s32 x30;
+    s32 x34;
+    s32 x38;
+    s32 x3C;
+} S_MovieAudio_GetSpace;
 
-typedef struct { s32 x0; u8 p4[0x28]; s32 x2C; s32 x30; s32 x34; s32 x38; s32 x3C; s32 x40; s32 x44; s32 x48; s32 x4C; s32 x50; s32 x54; s32 x58; } S_MovieAudio_Create;
+typedef struct {
+    s32 x0;
+    u8 p4[0x28];
+    s32 x2C;
+    s32 x30;
+    s32 x34;
+    s32 x38;
+    s32 x3C;
+    s32 x40;
+    s32 x44;
+    s32 x48;
+    s32 x4C;
+    s32 x50;
+    s32 x54;
+    s32 x58;
+} S_MovieAudio_Create;
 
-typedef struct { u8 p0[8]; u8 *src; u32 len; s64 a; s64 b; } P_MovieCb_VideoStream;
+typedef struct {
+    u8 p0[8];
+    u8 *src;
+    u32 len;
+    s64 a;
+    s64 b;
+} P_MovieCb_VideoStream;
 
-typedef struct { u8 pad[8]; s32 x8; u8 pC[0x4C]; s32 x58; s32 x5C; u8 p60[0x28]; s32 x88; u8 p8C[0x1C]; s32 xA8; } P_Movie_ReadLoop;
+typedef struct {
+    u8 pad[8];
+    s32 x8;
+    u8 pC[0x4C];
+    s32 x58;
+    s32 x5C;
+    u8 p60[0x28];
+    s32 x88;
+    u8 p8C[0x1C];
+    s32 xA8;
+} P_Movie_ReadLoop;
 
-typedef struct { u8 data[0x50000]; s32 rd; s32 cnt; s32 size; } B_Movie_ReadLoop;
+typedef struct {
+    u8 data[0x50000];
+    s32 rd;
+    s32 cnt;
+    s32 size;
+} B_Movie_ReadLoop;
 
-typedef struct { s32 x0; s32 x4; s8 x8; s8 p9[3]; s8 xC; } S_MapSheet_Update;
+typedef struct {
+    s32 x0;
+    s32 x4;
+    s8 x8;
+    s8 p9[3];
+    s8 xC;
+} S_MapSheet_Update;
 
-typedef struct { s32 x0; volatile u32 x4; s32 x8; s32 xC; u16 flags; s32 fd; s32 size; } F_File_Read;
+typedef struct {
+    s32 x0;
+    volatile u32 x4;
+    s32 x8;
+    s32 xC;
+    u16 flags;
+    s32 fd;
+    s32 size;
+} F_File_Read;
 
-typedef struct { s32 x0; char p4[0x10]; s32 fd; s32 x18; } F_File_Close;
+typedef struct {
+    s32 x0;
+    char p4[0x10];
+    s32 fd;
+    s32 x18;
+} F_File_Close;
 
-typedef struct { s32 x0; s32 x4; s32 x8; s32 xC; u16 flags; s16 x12; s32 fd; s32 size; } F_Arc_FindByHash;
+typedef struct {
+    s32 x0;
+    s32 x4;
+    s32 x8;
+    s32 xC;
+    u16 flags;
+    s16 x12;
+    s32 fd;
+    s32 size;
+} F_Arc_FindByHash;
 
 /* The SDK's sceCdRMode. */
-typedef struct { u8 trycount; u8 spindlctrl; u8 datapattern; u8 pad; } CdRMode;
+typedef struct {
+    u8 trycount;
+    u8 spindlctrl;
+    u8 datapattern;
+    u8 pad;
+} CdRMode;
 
 /* Resource tree node: off is the offset of the first child, size the step to the next sibling (Node_FindById). */
-typedef struct { s32 id; s32 size; u32 lo:8; u32 off:24; u16 pad; u16 count; } ResNode;
+typedef struct {
+    s32 id;
+    s32 size;
+    u32 lo : 8;
+    u32 off : 24;
+    u16 pad;
+    u16 count;
+} ResNode;
 
 /* The SDK's struct ThreadParam (eekernel.h). */
-typedef struct { s32 status; void *entry; void *stack; s32 stackSize; void *gpReg; s32 initPriority; s32 currentPriority; u32 attr; u32 option; s32 waitType; s32 waitId; s32 wakeupCount; } ThreadParam;
+typedef struct {
+    s32 status;
+    void *entry;
+    void *stack;
+    s32 stackSize;
+    void *gpReg;
+    s32 initPriority;
+    s32 currentPriority;
+    u32 attr;
+    u32 option;
+    s32 waitType;
+    s32 waitId;
+    s32 wakeupCount;
+} ThreadParam;
 
 typedef struct {
     u8 x0;
@@ -100,7 +309,10 @@ typedef struct {
     Flags8 f44;
 } GameFlags;
 
-typedef union { s8 raw[0x50]; GameFlags g; } U_GameFlags;
+typedef union {
+    s8 raw[0x50];
+    GameFlags g;
+} U_GameFlags;
 
 /* Below: generated by tools/headers.py from the units' own declarations. */
 
@@ -137,42 +349,40 @@ void Task_RunWrap(s32);
 s32 Timer_GetTicks(void);
 void Timer_Update(void);
 void func_00100000(void);
-
 /* Declared here by their owner, for the units that call them (the definition's spelling). */
 void Dma_ClearBuffer(void);
 s32 File_GetOffset(s32 arg0);
-void File_GetSize(s32 arg0_in, void * arg1_in);
-s32 File_Read(void * f_in, s8 * buf_in, u32 n_in, s32 mode);
+void File_GetSize(s32 arg0_in, void *arg1_in);
+s32 File_Read(void *f_in, s8 *buf_in, u32 n_in, s32 mode);
 u16 GameFlag_GetHalf(s32 a, u8 b);
 void GameFlag_GetWordWrap(u8 a, u8 b, u16 unused2);
 void GameFlag_SetBit(u8 a, u8 b);
 s32 GameFlag_TestBit(u8 a, u8 b);
 u64 Game_GetFlag54b6(void);
 void Game_InitSaveIcon(void);
-s32 Lz_DecompressB(u8 * out, u8 * hdr, s32 compressedSize, u32 size);
-s32 Lz_Decompress(u8 * dst0, u8 * in, s32 a2, u32 size);
-void MapSheet_Update(S_MapSheet_Update * a);
-void Mem_LayoutRegions(s32 * unused0);
-s32 MovieFile_Read(s32 * a0, void * buf, s32 size, u32 lsn);
+s32 Lz_DecompressB(u8 *out, u8 *hdr, s32 compressedSize, u32 size);
+s32 Lz_Decompress(u8 *dst0, u8 *in, s32 a2, u32 size);
+void MapSheet_Update(S_MapSheet_Update *a);
+void Mem_LayoutRegions(s32 *unused0);
+s32 MovieFile_Read(s32 *a0, void *buf, s32 size, u32 lsn);
 void Movie_SetParams(s8 arg0, s8 arg1, s8 arg2, s32 arg3);
-void PlayTime_CopyClock(u8 * p_in);
-void PlayTime_Load(u8 * a_in);
-void Pool_ArrayAppend(void * c_in, void * a1_in);
-s32 Pool_Compact(void * p_in);
-void Pool_MarkDead(s32 x, u8 * o_in);
+void PlayTime_CopyClock(u8 *p_in);
+void PlayTime_Load(u8 *a_in);
+void Pool_ArrayAppend(void *c_in, void *a1_in);
+s32 Pool_Compact(void *p_in);
+void Pool_MarkDead(s32 x, u8 *o_in);
 u32 Rand_Range(s32 arg0);
-void Res_Read(void * arg0);
-void Res_ReleaseHandle(void * arg0);
+void Res_Read(void *arg0);
+void Res_ReleaseHandle(void *arg0);
 void Task_InitAll(void);
 void Task_RemoveWrap(s32 arg0);
 void Task_RunWrap(s32 arg0);
-void Task_Start(void * a0_in, s32 a1, s32 a2, Qword * v_in);
+void Task_Start(void *a0_in, s32 a1, s32 a2, Qword *v_in);
 void Timer_Init(void);
 
 extern s8 game_main_bss_00222AF0[];
 extern volatile s32 task_callback_bss_004BAC3C[];
 extern s32 task_callback_bss_004BAC48[];
-
 
 /* Functions the game's units call across files. */
 void Pool_PlanCompact(s32 *o_in, s32 limit_in);
@@ -184,6 +394,7 @@ void Task_FlushWrap(s32 unused0, s32 unused1);
 u32 File_HashName(s8 *s);
 s32 File_GetSectorOrSize(void *arg0);
 void Task_SetCallback(s32 *arg0_in, s32 arg1);
+
 extern s8 D_00222790[0x40];
 extern s8 D_00222A80[0x70];
 extern s32 task_run_bss_002F0F40[0x4];

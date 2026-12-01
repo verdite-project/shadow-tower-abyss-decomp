@@ -2,7 +2,6 @@
 #include "game/ee.h"
 #include "sdk/string.h"
 
-
 static inline InputPort *getPort(s32 port) {
     return &menu_bss_00317230[port];
 }

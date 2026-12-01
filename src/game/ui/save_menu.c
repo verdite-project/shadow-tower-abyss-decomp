@@ -5,24 +5,50 @@
 #include "sdk/stdio.h"
 #include "sdk/math.h"
 #include "game/sound.h"
-typedef struct { u8 b0:1; u8 b1:1; u8 r:6; u8 pad[3]; } E;
-typedef struct { s32 sel; s32 x4; s32 x8; f32 xC; f32 x10; s32 x14; E e[2]; } M_SaveMenu_DrawSlot;
-typedef struct { u8 p0[0xAC]; s8 *xAC; } G;
+
+typedef struct {
+    u8 b0 : 1;
+    u8 b1 : 1;
+    u8 r : 6;
+    u8 pad[3];
+} E;
+
+typedef struct {
+    s32 sel;
+    s32 x4;
+    s32 x8;
+    f32 xC;
+    f32 x10;
+    s32 x14;
+    E e[2];
+} M_SaveMenu_DrawSlot;
+
+typedef struct {
+    u8 p0[0xAC];
+    s8 *xAC;
+} G;
+
 extern M_SaveMenu_DrawSlot option_bss_004A1050;
 extern s32 option_bss_004A105C[];
-typedef union { f32 raw[0x8]; SpriteRect v[1]; } U_gSaveMenuData_001F2A50;
+
+typedef union {
+    f32 raw[0x8];
+    SpriteRect v[1];
+} U_gSaveMenuData_001F2A50;
+
 extern U_gSaveMenuData_001F2A50 save_menu_data_001F2A50;
+
 void SaveMenu_DrawSlot(s8 *o, s32 sel, u32 id);
 void SaveMenu_SelectDevice(s8 *arg0);
 void MenuProc_Set(s32 *, s32, s32, void (*)(), s32, f32);
 void Snd_PlaySe(s32, s32);
-UiList** MenuLayout_Get(s32);
-void * MenuLayout_GetSub(s32);
+UiList **MenuLayout_Get(s32);
+void *MenuLayout_GetSub(s32);
 void Ui_DrawList(UiElem *, s32, void (*)(), s32);
 void Text_Draw(s8 *, s32, u32, f32, f32, f32);
 s32 MenuStack_Pop(void);
 
-void SaveMenu_ConfirmLoad(Rec10j * o) {
+void SaveMenu_ConfirmLoad(Rec10j *o) {
     if (SaveSys_IsCardReady() != 0) {
         MenuProc_Set(save_menu_slot_bss_004A0FC0, 0x79, 2, MenuProc_BackOnCancel, 0, 1.0f);
         MenuProc_Run(save_menu_slot_bss_004A0FC0);
@@ -38,7 +64,7 @@ void SaveMenu_ConfirmLoad(Rec10j * o) {
     }
 }
 
-void SaveMenu_Exit(O_SaveMenu_Exit * o) {
+void SaveMenu_Exit(O_SaveMenu_Exit *o) {
     if (o->x4 & 0x2000) {
         o->xA = 2;
         o->x14.f.b2 = 1;
@@ -49,12 +75,10 @@ void SaveMenu_Exit(O_SaveMenu_Exit * o) {
     }
 }
 
-
-void SaveMenu_DrawFrame(u8 * a0) {
+void SaveMenu_DrawFrame(u8 *a0) {
     u32 i;
     UiList *l;
     s32 base;
-
 
     l = MenuLayout_Get(4)[0];
     base = (s32)MenuLayout_GetSub((s32)(4));
@@ -69,14 +93,15 @@ void SaveMenu_DrawFrame(u8 * a0) {
     }
     Ui_SetAlphaClamped(option_bss_004A1050.xC);
     for (i = 0; i < l->n; i++) {
-        Ui_DrawList(&l->items[i], base + l->items[i].x0i * 8, SaveMenu_DrawSlot, option_bss_004A1050.sel);
+        Ui_DrawList(&l->items[i], base + l->items[i].x0i * 8, SaveMenu_DrawSlot,
+                option_bss_004A1050.sel);
     }
     Menu_DrawBackground(0);
     Ui_BeginSprites();
     Ui_SetAlphaClamped(0x80);
 }
 
-void SaveMenu_Open(Word2 * a) {
+void SaveMenu_Open(Word2 *a) {
     SaveMenu_UpdateCardFlags(0, option_bss_004A1068);
     SaveMenu_UpdateCardFlags(1, option_bss_004A106C);
     switch (a->x0) {
@@ -93,7 +118,6 @@ void SaveMenu_Open(Word2 * a) {
         break;
     }
 }
-
 
 void SaveMenu_DrawSlot(s8 *o, s32 sel, u32 id) {
     SpriteRect t;
@@ -135,20 +159,20 @@ void SaveMenu_DrawSlot(s8 *o, s32 sel, u32 id) {
         col.w = (sel == option_bss_004A1050.sel) ? 0x40808000 : 0x30808080;
         Ui_DrawSprite(*(s32 *)(p + 4), p + 0x10, p + 0x20, &col, &t, id);
         {
-        s8 buf[16] = {0};
-        col.w = 0x80808080;
-        if (option_bss_004A1050.xC < 0.0f) {
-            col.b[3] = 0;
-        } else if (option_bss_004A1050.xC <= 128.0f) {
-            col.b[3] = col.b[3] * (s32)option_bss_004A1050.xC / 128.0f;
-        }
-        sprintf(buf, "SLOT %d", sel + 1);
-        Text_Draw(buf, 0, col.w, 8.0f + t.x10, 4.0f + t.x14, 1.0f);
+            s8 buf[16] = { 0 };
+
+            col.w = 0x80808080;
+            if (option_bss_004A1050.xC < 0.0f) {
+                col.b[3] = 0;
+            } else if (option_bss_004A1050.xC <= 128.0f) {
+                col.b[3] = col.b[3] * (s32)option_bss_004A1050.xC / 128.0f;
+            }
+            sprintf(buf, "SLOT %d", sel + 1);
+            Text_Draw(buf, 0, col.w, 8.0f + t.x10, 4.0f + t.x14, 1.0f);
         }
         break;
     }
 }
-
 
 void SaveMenu_SelectDevice(s8 *arg0) {
     s32 b;
@@ -185,7 +209,8 @@ void SaveMenu_SelectDevice(s8 *arg0) {
                 arg0[0xB] = 1;
             }
         } else {
-            MenuProc_Set(save_menu_bss_004A1020, option_bss_004A1050.sel + 0x81, 2, SaveMenu_Retry, 0, 1.0f);
+            MenuProc_Set(save_menu_bss_004A1020, option_bss_004A1050.sel + 0x81, 2, SaveMenu_Retry,
+                    0, 1.0f);
             MenuProc_Run(save_menu_bss_004A1020);
             arg0[0xA] = 1;
             arg0[0xB] = 1;
@@ -201,11 +226,11 @@ void SaveMenu_SelectDevice(s8 *arg0) {
     *(s32 *)(arg0 + 4) = 0;
 }
 
-
 /* .rodata */
 
 /* .bss */
 s32 save_menu_bss_004A1020[0xc];
 
 /* .data */
-U_gSaveMenuData_001F2A50 save_menu_data_001F2A50 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
+U_gSaveMenuData_001F2A50 save_menu_data_001F2A50 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f,
+    0.0f };

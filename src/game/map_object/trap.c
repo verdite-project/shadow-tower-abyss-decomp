@@ -1,11 +1,33 @@
 #include "m2c.h"
 #include "game/map_object.h"
-typedef struct { u8 st:2; u8 b2:1; } F50;
-typedef struct { u8 p:3; u8 v:1; } BF3;
-typedef struct { u8 p:7; u8 v:1; } BF7;
-typedef struct { u8 p:2; u8 v:2; } BF2_2;
-typedef struct { u8 pad[8]; u16 h8; } Key;
+
+typedef struct {
+    u8 st : 2;
+    u8 b2 : 1;
+} F50;
+
+typedef struct {
+    u8 p : 3;
+    u8 v : 1;
+} BF3;
+
+typedef struct {
+    u8 p : 7;
+    u8 v : 1;
+} BF7;
+
+typedef struct {
+    u8 p : 2;
+    u8 v : 2;
+} BF2_2;
+
+typedef struct {
+    u8 pad[8];
+    u16 h8;
+} Key;
+
 extern u8 *map_object_all_sbss_002022D4;
+
 void MapObj_SetAnimFrame(MapObjArea *, u32, s32, s32, f32, f32);
 s32 Rand_Next(void);
 void Attack_PlaySe(s32, s32, Key *, s32, s32);
@@ -14,16 +36,16 @@ void Attack_SpawnSfx(s32, u8 *, s32, s32, Key *, s32, s32);
 static inline s8 *getT(s8 *p, s8 *e30, s8 *e) {
     s8 *base = *(s8 **)(p + 0x170);
     s8 *t = base + (*(u16 *)(e30 + 0x18) << 6);
+
     if ((*(u8 *)(e + 0x50) & 3) && ((BF3 *)(t + 0x12))->v) {
         return base + (*(u16 *)(t + 6) << 6);
     }
     return t;
 }
 
-void Trap_UpdateIdle(MapObjArea * p_in, s32 i_in, f32 dt, f32 unused3) {
-    s8 * p = (s8 *)p_in;
+void Trap_UpdateIdle(MapObjArea *p_in, s32 i_in, f32 dt, f32 unused3) {
+    s8 *p = (s8 *)p_in;
     u32 i = (u32)i_in;
-
     s8 *e30;
     s8 *e;
     s8 *t;
@@ -98,7 +120,7 @@ void Trap_SetState(s8 *p, u32 i, f32 dt) {
     }
 }
 
-void Trap_Attack(s32 a0, s32 a1, s32 a2, Key * a3, s32 t0, s32 t1) {
+void Trap_Attack(s32 a0, s32 a1, s32 a2, Key *a3, s32 t0, s32 t1) {
     if (t1 != 0) {
         switch (a3->h8) {
         case 0:

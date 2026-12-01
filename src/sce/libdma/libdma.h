@@ -15,17 +15,17 @@
    D_SQWC, D_RBOR and D_RBSR: the first three bytes select the D_CTRL MFD,
    STS and STD fields through sceDmaPutEnv's code tables, the fourth is the
    release cycle (0 = off). */
-typedef struct {         /* field names derived */
-    unsigned char mfd;   /* 0x00 */
-    unsigned char sts;   /* 0x01 */
-    unsigned char std;   /* 0x02 */
-    unsigned char rcyc;  /* 0x03 */
-    unsigned short cde;  /* 0x04, D_PCR's upper half */
-    unsigned short cpc;  /* 0x06, D_PCR's lower half */
+typedef struct { /* field names derived */
+    unsigned char mfd; /* 0x00 */
+    unsigned char sts; /* 0x01 */
+    unsigned char std; /* 0x02 */
+    unsigned char rcyc; /* 0x03 */
+    unsigned short cde; /* 0x04, D_PCR's upper half */
+    unsigned short cpc; /* 0x06, D_PCR's lower half */
     unsigned short sqwc; /* 0x08, D_SQWC's lower half */
     unsigned short tqwc; /* 0x0A, D_SQWC's upper half */
-    void *rbadr;         /* 0x0C ring buffer address, to D_RBOR */
-    int rbsize;          /* 0x10 ring buffer size, to D_RBSR */
+    void *rbadr; /* 0x0C ring buffer address, to D_RBOR */
+    int rbsize; /* 0x10 ring buffer size, to D_RBSR */
 } DmaEnv;
 
 /* A channel's register block, CHCR to TADR. */
@@ -39,10 +39,9 @@ typedef struct DmaChan {
     int tadr; /* 0x30 */
 } DmaChan;
 
-DmaChan *sceDmaGetChan(unsigned int id);         /* definition in sce/ */
-int sceDmaReset(int mode);                       /* definition in sce/ */
-int sceDmaPutEnv(DmaEnv *env);                   /* definition in sce/ */
+DmaChan *sceDmaGetChan(unsigned int id); /* definition in sce/ */
+int sceDmaReset(int mode); /* definition in sce/ */
+int sceDmaPutEnv(DmaEnv *env); /* definition in sce/ */
 void sceDmaSend(DmaChan *ch, unsigned int addr); /* definition in sce/ */
-int sceDmaSync(DmaChan *ch, int mode, int n);    /* definition in sce/ */
-
+int sceDmaSync(DmaChan *ch, int mode, int n); /* definition in sce/ */
 #endif /* SCE_LIBDMA_LIBDMA_H */

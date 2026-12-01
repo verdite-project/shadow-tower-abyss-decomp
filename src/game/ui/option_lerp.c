@@ -1,14 +1,38 @@
 #include "game/data.h"
 #include "sdk/math.h"
 #include "game/ui.h"
-typedef struct { f32 a, b; } P2;
-typedef struct { u8 pad0[0xC]; P2 *xC; s32 x10; f32 x14; } A;
-typedef struct { s32 x0; s32 x4; f32 x8; } B;
-typedef struct { s32 x0; s32 x4; u8 p8[2]; u8 xA; u8 pB[3]; u8 xE; } O;
+
+typedef struct {
+    f32 a, b;
+} P2;
+
+typedef struct {
+    u8 pad0[0xC];
+    P2 *xC;
+    s32 x10;
+    f32 x14;
+} A;
+
+typedef struct {
+    s32 x0;
+    s32 x4;
+    f32 x8;
+} B;
+
+typedef struct {
+    s32 x0;
+    s32 x4;
+    u8 p8[2];
+    u8 xA;
+    u8 pB[3];
+    u8 xE;
+} O;
+
 extern Flags8 option_bss_004A10DC[];
+
 void Snd_PlaySe(s32, s32);
 
-void Option_LerpLayout(s32 i, A * a, B * b) {
+void Option_LerpLayout(s32 i, A *a, B *b) {
     UiAnim *info;
     f32 d;
     f32 h;
@@ -87,7 +111,7 @@ void Option_LerpLayout(s32 i, A * a, B * b) {
     }
 }
 
-void OptionProc_Back(O * o) {
+void OptionProc_Back(O *o) {
     if (o->x4 & 0x2000) {
         option_bss_004A10DC[0].f.b3 = 0;
         o->xA = 2;

@@ -14,7 +14,8 @@
  * ... The unit's data stays one object, so its data order is the retail
  * one; the asm function stays its own objdiff unit, unmatched. */
 #ifdef __MWERKS__
-#define INCLUDE_ASM(name) void __include_asm_##name(void) {}
+#define INCLUDE_ASM(name) \
+    void __include_asm_##name(void) {}
 #else
 /* ee-gcc puts a unit's functions in one .text that cannot be split, so
  * there a marker must be the whole unit (tools/gen_ninja.py links the chunk

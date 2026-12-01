@@ -3,8 +3,7 @@
 
 /* STA: gcc's fp-bit.c unpack_d as this libgcc was built: no denormals, and
    an infinity is also given the largest normal exponent and fraction */
-void __unpack_d(void *in, void *out)
-{
+void __unpack_d(void *in, void *out) {
     FLO_union_type_d src;
     fp_number_type_d *dst = out;
     unsigned long long fraction;
@@ -15,7 +14,6 @@ void __unpack_d(void *in, void *out)
     fraction = src.bits.fraction;
     exp = src.bits.exp;
     sign = src.bits.sign;
-
     dst->sign = sign;
     if (exp == 0) {
         dst->class = CLASS_ZERO;

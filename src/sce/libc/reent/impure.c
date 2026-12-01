@@ -8,9 +8,26 @@
 static struct {
     Reent r;
     int tail;
-} impure_data = {{
-    0, &impure_data.r.sf[0], &impure_data.r.sf[1], &impure_data.r.sf[2], 0, "", 0, "C",
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, {[0x48] = 1},
-}};
+} impure_data = { {
+        0,
+        &impure_data.r.sf[0],
+        &impure_data.r.sf[1],
+        &impure_data.r.sf[2],
+        0,
+        "",
+        0,
+        "C",
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        { [0x48] = 1 },
+} };
 
 Reent *_impure_ptr = &impure_data.r;

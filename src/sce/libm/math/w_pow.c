@@ -2,7 +2,6 @@
  * wrapper only calls the kernel) */
 double __ieee754_pow(double, double);
 
-double pow(double x, double y)
-{
+double pow(double x, double y) {
     return __ieee754_pow(x, y);
 }

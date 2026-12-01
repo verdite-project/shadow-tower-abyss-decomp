@@ -26,14 +26,14 @@ extern const char _ctype_[]; /* definition in sce/ (ctype/ctype_.c) */
 #define isspace(c) ((_ctype_ + 1)[(int)(c)] & _S)
 #define isupper(c) ((_ctype_ + 1)[(int)(c)] & _U)
 #define islower(c) ((_ctype_ + 1)[(int)(c)] & _L)
-#define toupper(c)                                                                                 \
-    ({                                                                                             \
-        int __x = (c);                                                                             \
-        islower(__x) ? (__x - 'a' + 'A') : __x;                                                    \
+#define toupper(c)                              \
+    ({                                          \
+        int __x = (c);                          \
+        islower(__x) ? (__x - 'a' + 'A') : __x; \
     })
-#define tolower(c)                                                                                 \
-    ({                                                                                             \
-        int __x = (c);                                                                             \
-        isupper(__x) ? (__x - 'A' + 'a') : __x;                                                    \
+#define tolower(c)                              \
+    ({                                          \
+        int __x = (c);                          \
+        isupper(__x) ? (__x - 'A' + 'a') : __x; \
     })
 #endif /* SCE_LIBC_CTYPE_H */

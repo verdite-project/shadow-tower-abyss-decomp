@@ -10,5 +10,4 @@
 
 void setD3_CHCR(int chcr); /* definition in sce/libmpeg/bit.c (libipu.o's run) */
 void setD4_CHCR(int chcr); /* definition in sce/libmpeg/bit.c (libipu.o's run) */
-
 #endif /* SCE_LIBIPU_LIBIPU_INTERNAL_H */

@@ -19,22 +19,21 @@ typedef struct { /* field names derived */
     unsigned long long regs1 : 60;
 } GifTag; /* derived name */
 
-typedef struct {          /* field names derived */
-    GifTag gif;           /* 0x00 */
-    long long bitbltbuf;  /* 0x10 */
+typedef struct { /* field names derived */
+    GifTag gif; /* 0x00 */
+    long long bitbltbuf; /* 0x10 */
     long long abitbltbuf; /* 0x18 */
-    long long trxpos;     /* 0x20 */
-    long long atrxpos;    /* 0x28 */
-    long long trxreg;     /* 0x30 */
-    long long atrxreg;    /* 0x38 */
-    long long trxdir;     /* 0x40 */
-    long long atrxdir;    /* 0x48 */
-    GifTag gif2;          /* 0x50 */
-} LoadImage;              /* derived name */
+    long long trxpos; /* 0x20 */
+    long long atrxpos; /* 0x28 */
+    long long trxreg; /* 0x30 */
+    long long atrxreg; /* 0x38 */
+    long long trxdir; /* 0x40 */
+    long long atrxdir; /* 0x48 */
+    GifTag gif2; /* 0x50 */
+} LoadImage; /* derived name */
 
 int sceGsSetDefLoadImage(LoadImage *di, short dbp, short dbw, short dpsm, short dsax, short dsay,
-                         short rrw, short rrh)
-{
+        short rrw, short rrh) {
     int size = 0;
 
     switch (dpsm) {

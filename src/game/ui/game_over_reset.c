@@ -2,10 +2,27 @@
 #include "game/data.h"
 #include "game/ui.h"
 /* a view of UiElem, not merged */
-typedef struct { u32 n; Rec40g *e; } List;
-typedef struct { u8 pad[0x34]; List *list; } Ctx;
-typedef struct { u8 p:4; u8 v:1; } BF4;
-typedef struct { s32 type; u8 pad[0x10]; BF4 x14; } Arg;
+typedef struct {
+    u32 n;
+    Rec40g *e;
+} List;
+
+typedef struct {
+    u8 pad[0x34];
+    List *list;
+} Ctx;
+
+typedef struct {
+    u8 p : 4;
+    u8 v : 1;
+} BF4;
+
+typedef struct {
+    s32 type;
+    u8 pad[0x10];
+    BF4 x14;
+} Arg;
+
 /* a view of UiColor, not merged */
 /* a view of SpriteRect, not merged */
 typedef struct {
@@ -16,23 +33,25 @@ typedef struct {
     Word1b x2C;
     f32 x30, x34, x38, x3C;
 } A;
+
 extern s32 game_over_reset_sbss_0020221C;
+
 Rec18a pause_menu_open_data_001F31E0 = { 0x3f800000, 0x3f80000000000000, 0.0f, 0.0f };
+
 void GameOverProc_DrawText(A *o, s32 mode, u32 kind, u32 c);
-Ctx* MenuLayout_Get(s32);
-void * MenuLayout_GetSub(s32);
+Ctx *MenuLayout_Get(s32);
+void *MenuLayout_GetSub(s32);
 void Ui_DrawList(UiElem *, s32, void (*)(), s32);
 void Text_Draw(f32, const char *, f32, f32, u32, u32);
-void * Msg_GetText(int);
+void *Msg_GetText(int);
 void Color_Pulse(f32, UiColor *);
 
-
-void GameOver_Reset(s32 * unused0) {
+void GameOver_Reset(s32 *unused0) {
     game_over_reset_sbss_0020221C = 0;
     game_over_reset_sbss_00202210 = 0;
 }
 
-void GameOver_DrawFrame(Arg * arg0) {
+void GameOver_DrawFrame(Arg *arg0) {
     Rec4d col;
     u32 i;
     List *list;
@@ -74,7 +93,6 @@ void GameOver_DrawFrame(Arg * arg0) {
     Menu_DrawBackground(0);
     Ui_BeginSprites();
 }
-
 
 void GameOverProc_DrawText(A *o, s32 mode, u32 kind, u32 c) {
     Word1b col;
@@ -124,7 +142,8 @@ void GameOverProc_DrawText(A *o, s32 mode, u32 kind, u32 c) {
         } else if (kind == 100 && mode == 1) {
             col.w = 0x80808080;
             col.c.a = o->x2C.c.a;
-            Text_Draw(o->x38, "\202f\202`\202l\202d\201@\202n\202u\202d\202q", o->x3C, 1.0f, 1, col.w); /* ＧＡＭＥ　ＯＶＥＲ */
+            Text_Draw(o->x38, "\202f\202`\202l\202d\201@\202n\202u\202d\202q", o->x3C, 1.0f, 1,
+                    col.w); /* ＧＡＭＥ　ＯＶＥＲ */
         }
     }
 }

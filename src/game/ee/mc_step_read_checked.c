@@ -5,8 +5,7 @@
 
 s32 sceMcSeek(s32, s32, s32);
 
-s32 Mc_StepReadChecked(void)
-{
+s32 Mc_StepReadChecked(void) {
 #define t (&mc_state_004B63B8)
     s32 r;
     s32 v;
@@ -27,9 +26,12 @@ s32 Mc_StepReadChecked(void)
         t->retry = 0;
         mc_step_read_checked_bss_004B638C[0] = 0;
     case 1:
-        v = Mc_StepGetInfo(port, slot, &t->type[(port) * 4 + (slot)], &t->free[(port) * 4 + (slot)], &t->format[(port) * 4 + (slot)], t->x90);
+        v = Mc_StepGetInfo(port, slot, &t->type[(port) * 4 + (slot)], &t->free[(port) * 4 + (slot)],
+                &t->format[(port) * 4 + (slot)], t->x90);
         t->x90 = v;
-        if (v > 0) break;
+        if (v > 0) {
+            break;
+        }
         v = Mc_GetInfoStatus(v);
         t->err = v;
         if (v != 0) {
@@ -37,8 +39,11 @@ s32 Mc_StepReadChecked(void)
             return -10;
         }
         if (t->type[(port) * 4 + (slot)] != 2) {
-            if (t->type[(port) * 4 + (slot)] == 3) t->err = 1;
-            else t->err = 1;
+            if (t->type[(port) * 4 + (slot)] == 3) {
+                t->err = 1;
+            } else {
+                t->err = 1;
+            }
             t->cmd = 0;
             return -10;
         }
@@ -121,7 +126,8 @@ s32 Mc_StepReadChecked(void)
         t->retry = 0;
         break;
     case 7:
-        v = sceMcSeek(mc_step_read_checked_bss_004B6474[0], mc_step_read_checked_bss_004B6398[0] - 0x20, 0);
+        v = sceMcSeek(mc_step_read_checked_bss_004B6474[0],
+                mc_step_read_checked_bss_004B6398[0] - 0x20, 0);
         if (v != 0) {
             if (t->retry == 2) {
                 t->err = 0x47;
@@ -231,9 +237,13 @@ s32 Mc_StepReadChecked(void)
         if (sceMcSync(1, 0, &r) != 0) {
             if (r < 0) {
                 if (t->retry == 2) {
-                    if (r == -2) t->err = 3;
-                    else if (r < -10) t->err = 1;
-                    else t->err = 0x47;
+                    if (r == -2) {
+                        t->err = 3;
+                    } else if (r < -10) {
+                        t->err = 1;
+                    } else {
+                        t->err = 0x47;
+                    }
                     t->x90 = r;
                     t->step = 100;
                 } else {
@@ -243,7 +253,9 @@ s32 Mc_StepReadChecked(void)
             } else {
                 max = mc_step_read_checked_bss_004B638C[0] ? 0x3FF : 0x3FB;
                 len = mc_step_read_checked_bss_004B6390[0] - mc_step_read_checked_bss_004B638C[0];
-                if (max < len) len = max;
+                if (max < len) {
+                    len = max;
+                }
                 if (len != 0) {
                     sum = 0;
                     for (i = 0; i < len; i++) {
@@ -253,10 +265,14 @@ s32 Mc_StepReadChecked(void)
                         if (t->size < (u32)mc_step_read_checked_bss_004B6390[0]) {
                             len = t->size - mc_step_read_checked_bss_004B638C[0];
                         } else {
-                            len = mc_step_read_checked_bss_004B6390[0] - mc_step_read_checked_bss_004B638C[0];
+                            len = mc_step_read_checked_bss_004B6390[0] -
+                                  mc_step_read_checked_bss_004B638C[0];
                         }
-                        if (max < len) len = max;
-                        memcpy((void *)(t->buf + mc_step_read_checked_bss_004B638C[0]), D_004B6478, len);
+                        if (max < len) {
+                            len = max;
+                        }
+                        memcpy((void *)(t->buf + mc_step_read_checked_bss_004B638C[0]), D_004B6478,
+                                len);
                         if (len < max) {
                             t->step++;
                             break;

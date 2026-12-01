@@ -2,9 +2,9 @@
    code does, not taken from SDK headers) */
 #include <libdev_internal.h>
 
-int sceDevVu0GetStop(void)
-{
+int sceDevVu0GetStop(void) {
     unsigned int s;
+
     LIBDEV_CFC2(s, vi28);
     return (s >> 2) & 1;
 }

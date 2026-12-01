@@ -12,7 +12,6 @@ void Credits_ParseHeader(CreditsNode *node) {
     node->skipDraw = 1;
     node->rectKeys = rectKeys;
     node->imageResource = imageResource;
-
     coord = (f32)entry->imageUv.x / 1000.0f;
     node->image.uv[2].x = coord;
     node->image.uv[0].x = coord;

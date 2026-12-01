@@ -1,7 +1,13 @@
 #include "game/data.h"
 #include "sdk/eekernel.h"
 #include "game/gfx.h"
-typedef struct { u8 b0:6; u8 b6:1; u8 b7:1; } B;
+
+typedef struct {
+    u8 b0 : 6;
+    u8 b6 : 1;
+    u8 b7 : 1;
+} B;
+
 extern u32 game_main_bss_002F1940[];
 extern u32 game_main_bss_002F1944[];
 extern u32 gs_packet_bss_002F1990[];
@@ -20,12 +26,14 @@ extern s8 D_2710[];
 extern s8 D_2770[];
 extern s8 D_3C30[];
 extern s8 D_3C70[];
-B* sceDmaGetChan(s32);
+
+B *sceDmaGetChan(s32);
 void sceDmaSend(B *, s8 *);
 void Dma_SprCopy(u32, u32, u32);
 
 static inline void chain(u32 *p) {
     s32 i;
+
     for (i = 0; i < 0xCC0; i++, p += 8) {
         ((u128 *)p)[0] = 0;
         ((u128 *)p)[1] = 0;
@@ -40,7 +48,6 @@ static inline void chain(u32 *p) {
 void Gfx_UploadVu1Program(s32 buf_in, s32 size_in) {
     u32 buf = (u32)buf_in;
     u32 size = (u32)size_in;
-
     s32 i;
     u32 *p;
     B *b;
@@ -72,10 +79,10 @@ void Gfx_UploadVu1Program(s32 buf_in, s32 size_in) {
     chain((u32 *)gs_packet_bss_002F199C[0]);
     chain((u32 *)gs_packet_bss_002F19A0[0]);
     FlushCache(0);
-    Dma_SprCopy((gs_packet_bss_002F199C[0] - 0x19820) & 0x0FFFFFFF, gs_packet_bss_002F199C[0] & 0x0FFFFFFF, 0x1982);
-    Dma_SprCopy((gs_packet_bss_002F19A0[0] - 0x19820) & 0x0FFFFFFF, gs_packet_bss_002F19A0[0] & 0x0FFFFFFF, 0x1982);
+    Dma_SprCopy((gs_packet_bss_002F199C[0] - 0x19820) & 0x0FFFFFFF,
+            gs_packet_bss_002F199C[0] & 0x0FFFFFFF, 0x1982);
+    Dma_SprCopy((gs_packet_bss_002F19A0[0] - 0x19820) & 0x0FFFFFFF,
+            gs_packet_bss_002F19A0[0] & 0x0FFFFFFF, 0x1982);
 }
 
-void Gfx_Nop(void) {
-
-}
+void Gfx_Nop(void) {}

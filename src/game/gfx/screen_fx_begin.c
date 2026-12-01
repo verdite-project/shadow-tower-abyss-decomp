@@ -1,4 +1,5 @@
 #include "game/gfx.h"
+
 extern s32 screen_fx_begin_sbss_00201EF0;
 extern s32 screen_fx_draw_sbss_00201EF4;
 extern s32 screen_fx_begin_sbss_00201EEC;

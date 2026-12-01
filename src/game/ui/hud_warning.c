@@ -3,13 +3,21 @@
 #include "game/gfx.h"
 #include "game/data.h"
 #include "sdk/math.h"
-typedef struct { u8 c[2]; } B2;
+
+typedef struct {
+    u8 c[2];
+} B2;
+
 extern B2 hud_warning_sdata_00201E28;
 extern Flags8 D_00222A54[];
 
 static inline s8 *getp(void) {
-    if (player_sbss_002022E4 == 0) return 0;
-    if (player_sbss_002022E4->unk518 == 0) return 0;
+    if (player_sbss_002022E4 == 0) {
+        return 0;
+    }
+    if (player_sbss_002022E4->unk518 == 0) {
+        return 0;
+    }
     return player_sbss_002022E4->unk518 + 0x180;
 }
 
@@ -24,30 +32,65 @@ void Hud_DrawWarning(u32 a0, s32 a1, s32 a2) {
     u8 hi;
     s32 per;
 
-    if (player_sbss_002022E4 == 0) p = 0; else if (player_sbss_002022E4->unk518 == 0) p = 0; else p = player_sbss_002022E4->unk518 + 0x180;
-    if (p == 0) return;
-    if (a1 <= 0 || a1 > 2) return;
+    if (player_sbss_002022E4 == 0) {
+        p = 0;
+    } else if (player_sbss_002022E4->unk518 == 0) {
+        p = 0;
+    } else {
+        p = player_sbss_002022E4->unk518 + 0x180;
+    }
+    if (p == 0) {
+        return;
+    }
+    if (a1 <= 0 || a1 > 2) {
+        return;
+    }
     switch (a0) {
     case 1:
         per = (u8)((a1 == 1) ? 60 : 20);
-        lo = 0x40; hi = 0x80; r = 100; g = 100; b = 100; a = 0x30;
+        lo = 0x40;
+        hi = 0x80;
+        r = 100;
+        g = 100;
+        b = 100;
+        a = 0x30;
         break;
     case 0:
         per = (u8)((a1 == 1) ? 60 : 20);
-        lo = 0; hi = 0x80; r = 0x32; g = 0x20; b = 0x50; a = 0x30;
+        lo = 0;
+        hi = 0x80;
+        r = 0x32;
+        g = 0x20;
+        b = 0x50;
+        a = 0x30;
         break;
     case 4:
         per = (u8)((a1 == 1) ? 60 : 20);
-        lo = 0x40; hi = 0x80; r = 0; g = 0x10; b = 0x40; a = 0x30;
+        lo = 0x40;
+        hi = 0x80;
+        r = 0;
+        g = 0x10;
+        b = 0x40;
+        a = 0x30;
         break;
     case 5:
         per = (u8)((a1 == 1) ? 60 : 20);
-        lo = 0; hi = 0x80; r = 0x30; g = 0x30; b = 0x12; a = 0x30;
+        lo = 0;
+        hi = 0x80;
+        r = 0x30;
+        g = 0x30;
+        b = 0x12;
+        a = 0x30;
         break;
     case 3:
     case 7:
         per = (u8)((a1 == 1) ? 60 : 20);
-        lo = 0x40; hi = 0x80; r = 0x48; g = 0x2A; b = 0x20; a = 0x2B;
+        lo = 0x40;
+        hi = 0x80;
+        r = 0x48;
+        g = 0x2A;
+        b = 0x20;
+        a = 0x2B;
         break;
     default:
         return;
@@ -57,10 +100,11 @@ void Hud_DrawWarning(u32 a0, s32 a1, s32 a2) {
     GsPkt_BeginAD();
     GsPkt_SetReg(0x42, 0x44);
     GsPkt_Flush();
-    Hud_DrawQuad(-320, -224.0f + hud_warning_sbss_002022E0, 320, 224.0f - hud_warning_sbss_002022E0, a << 24 | b << 16 | g << 8 | r, 1, 0);
-    Hud_DrawQuad(-320, -224.0f + hud_warning_sbss_002022E0, 320, 224.0f - hud_warning_sbss_002022E0, (u8)amp << 24 | b << 16 | g << 8 | r, 1, *(void **)(p + 0x3B4));
+    Hud_DrawQuad(-320, -224.0f + hud_warning_sbss_002022E0, 320, 224.0f - hud_warning_sbss_002022E0,
+            a << 24 | b << 16 | g << 8 | r, 1, 0);
+    Hud_DrawQuad(-320, -224.0f + hud_warning_sbss_002022E0, 320, 224.0f - hud_warning_sbss_002022E0,
+            (u8)amp << 24 | b << 16 | g << 8 | r, 1, *(void **)(p + 0x3B4));
 }
-
 
 void Hud_DrawOverlay(void) {
     ActorCtl *p;
@@ -72,7 +116,9 @@ void Hud_DrawOverlay(void) {
     B2 t;
 
     p = Player_GetCtl();
-    if (p == 0) return;
+    if (p == 0) {
+        return;
+    }
     GsPkt_BeginAD();
     GsPkt_SetReg(0x40, gs_packet_bss_002F1420[0]);
     GsPkt_SetReg(0x41, gs_packet_bss_002F1420[0]);
@@ -108,7 +154,8 @@ void Hud_DrawOverlay(void) {
         GsPkt_BeginAD();
         GsPkt_SetReg(0x42, 0x48);
         GsPkt_Flush();
-        Hud_DrawQuad(-0x140, -224.0f + (f32)hud_warning_sbss_002022E0, 0x140, 224.0f - (f32)hud_warning_sbss_002022E0, (k << 24) | 0x80, 1, 0);
+        Hud_DrawQuad(-0x140, -224.0f + (f32)hud_warning_sbss_002022E0, 0x140,
+                224.0f - (f32)hud_warning_sbss_002022E0, (k << 24) | 0x80, 1, 0);
     }
     i = PlayerData_GetStatusLevel(2);
     if (i != 0) {
@@ -117,7 +164,8 @@ void Hud_DrawOverlay(void) {
         GsPkt_BeginAD();
         GsPkt_SetReg(0x42, 0x44);
         GsPkt_Flush();
-        Hud_DrawQuad(-0x140, -224.0f + (f32)hud_warning_sbss_002022E0, 0x140, 224.0f - (f32)hud_warning_sbss_002022E0, c, 1, 0);
+        Hud_DrawQuad(-0x140, -224.0f + (f32)hud_warning_sbss_002022E0, 0x140,
+                224.0f - (f32)hud_warning_sbss_002022E0, c, 1, 0);
     }
     Hud_DrawWarning(p->x420, p->x421, p->x422);
 }

@@ -35,7 +35,6 @@ struct lconv {
     char n_sign_posn;
 };
 
-struct lconv *localeconv(void);                  /* definition in sce/ */
+struct lconv *localeconv(void); /* definition in sce/ */
 struct lconv *_localeconv_r(struct Reent *data); /* definition in sce/ */
-
 #endif /* SCE_LIBC_LOCALE_H */

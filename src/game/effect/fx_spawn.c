@@ -4,7 +4,11 @@
 #include "sdk/libvu0.h"
 #include "sdk/math.h"
 #include "game/math.h"
-typedef struct { u128 a, b, c; } Q3;
+
+typedef struct {
+    u128 a, b, c;
+} Q3;
+
 typedef struct {
     f32 x0, x4, x8;
     s32 xC;
@@ -13,103 +17,125 @@ typedef struct {
     u16 x20, x22, x24;
     u8 pad26[2];
     u8 x28, x29, x2A, x2B;
-    u16 f2C:10;
-    u16 f2C_a:1;
-    u16 f2C_b:1;
-    u16 f2C_c:1;
-    u16 f2C_d:1;
-    u16 f2C_e:2;
-    u8 e0:1;
-    u8 e1:1;
-    u8 e2:6;
+    u16 f2C : 10;
+    u16 f2C_a : 1;
+    u16 f2C_b : 1;
+    u16 f2C_c : 1;
+    u16 f2C_d : 1;
+    u16 f2C_e : 2;
+    u8 e0 : 1;
+    u8 e1 : 1;
+    u8 e2 : 6;
     u8 pad2F;
 } E;
-typedef struct { s32 *x0; u8 pad[0x1C]; } G;
+
+typedef struct {
+    s32 *x0;
+    u8 pad[0x1C];
+} G;
+
 extern FxParticle *sfx_system_sbss_00201FC0;
 extern E *sfx_all_sbss_00201FD0;
 extern G sfx_all_bss_0042D7E0;
 extern Vec matrix_from_data_001F2160;
 extern Mtx matrix_from_data_001F2170;
+
 void Fx_EvalTrack(s8 *dst, FxHeader *a, f32 t);
 u16 Rand_Next(void);
 void Fx_GetWorldMatrix(FxParticle *, Mtx *);
 void Fx_GetWorldPos(FxParticle *, Vec *);
-MdlInst ** Mdl_CreateInstance(s32 *, MdlRes **, s32, s32);
+MdlInst **Mdl_CreateInstance(s32 *, MdlRes **, s32, s32);
 void Fx_EvalCurveVec(s8 *, f32, void *, FxMod *, FxMod *, f32, s32);
 void Fx_EvalCurve(s8 *, f32, void *, FxMod *, FxMod *, f32, s32);
 
-static inline f32 radA(f32 x) { return x ? 0.01745f * x : 0.0f; }
-static inline f32 radB(f32 x) { f32 r = 0.0f; if (x == r) { } else { r = 0.01745f * x; return r; } return r; }
-#define BLK(RR, TV) { \
-    FxShape buf; \
-    Vec v260; \
-    Vec v250; \
-    Vec v240; \
-    Vec v230; \
-    Vec v220; \
-    Vec v210; \
-    Vec v200; \
-    Vec v1F0; \
-    Vec v1E0; \
-    Vec v1D0; \
-    fp = m->header; \
-    u = m->time; \
-    p = &buf; \
-    if (fp->curveMask) { \
-        buf = m->shape; \
-        Fx_EvalTrack(p, fp, u); \
-    } else { \
-        p = &m->shape; \
-    } \
-    if (m->b15) { \
-        p = (FxShape *)&m->x150; \
-        t = 1.5259022e-05f * (f32)(u32)Rand_Next(); \
-        sceVu0ScaleVector(&v260, &p->r[1], p->r[1].w * t); \
-        sceVu0AddVector(&v260, &v260, p); \
-        Fx_RandomInSphere(RR, p->r[0].w, 1.0f); \
-        sceVu0AddVector(RR, RR, &v260); \
-        RR->w = 1.0f; \
-    } else { \
-        switch (fp->shape) { \
-        case 0: \
-            Fx_RandomInSphere(RR, p->x60, p->x68); \
-            RR->x += p->x40.x; \
-            RR->y += p->x40.y; \
-            RR->z += p->x40.z; \
-            break; \
-        case 1: \
-            TV = 1.5259022e-05f * (f32)(u32)Rand_Next(); \
-            v250.x = p->x40.x + TV * (p->x50.x - p->x40.x); \
-            v250.y = p->x40.y + TV * (p->x50.y - p->x40.y); \
-            v250.z = p->x40.z + TV * (p->x50.z - p->x40.z); \
-            Fx_RandomInSphere(RR, p->x60 + TV * (p->x64 - p->x60), p->x68 + TV * (p->x6C - p->x68)); \
-            sceVu0AddVector(RR, RR, &v250); \
-            break; \
-        case 2: \
-            ra = -1.0f + 2.0f * (1.5259022e-05f * (f32)(u32)Rand_Next()); \
-            rb = -1.0f + 2.0f * (1.5259022e-05f * (f32)(u32)Rand_Next()); \
-            rc = -1.0f + 2.0f * (1.5259022e-05f * (f32)(u32)Rand_Next()); \
-            sceVu0CopyVector(&v230, &p->r[0]); \
-            sceVu0CopyVector(&v220, &p->r[1]); \
-            sceVu0CopyVector(&v210, &p->r[2]); \
-            sceVu0CopyVector(&v200, &p->r[3]); \
-            sceVu0CopyVector(&v240, &v200); \
-            sceVu0ScaleVector(&v1F0, &v230, ra); \
-            sceVu0AddVector(&v240, &v1F0, &v240); \
-            sceVu0ScaleVector(&v1E0, &v220, rb); \
-            sceVu0AddVector(&v240, &v1E0, &v240); \
-            sceVu0ScaleVector(&v1D0, &v210, rc); \
-            sceVu0AddVector(&v240, &v1D0, &v240); \
-            Fx_RandomInSphere(RR, p->x60, p->x68); \
-            sceVu0AddVector(RR, RR, &v240); \
-            break; \
-        } \
-        RR->w = 1.0f; \
-    } \
-    sceVu0AddVector(o, o, RR); \
+static inline f32 radA(f32 x) {
+    return x ? 0.01745f * x : 0.0f;
 }
 
-s32 Fx_SpawnParticle(s32 id0, s32 a1, FxParticle *par, FxInstance *m, FxEmitter *a, FxNode *h, FxSample *v) {
+static inline f32 radB(f32 x) {
+    f32 r = 0.0f;
+
+    if (x == r) {
+    } else {
+        r = 0.01745f * x;
+        return r;
+    }
+    return r;
+}
+
+#define BLK(RR, TV)                                                                            \
+    {                                                                                          \
+        FxShape buf;                                                                           \
+        Vec v260;                                                                              \
+        Vec v250;                                                                              \
+        Vec v240;                                                                              \
+        Vec v230;                                                                              \
+        Vec v220;                                                                              \
+        Vec v210;                                                                              \
+        Vec v200;                                                                              \
+        Vec v1F0;                                                                              \
+        Vec v1E0;                                                                              \
+        Vec v1D0;                                                                              \
+        fp = m->header;                                                                        \
+        u = m->time;                                                                           \
+        p = &buf;                                                                              \
+        if (fp->curveMask) {                                                                   \
+            buf = m->shape;                                                                    \
+            Fx_EvalTrack(p, fp, u);                                                            \
+        } else {                                                                               \
+            p = &m->shape;                                                                     \
+        }                                                                                      \
+        if (m->b15) {                                                                          \
+            p = (FxShape *)&m->x150;                                                           \
+            t = 1.5259022e-05f * (f32)(u32)Rand_Next();                                        \
+            sceVu0ScaleVector(&v260, &p->r[1], p->r[1].w * t);                                 \
+            sceVu0AddVector(&v260, &v260, p);                                                  \
+            Fx_RandomInSphere(RR, p->r[0].w, 1.0f);                                            \
+            sceVu0AddVector(RR, RR, &v260);                                                    \
+            RR->w = 1.0f;                                                                      \
+        } else {                                                                               \
+            switch (fp->shape) {                                                               \
+            case 0:                                                                            \
+                Fx_RandomInSphere(RR, p->x60, p->x68);                                         \
+                RR->x += p->x40.x;                                                             \
+                RR->y += p->x40.y;                                                             \
+                RR->z += p->x40.z;                                                             \
+                break;                                                                         \
+            case 1:                                                                            \
+                TV = 1.5259022e-05f * (f32)(u32)Rand_Next();                                   \
+                v250.x = p->x40.x + TV * (p->x50.x - p->x40.x);                                \
+                v250.y = p->x40.y + TV * (p->x50.y - p->x40.y);                                \
+                v250.z = p->x40.z + TV * (p->x50.z - p->x40.z);                                \
+                Fx_RandomInSphere(                                                             \
+                        RR, p->x60 + TV * (p->x64 - p->x60), p->x68 + TV * (p->x6C - p->x68)); \
+                sceVu0AddVector(RR, RR, &v250);                                                \
+                break;                                                                         \
+            case 2:                                                                            \
+                ra = -1.0f + 2.0f * (1.5259022e-05f * (f32)(u32)Rand_Next());                  \
+                rb = -1.0f + 2.0f * (1.5259022e-05f * (f32)(u32)Rand_Next());                  \
+                rc = -1.0f + 2.0f * (1.5259022e-05f * (f32)(u32)Rand_Next());                  \
+                sceVu0CopyVector(&v230, &p->r[0]);                                             \
+                sceVu0CopyVector(&v220, &p->r[1]);                                             \
+                sceVu0CopyVector(&v210, &p->r[2]);                                             \
+                sceVu0CopyVector(&v200, &p->r[3]);                                             \
+                sceVu0CopyVector(&v240, &v200);                                                \
+                sceVu0ScaleVector(&v1F0, &v230, ra);                                           \
+                sceVu0AddVector(&v240, &v1F0, &v240);                                          \
+                sceVu0ScaleVector(&v1E0, &v220, rb);                                           \
+                sceVu0AddVector(&v240, &v1E0, &v240);                                          \
+                sceVu0ScaleVector(&v1D0, &v210, rc);                                           \
+                sceVu0AddVector(&v240, &v1D0, &v240);                                          \
+                Fx_RandomInSphere(RR, p->x60, p->x68);                                         \
+                sceVu0AddVector(RR, RR, &v240);                                                \
+                break;                                                                         \
+            }                                                                                  \
+            RR->w = 1.0f;                                                                      \
+        }                                                                                      \
+        sceVu0AddVector(o, o, RR);                                                             \
+    }
+
+s32 Fx_SpawnParticle(
+        s32 id0, s32 a1, FxParticle *par, FxInstance *m, FxEmitter *a, FxNode *h, FxSample *v) {
     Vec r1;
     Mtx m3B0;
     Vec r2;
@@ -260,10 +286,11 @@ s32 Fx_SpawnParticle(s32 id0, s32 a1, FxParticle *par, FxInstance *m, FxEmitter 
         sceVu0CopyVector(&o->x100, o);
     }
     if (a->type == 2) {
-        ret = (s32)Mdl_CreateInstance((s32 *)(&sfx_all_bss_0042D7E0), (MdlRes **)(h->x10), (s32)(-1), (s32)(-1));
+        ret = (s32)Mdl_CreateInstance(
+                (s32 *)(&sfx_all_bss_0042D7E0), (MdlRes **)(h->x10), (s32)(-1), (s32)(-1));
         fx_spawn_sbss_00201FDC++;
         for (i = 0; i < 2; i++) {
-            e = &((E (*)[2])sfx_all_sbss_00201FD0)[id][i];
+            e = &((E(*)[2])sfx_all_sbss_00201FD0)[id][i];
             e->x0 = o->pos.x;
             e->x4 = o->pos.y;
             e->x8 = o->pos.z;
@@ -284,7 +311,7 @@ s32 Fx_SpawnParticle(s32 id0, s32 a1, FxParticle *par, FxInstance *m, FxEmitter 
         }
     } else {
         for (i = 0; i < 2; i++) {
-            e = &((E (*)[2])sfx_all_sbss_00201FD0)[id][i];
+            e = &((E(*)[2])sfx_all_sbss_00201FD0)[id][i];
             *(Q3 *)e = *(Q3 *)&h->x20;
             if (i != sfx_all_sbss_00201F2C) {
                 e->e1 = 1;

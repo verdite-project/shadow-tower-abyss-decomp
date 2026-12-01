@@ -1,5 +1,6 @@
 #include "game/data.h"
 #include "game/gfx.h"
+
 typedef struct {
     Vec x0;
     Vec x10;
@@ -12,20 +13,29 @@ typedef struct {
     Vec x80;
     Vec x90;
 } O;
-typedef struct { Vec v0; Vec a[4]; Vec b[4]; Vec c; } D30;
+
+typedef struct {
+    Vec v0;
+    Vec a[4];
+    Vec b[4];
+    Vec c;
+} D30;
+
 extern Mtx matrix_from_data_001F2170;
 extern f32 fog_data_001F2060[4];
 extern Vec player_data_001F2080[0x4];
 extern Vec player_data_001F20C0[0x4];
 extern Vec matrix_from_data_001F2110[];
 extern D30 glow_init_bss_0030D0E0;
+
 void sceVu0RotMatrixZ(f32, Mtx *, Mtx *);
 void sceVu0RotMatrixY(f32, Mtx *, Mtx *);
 void sceVu0CopyVector(Vec *, Vec *);
 
 #define DEG(d) (PI * (d) / 180.0f)
 
-void Fog_BuildPlanes(O *o, Vec *a, Vec *b, Vec *c, Vec *d, Vec *pa, Vec *pb, Vec *pc, Vec *q0, Vec *q1, Vec *q2) {
+void Fog_BuildPlanes(O *o, Vec *a, Vec *b, Vec *c, Vec *d, Vec *pa, Vec *pb, Vec *pc, Vec *q0,
+        Vec *q1, Vec *q2) {
     Mtx m1;
     Mtx m2;
     Mtx m3;
@@ -93,10 +103,12 @@ void Fog_UpdatePlanes(void) {
 
 /* .data */
 f32 fog_data_001F2060[4] = { 1.0f, 0.0f, 0.0f, 0.0f };
-
 /* .data */
 Vec player_data_001F2070[1] = { { 2.0f, 0.0f, 1.0f, 0.0f } };
 
 /* .data */
-Vec player_data_001F2080[0x4] = { 0.0f, -90.0f, 0.0f, 0.7f, 0.0f, 0.0f, 0.0f, 0.7f, 0.0f, 0.0f, 0.0f, -1.0f, 0.0f, 0.0f, 0.0f, -1.0f };
-Vec player_data_001F20C0[0x4] = { 128.0f, 128.0f, 128.0f, 128.0f, 1.0f, 1.0f, 1.0f, 128.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f };
+Vec player_data_001F2080[0x4] = { 0.0f, -90.0f, 0.0f, 0.7f, 0.0f, 0.0f, 0.0f, 0.7f, 0.0f, 0.0f,
+    0.0f, -1.0f, 0.0f, 0.0f, 0.0f, -1.0f };
+
+Vec player_data_001F20C0[0x4] = { 128.0f, 128.0f, 128.0f, 128.0f, 1.0f, 1.0f, 1.0f, 128.0f, 0.0f,
+    0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f };

@@ -5,16 +5,44 @@
 #include "sdk/math.h"
 #include "game/map.h"
 #include "game/entity.h"
-typedef struct { u8 p[0xA8]; s32 xA8; } S;
-typedef struct { u8 pad[0x138]; u8 b0:1; u8 b1:1; u8 b2:1; u8 b3:1; u8 b4:1; u8 b5:1; u8 b6:1; u8 b7:1; } R;
-typedef struct { u8 b0:1; u8 b1:1; u8 b2:1; u8 b3:1; u8 b4:1; u8 b5:1; u8 b6:1; } F;
+
+typedef struct {
+    u8 p[0xA8];
+    s32 xA8;
+} S;
+
+typedef struct {
+    u8 pad[0x138];
+    u8 b0 : 1;
+    u8 b1 : 1;
+    u8 b2 : 1;
+    u8 b3 : 1;
+    u8 b4 : 1;
+    u8 b5 : 1;
+    u8 b6 : 1;
+    u8 b7 : 1;
+} R;
+
+typedef struct {
+    u8 b0 : 1;
+    u8 b1 : 1;
+    u8 b2 : 1;
+    u8 b3 : 1;
+    u8 b4 : 1;
+    u8 b5 : 1;
+    u8 b6 : 1;
+} F;
+
 extern Vec matrix_from_data_001F2160;
 extern Mtx matrix_from_data_001F2170;
+
 Actor *ActorList_Next(s32 *);
 s32 Enemy_IsBusy(s8 *);
 void Proj_SpawnAttack(FxInstance *, Actor *, u8, s32);
 
-static inline Vec *pos(s8 *o) { return o ? (Vec *)(*(s8 **)(o + 0x518) + 0x90) : &matrix_from_data_001F2160; }
+static inline Vec *pos(s8 *o) {
+    return o ? (Vec *)(*(s8 **)(o + 0x518) + 0x90) : &matrix_from_data_001F2160;
+}
 
 s8 *Proj_FindBestTarget(Vec *a0, Vec *a1, f32 best_, f32 ang, f32 k_) {
     s32 it;
@@ -26,6 +54,7 @@ s8 *Proj_FindBestTarget(Vec *a0, Vec *a1, f32 best_, f32 ang, f32 k_) {
     f32 dist;
     f32 dp;
     f32 h;
+
     kk = k_;
     bb = best_;
     it = 0;
@@ -60,25 +89,35 @@ s8 *Proj_FindNearestEnemy(void *pos, f32 d) {
     s8 *e;
     s8 *r;
     f32 t;
+
     it = 0;
     e = ActorList_Next(&it);
     r = NULL;
     while (e != NULL) {
         if (*(u16 *)e != 0 && Enemy_IsBusy(e) == 0) {
-            t = Vec_Distance(e ? (void *)(*(s8 **)(e + 0x518) + 0x90) : &matrix_from_data_001F2160, pos);
-            if (t < d) { d = t; r = e; }
+            t = Vec_Distance(
+                    e ? (void *)(*(s8 **)(e + 0x518) + 0x90) : &matrix_from_data_001F2160, pos);
+            if (t < d) {
+                d = t;
+                r = e;
+            }
         }
         e = ActorList_Next(&it);
     }
     return r;
 }
 
-static inline s32 cur_Proj_AttachToBone(FxParticle *o) { s32 *p = o->inst->owner; return p ? *p : 0; }
+static inline s32 cur_Proj_AttachToBone(FxParticle *o) {
+    s32 *p = o->inst->owner;
+
+    return p ? *p : 0;
+}
 
 void Proj_AttachToBone(FxParticle *o) {
     Vec v;
     s32 c;
     u8 f = o->x60;
+
     c = cur_Proj_AttachToBone(o);
     if (c && Actor_GetBoneWorldMatrix(c, f, &o->m)) {
         sceVu0CopyVector(&v, &o->inst->nodes[o->node].x50);
@@ -88,12 +127,13 @@ void Proj_AttachToBone(FxParticle *o) {
     }
 }
 
-void Proj_AttachToBoneB(s8 * o) {
+void Proj_AttachToBoneB(s8 *o) {
     Vec v;
     u8 b;
     s32 *p;
     s32 q;
-    b = (u32)*(f32 *)(o + 0x60);
+
+    b = (u32) * (f32 *)(o + 0x60);
     p = *(s32 **)(*(s8 **)(o + 0x90) + 0x170);
     q = p ? *p : 0;
     if (q && Actor_GetBoneWorldMatrix(q, b, o + 0xC0)) {
@@ -104,29 +144,62 @@ void Proj_AttachToBoneB(s8 * o) {
     }
 }
 
-void Proj_ReleaseEffect(S * a) {
- volatile s32 t; s32 x; t = a->xA8; x = t; if (x != 0) { Sfx_RequestStop(x); a->xA8 = 0; }
+void Proj_ReleaseEffect(S *a) {
+    volatile s32 t;
+    s32 x;
+
+    t = a->xA8;
+    x = t;
+    if (x != 0) {
+        Sfx_RequestStop(x);
+        a->xA8 = 0;
+    }
 }
 
-static inline s32 cur_Proj_UpdateHoming(FxParticle *o) { s32 *p = o->inst->owner; return p ? *p : 0; }
-static inline s32 e10(u16 t) { return t == 0x10; }
-static inline s32 e1031(u16 t) { return t == 0x10 || t == 0x31; }
+static inline s32 cur_Proj_UpdateHoming(FxParticle *o) {
+    s32 *p = o->inst->owner;
+
+    return p ? *p : 0;
+}
+
+static inline s32 e10(u16 t) {
+    return t == 0x10;
+}
+
+static inline s32 e1031(u16 t) {
+    return t == 0x10 || t == 0x31;
+}
+
 static inline s32 chk(FxParticle *o) {
     s32 s;
     R *r;
     u16 a;
     u16 t;
     s32 n1, n2, n3;
+
     s = cur_Proj_UpdateHoming(o);
-    if (s == 0) return 0;
+    if (s == 0) {
+        return 0;
+    }
     r = (void *)Actor_GetBone(s, (u32)o->x54);
-    if (r == 0 || r->b6) return 0;
+    if (r == 0 || r->b6) {
+        return 0;
+    }
     a = *(u16 *)s;
     t = *(u16 *)(s + 0x6D0);
-    n1 = 0; if (a == 0x2F && !e10(t) != 0) n1 = 1;
-    n2 = 0; if (a == 0x43 && !e1031(t) != 0) n2 = 1;
+    n1 = 0;
+    if (a == 0x2F && !e10(t) != 0) {
+        n1 = 1;
+    }
+    n2 = 0;
+    if (a == 0x43 && !e1031(t) != 0) {
+        n2 = 1;
+    }
     n1 += n2;
-    n3 = 0; if (a == 0x6C && !e10(t) != 0) n3 = 1;
+    n3 = 0;
+    if (a == 0x6C && !e10(t) != 0) {
+        n3 = 1;
+    }
     n1 += n3;
     return !(n1 != 0);
 }
@@ -163,13 +236,19 @@ void Proj_UpdateHoming(FxParticle *o, f32 dt) {
     sceVu0AddVector(&o->pos, &o->pos, &v110);
     o->pos.w = 1.0f;
     c = 0;
-    if (player_sbss_002022E4 != 0 && player_sbss_002022E4->unk518 != 0) c = 1;
-    Vec_GetYawPitchBetween(o, (Vec *)&o->m.m[2], c ? &player_sbss_002022E4->body->ctl.pos : &matrix_from_data_001F2160, &ang, 0);
+    if (player_sbss_002022E4 != 0 && player_sbss_002022E4->unk518 != 0) {
+        c = 1;
+    }
+    Vec_GetYawPitchBetween(o, (Vec *)&o->m.m[2],
+            c ? &player_sbss_002022E4->body->ctl.pos : &matrix_from_data_001F2160, &ang, 0);
     at = atan2f(o->m.m[2].x, o->m.m[2].z);
     ang += at;
     if (PI < fabsf(ang - o->xB4)) {
-        if (ang < o->xB4) k = TWO_PI;
-        else k = -TWO_PI;
+        if (ang < o->xB4) {
+            k = TWO_PI;
+        } else {
+            k = -TWO_PI;
+        }
         ang += k;
     }
     ang -= o->xB4;
@@ -185,8 +264,11 @@ void Proj_UpdateHoming(FxParticle *o, f32 dt) {
     sceVu0CopyMatrix(&o->m, &m);
     sceVu0ScaleVector(&vB0, &o->m.m[1], 10000.0f);
     sceVu0AddVector(&vB0, &vB0, &o->pos);
-    if (Map_LineTest(o, &vB0, 3, 6, 0, &vC0)) f = Vec_Distance(o, &vC0);
-    else f = -1.0f;
+    if (Map_LineTest(o, &vB0, 3, 6, 0, &vC0)) {
+        f = Vec_Distance(o, &vC0);
+    } else {
+        f = -1.0f;
+    }
     sceVu0ScaleVector(&vA0, &o->m.m[1], f);
     sceVu0AddVector(&vA0, &vA0, &o->pos);
     s0 = player_sbss_002022E4;
@@ -197,10 +279,10 @@ void Proj_UpdateHoming(FxParticle *o, f32 dt) {
         if (id != 0) {
             e = (s8 *)Sfx_Spawn(id, 0, 1, 0);
             if (e != 0) {
-            s3 = (s8 *)s0->unk51C + idx * 0x170;
-            sceVu0CopyMatrix(&m60, &matrix_from_data_001F2170);
-            sceVu0CopyVector(m60.m[3], s3 + 0xA0);
-            Sfx_SetTransform(e, s0 ? &s0->body->m : &matrix_from_data_001F2170);
+                s3 = (s8 *)s0->unk51C + idx * 0x170;
+                sceVu0CopyMatrix(&m60, &matrix_from_data_001F2170);
+                sceVu0CopyVector(m60.m[3], s3 + 0xA0);
+                Sfx_SetTransform(e, s0 ? &s0->body->m : &matrix_from_data_001F2170);
             }
         }
     }
@@ -215,9 +297,9 @@ void Proj_UpdateHoming(FxParticle *o, f32 dt) {
     o->x74 = Vec_Distance(&vC0, o);
 }
 
-
 static inline u8 *target(FxParticle *o) {
     u8 **p = (u8 **)o->inst->owner;
+
     return p != 0 ? *p : 0;
 }
 

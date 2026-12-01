@@ -7,8 +7,7 @@ int sceDevVif0GetStat(void);
 /* Copies VIF0's row and column registers, MASK, CODE, STAT, ITOP, ITOPS,
    MARK, NUM, ERR, CYCLE and MODE into the caller's record.  Fails while VIF0
    transfers. */
-int sceDevVif0GetRegs(void *cnd)
-{
+int sceDevVif0GetRegs(void *cnd) {
     char *c = cnd;
     unsigned int cycle = LIBDEV_VIF_REG32(VIF0_STAT, VIF_CYCLE);
 

@@ -5,7 +5,10 @@ typedef struct {
     u16 scaleX, scaleY, scaleZ;
     u16 definitionIndex;
     u8 pad1A[0xA];
-    struct { u8 : 2; u8 mode : 2; } flags;
+    struct {
+        u8 : 2;
+        u8 mode : 2;
+    } flags;
     u8 pad25[0xB];
 } TrapPlacement;
 
@@ -27,15 +30,13 @@ typedef struct {
     u8 pad54[0x2C];
 } TrapObject;
 
-
-void * Mdl_GetFrameData(void *);
+void *Mdl_GetFrameData(void *);
 s32 MapObj_IsActorNear(s8 *, s32, f32);
 void MapObj_SetAnimFrame(MapObjArea *, u32, s32, s32, f32, f32);
 void Trap_UpdateIdle(MapObjArea *, s32, f32, f32);
 void Trap_SetState(MapObjArea *, f32, u32, f32);
 
-
-void Trap_Update(MapObjArea * area, s32 index, f32 dt, f32 x) {
+void Trap_Update(MapObjArea *area, s32 index, f32 dt, f32 x) {
     TrapPlacement *placement;
     TrapObject *object;
     TrapDefinition *definition;
@@ -51,7 +52,6 @@ void Trap_Update(MapObjArea * area, s32 index, f32 dt, f32 x) {
         Trap_UpdateIdle(area, index, dt, x);
         return;
     }
-
     scaleX = (1.0f / 4096.0f) * u2f(placement->scaleX);
     scaleZ = (1.0f / 4096.0f) * u2f(placement->scaleZ);
     horizontalScale = scaleX < scaleZ ? scaleZ : scaleX;

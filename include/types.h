@@ -12,6 +12,7 @@ typedef signed long long s64;
 typedef unsigned long long u64;
 typedef float f32;
 typedef double f64;
+
 #ifdef __MWERKS__
 typedef __int128 s128;
 typedef unsigned __int128 u128;

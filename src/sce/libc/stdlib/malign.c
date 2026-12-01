@@ -6,8 +6,7 @@
 void __malloc_lock(Reent *ptr);
 void *_memalign_r(Reent *ptr, unsigned int align, unsigned int nbytes);
 
-void *memalign(unsigned int align, unsigned int nbytes)
-{
+void *memalign(unsigned int align, unsigned int nbytes) {
     void *p;
 
     __malloc_lock(_impure_ptr);

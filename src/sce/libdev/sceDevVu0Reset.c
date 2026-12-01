@@ -2,8 +2,7 @@
    code does, not taken from SDK headers) */
 #include <libdev_internal.h>
 
-int sceDevVu0Reset(void)
-{
+int sceDevVu0Reset(void) {
     unsigned int s;
     int ret = 0;
 

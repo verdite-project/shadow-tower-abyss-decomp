@@ -2,15 +2,30 @@
 #include "sdk/libvu0.h"
 #include "sdk/math.h"
 #include "game/math.h"
-typedef union { s16 h; Flags8 f; } S;
-typedef struct { u8 p[0x7C]; s8 c; u8 q[3]; } TE;
+
+typedef union {
+    s16 h;
+    Flags8 f;
+} S;
+
 typedef struct {
-    f32 x0, x4, x8, xC, x10, x14, x18, x1C, x20, x24; u32 x28; u8 p2C; Flags8 x2D;
+    u8 p[0x7C];
+    s8 c;
+    u8 q[3];
+} TE;
+
+typedef struct {
+    f32 x0, x4, x8, xC, x10, x14, x18, x1C, x20, x24;
+    u32 x28;
+    u8 p2C;
+    Flags8 x2D;
 } R;
+
 extern FxParticle *sfx_system_sbss_00201FC0;
 extern Vec matrix_from_data_001F2140;
 extern Vec matrix_from_data_001F2150;
 extern Vec matrix_from_data_001F2160;
+
 S FxTable_GetEntry(u16);
 void FxTable_CallB(u16, FxParticle *, f32);
 void Fx_GetWorldMatrix(FxParticle *, Mtx *);
@@ -19,8 +34,15 @@ void Fx_EvalCurveVec(f32, void *, void *, FxMod *, s8 *, f32, s32);
 void Fx_EvalCurve(f32, void *, void *, FxMod *, s8 *, f32, s32);
 void Fx_UpdateChildrenEx(FxParticle *, s8, s32, f32);
 s32 Attack_TraceProjectile(FxParticle *, f32);
-static inline FxEmitter *ent(FxInstance **t, u16 *i) { return (*t)->emitters[*i]; }
-static inline u32 cv(f32 x, s32 s) { x = 255.0f * x / 255.0f; return (u32)x << s; }
+
+static inline FxEmitter *ent(FxInstance **t, u16 *i) {
+    return (*t)->emitters[*i];
+}
+
+static inline u32 cv(f32 x, s32 s) {
+    x = 255.0f * x / 255.0f;
+    return (u32)x << s;
+}
 
 static inline void uv(R *r, FxParticle *o, FxEmitter *a, u8 kk) {
     u16 cols;
@@ -31,14 +53,19 @@ static inline void uv(R *r, FxParticle *o, FxEmitter *a, u8 kk) {
     u16 tw;
     u16 th;
     u16 nf;
+
     tw = a->x20;
     th = a->x22;
     nf = a->x24;
     cols = (u16)(1 << a->x12w) / tw;
     rows = (u16)(1 << a->x12h) / th;
     n = o->x84;
-    if (nf) n %= nf * 2;
-    if (kk == 2 && nf <= n) n = nf * 2 - n - 1;
+    if (nf) {
+        n %= nf * 2;
+    }
+    if (kk == 2 && nf <= n) {
+        n = nf * 2 - n - 1;
+    }
     col = n % cols;
     row = (n / cols) % rows;
     r->x10 = 0.5f + col * tw;
@@ -90,10 +117,12 @@ s32 Fx_UpdateEmitter(FxParticle *o, R *r, f32 dt) {
     u16 nf;
 
     a = o->inst->emitters[o->node];
-    t = *(FxInstance * volatile *)&o->inst;
+    t = *(FxInstance *volatile *)&o->inst;
     tmp = FxTable_GetEntry(a->proc);
     fl = tmp;
-    if (o->dead) return 1;
+    if (o->dead) {
+        return 1;
+    }
     if (o->b4) {
         if (u2f(a->period) * 0.033333335f < o->time) {
             o->time = 0.0f;
@@ -106,10 +135,14 @@ s32 Fx_UpdateEmitter(FxParticle *o, R *r, f32 dt) {
             o->emitted[6] = 0;
             o->emitted[7] = 0;
         }
-        if (o->inst->stop == 1) return 1;
+        if (o->inst->stop == 1) {
+            return 1;
+        }
     } else {
         o->life -= dt;
-        if (o->life < 0.0f) return 1;
+        if (o->life < 0.0f) {
+            return 1;
+        }
     }
     p = (o->parent == 0xFFFF) ? NULL : &sfx_system_sbss_00201FC0[o->parent];
     if (p != NULL && p->dead) {
@@ -122,7 +155,9 @@ s32 Fx_UpdateEmitter(FxParticle *o, R *r, f32 dt) {
             sceVu0CopyVector(&o->m.m[3], &matrix_from_data_001F2160);
             o->local = 0;
         }
-        if (o->b6) return 1;
+        if (o->b6) {
+            return 1;
+        }
         o->parent = 0xFFFF;
     }
     base = a->mods;
@@ -133,24 +168,50 @@ s32 Fx_UpdateEmitter(FxParticle *o, R *r, f32 dt) {
     neg = !(0.0f < a->rate.v);
     tot = u2f(a->period);
     bits = a->x2A;
-    if (bits & 0x1) Fx_EvalCurveVec(tm, &o->v70, &a->x74, base, fr, tot, neg);
-    if (bits & 0x2) Fx_EvalCurveVec(tm, &o->v30, &a->x84, base, fr, tot, neg);
-    if (bits & 0x8) Fx_EvalCurveVec(tm, &o->v40, &a->x9C, base, fr, tot, neg);
-    if (bits & 0x80) Fx_EvalCurveVec(tm, &o->x20, &a->xC4, base, fr, tot, neg);
-    if (bits & 0x100) Fx_EvalCurveVec(tm, &o->v50, &a->xD4, base, fr, tot, neg);
-    if (bits & 0x10) Fx_EvalCurve(tm, &o->v40.w, &a->xAC, base, fr, tot, neg);
-    if (bits & 0x20) Fx_EvalCurve(tm, &o->x80, &a->xB4, base, fr, tot, neg);
-    if (bits & 0x40) Fx_EvalCurve(tm, &o->x84, &a->xBC, base, fr, tot, neg);
-    if (bits & 0x200) Fx_EvalCurve(tm, &o->v60.x, &a->xE4, base, fr, tot, neg);
-    if (bits & 0x400) Fx_EvalCurve(tm, &o->v60.y, &a->xEC, base, fr, tot, neg);
-    if (bits & 0x800) Fx_EvalCurve(tm, &o->v60.z, &a->xF4, base, fr, tot, neg);
-    if (bits & 0x1000) Fx_EvalCurve(tm, &o->v60.w, &a->xFC, base, fr, tot, neg);
+    if (bits & 0x1) {
+        Fx_EvalCurveVec(tm, &o->v70, &a->x74, base, fr, tot, neg);
+    }
+    if (bits & 0x2) {
+        Fx_EvalCurveVec(tm, &o->v30, &a->x84, base, fr, tot, neg);
+    }
+    if (bits & 0x8) {
+        Fx_EvalCurveVec(tm, &o->v40, &a->x9C, base, fr, tot, neg);
+    }
+    if (bits & 0x80) {
+        Fx_EvalCurveVec(tm, &o->x20, &a->xC4, base, fr, tot, neg);
+    }
+    if (bits & 0x100) {
+        Fx_EvalCurveVec(tm, &o->v50, &a->xD4, base, fr, tot, neg);
+    }
+    if (bits & 0x10) {
+        Fx_EvalCurve(tm, &o->v40.w, &a->xAC, base, fr, tot, neg);
+    }
+    if (bits & 0x20) {
+        Fx_EvalCurve(tm, &o->x80, &a->xB4, base, fr, tot, neg);
+    }
+    if (bits & 0x40) {
+        Fx_EvalCurve(tm, &o->x84, &a->xBC, base, fr, tot, neg);
+    }
+    if (bits & 0x200) {
+        Fx_EvalCurve(tm, &o->v60.x, &a->xE4, base, fr, tot, neg);
+    }
+    if (bits & 0x400) {
+        Fx_EvalCurve(tm, &o->v60.y, &a->xEC, base, fr, tot, neg);
+    }
+    if (bits & 0x800) {
+        Fx_EvalCurve(tm, &o->v60.z, &a->xF4, base, fr, tot, neg);
+    }
+    if (bits & 0x1000) {
+        Fx_EvalCurve(tm, &o->v60.w, &a->xFC, base, fr, tot, neg);
+    }
     if (bits & 0x4) {
         Fx_EvalCurve(tm, &o->v30.w, &a->x94, base, fr, tot, neg);
         o->v30.w = DegToRad(o->v30.w);
     }
     FxTable_CallB(a->proc, o, dt);
-    if (!(t->x18A & 1)) return 0;
+    if (!(t->x18A & 1)) {
+        return 0;
+    }
     if (!fl.f.f.b1 && a->type != 2) {
         c = t->x180;
         r->x20 = o->v70.x * c;
@@ -221,7 +282,9 @@ s32 Fx_UpdateEmitter(FxParticle *o, R *r, f32 dt) {
     }
     if (t->b2) {
         ch = ((TE *)((u8 *)t + 0x200))[o->node].c;
-        if (ch) Fx_UpdateChildrenEx(o, ch, 0, dt);
+        if (ch) {
+            Fx_UpdateChildrenEx(o, ch, 0, dt);
+        }
     }
     ret = a->b1 ? Attack_TraceProjectile(o, dt) : 0;
     if (o->local) {

@@ -16,9 +16,9 @@ int AddDmacHandler2(int ch, int (*handler)(int, void *, void *), int next, void 
 /* the conversion's state, which the channel-3 handler advances */
 typedef struct { /* field names derived */
     volatile int dma; /* chunks finished: the handler bumps it while _doCSC2 polls */
-    int error;  /* the handler found the channel still busy */
-    int rest;   /* macroblocks left */
-    int addr;   /* the next chunk's source */
+    int error; /* the handler found the channel still busy */
+    int rest; /* macroblocks left */
+    int addr; /* the next chunk's source */
     int chunks;
 } CscRec; /* derived name */
 
@@ -28,12 +28,12 @@ typedef struct { /* field names derived */
     int addr;
 } StoreRec; /* derived name */
 
-void _doCSC(MpegSys *p, int addr, int n)
-{
+void _doCSC(MpegSys *p, int addr, int n) {
     int buf[8];
     int intr;
 
-    while (*IPU_CTRL < 0) {}
+    while (*IPU_CTRL < 0) {
+    }
     intr = DIntr();
     *D3_MADR = addr & 0x0FFFFFFF;
     *D3_QWC = n << 6;
@@ -44,12 +44,13 @@ void _doCSC(MpegSys *p, int addr, int n)
     _sendIpuCommand(p, n | 0x70000000);
     buf[0] = 4;
     _dispatchMpegCallback(SYS_MP(p), buf);
-    while (((*(volatile unsigned int *)D3_CHCR) >> 8) & 1) {}
-    while (*IPU_CTRL < 0) {}
+    while (((*(volatile unsigned int *)D3_CHCR) >> 8) & 1) {
+    }
+    while (*IPU_CTRL < 0) {
+    }
 }
 
-int _ch3dmaCSC(int channel, CscRec *r)
-{
+int _ch3dmaCSC(int channel, CscRec *r) {
     *D_STAT = 8;
     r->dma++;
     if (*D3_QWC != 0 || (*D3_CHCR & 0x100) != 0) {
@@ -76,8 +77,7 @@ int _ch3dmaCSC(int channel, CscRec *r)
 
 /* More than 1023 macroblocks: the conversion runs in 1023-macroblock chunks,
  * the first kicked here and the rest by _ch3dmaCSC. */
-void _doCSC2(MpegSys *p, int addr, int n)
-{
+void _doCSC2(MpegSys *p, int addr, int n) {
     int buf[8];
     CscRec rec;
     int id;
@@ -89,7 +89,8 @@ void _doCSC2(MpegSys *p, int addr, int n)
     rec.addr = (addr + 0xFFC00) & 0x0FFFFFFF;
     rec.error = 0;
     rec.dma = 0;
-    while (*IPU_CTRL < 0) {}
+    while (*IPU_CTRL < 0) {
+    }
     id = AddDmacHandler2(3, (int (*)(int, void *, void *))_ch3dmaCSC, 0, &rec);
     *D_STAT = 8;
     EnableDmac(3);
@@ -103,20 +104,22 @@ void _doCSC2(MpegSys *p, int addr, int n)
     *IPU_CMD = 0x700003FF;
     buf[0] = 4;
     _dispatchMpegCallback(SYS_MP(p), buf);
-    while (rec.dma < rec.chunks) {}
+    while (rec.dma < rec.chunks) {
+    }
     if (rec.error != 0) {
         _Error(p, "CSC handler error\n");
     }
-    while (*IPU_CTRL < 0) {}
+    while (*IPU_CTRL < 0) {
+    }
     DisableDmac(3);
     RemoveDmacHandler(3, id);
 }
 
-int _ch4dma(int channel, StoreRec *r)
-{
+int _ch4dma(int channel, StoreRec *r) {
     *D_STAT = 0x10;
-    if (r->qwc == 0)
+    if (r->qwc == 0) {
         return 1;
+    }
     if ((unsigned int)r->qwc > 0xFFFF) {
         *D4_MADR = r->addr;
         *D4_QWC = 0xFFFF;
@@ -134,8 +137,7 @@ int _ch4dma(int channel, StoreRec *r)
     return 0;
 }
 
-void _csc_storeRefImage(MpegSys *p, int *img)
-{
+void _csc_storeRefImage(MpegSys *p, int *img) {
     int buf[8];
     StoreRec rec;
     int n;
@@ -148,9 +150,11 @@ void _csc_storeRefImage(MpegSys *p, int *img)
     if (*IPU_CTRL & 0x4000) {
         *(int *)IPU_CTRL = 0x40000000;
     }
-    while (*IPU_CTRL < 0) {}
+    while (*IPU_CTRL < 0) {
+    }
     _sendIpuCommand(p, 0);
-    while (*IPU_CTRL < 0) {}
+    while (*IPU_CTRL < 0) {
+    }
     rec.addr = img[0] & 0x0FFFFFFF;
     rec.qwc = n * 24;
     if ((unsigned int)rec.qwc > 0xFFFF) {

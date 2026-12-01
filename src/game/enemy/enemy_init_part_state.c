@@ -1,9 +1,5 @@
 #include "actor.h"
 
-
-
-
-
 typedef struct {
     u8 padBits : 6;
     u8 active : 1;
@@ -12,7 +8,11 @@ typedef struct {
 
 extern s32 sfx_all_sbss_00201F2C;
 
-enum { PART_STRIDE = 0x140, BANK_HEADER_SIZE = 0x200, PART_FLAGS_OFFSET = 0x1F8 };
+enum {
+    PART_STRIDE = 0x140,
+    BANK_HEADER_SIZE = 0x200,
+    PART_FLAGS_OFFSET = 0x1F8
+};
 
 static inline s32 bankSize(MdlInst *model) {
     return model->boneCount * PART_STRIDE + BANK_HEADER_SIZE;
@@ -34,13 +34,11 @@ void Enemy_InitPartState(Actor *actor, u8 index) {
     currentIndex = actor->partDefs[index]->x2A + 1;
     currentData = (*actor->body->inst)->data;
     currentOffset = sfx_all_sbss_00201F2C * bankSize(*actor->body->inst);
-
     otherData = (*actor->body->inst)->data;
     otherIndex = actor->partDefs[index]->x2A + 1;
     otherBase = otherData + !sfx_all_sbss_00201F2C * bankSize(*actor->body->inst);
-
     if (partFlags(currentData + currentOffset, currentIndex)->active ||
-        partFlags(otherBase, otherIndex)->active) {
+            partFlags(otherBase, otherIndex)->active) {
         u8 i;
 
         partFlags(currentData + currentOffset, currentIndex)->active = 0;

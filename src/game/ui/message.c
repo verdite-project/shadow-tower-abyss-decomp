@@ -4,6 +4,7 @@
 #include "game/player.h"
 #include "game/data.h"
 #include "sdk/string.h"
+
 extern f32 message_bss_004A0F58[];
 extern Rec1c message_bss_004A0F5C[];
 extern s8 message_bss_004A0F60[0x20];
@@ -15,6 +16,7 @@ extern Rec1g message_bss_004A0F68[];
 extern s16 D_004A0F6C[];
 extern s32 message_bss_004A0F80[0x4];
 extern s32 D_004A0F84[];
+
 s32 Msg_Show(s32 arg0, s32 arg1);
 s32 Text_Render(void *, Color);
 void TextParam_Init(void *, void *, u64);
@@ -59,18 +61,18 @@ void Msg_Draw(void) {
     Menu_DrawBackground(1);
 }
 
-void Msg_SetParam(s32 * arg0_in) {
+void Msg_SetParam(s32 *arg0_in) {
     s32 arg0 = (s32)arg0_in;
 
     message_sbss_00202118 = arg0;
 }
 
-
 s32 Msg_Show(s32 arg0, s32 arg1) {
     switch (message_bss_004A0F54[0]) {
     case 0:
         strcpy(message_bss_004A0B50, (void *)arg0);
-        TextParam_Init((s32 *)message_bss_004A0F60, message_bss_004A0B50, strlen(message_bss_004A0B50));
+        TextParam_Init(
+                (s32 *)message_bss_004A0F60, message_bss_004A0B50, strlen(message_bss_004A0B50));
         D_004A0F84[0] = 0x3F800000;
         ((s32 *)message_bss_004A0F60)[0] = 0x43A00000;
         message_bss_004A0F64[0] = 0x43A00000;
@@ -79,7 +81,7 @@ s32 Msg_Show(s32 arg0, s32 arg1) {
         message_bss_004A0F68[0].a = 1;
         if (arg1 > 0) {
             message_bss_004A0F54[0] = 3;
-            message_bss_004A0F58[0] = (f32) arg1;
+            message_bss_004A0F58[0] = (f32)arg1;
         } else if (arg1 == -1) {
             message_bss_004A0F54[0] = 5;
             message_bss_004A0F58[0] = 60.0f;
@@ -112,7 +114,6 @@ s32 Msg_Show(s32 arg0, s32 arg1) {
     return 1;
 }
 
-
 s32 Msg_Close(void) {
     (*message_bss_004A0F54) = 0;
     (*message_bss_004A0F58) = 0;
@@ -127,7 +128,7 @@ f32 Msg_GetAlpha(void) {
     if ((*D_004A0FAC) < 0x40) {
         return 0.0f;
     }
-    return (f32) (*D_004A0FAC);
+    return (f32)(*D_004A0FAC);
 }
 
 /* .bss */

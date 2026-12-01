@@ -2,10 +2,19 @@
 #include "game/data.h"
 #include "sdk/string.h"
 #include "sdk/eekernel.h"
-typedef struct { s32 a; u32 size; s32 b; s32 c; s8 data[]; } H_SndBank_IopTransferA;
+
+typedef struct {
+    s32 a;
+    u32 size;
+    s32 b;
+    s32 c;
+    s8 data[];
+} H_SndBank_IopTransferA;
+
 extern Word4C sound_bank_load_bss_0022F040[];
 extern u32 sound_bank_load_bss_0022F088[];
 extern u32 sound_bank_load_bss_0022F08C[];
+
 s32 SndBank_IopTransferA(H_SndBank_IopTransferA *arg0, u32 arg1);
 s32 SndBank_IopTransferC(void *, u32);
 s32 SndBank_IopTransferB(s8 *, u32);
@@ -14,9 +23,7 @@ s32 Se_BindBank(s32, s32);
 s32 Se_UploadBank(s8, u8 *, u32);
 s32 Se_FindFreeBank(void);
 
-
 s32 SndBank_LoadStep(Word2B *a0, u32 idx) {
-
     Word2B *s3;
     Word2B *s2;
     s32 ret;
@@ -30,7 +37,9 @@ s32 SndBank_LoadStep(Word2B *a0, u32 idx) {
     x0 = a0->b;
     x1 = s3->b;
     x2 = s2->b;
-    if (x0 == 0 || x1 == 0 || x2 == 0) return -1;
+    if (x0 == 0 || x1 == 0 || x2 == 0) {
+        return -1;
+    }
     ret = -1;
     switch (s0->st) {
     case 0:
@@ -54,7 +63,9 @@ s32 SndBank_LoadStep(Word2B *a0, u32 idx) {
             break;
         }
     case 2:
-        if (Se_SetChannel(idx, sound_bank_load_bss_0022EBC0[idx], 0) == -1) break;
+        if (Se_SetChannel(idx, sound_bank_load_bss_0022EBC0[idx], 0) == -1) {
+            break;
+        }
         s0->st = 3;
     case 3:
         r = SndBank_IopTransferA(s2, idx);
@@ -67,7 +78,10 @@ s32 SndBank_LoadStep(Word2B *a0, u32 idx) {
             break;
         }
     case 4:
-        if (Se_BindBank(sound_bank_load_bss_0022EBC8[idx], sound_bank_load_bss_0022EBC0[idx]) == -1) break;
+        if (Se_BindBank(sound_bank_load_bss_0022EBC8[idx], sound_bank_load_bss_0022EBC0[idx]) ==
+                -1) {
+            break;
+        }
         s0->st = 5;
     case 5:
         s0->st = 0;
@@ -89,11 +103,17 @@ s32 SndBank_IopTransferA(H_SndBank_IopTransferA *arg0, u32 arg1) {
     ret = -1;
     switch (sound_bank_load_bss_0022F084[0]) {
     case 0:
-        if (arg1 >= 4) break;
+        if (arg1 >= 4) {
+            break;
+        }
         p = &sound_bank_load_bss_0022EBC8[arg1];
         *p = Se_FindFreeBank();
-        if (*p == -1) break;
-        if (arg0->size > 0x40000) break;
+        if (*p == -1) {
+            break;
+        }
+        if (arg0->size > 0x40000) {
+            break;
+        }
         sound_bank_load_bss_0022F08C[0] = arg0->size;
         sound_bank_load_bss_0022F084[0] = 1;
         sound_bank_load_bss_0022F080[0] = 0;
@@ -105,7 +125,8 @@ s32 SndBank_IopTransferA(H_SndBank_IopTransferA *arg0, u32 arg1) {
         FlushCache(0);
         sound_bank_load_bss_0022F084[0] = 2;
     case 2:
-        r = Se_UploadBank(sound_bank_load_bss_0022EBC8[arg1], sound_bank_load_bss_0022F090, sound_bank_load_bss_0022F088[0]);
+        r = Se_UploadBank(sound_bank_load_bss_0022EBC8[arg1], sound_bank_load_bss_0022F090,
+                sound_bank_load_bss_0022F088[0]);
         if (r == 1) {
             sound_bank_load_bss_0022F084[0] = 3;
         } else if (r == 0) {

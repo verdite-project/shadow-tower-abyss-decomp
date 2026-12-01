@@ -2,8 +2,7 @@
    SDK's libdev function the code fits, derived) */
 #include <libdev_internal.h>
 
-void sceDevVif0Reset(void)
-{
+void sceDevVif0Reset(void) {
     LIBDEV_REG32(VIF0_FBRST) = 1;
     LIBDEV_REG32(VIF0_ERR) = 6;
 }

@@ -7,12 +7,12 @@
 /* the pack header fields _pack_header keeps: the 9-bit SCR extension, the
  * low 32 bits and the top bit of the 33-bit SCR base, and whether a system
  * header follows */
-typedef struct {   /* field names derived */
-    int scrExt;    /* 0x0 */
-    int scrBase;   /* 0x4 */
+typedef struct { /* field names derived */
+    int scrExt; /* 0x0 */
+    int scrBase; /* 0x4 */
     int scrBase32; /* 0x8 */
     int hasSysHdr; /* 0xC */
-} PackHeader;      /* derived name */
+} PackHeader; /* derived name */
 
 /* the ten PSS stream descriptors: the id template of the stream and the mask
  * of the bits its stream number occupies */
@@ -22,15 +22,19 @@ typedef struct { /* field names derived */
 } StrDesc; /* derived name */
 
 static StrDesc streamDesc[10] /* derived name */ = {
-    {0xE000000000ULL, 0xFF00000000ULL}, {0xBDFFC00000ULL, 0xFFFFFFFFFFULL},
-    {0xBDFFA00000ULL, 0xFFFFFFFFFFULL}, {0xBDFFA10000ULL, 0xFFFFFFFFFFULL},
-    {0xBDFF900000ULL, 0xFFFFFFFFFFULL}, {0xC000000000ULL, 0xFF00000000ULL},
-    {0xBD80000000ULL, 0xFFFF000000ULL}, {0xBDA0000000ULL, 0xFFFF000000ULL},
-    {0xBD88000000ULL, 0xFFFF000000ULL}, {0xBD90000000ULL, 0xFFFF000000ULL},
+    { 0xE000000000ULL, 0xFF00000000ULL },
+    { 0xBDFFC00000ULL, 0xFFFFFFFFFFULL },
+    { 0xBDFFA00000ULL, 0xFFFFFFFFFFULL },
+    { 0xBDFFA10000ULL, 0xFFFFFFFFFFULL },
+    { 0xBDFF900000ULL, 0xFFFFFFFFFFULL },
+    { 0xC000000000ULL, 0xFF00000000ULL },
+    { 0xBD80000000ULL, 0xFFFF000000ULL },
+    { 0xBDA0000000ULL, 0xFFFF000000ULL },
+    { 0xBD88000000ULL, 0xFFFF000000ULL },
+    { 0xBD90000000ULL, 0xFFFF000000ULL },
 };
 
-long long _type2id(int type, int ch)
-{
+long long _type2id(int type, int ch) {
     long long id = 0;
     int sh = 0;
 
@@ -51,8 +55,7 @@ long long _type2id(int type, int ch)
     return id;
 }
 
-int _id2type(int *type, int *num, unsigned long long id)
-{
+int _id2type(int *type, int *num, unsigned long long id) {
     StrDesc *p = streamDesc;
     unsigned int i;
     int found = 0;
@@ -176,8 +179,7 @@ typedef struct StrCb { /* field names derived */
 int _pack_header(int *bs, PackHeader *pkt);
 int _PES_packet(MpegSys *p, int *bs, PesPkt *pkt);
 
-int sceMpegDemuxPssRing(sceMpeg *mp, void *buf, int size, int ring, int ringSize)
-{
+int sceMpegDemuxPssRing(sceMpeg *mp, void *buf, int size, int ring, int ringSize) {
     int bsbuf[12];
     PssPkt pktbuf;
     int *bs;
@@ -211,8 +213,8 @@ int sceMpegDemuxPssRing(sceMpeg *mp, void *buf, int size, int ring, int ringSize
             _pack_header(bs, &pkt->pack);
         }
         while (_sysbitNext(bs, 24) == 1 && _sysbitNext(bs, 32) != 0x1BA &&
-               _sysbitNext(bs, 32) != 0x1B9 && *(unsigned long long *)(bs + 6) < size * 8 &&
-               cont != 0) {
+                _sysbitNext(bs, 32) != 0x1B9 && *(unsigned long long *)(bs + 6) < size * 8 &&
+                cont != 0) {
             _PES_packet(p, bs, &pkt->pes);
             if (*(unsigned long long *)(bs + 6) > size * 8) {
                 continue;
@@ -249,13 +251,11 @@ int sceMpegDemuxPssRing(sceMpeg *mp, void *buf, int size, int ring, int ringSize
     return ret;
 }
 
-int sceMpegDemuxPss(void *mp, void *buf, int size)
-{
+int sceMpegDemuxPss(void *mp, void *buf, int size) {
     return sceMpegDemuxPssRing(mp, buf, size, 0, -1);
 }
 
-int sceMpegAddStrCallback(sceMpeg *mp, int type, int ch, sceMpegCallback func, void *data)
-{
+int sceMpegAddStrCallback(sceMpeg *mp, int type, int ch, sceMpegCallback func, void *data) {
     int ret = 0;
     MpegSys *p = mp->sys;
     StrCb *tbl = p->strCb;
@@ -281,8 +281,7 @@ int sceMpegAddStrCallback(sceMpeg *mp, int type, int ch, sceMpegCallback func, v
 
 int _system_header(int *bs, PackHeader *pkt);
 
-int _pack_header(int *bs, PackHeader *pkt)
-{
+int _pack_header(int *bs, PackHeader *pkt) {
     unsigned int i = 0;
     unsigned int a, b, c, n;
     int last;
@@ -303,8 +302,9 @@ int _pack_header(int *bs, PackHeader *pkt)
         _sysbitGet(bs, 0x8);
     }
     last = _sysbitNext(bs, 0x20);
-    if (last != 0x1BB)
+    if (last != 0x1BB) {
         goto unset;
+    }
     pkt->hasSysHdr = 1;
     _system_header(bs, pkt);
     goto end;
@@ -314,8 +314,7 @@ end:
     return 1;
 }
 
-int _system_header(int *bs, PackHeader *pkt)
-{
+int _system_header(int *bs, PackHeader *pkt) {
     _sysbitGet(bs, 0x38);
     _sysbitGet(bs, 0x28);
     while (_sysbitNext(bs, 1) == 1) {
@@ -328,10 +327,24 @@ int _system_header(int *bs, PackHeader *pkt)
 
 /* STA: SDK 2.5 hands the decoder to _PES_packet for its error report, and the
    header-field lengths are a local table, copied from .rodata */
-int _PES_packet(MpegSys *p, int *bs, PesPkt *pkt)
-{
+int _PES_packet(MpegSys *p, int *bs, PesPkt *pkt) {
     unsigned char headerBits[16] = {
-        0, 16, 8, 24, 8, 24, 16, 32, 24, 40, 32, 48, 32, 48, 40, 56,
+        0,
+        16,
+        8,
+        24,
+        8,
+        24,
+        16,
+        32,
+        24,
+        40,
+        32,
+        48,
+        32,
+        48,
+        40,
+        56,
     };
     int ptsdts;
     int escr;
@@ -348,8 +361,8 @@ int _PES_packet(MpegSys *p, int *bs, PesPkt *pkt)
     pkt->length = _sysbitGet(bs, 0x10);
     pkt->pts = pkt->dts = -1;
     if (pkt->id != 0xBC00000000 && pkt->id != 0xBE00000000 && pkt->id != 0xBF00000000 &&
-        pkt->id != 0xF000000000 && pkt->id != 0xF100000000 && pkt->id != 0xFF00000000 &&
-        pkt->id != 0xF200000000 && pkt->id != 0xF800000000) {
+            pkt->id != 0xF000000000 && pkt->id != 0xF100000000 && pkt->id != 0xFF00000000 &&
+            pkt->id != 0xF200000000 && pkt->id != 0xF800000000) {
         _sysbitGet(bs, 2);
         pkt->scramble = _sysbitGet(bs, 2);
         _sysbitGet(bs, 4);

@@ -1,8 +1,9 @@
 #include "sdk/string.h"
 #include "game/core.h"
+
 u32 toupper(u8);
 
-u32 File_HashName(s8 * s) {
+u32 File_HashName(s8 *s) {
     s8 buf[0x100];
     u32 h = 0;
     s32 n;

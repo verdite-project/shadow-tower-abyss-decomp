@@ -1,3 +1,1 @@
-void Credits_Nop(void) {
-
-}
+void Credits_Nop(void) {}

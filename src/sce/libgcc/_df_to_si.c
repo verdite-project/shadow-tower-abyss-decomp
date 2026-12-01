@@ -1,13 +1,11 @@
 /* libgcc.a member _df_to_si.o (from fp-bit.c, double) */
 #include "dp-bit.h"
 
-int dptoli(long arg_a)
-{
+int dptoli(long arg_a) {
     fp_number_type_d a;
     int tmp;
 
     __unpack_d(&arg_a, &a);
-
     if (iszero_d(&a)) {
         return 0;
     }

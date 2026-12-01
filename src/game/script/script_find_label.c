@@ -1,11 +1,15 @@
 #include "common.h"
 
 /* One most-recently-used label: its id and its offset in words. */
-typedef struct { u16 key; u16 off; } LabelCacheEntry;
+typedef struct {
+    u16 key;
+    u16 off;
+} LabelCacheEntry;
+
 typedef struct {
     u8 pad[8];
-    u32 **code;             /* the loaded script file */
-    s32 base;               /* offset of this script in it */
+    u32 **code; /* the loaded script file */
+    s32 base; /* offset of this script in it */
     u8 pad10[0x214 - 0x10];
     LabelCacheEntry cache[32];
 } ScriptLabels;
@@ -83,15 +87,21 @@ s32 Script_FindLabel(ScriptLabels *s, u16 key) {
                 break;
             }
         }
-        if (i == n) return -1;
+        if (i == n) {
+            return -1;
+        }
     } else {
         for (;;) {
             w = *p;
             arg = w & 0xFFFF;
             op = (w & 0xFFFF0000) >> 16;
             if (op == OP_LABEL) {
-                if (arg == key) break;
-                if (arg == LABEL_END) return -1;
+                if (arg == key) {
+                    break;
+                }
+                if (arg == LABEL_END) {
+                    return -1;
+                }
             }
             p = skipCommand(p, op, arg);
         }

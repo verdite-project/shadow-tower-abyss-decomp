@@ -22,7 +22,6 @@ void sceVu0RotMatrixX(void *, void *, f32);
 void sceVu0RotMatrixY(void *, void *, f32);
 void sceVu0RotMatrixZ(void *, void *, f32);
 void sceVu0CameraMatrix(void *, void *, void *, void *);
-
 void sceVpu0Reset(void);
 void sceVu0ClampVector(void *dst, void *src, float min, float max);
 int sceVu0ClipScreen(void *v);
@@ -43,6 +42,5 @@ void sceVu0RotTransPers(void *dst, void *m, void *src, int mode);
 void sceVu0RotTransPersN(void *dst, void *m, void *src, int n, int mode);
 void sceVu0ScaleVectorXYZ(void *dst, void *src, float scale);
 void sceVu0ViewScreenMatrix(float *m, float scrz, float ax, float ay, float cx, float cy,
-                            float zmin, float zmax, float nearz, float farz);
-
+        float zmin, float zmax, float nearz, float farz);
 #endif

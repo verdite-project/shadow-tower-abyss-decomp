@@ -14,5 +14,4 @@ f32 atanf(f32);
 f32 atan2f(f32, f32);
 f32 powf(f32, f32);
 f32 expf(f32);
-
 #endif

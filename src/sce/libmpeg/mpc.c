@@ -18,8 +18,7 @@ void _sendRefTags(MpegSys *p);
 void _ipuToSpr(int addr, int size);
 
 int _motionComp0(MpegSys *p, int mba, int inc, int mb_type, int motion_type, int PMV[2][2][2],
-                 int mv_field_sel[2][2], int *dmvector)
-{
+        int mv_field_sel[2][2], int *dmvector) {
     int col = mba % p->widthMB;
     int row = mba / p->widthMB;
     int x = col * 16;
@@ -27,7 +26,8 @@ int _motionComp0(MpegSys *p, int mba, int inc, int mb_type, int motion_type, int
     int intra = mb_type & 1;
 
     if (intra) {
-        while (((*(volatile unsigned int *)D9_CHCR) >> 8) & 1) {}
+        while (((*(volatile unsigned int *)D9_CHCR) >> 8) & 1) {
+        }
         p->mbcont.rec[p->mbcont.cur].busy = 0;
     } else {
         if ((unsigned int)(motion_type - 1) >= 3) {
@@ -36,7 +36,8 @@ int _motionComp0(MpegSys *p, int mba, int inc, int mb_type, int motion_type, int
             return 0;
         }
         _getAllRefs(p, x, y, mb_type, motion_type, PMV, mv_field_sel, dmvector);
-        while (((*(volatile unsigned int *)D9_CHCR) >> 8) & 1) {}
+        while (((*(volatile unsigned int *)D9_CHCR) >> 8) & 1) {
+        }
         _sendRefTags(p);
         p->mbcont.rec[p->mbcont.cur].busy = 1;
     }
@@ -48,17 +49,18 @@ int _motionComp0(MpegSys *p, int mba, int inc, int mb_type, int motion_type, int
     p->mbcont.rec[p->mbcont.cur].intra = intra;
     if (p->picture_structure == 3) {
         int *f = p->curFrame;
+
         p->mbcont.rec[p->mbcont.cur].dst = (void *)(f[0] + (col * f[4] + row) * 0x180);
     } else {
         int *f = p->picture_structure == 2 ? p->curBot : p->curTop;
+
         p->mbcont.rec[p->mbcont.cur].dst = (void *)(f[0] + (col * f[4] + row) * 0x180);
     }
     return 1;
 }
 
 void _getAllRefs(MpegSys *p, int x, int y, int mbflags, int motion_type, int PMV[2][2][2],
-                 int mv_field_sel[2][2], int *dmvector)
-{
+        int mv_field_sel[2][2], int *dmvector) {
     int DMV[4];
     int *fields[2][2];
     int fld = 1;
@@ -71,14 +73,16 @@ void _getAllRefs(MpegSys *p, int x, int y, int mbflags, int motion_type, int PMV
                 _getRef0(p, p->forwFrame, 0, 0, 0, 16, x, y, PMV[0][0][0], PMV[0][0][1], 0, 0);
             } else if (motion_type == 1) {
                 _getRef0(p, p->forwFrame, mv_field_sel[0][0], 0, 0, 8, x, y, PMV[0][0][0],
-                         PMV[0][0][1] >> 1, fld, 0);
+                        PMV[0][0][1] >> 1, fld, 0);
                 _getRef0(p, p->forwFrame, mv_field_sel[1][0], 1, 0, 8, x, y, PMV[1][0][0],
-                         PMV[1][0][1] >> 1, fld, 0);
+                        PMV[1][0][1] >> 1, fld, 0);
             } else if (motion_type == 3) {
                 _dualPrimeVector(p, DMV, dmvector, PMV[0][0][0], PMV[0][0][1] >> 1);
-                _getRef0(p, p->forwFrame, 0, 0, 0, 8, x, y, PMV[0][0][0], PMV[0][0][1] >> 1, fld, 0);
+                _getRef0(
+                        p, p->forwFrame, 0, 0, 0, 8, x, y, PMV[0][0][0], PMV[0][0][1] >> 1, fld, 0);
                 _getRef0(p, p->forwFrame, 1, 0, 0, 8, x, y, DMV[0], DMV[1], fld, 1);
-                _getRef0(p, p->forwFrame, 1, 1, 0, 8, x, y, PMV[0][0][0], PMV[0][0][1] >> 1, fld, 0);
+                _getRef0(
+                        p, p->forwFrame, 1, 1, 0, 8, x, y, PMV[0][0][0], PMV[0][0][1] >> 1, fld, 0);
                 _getRef0(p, p->forwFrame, 0, 1, 0, 8, x, y, DMV[2], DMV[3], fld, 1);
             } else {
                 _Error1(p, "(a) invalid motion_type(%d)-0", motion_type);
@@ -98,17 +102,17 @@ void _getAllRefs(MpegSys *p, int x, int y, int mbflags, int motion_type, int PMV
             }
             if (motion_type == 1 || (mbflags & 8) == 0) {
                 _getRef0(p, fields[fld][mv_field_sel[0][0]], 0, 0, 0, 16, x, y, PMV[0][0][0],
-                         PMV[0][0][1], 0, 0);
+                        PMV[0][0][1], 0, 0);
             } else if (motion_type == 2) {
                 _getRef0(p, fields[fld][mv_field_sel[0][0]], 0, 0, 0, 8, x, y, PMV[0][0][0],
-                         PMV[0][0][1], 0, 0);
+                        PMV[0][0][1], 0, 0);
                 fld = 0;
                 if (p->picture_coding_type == motion_type && p->isSecondField != 0 &&
-                    bot != mv_field_sel[1][0]) {
+                        bot != mv_field_sel[1][0]) {
                     fld = 1;
                 }
                 _getRef0(p, fields[fld][mv_field_sel[1][0]], 0, 0, 8, 8, x, y, PMV[1][0][0],
-                         PMV[1][0][1], 0, 0);
+                        PMV[1][0][1], 0, 0);
             } else if (motion_type == 3) {
                 fld = 0;
                 if (p->isSecondField != 0) {
@@ -133,18 +137,18 @@ void _getAllRefs(MpegSys *p, int x, int y, int mbflags, int motion_type, int PMV
                 _getRef0(p, p->backFrame, 0, 0, 0, 16, x, y, PMV[0][1][0], PMV[0][1][1], 0, avg);
             } else {
                 _getRef0(p, p->backFrame, mv_field_sel[0][1], 0, 0, 8, x, y, PMV[0][1][0],
-                         PMV[0][1][1] >> 1, bfld, avg);
+                        PMV[0][1][1] >> 1, bfld, avg);
                 _getRef0(p, p->backFrame, mv_field_sel[1][1], 1, 0, 8, x, y, PMV[1][1][0],
-                         PMV[1][1][1] >> 1, bfld, avg);
+                        PMV[1][1][1] >> 1, bfld, avg);
             }
         } else if (motion_type == 1) {
-            _getRef0(p, mv_field_sel[0][1] ? p->backBot : p->backTop, 0, 0, 0, 16, x, y, PMV[0][1][0],
-                     PMV[0][1][1], 0, avg);
+            _getRef0(p, mv_field_sel[0][1] ? p->backBot : p->backTop, 0, 0, 0, 16, x, y,
+                    PMV[0][1][0], PMV[0][1][1], 0, avg);
         } else if (motion_type == 2) {
-            _getRef0(p, mv_field_sel[0][1] ? p->backBot : p->backTop, 0, 0, 0, 8, x, y, PMV[0][1][0],
-                     PMV[0][1][1], 0, avg);
-            _getRef0(p, mv_field_sel[1][1] ? p->backBot : p->backTop, 0, 0, 8, 8, x, y, PMV[1][1][0],
-                     PMV[1][1][1], 0, avg);
+            _getRef0(p, mv_field_sel[0][1] ? p->backBot : p->backTop, 0, 0, 0, 8, x, y,
+                    PMV[0][1][0], PMV[0][1][1], 0, avg);
+            _getRef0(p, mv_field_sel[1][1] ? p->backBot : p->backTop, 0, 0, 8, 8, x, y,
+                    PMV[1][1][0], PMV[1][1][1], 0, avg);
         } else {
             _Error1(p, "(c) invalid motion_type(%d)-2", motion_type);
         }
@@ -172,11 +176,11 @@ void _ri0_101();
 void _ri0_110();
 void _ri0_111();
 
-static void (*lumaCopy[8])() = {_rix_000, _rix_001, _rix_010, _rix_011,
-                                _rix_100, _rix_101, _rix_110, _rix_111}; /* derived name */
+static void (*lumaCopy[8])() = { _rix_000, _rix_001, _rix_010, _rix_011, _rix_100, _rix_101,
+    _rix_110, _rix_111 }; /* derived name */
 
-static void (*chromaCopy[8])() = {_ri0_000, _ri0_001, _ri0_010, _ri0_011,
-                                  _ri0_100, _ri0_101, _ri0_110, _ri0_111}; /* derived name */
+static void (*chromaCopy[8])() = { _ri0_000, _ri0_001, _ri0_010, _ri0_011, _ri0_100, _ri0_101,
+    _ri0_110, _ri0_111 }; /* derived name */
 
 /* Append one reference block to the current macroblock record: its luma and
  * chroma copy descriptors, then the two source addresses and the two copy
@@ -185,9 +189,8 @@ static void (*chromaCopy[8])() = {_ri0_000, _ri0_001, _ri0_010, _ri0_011,
  * which doubles every vertical step and halves every vertical extent. The
  * chroma half reuses the luma half's position, fraction and half-pel
  * variables. */
-void _getRef0(MpegSys *p, int *img, int lineOff, int predIdx, int yoff, int h, int x, int y, int mvx, int mvy,
-              int fld, int avg)
-{
+void _getRef0(MpegSys *p, int *img, int lineOff, int predIdx, int yoff, int h, int x, int y,
+        int mvx, int mvy, int fld, int avg) {
     int dst = p->refBlockp;
     int lumaCmd, chromaCmd;
     int cmvx, cmvy, cpx, cpy, cyoff, ch;
@@ -238,7 +241,6 @@ void _getRef0(MpegSys *p, int *img, int lineOff, int predIdx, int yoff, int h, i
     luma->src1 = (void *)(base + lrow2);
     luma->stride = 16 << fld;
     lumaCmd = (avg << 2) | (xh << 1) | yh;
-
     cmvx = mvx / 2;
     cmvy = mvy / 2;
     rx = (cmvx >> 1) + (x >> 1);
@@ -282,7 +284,6 @@ void _getRef0(MpegSys *p, int *img, int lineOff, int predIdx, int yoff, int h, i
     chroma->src1 = (void *)(cbase + crow2);
     chroma->stride = 8 << fld;
     chromaCmd = (avg << 2) | (xh << 1) | yh;
-
     idx = p->mbcont.cur;
     p->mbcont.rec[idx].srcAddr[0][n] = (void *)(img[0] + blk * 0x180);
     p->mbcont.rec[idx].srcAddr[1][n] = (void *)(img[0] + (blk + img[0x10 / 4]) * 0x180);
@@ -294,8 +295,7 @@ void _getRef0(MpegSys *p, int *img, int lineOff, int predIdx, int yoff, int h, i
 /* Finish record a0: run each reference's luma and chroma copy routines into
  * the prediction buffer, then copy the intra block, the prediction (skipped
  * macroblock) or the prediction plus the residual to the destination. */
-void _doMC(MpegSys *p, int idx)
-{
+void _doMC(MpegSys *p, int idx) {
     int i;
 
     if (p->mbcont.rec[idx].busy != 0) {
@@ -312,7 +312,8 @@ void _doMC(MpegSys *p, int idx)
     } else if (p->mbcont.rec[idx].skip != 0) {
         _copyRefImage(p->mbcont.rec[idx].dst, (void *)p->refBlockp);
     } else {
-        _copyAddRefImage(p->mbcont.rec[idx].dst, (void *)p->refBlockp, (void *)p->mbcont.rec[idx].ipuBuf);
+        _copyAddRefImage(
+                p->mbcont.rec[idx].dst, (void *)p->refBlockp, (void *)p->mbcont.rec[idx].ipuBuf);
     }
 }
 
@@ -357,7 +358,6 @@ __asm__(".section .text\n"
         "    nop\n"
         "    .set reorder\n"
         "    .set at\n");
-
 __asm__(".section .text\n"
         "    .set noat\n"
         "    .set noreorder\n"
@@ -408,7 +408,6 @@ __asm__(".section .text\n"
         "    nop\n"
         "    .set reorder\n"
         "    .set at\n");
-
 __asm__(".section .text\n"
         "    .set noat\n"
         "    .set noreorder\n"
@@ -467,7 +466,6 @@ __asm__(".section .text\n"
         "    nop\n"
         "    .set reorder\n"
         "    .set at\n");
-
 __asm__(".section .text\n"
         "    .set noat\n"
         "    .set noreorder\n"
@@ -533,7 +531,6 @@ __asm__(".section .text\n"
         "    nop\n"
         "    .set reorder\n"
         "    .set at\n");
-
 __asm__(".section .text\n"
         "    .set noat\n"
         "    .set noreorder\n"
@@ -589,7 +586,6 @@ __asm__(".section .text\n"
         "    nop\n"
         "    .set reorder\n"
         "    .set at\n");
-
 __asm__(".section .text\n"
         "    .set noat\n"
         "    .set noreorder\n"
@@ -648,7 +644,6 @@ __asm__(".section .text\n"
         ".size _ri0_010, . - _ri0_010\n"
         "    .set reorder\n"
         "    .set at\n");
-
 __asm__(".section .text\n"
         "    .set noat\n"
         "    .set noreorder\n"
@@ -723,7 +718,6 @@ __asm__(".section .text\n"
         ".size _rix_011, . - _rix_011\n"
         "    .set reorder\n"
         "    .set at\n");
-
 __asm__(".section .text\n"
         "    .set noat\n"
         "    .set noreorder\n"
@@ -801,7 +795,6 @@ __asm__(".section .text\n"
         "    nop\n"
         "    .set reorder\n"
         "    .set at\n");
-
 __asm__(".section .text\n"
         "    .set noat\n"
         "    .set noreorder\n"
@@ -853,7 +846,6 @@ __asm__(".section .text\n"
         "    nop\n"
         "    .set reorder\n"
         "    .set at\n");
-
 __asm__(".section .text\n"
         "    .set noat\n"
         "    .set noreorder\n"
@@ -910,7 +902,6 @@ __asm__(".section .text\n"
         "    nop\n"
         "    .set reorder\n"
         "    .set at\n");
-
 __asm__(".section .text\n"
         "    .set noat\n"
         "    .set noreorder\n"
@@ -979,7 +970,6 @@ __asm__(".section .text\n"
         "    nop\n"
         "    .set reorder\n"
         "    .set at\n");
-
 __asm__(".section .text\n"
         "    .set noat\n"
         "    .set noreorder\n"
@@ -1051,7 +1041,6 @@ __asm__(".section .text\n"
         "    nop\n"
         "    .set reorder\n"
         "    .set at\n");
-
 __asm__(".section .text\n"
         "    .set noat\n"
         "    .set noreorder\n"
@@ -1117,7 +1106,6 @@ __asm__(".section .text\n"
         "    nop\n"
         "    .set reorder\n"
         "    .set at\n");
-
 __asm__(".section .text\n"
         "    .set noat\n"
         "    .set noreorder\n"
@@ -1182,7 +1170,6 @@ __asm__(".section .text\n"
         ".size _ri0_110, . - _ri0_110\n"
         "    .set reorder\n"
         "    .set at\n");
-
 __asm__(".section .text\n"
         "    .set noat\n"
         "    .set noreorder\n"
@@ -1267,7 +1254,6 @@ __asm__(".section .text\n"
         ".size _rix_111, . - _rix_111\n"
         "    .set reorder\n"
         "    .set at\n");
-
 __asm__(".section .text\n"
         "    .set noat\n"
         "    .set noreorder\n"
@@ -1352,8 +1338,7 @@ __asm__(".section .text\n"
         "    .set reorder\n"
         "    .set at\n");
 
-void _copyAddRefImage(void *dst, void *ref, void *diff)
-{
+void _copyAddRefImage(void *dst, void *ref, void *diff) {
     __asm__ __volatile__(".set noreorder\n"
                          "addiu $12, $0, 0x18\n"
                          "lui $10, %%hi(_maxval)\n"
@@ -1377,8 +1362,10 @@ void _copyAddRefImage(void *dst, void *ref, void *diff)
                          "ppacb $10, $9, $8\n"
                          "bnez $12, 1b\n"
                          "sq $10, -0x10($4)\n"
-                         ".set reorder\n" ::
-                             : "$2", "$8", "$9", "$10", "$11", "$12", "$13", "memory");
+                         ".set reorder\n"
+            :
+            :
+            : "$2", "$8", "$9", "$10", "$11", "$12", "$13", "memory");
 }
 
 /* The saturating pack _copyAddRefImage does without the add: 24 rounds of two
@@ -1413,7 +1400,7 @@ __asm__(".section .text\n"
         "ppacb $10, $9, $8\n"
         "bnez $12, 1b\n"
         "sq $10, -0x10($4)\n"
-                         "    .size _copyRefImage, 0x40\n"
+        "    .size _copyRefImage, 0x40\n"
         "    .align 4\n"
         "    .type _maxval, @function\n"
         "_maxval:\n"
@@ -1427,14 +1414,13 @@ __asm__(".section .text\n"
         "    .set reorder\n"
         "    .set at\n");
 
-void _ipuSetMPEG1(int on)
-{
+void _ipuSetMPEG1(int on) {
     int *reg = (int *)IPU_CTRL;
+
     *reg = (*reg & 0xFF7FFFFF) | (on << 23);
 }
 
-int _waitBdecOut(MpegSys *p)
-{
+int _waitBdecOut(MpegSys *p) {
     int a[8];
     int b[8];
     int ret = 1;
@@ -1477,13 +1463,11 @@ int _waitBdecOut(MpegSys *p)
     return ret;
 }
 
-int _dmVector(MpegSys *p)
-{
+int _dmVector(MpegSys *p) {
     return _ipuVdec(p, 3);
 }
 
-void _dualPrimeVector(MpegSys *p, int *DMV, int *dmvector, int mvx, int mvy)
-{
+void _dualPrimeVector(MpegSys *p, int *DMV, int *dmvector, int mvx, int mvy) {
     int vec;
     int ps;
 
@@ -1511,8 +1495,7 @@ void _dualPrimeVector(MpegSys *p, int *DMV, int *dmvector, int mvx, int mvy)
     }
 }
 
-int _mbAddressIncrement(MpegSys *p)
-{
+int _mbAddressIncrement(MpegSys *p) {
     int cont;
     int sum;
     unsigned int v;
@@ -1530,6 +1513,7 @@ int _mbAddressIncrement(MpegSys *p)
             break;
         case 0: {
             int r = _peepBit(p, 0xB);
+
             if ((p->isMpeg2 != 0) && (r == 0xF)) {
                 _flushBuf(p, 0xB);
                 cont = 1;
@@ -1548,8 +1532,7 @@ int _mbAddressIncrement(MpegSys *p)
     return sum;
 }
 
-int _pictureData0(MpegSys *p)
-{
+int _pictureData0(MpegSys *p) {
     int n = p->widthMB * p->heightMB;
     int r;
 
@@ -1565,7 +1548,8 @@ int _pictureData0(MpegSys *p)
     if (_waitBdecOut(p) == 0) {
         r = 2;
     }
-    while (((*(volatile unsigned int *)D9_CHCR) >> 8) & 1) {}
+    while (((*(volatile unsigned int *)D9_CHCR) >> 8) & 1) {
+    }
     if (r == 0) {
         _doMC(p, p->mbcont.cur == 0);
     }
@@ -1575,8 +1559,7 @@ int _pictureData0(MpegSys *p)
     return r == 0;
 }
 
-int _sliceA0(MpegSys *p, int total, int *mba, int *inc, int PMV[2][2][2])
-{
+int _sliceA0(MpegSys *p, int total, int *mba, int *inc, int PMV[2][2][2]) {
     int id;
     int m;
     int n;
@@ -1610,8 +1593,7 @@ int _sliceA0(MpegSys *p, int total, int *mba, int *inc, int PMV[2][2][2])
     return 0;
 }
 
-int _slice0(MpegSys *p, int total)
-{
+int _slice0(MpegSys *p, int total) {
     int PMV[2][2][2];
     int mv_field_sel[2][2];
     int dmvector[4];
@@ -1676,8 +1658,7 @@ int _slice0(MpegSys *p, int total)
     }
 }
 
-int _skipMB0(MpegSys *p, int PMV[2][2][2], int *motion_type, int mv_field_sel[2][2], int *mb_type)
-{
+int _skipMB0(MpegSys *p, int PMV[2][2][2], int *motion_type, int mv_field_sel[2][2], int *mb_type) {
     int ret = 1;
     MCRecord *pq;
 
@@ -1706,9 +1687,8 @@ int _skipMB0(MpegSys *p, int PMV[2][2][2], int *motion_type, int mv_field_sel[2]
  * IPU block decode (the fromIPU channel writing into the current record) or
  * mark the record skipped, and reset the motion vector predictors. PMV is the
  * [r][s][t] predictor array _motionVectors takes. */
-int _decMB0(MpegSys *p, int *mb_type, int *motion_type, int *dct_type, int PMV[2][2][2], int mv_field_sel[2][2],
-            int *dmvector)
-{
+int _decMB0(MpegSys *p, int *mb_type, int *motion_type, int *dct_type, int PMV[2][2][2],
+        int mv_field_sel[2][2], int *dmvector) {
     int mv_count;
     int mv_format;
     int dmv;
@@ -1746,18 +1726,18 @@ int _decMB0(MpegSys *p, int *mb_type, int *motion_type, int *dct_type, int PMV[2
         mvscale = p->picture_structure == 3;
     }
     dct_type[0] = p->picture_structure == 3 && p->frame_pred_frame_dct == 0 && (mb_type[0] & 3) != 0
-                      ? _nextBit(p, 1)
-                      : 0;
+                          ? _nextBit(p, 1)
+                          : 0;
     if (mb_type[0] & 0x10) {
         p->qscqsc = _nextBit(p, 5);
     }
     if ((mb_type[0] & 8) || ((mb_type[0] & 1) && p->concealment_motion_vectors != 0)) {
         if (p->isMpeg2) {
-            _motionVectors(p, PMV, dmvector, mv_field_sel, 0, mv_count, mv_format, p->f_code[0][0] - 1,
-                           p->f_code[0][1] - 1, dmv, mvscale);
+            _motionVectors(p, PMV, dmvector, mv_field_sel, 0, mv_count, mv_format,
+                    p->f_code[0][0] - 1, p->f_code[0][1] - 1, dmv, mvscale);
         } else {
-            _motionVector(p, PMV[0][0], dmvector, p->forward_f_code - 1, p->forward_f_code - 1, 0, 0,
-                          p->full_pel_forward_vector);
+            _motionVector(p, PMV[0][0], dmvector, p->forward_f_code - 1, p->forward_f_code - 1, 0,
+                    0, p->full_pel_forward_vector);
         }
     }
     if (p->isError) {
@@ -1765,11 +1745,11 @@ int _decMB0(MpegSys *p, int *mb_type, int *motion_type, int *dct_type, int PMV[2
     }
     if (mb_type[0] & 4) {
         if (p->isMpeg2) {
-            _motionVectors(p, PMV, dmvector, mv_field_sel, 1, mv_count, mv_format, p->f_code[1][0] - 1,
-                           p->f_code[1][1] - 1, 0, mvscale);
+            _motionVectors(p, PMV, dmvector, mv_field_sel, 1, mv_count, mv_format,
+                    p->f_code[1][0] - 1, p->f_code[1][1] - 1, 0, mvscale);
         } else {
-            _motionVector(p, PMV[0][1], dmvector, p->backward_f_code - 1, p->backward_f_code - 1, 0, 0,
-                          p->full_pel_backward_vector);
+            _motionVector(p, PMV[0][1], dmvector, p->backward_f_code - 1, p->backward_f_code - 1, 0,
+                    0, p->full_pel_backward_vector);
         }
     }
     if (p->isError) {
@@ -1810,8 +1790,7 @@ int _decMB0(MpegSys *p, int *mb_type, int *motion_type, int *dct_type, int PMV[2
     return 1;
 }
 
-void _decode_motion_vector(int *pred, int r_size, int motion_code, int motion_r, int full_pel)
-{
+void _decode_motion_vector(int *pred, int r_size, int motion_code, int motion_r, int full_pel) {
     int lim = 16 << r_size;
     int vec = full_pel ? (*pred >> 1) : *pred;
 
@@ -1829,9 +1808,8 @@ void _decode_motion_vector(int *pred, int r_size, int motion_code, int motion_r,
     *pred = full_pel ? vec * 2 : vec;
 }
 
-void _motionVectors(MpegSys *p, int PMV[2][2][2], int *dmvector, int mv_field_sel[2][2], int s, int mv_count,
-                    int mv_format, int h_r_size, int v_r_size, int dmv, int mvscale)
-{
+void _motionVectors(MpegSys *p, int PMV[2][2][2], int *dmvector, int mv_field_sel[2][2], int s,
+        int mv_count, int mv_format, int h_r_size, int v_r_size, int dmv, int mvscale) {
     if (mv_count == 1) {
         if (mv_format == 0 && dmv == 0) {
             mv_field_sel[1][s] = mv_field_sel[0][s] = _nextBit(p, 1);
@@ -1847,9 +1825,8 @@ void _motionVectors(MpegSys *p, int PMV[2][2][2], int *dmvector, int mv_field_se
     }
 }
 
-void _motionVector(MpegSys *p, int *PMV, int *dmvector, int h_r_size, int v_r_size, int dmv, int mvscale,
-                   int full_pel)
-{
+void _motionVector(MpegSys *p, int *PMV, int *dmvector, int h_r_size, int v_r_size, int dmv,
+        int mvscale, int full_pel) {
     int motion_code;
     int motion_r;
 
@@ -1883,16 +1860,14 @@ void _motionVector(MpegSys *p, int *PMV, int *dmvector, int h_r_size, int v_r_si
 
 /* whether the top of the bit buffer is stale after each IPU command, by the
  * command's opcode (cmd >> 28) */
-static int top32Dirty[10] = {1, 1, 0, 0, 0, 1, 1, 1, 1, 1}; /* derived name */
+static int top32Dirty[10] = { 1, 1, 0, 0, 0, 1, 1, 1, 1, 1 }; /* derived name */
 
-void _sendIpuCommand(MpegSys *p, unsigned int cmd)
-{
+void _sendIpuCommand(MpegSys *p, unsigned int cmd) {
     *IPU_CMD = cmd;
     p->isTop32dirty = top32Dirty[cmd >> 28];
 }
 
-void _waitIpuIdle(MpegSys *p)
-{
+void _waitIpuIdle(MpegSys *p) {
     int n = 0;
 
     /* the IPU control register the hardware clears when the decode retires */
@@ -1904,8 +1879,7 @@ void _waitIpuIdle(MpegSys *p)
     }
 }
 
-long long _waitIpuIdle64(MpegSys *p)
-{
+long long _waitIpuIdle64(MpegSys *p) {
     long long v;
     int n = 0;
 
@@ -1921,8 +1895,7 @@ long long _waitIpuIdle64(MpegSys *p)
     return v;
 }
 
-int _ipuVdec(MpegSys *p, int tbl)
-{
+int _ipuVdec(MpegSys *p, int tbl) {
     long long v;
     int cmd;
     int bp;
@@ -1960,8 +1933,7 @@ int _ipuVdec(MpegSys *p, int tbl)
     return (short)v;
 }
 
-int _peepBit(MpegSys *p, int bits)
-{
+int _peepBit(MpegSys *p, int bits) {
     if (p->isTop32dirty != 0 || p->top32len < bits) {
         int n = 0;
 
@@ -1979,8 +1951,7 @@ int _peepBit(MpegSys *p, int bits)
     return (unsigned int)p->top32 >> (32 - bits);
 }
 
-void _flushBuf(MpegSys *p, int bits)
-{
+void _flushBuf(MpegSys *p, int bits) {
     int n = 0;
     int cmd;
 
@@ -1997,8 +1968,7 @@ void _flushBuf(MpegSys *p, int bits)
     p->top32len = 32;
 }
 
-unsigned int _nextBit(MpegSys *p, int bits)
-{
+unsigned int _nextBit(MpegSys *p, int bits) {
     int n = 0;
     int cmd;
     unsigned int r;
@@ -2023,20 +1993,20 @@ unsigned int _nextBit(MpegSys *p, int bits)
     return r;
 }
 
-void _nextStartCode(MpegSys *p)
-{
+void _nextStartCode(MpegSys *p) {
     int v;
+
     _waitIpuIdle(p);
     v = (-(*IPU_BP & 7)) & 7;
-    if (v)
+    if (v) {
         _flushBuf(p, v);
+    }
     while (_peepBit(p, 0x18) != 1) {
         _flushBuf(p, 8);
     }
 }
 
-int _sliceB(MpegSys *p)
-{
+int _sliceB(MpegSys *p) {
     p->qscqsc = _nextBit(p, 5);
     if (_nextBit(p, 1) != 0) {
         _nextBit(p, 1); /* STA: SDK 2.5 drops intra_slice */
@@ -2046,8 +2016,7 @@ int _sliceB(MpegSys *p)
     return 0;
 }
 
-int _nextHeader(MpegSys *p)
-{
+int _nextHeader(MpegSys *p) {
     int buf[8];
     unsigned int code;
 
@@ -2076,8 +2045,7 @@ int _nextHeader(MpegSys *p)
     }
 }
 
-void _pictureHeader(MpegSys *p)
-{
+void _pictureHeader(MpegSys *p) {
     int tr;
 
     tr = _nextBit(p, 10);
@@ -2099,20 +2067,13 @@ void _pictureHeader(MpegSys *p)
 /* the extension dispatch table, one entry per extension id, entry 0 is the
  * unknown-extension handler every id past the last known one falls back to */
 
-void _extensionAndUserData(MpegSys *p)
-{
+void _extensionAndUserData(MpegSys *p) {
     /* STA: SDK 2.5's handler table is a local, copied from .rodata */
-    void (*extHandler[11])(MpegSys *) = {_unknown_extension,
-        _sequenceExtension,
-        _sequenceDisplayExtension,
-        _quantMatrixExtension,
-        _copyrightExtension,
-        _sequenceScalableExtension,
-        _unknown_extension,
-        _pictureDisplayExtension,
-        _pictureCodingExtension,
-        _pictureSpatialScalableExtension,
-        _pictureTemporalScalableExtension};
+    void (*extHandler[11])(MpegSys *) = { _unknown_extension, _sequenceExtension,
+        _sequenceDisplayExtension, _quantMatrixExtension, _copyrightExtension,
+        _sequenceScalableExtension, _unknown_extension, _pictureDisplayExtension,
+        _pictureCodingExtension, _pictureSpatialScalableExtension,
+        _pictureTemporalScalableExtension };
     int code;
 
     _nextStartCode(p);
@@ -2132,8 +2093,7 @@ void _extensionAndUserData(MpegSys *p)
     }
 }
 
-void _pictureCodingExtension(MpegSys *p)
-{
+void _pictureCodingExtension(MpegSys *p) {
     int v;
 
     p->f_code[0][0] = _nextBit(p, 4);
@@ -2167,8 +2127,7 @@ void _pictureCodingExtension(MpegSys *p)
     }
 }
 
-void _extrainfo(MpegSys *p)
-{
+void _extrainfo(MpegSys *p) {
     while (_nextBit(p, 1) != 0) {
         _flushBuf(p, 8);
     }
@@ -2196,8 +2155,7 @@ void _extrainfo(MpegSys *p)
    tracking inert */
 /* STA: SDK 2.5 made SDK 2.2's two statics locals, which leaves the wrap
    tracking inert */
-void _updateTempTackData(MpegSys *p, int tr)
-{
+void _updateTempTackData(MpegSys *p, int tr) {
     int wrapped = 0; /* derived name */
     int lastRef = 0; /* derived name */
 
@@ -2219,8 +2177,7 @@ void _updateTempTackData(MpegSys *p, int tr)
     p->trFrameNumberA = p->trFrameNumberA < p->trFrameNumber ? p->trFrameNumber : p->trFrameNumberA;
 }
 
-void _groupOfPicturesHeader(MpegSys *p)
-{
+void _groupOfPicturesHeader(MpegSys *p) {
     p->brokenLink = 0;
     p->tmpRefBase = p->trFrameNumberA + 1;
     p->tmpRefGOPreset = 1;
@@ -2235,8 +2192,7 @@ void _groupOfPicturesHeader(MpegSys *p)
     _extensionAndUserData(p);
 }
 
-void _quantMatrixExtension(MpegSys *p)
-{
+void _quantMatrixExtension(MpegSys *p) {
     if ((p->load_intra_quantizer_matrix = _nextBit(p, 1)) != 0) {
         _waitIpuIdle(p);
         _sendIpuCommand(p, 0x50000000);
@@ -2255,8 +2211,7 @@ void _quantMatrixExtension(MpegSys *p)
     }
 }
 
-void _pictureDisplayExtension(MpegSys *p)
-{
+void _pictureDisplayExtension(MpegSys *p) {
     int n;
     int i;
 
@@ -2289,8 +2244,7 @@ void _pictureDisplayExtension(MpegSys *p)
 /* STA: SDK 2.5 keeps none of the fields */
 /* STA: SDK 2.5 keeps none of the fields */
 /* STA: SDK 2.5 keeps none of the fields */
-void _copyrightExtension(MpegSys *p)
-{
+void _copyrightExtension(MpegSys *p) {
     _nextBit(p, 1); /* copyright_flag */
     _nextBit(p, 8); /* copyright_identifier */
     _nextBit(p, 1); /* original_or_copy */
@@ -2304,8 +2258,7 @@ void _copyrightExtension(MpegSys *p)
     _nextBit(p, 22);
 }
 
-int _decPicture(MpegSys *p)
-{
+int _decPicture(MpegSys *p) {
     int pq;
     int r;
 
@@ -2335,8 +2288,7 @@ int _decPicture(MpegSys *p)
     return r;
 }
 
-void _outputFrame(MpegSys *p, int frame, int refCount)
-{
+void _outputFrame(MpegSys *p, int frame, int refCount) {
     MpegSys *pq = p;
 
     if (refCount != 0) {
@@ -2368,8 +2320,7 @@ void _outputFrame(MpegSys *p, int frame, int refCount)
 
 /* The reference images are record pointers.  The two 64-bit stamps are
    written through the record seen as long longs. */
-int _updateRefImage(MpegSys *p, int second)
-{
+int _updateRefImage(MpegSys *p, int second) {
     int *out = 0;
     int ret = 0;
     int n = p->picture_structure == 3 ? 2 : 4;
@@ -2392,18 +2343,20 @@ int _updateRefImage(MpegSys *p, int second)
         r->brokenLink = 0;
         p->broken_link = 0;
         if (p->picture_structure == 3) {
-            if ((p->forwFrame[0x28 / 4] == 1 || p->closed_gop != 0) && p->backFrame[0x28 / 4] == 1) {
+            if ((p->forwFrame[0x28 / 4] == 1 || p->closed_gop != 0) &&
+                    p->backFrame[0x28 / 4] == 1) {
                 ret = 1;
             }
         } else {
             if (((p->forwTop[0x28 / 4] == 1 && p->forwBot[0x28 / 4] == 1) || p->closed_gop != 0) &&
-                p->backTop[0x28 / 4] == 1 && p->backBot[0x28 / 4] == 1) {
+                    p->backTop[0x28 / 4] == 1 && p->backBot[0x28 / 4] == 1) {
                 ret = 1;
             }
         }
     } else {
         if (second == 0) {
             int *t;
+
             t = p->forwFrame;
             p->forwFrame = p->backFrame;
             p->backFrame = t;
@@ -2423,8 +2376,9 @@ int _updateRefImage(MpegSys *p, int second)
             }
         } else {
             int *q = p->picture_structure == 1 ? p->backBot : p->backTop;
+
             if (p->picture_coding_type != 2 || (second != 0 && q[0x28 / 4] == 1) ||
-                (p->forwTop[0x28 / 4] == 1 && p->forwBot[0x28 / 4] == 1)) {
+                    (p->forwTop[0x28 / 4] == 1 && p->forwBot[0x28 / 4] == 1)) {
                 ret = 1;
             }
         }
@@ -2460,11 +2414,11 @@ int _updateRefImage(MpegSys *p, int second)
     return ret;
 }
 
-int _isOutSizeOK(MpegSys *p, int *pq)
-{
+int _isOutSizeOK(MpegSys *p, int *pq) {
     MpegSys *c = p;
     int h = c->buffHeight;
     int flag;
+
     if (h != 0) {
         flag = c->buffWidth >= pq[0x4 / 4] && h >= pq[0x8 / 4];
     } else {
@@ -2472,14 +2426,14 @@ int _isOutSizeOK(MpegSys *p, int *pq)
     }
     if (flag == 0) {
         char buf[0x100];
+
         sprintf(buf, "Too small buffer size for %dx%d picture\n", pq[0x4 / 4], pq[0x8 / 4]);
         _Error(p, buf);
     }
     return flag;
 }
 
-void _cpr8(MpegSys *p, int *im)
-{
+void _cpr8(MpegSys *p, int *im) {
     int sstride;
     int n;
     int j;
@@ -2522,7 +2476,8 @@ void _cpr8(MpegSys *p, int *im)
             if (intr) {
                 EIntr();
             }
-            while (*D9_CHCR & 0x100) {}
+            while (*D9_CHCR & 0x100) {
+            }
             intr = DIntr();
             *D8_SADR = 0;
             *D8_MADR = d;
@@ -2531,8 +2486,10 @@ void _cpr8(MpegSys *p, int *im)
             if (intr) {
                 EIntr();
             }
-            while (*D8_CHCR & 0x100) {}
-            while (*D8_QWC != 0) {}
+            while (*D8_CHCR & 0x100) {
+            }
+            while (*D8_QWC != 0) {
+            }
             d += dstride;
             src += sstride;
         }
@@ -2540,8 +2497,7 @@ void _cpr8(MpegSys *p, int *im)
     }
 }
 
-int _markOutput(MpegSys *p)
-{
+int _markOutput(MpegSys *p) {
     int ret = 1;
 
     if (p->outState != 2) {
@@ -2552,8 +2508,7 @@ int _markOutput(MpegSys *p)
     return ret;
 }
 
-void _getPtsDtsFlags(MpegSys *p, int *img, long long *pts, long long *dts, long long *flags)
-{
+void _getPtsDtsFlags(MpegSys *p, int *img, long long *pts, long long *dts, long long *flags) {
     MpegSys *s = p;
     long long t;
     int show;
@@ -2591,10 +2546,9 @@ void _getPtsDtsFlags(MpegSys *p, int *img, long long *pts, long long *dts, long 
 }
 
 /* the display count of a picture by its repeat and field flags */
-unsigned int _showCount[16] = {2, 0, 2, 0, 2, 3, 2, 3, 0, 0, 0, 0, 2, 4, 0, 6};
+unsigned int _showCount[16] = { 2, 0, 2, 0, 2, 3, 2, 3, 0, 0, 0, 0, 2, 4, 0, 6 };
 
-void _dispRefImage(MpegSys *p, int *img, int frame)
-{
+void _dispRefImage(MpegSys *p, int *img, int frame) {
     MpegSys *r = p;
 
     _getPtsDtsFlags(p, img, &p->mp->pts, &p->mp->dts, &p->mp->flags);
@@ -2620,8 +2574,7 @@ void _dispRefImage(MpegSys *p, int *img, int frame)
 
 /* a field pair goes out as one frame: both fields' stamps on the handle, and
  * the stamp, show count and output geometry in the decoder record */
-void _dispRefImageField(MpegSys *p, int *top, int *bot, int frame)
-{
+void _dispRefImageField(MpegSys *p, int *top, int *bot, int frame) {
     MpegSys *r = p;
     int *f;
     int *s;
@@ -2664,7 +2617,8 @@ void _dispRefImageField(MpegSys *p, int *top, int *bot, int frame)
 /* STA: SDK 2.5 moved the reference fetch's DMA chain out of _motionComp0:
    the chain lives in the member's .bss and channel 9 (to scratchpad) runs it
    with interrupts off */
-static long long sprTagBuf[64] __attribute__((aligned(64))); /* derived name; DMA tags, cache-line aligned */
+static long long sprTagBuf[64]
+        __attribute__((aligned(64))); /* derived name; DMA tags, cache-line aligned */
 
 /* TODO(STA): TEMPORARY inline asm, to be removed: retail's instructions for
    _sendRefTags, which the

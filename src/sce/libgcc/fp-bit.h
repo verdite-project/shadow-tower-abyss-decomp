@@ -23,18 +23,15 @@ typedef struct {
 /* The single-float number in unpacked form.  FRAC_NBITS is 32, NGARDS is 7,
    so the implicit one sits at bit 30 and the overflow bit at bit 31. */
 
-static __inline__ int isnan(fp_number_type *x)
-{
+static __inline__ int isnan(fp_number_type *x) {
     return x->class == CLASS_SNAN || x->class == CLASS_QNAN;
 }
 
-static __inline__ int isinf(fp_number_type *x)
-{
+static __inline__ int isinf(fp_number_type *x) {
     return x->class == CLASS_INFINITY;
 }
 
-static __inline__ int iszero(fp_number_type *x)
-{
+static __inline__ int iszero(fp_number_type *x) {
     return x->class == CLASS_ZERO;
 }
 
@@ -44,13 +41,10 @@ typedef union {
         unsigned int exp : 8;
         unsigned int sign : 1;
     } bits;
-
     float value;
 } FLO_union_type;
-
 
 float __pack_f(void *s);
 void __unpack_f(void *in, void *out);
 int __make_dp(int class, int sign, int exp, long long frac);
-
 #endif

@@ -2,11 +2,13 @@
 #include "sdk/string.h"
 #include "sdk/eekernel.h"
 #include "game/core.h"
+
 typedef struct Node {
     u8 pad[0x20];
     struct Node *next;
     struct Node *prev;
 } Node;
+
 typedef struct {
     u8 *base;
     u8 pad4[0x14];
@@ -18,20 +20,30 @@ typedef struct {
     s32 pad28;
     s32 size;
 } Pool;
+
 typedef struct C {
     s8 *base;
     s32 p4;
     s32 size;
     u8 padC[0xC];
-    u32 type:8;
-    u32 cnt:24;
+    u32 type : 8;
+    u32 cnt : 24;
     s8 *heap;
     struct C *next;
     struct C *prev;
     s32 p28;
     u32 esz;
 } C;
-typedef struct { char pad[0x18]; u32 a : 8; u32 b : 24; s32 x1c; void *p20; void *p24; } Obj;
+
+typedef struct {
+    char pad[0x18];
+    u32 a : 8;
+    u32 b : 24;
+    s32 x1c;
+    void *p20;
+    void *p24;
+} Obj;
+
 void Dma_SprCopy(void *, void *, s32);
 void Pool_Free(void *, void *);
 s32 Pool_Realloc(void *, void *, u32);
@@ -43,6 +55,7 @@ static inline void rm1(s32 qq, u8 *a1) {
     s32 off;
     s32 n;
     u8 *base;
+
     sz = q->size;
     base = q->base;
     n = q->count;
@@ -63,15 +76,20 @@ static inline void rm1(s32 qq, u8 *a1) {
     }
     q->count--;
 }
+
 static inline void rm2(s32 qq, Node *a1) {
     Pool *q = (Pool *)qq;
-    if (q->head == a1) q->head = a1->next;
+
+    if (q->head == a1) {
+        q->head = a1->next;
+    }
     a1->next->prev = a1->prev;
     a1->prev->next = a1->next;
     Pool_Free((void *)(q->x1C), (void *)(a1));
     q->count--;
 }
-void Pool_FreeChunk(Pool * p, u8 * a1) {
+
+void Pool_FreeChunk(Pool *p, u8 *a1) {
     switch (p->state) {
     case 1:
         rm1((s32)p, a1);
@@ -81,7 +99,6 @@ void Pool_FreeChunk(Pool * p, u8 * a1) {
         break;
     }
 }
-
 
 void Pool_GrowArray(C *c, C *a1, C *a2) {
     u32 esz;
@@ -145,11 +162,9 @@ skip:
     }
 }
 
-
-void Pool_ArrayAppend(void * c_in, void * a1_in) {
-    C * c = (C *)c_in;
-    s8 * a1 = (s8 *)a1_in;
-
+void Pool_ArrayAppend(void *c_in, void *a1_in) {
+    C *c = (C *)c_in;
+    s8 *a1 = (s8 *)a1_in;
     u32 esz;
     s8 *h;
     s32 sz;
@@ -183,8 +198,8 @@ skip:
     }
 }
 
-void Pool_MarkDead(s32 x, u8 * o_in) {
-    Obj * o = (Obj *)o_in;
+void Pool_MarkDead(s32 x, u8 *o_in) {
+    Obj *o = (Obj *)o_in;
 
     o->a = 2;
     o->b = 0;

@@ -9,10 +9,32 @@
 #include "sdk/libvu0.h"
 #include "game/model.h"
 #include "game/math.h"
-typedef struct { u8 pad[0x10]; s32 x10; u8 pad14[0x28]; Rec1d f3C; } M_Map_FreeArea;
-typedef struct { M_Map_FreeArea *m; } O_Map_FreeArea;
-typedef struct { u8 pad[0x40]; s32 x40; s32 x44; u8 pad48[0xC]; s32 x54; u8 pad58[0x28]; } E_Map_FreeArea;
-typedef struct { s32 p; s32 pad; } P8_Map_FreeArea;
+
+typedef struct {
+    u8 pad[0x10];
+    s32 x10;
+    u8 pad14[0x28];
+    Rec1d f3C;
+} M_Map_FreeArea;
+
+typedef struct {
+    M_Map_FreeArea *m;
+} O_Map_FreeArea;
+
+typedef struct {
+    u8 pad[0x40];
+    s32 x40;
+    s32 x44;
+    u8 pad48[0xC];
+    s32 x54;
+    u8 pad58[0x28];
+} E_Map_FreeArea;
+
+typedef struct {
+    s32 p;
+    s32 pad;
+} P8_Map_FreeArea;
+
 /* a view of MapObjArea, not merged */
 typedef struct {
     s32 pad0;
@@ -41,27 +63,71 @@ typedef struct {
     s32 x198[16];
     u8 f1D8;
 } S_Map_FreeArea;
-typedef struct { f32 v[4]; s32 x10; u8 b14; char p15[3]; s32 x18; } Out;
-typedef struct { Rec14 *m; } O_Map_SpawnSfx;
-typedef struct { f32 x, y, z; s16 rx, ry, rz; u16 sx, sy, sz; u16 id; u8 pad1A[0x10]; Rec1e f; u8 pad2B; } E_Map_SpawnSfx;
-typedef struct { s8 *obj; Rec1e f; } P8_Map_SpawnSfx;
-typedef struct { u8 pad[0x18]; s16 x18; u8 pad1A[6]; u8 x20; u8 pad21[7]; } E28;
-typedef struct { s32 v; s32 x; } E_Map_InitObjects;
+
+typedef struct {
+    f32 v[4];
+    s32 x10;
+    u8 b14;
+    char p15[3];
+    s32 x18;
+} Out;
+
+typedef struct {
+    Rec14 *m;
+} O_Map_SpawnSfx;
+
+typedef struct {
+    f32 x, y, z;
+    s16 rx, ry, rz;
+    u16 sx, sy, sz;
+    u16 id;
+    u8 pad1A[0x10];
+    Rec1e f;
+    u8 pad2B;
+} E_Map_SpawnSfx;
+
+typedef struct {
+    s8 *obj;
+    Rec1e f;
+} P8_Map_SpawnSfx;
+
+typedef struct {
+    u8 pad[0x18];
+    s16 x18;
+    u8 pad1A[6];
+    u8 x20;
+    u8 pad21[7];
+} E28;
+
+typedef struct {
+    s32 v;
+    s32 x;
+} E_Map_InitObjects;
+
 /* a view of MapObjArea, not merged */
-typedef struct { char pad[0x70]; u16 n; char p72[0x1E]; s32 a[7]; char pac[0xD0]; E_Map_InitObjects *e; } Obj;
+typedef struct {
+    char pad[0x70];
+    u16 n;
+    char p72[0x1E];
+    s32 a[7];
+    char pac[0xD0];
+    E_Map_InitObjects *e;
+} Obj;
+
 extern MapObjArea **player_sbss_002022BC;
 extern s32 D_002022C4;
 extern s32 map_sbss_00201E88;
-extern MapObjArea ** map_sbss_00201E8C;
+extern MapObjArea **map_sbss_00201E8C;
 extern u32 sound_sbss_002022B8;
+
 void Pool_Free(void *, void *);
 void Enemy_Destroy(s32);
 void ItemObj_FreeOwned(s32 *);
 void Mdl_DestroyInstance(s32, s32 **);
 s32 Map_StreamGetResult(Out *o);
-s8* Sfx_SpawnFromStam(s32, s32, void *, s32, s32, s32);
-void * ItemObj_SpawnThrown(s32, s16, void *, void *, void *);
-void * ItemObj_SpawnFromSource(s32, void *, u16, void *);
+s8 *Sfx_SpawnFromStam(s32, s32, void *, s32, s32, s32);
+void *ItemObj_SpawnThrown(s32, s16, void *, void *, void *);
+void *ItemObj_SpawnFromSource(s32, void *, u16, void *);
 s32 Inventory_CountItem(s16, s32);
 s32 Save_GetByte2E(void);
 
@@ -69,7 +135,6 @@ void Map_FreeArea(S_Map_FreeArea **a0) {
     S_Map_FreeArea *s;
     O_Map_FreeArea *o;
     s32 i;
-
     E_Map_FreeArea *e;
 
     if (a0 == NULL || (s = *a0) == NULL) {
@@ -130,13 +195,13 @@ void Map_FreeArea(S_Map_FreeArea **a0) {
     Pool_Free((void *)(D_002022C4), (void *)(a0));
 }
 
-
-void Map_FreeAll(void)
-{
+void Map_FreeAll(void) {
     Out t;
+
     Map_StreamGetResult(&t);
-    if (t.x18)
+    if (t.x18) {
         Map_FreeArea((void *)t.x18);
+    }
     Map_StreamFlush();
     if (map_sbss_00201E88) {
         PointLightGroup_Clear(0);
@@ -155,7 +220,7 @@ void Map_FreeAll(void)
     MapSe_Flush();
 }
 
-void Map_DecodeTransform(s8 * arg0, s8 * arg1, s8 * arg2, s8 * arg3) {
+void Map_DecodeTransform(s8 *arg0, s8 *arg1, s8 *arg2, s8 *arg3) {
     M2C_FIELD(arg1, f32 *, 0) = M2C_FIELD(arg0, f32 *, 0);
     M2C_FIELD(arg2, f32 *, 0) = 0.00024414062f * M2C_FIELD(arg0, s16 *, 0xC);
     M2C_FIELD(arg3, f32 *, 0) = 0.00024414062f * (u32)M2C_FIELD(arg0, u16 *, 0x12);
@@ -169,7 +234,6 @@ void Map_DecodeTransform(s8 * arg0, s8 * arg1, s8 * arg2, s8 * arg3) {
     M2C_FIELD(arg2, f32 *, 0xC) = 0.0f;
     M2C_FIELD(arg3, f32 *, 0xC) = 1.0f;
 }
-
 
 void Map_BuildNodeMatrix(void *o, E_Map_BuildNodeMatrix *e) {
     f32 pos[4];
@@ -187,7 +251,6 @@ void Map_BuildNodeMatrix(void *o, E_Map_BuildNodeMatrix *e) {
     scl[3] = 1.0f;
     Mtx_Compose(o, pos, rot, scl);
 }
-
 
 void Map_SpawnSfx(MapObjArea *s) {
     f32 v[4];
@@ -208,7 +271,8 @@ void Map_SpawnSfx(MapObjArea *s) {
             p->obj = (s8 *)Sfx_Spawn(e->id, e->f.b0, e->f.b1, e->f.b2);
             p->f.b0 = 1;
         } else {
-            p->obj = Sfx_SpawnFromStam(e->id, ((O_Map_SpawnSfx *)s->res)->m->x10, s->xB4, e->f.b0, e->f.b1, e->f.b2);
+            p->obj = Sfx_SpawnFromStam(
+                    e->id, ((O_Map_SpawnSfx *)s->res)->m->x10, s->xB4, e->f.b0, e->f.b1, e->f.b2);
             p->f.b0 = 0;
         }
         if (e->f.b0) {
@@ -229,7 +293,6 @@ void Map_SpawnSfx(MapObjArea *s) {
         }
     }
 }
-
 
 void Map_SpawnItems(s8 *arg0, s32 arg1) {
     f32 b0[4];
@@ -252,8 +315,8 @@ void Map_SpawnItems(s8 *arg0, s32 arg1) {
             e = (E28 *)(*(s8 **)(arg0 + 0x140) + off1);
             f = (Word2B *)(*(s8 **)(arg0 + 0x184) + off2);
             id = e->x18;
-            if ((!(e->x20 & 1) || Save_GetByte2E() != 0) && MapState_TestBit(*(s32 *)arg0, i) == 0 &&
-                Inventory_CountItem(id, 0) != 0) {
+            if ((!(e->x20 & 1) || Save_GetByte2E() != 0) &&
+                    MapState_TestBit(*(s32 *)arg0, i) == 0 && Inventory_CountItem(id, 0) != 0) {
                 f->b = Frame_IncCounter();
                 f->a = (s32)ItemObj_SpawnFromSource(arg1, (void *)(e), i, (void *)(b0));
             }
@@ -270,10 +333,10 @@ void Map_SpawnItems(s8 *arg0, s32 arg1) {
     }
 }
 
-void Map_InitObjects(MapObjArea * o_in) {
-    Obj * o = (Obj *)o_in;
-
+void Map_InitObjects(MapObjArea *o_in) {
+    Obj *o = (Obj *)o_in;
     u32 i;
+
     o->a[0] = 0;
     o->a[1] = 0;
     o->a[2] = 0;
@@ -281,6 +344,7 @@ void Map_InitObjects(MapObjArea * o_in) {
     o->a[4] = 0;
     o->a[5] = 0;
     o->a[6] = 0;
-    for (i = 0; i < o->n; i++)
+    for (i = 0; i < o->n; i++) {
         o->e[i].v = 0;
+    }
 }

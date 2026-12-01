@@ -14,30 +14,30 @@
 
 /* VIF and VU0 register windows (EE user's manual addresses). */
 #define LIBDEV_REG32(a) (*(volatile unsigned int *)(a))
-#define VIF0_STAT   0x10003800
-#define VIF0_FBRST  0x10003810
-#define VIF0_ERR    0x10003820
-#define VIF0_FIFO   0x10004000
-#define VIF1_STAT   0x10003C00
-#define VIF1_FBRST  0x10003C10
-#define VIF1_ERR    0x10003C20
-#define VIF1_FIFO   0x10005000
+#define VIF0_STAT 0x10003800
+#define VIF0_FBRST 0x10003810
+#define VIF0_ERR 0x10003820
+#define VIF0_FIFO 0x10004000
+#define VIF1_STAT 0x10003C00
+#define VIF1_FBRST 0x10003C10
+#define VIF1_ERR 0x10003C20
+#define VIF1_FIFO 0x10005000
 
 /* The other VIF registers: VIFn_REG(VIF0_STAT, VIF_CYCLE) and so on. */
-#define VIF_MARK    0x030
-#define VIF_CYCLE   0x040
-#define VIF_MODE    0x050
-#define VIF_NUM     0x060
-#define VIF_MASK    0x070
-#define VIF_CODE    0x080
-#define VIF_ITOPS   0x090
-#define VIF_BASE    0x0A0
-#define VIF_OFST    0x0B0
-#define VIF_TOPS    0x0C0
-#define VIF_ITOP    0x0D0
-#define VIF_TOP     0x0E0
-#define VIF_ROW     0x100
-#define VIF_COL     0x140
+#define VIF_MARK 0x030
+#define VIF_CYCLE 0x040
+#define VIF_MODE 0x050
+#define VIF_NUM 0x060
+#define VIF_MASK 0x070
+#define VIF_CODE 0x080
+#define VIF_ITOPS 0x090
+#define VIF_BASE 0x0A0
+#define VIF_OFST 0x0B0
+#define VIF_TOPS 0x0C0
+#define VIF_ITOP 0x0D0
+#define VIF_TOP 0x0E0
+#define VIF_ROW 0x100
+#define VIF_COL 0x140
 #define LIBDEV_VIF_REG32(stat, reg) LIBDEV_REG32((stat) + (reg))
 
 typedef unsigned int LibdevUint128 __attribute__((mode(TI)));
@@ -142,11 +142,11 @@ void sceDevVu0PutEBit(int on);
 void sceDevVu0PutMBit(int on);
 int sceDevVu0GetEBit(void);
 int sceDevVu0GetMBit(void);
-
 void sceDevVif0Reset(void); /* STA: returns nothing */
 int sceDevVif0Pause(int mode);
 int sceDevVif0Continue(void);
-unsigned int sceDevVif0PutErr(unsigned int me0, unsigned int me1, unsigned int mii); /* STA: returns the value written */
+unsigned int sceDevVif0PutErr(
+        unsigned int me0, unsigned int me1, unsigned int mii); /* STA: returns the value written */
 unsigned int sceDevVif0GetErr(void);
 int sceDevVif0GetStat(void);
 int sceDevVif0GetRegs(void *ctx);
@@ -160,5 +160,4 @@ int sceDevVif1GetStat(void);
 int sceDevVif1GetRegs(void *ctx);
 int sceDevVif1PutFifo(void *src, int qwc);
 int sceDevVif1GetFifo(void *dst, int qwc);
-
 #endif /* SCE_LIBDEV_LIBDEV_INTERNAL_H */

@@ -14,7 +14,9 @@
    length; the packet is 16-byte aligned. */
 /* the command id has its own type.  Only the zero member is known; the
    developers' list of command ids is not recoverable from this member. */
-typedef enum { SIF_CMD_DIAG = 0 } SifCmdId;
+typedef enum {
+    SIF_CMD_DIAG = 0
+} SifCmdId;
 
 typedef struct { /* field names derived */
     unsigned int psize : 8;
@@ -32,18 +34,13 @@ typedef struct { /* field names derived */
 } SifCmdResetData; /* derived name */
 
 void sceSifRemoveCmdHandler(int cid); /* definition in sce/ */
-
-unsigned int isceSifSendCmd(int cid, void *pkt, int pktsize, void *src, void *dest,
-                            int size); /* definition in sce/ */
-
+unsigned int isceSifSendCmd(
+        int cid, void *pkt, int pktsize, void *src, void *dest, int size); /* definition in sce/ */
 void sceSifAddCmdHandler(int cid, void (*fn)(), void *data); /* definition in sce/ */
-int sceSifGetSreg(int reg);                                  /* definition in sce/ */
-void sceSifInitCmd(void);                                    /* definition in sce/ */
-
-unsigned int sceSifSendCmd(int cid, void *pkt, int pktsize, void *src, void *dest,
-                           int size); /* definition in sce/ */
-
-void sceSifSetDChain(void);                            /* the spelling at 1 site */
+int sceSifGetSreg(int reg); /* definition in sce/ */
+void sceSifInitCmd(void); /* definition in sce/ */
+unsigned int sceSifSendCmd(
+        int cid, void *pkt, int pktsize, void *src, void *dest, int size); /* definition in sce/ */
+void sceSifSetDChain(void); /* the spelling at 1 site */
 int isceSifSetDma(struct sceSifDmaData *sdd, int len); /* the spelling at 1 site */
-
 #endif /* SCE_LIBKERNL_SIFCMD_H */

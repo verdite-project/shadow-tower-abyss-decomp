@@ -1,8 +1,14 @@
 #include "game/input.h"
 #include "game/player.h"
-typedef union { u64 d; u32 w[2]; } T;
-void * PlayerData_Get(void);
+
+typedef union {
+    u64 d;
+    u32 w[2];
+} T;
+
+void *PlayerData_Get(void);
 void Snd_PlaySe(s32, s32);
+
 extern T player_status_sdata_00201E30;
 extern u32 game_main_sbss_00201E94;
 

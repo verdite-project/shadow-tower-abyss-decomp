@@ -5,22 +5,51 @@
 #include "game/math.h"
 #include "game/effect.h"
 #include "game/map_object.h"
+
 typedef Bits8 B8;
-typedef struct { u16 x0; u16 x2; u16 x4; u16 x6; s32 x8; s32 xC; s32 x10; s32 x14; u16 x18; u16 x1A; } E;
+
+typedef struct {
+    u16 x0;
+    u16 x2;
+    u16 x4;
+    u16 x6;
+    s32 x8;
+    s32 xC;
+    s32 x10;
+    s32 x14;
+    u16 x18;
+    u16 x1A;
+} E;
+
 typedef struct {
     Float4 a;
     Float8a b;
-    union { u32 w; u8 c[4]; struct { u8 x; Rec1b f; u8 y, z; } s; } u;
+    union {
+        u32 w;
+        u8 c[4];
+        struct {
+            u8 x;
+            Rec1b f;
+            u8 y, z;
+        } s;
+    } u;
     u8 pad[0xC];
 } Buf;
-typedef struct { u8 pad[4]; u32 w; u8 pad2[8]; Float4 a; Float8a b; } Src;
+
+typedef struct {
+    u8 pad[4];
+    u32 w;
+    u8 pad2[8];
+    Float4 a;
+    Float8a b;
+} Src;
+
 void Attack_ApplyHit(s8 *a0, s8 *a1, s32 a2, s32 a3, s32 t0, u8 t1);
 void Fx_GetWorldMatrix(FxParticle *, Mtx *);
 s32 Snd_PlaySeAttached(s32, s32, s8 *);
 s32 Sfx_GetState(void *, void *);
-void * EnemyType_Get(s32);
+void *EnemyType_Get(s32);
 void Combat_ProcessHitWrap(s32, void *, s32, s32);
-
 
 void Attack_HandleSfxEvent(s8 *a0, s32 id, E *e, s8 *a3, s32 t0, s32 t1, s32 t2) {
     Vec V;
@@ -32,6 +61,7 @@ void Attack_HandleSfxEvent(s8 *a0, s32 id, E *e, s8 *a3, s32 t0, s32 t1, s32 t2)
     s32 name;
     s32 mode;
     s8 *h;
+
     if (e->x0 == id) {
         for (i = 0, p = e; i < 4; i++, p = (E *)((s8 *)p + 4)) {
             if (p->x18 != 0) {
@@ -88,6 +118,7 @@ void Attack_ApplyHit(s8 *a0, s8 *a1, s32 a2, s32 a3, s32 t0, u8 t1) {
     void *p;
     s8 *o;
     Buf buf;
+
     o = *(s8 **)(a0 + 0x90);
     if (((Rec1b *)(o + 0x18A))->b1) {
         p = o + 0xE80;

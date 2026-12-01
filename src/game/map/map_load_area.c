@@ -2,7 +2,17 @@
 #include "sdk/libvu0.h"
 #include "game/gfx.h"
 #include "game/map.h"
-typedef struct { Vec a; Vec b; Vec c; f32 x30; f32 x34; u8 x38; u8 pad[7]; } EA;
+
+typedef struct {
+    Vec a;
+    Vec b;
+    Vec c;
+    f32 x30;
+    f32 x34;
+    u8 x38;
+    u8 pad[7];
+} EA;
+
 /* a view of MapObjArea, not merged */
 typedef struct {
     s32 id;
@@ -17,11 +27,28 @@ typedef struct {
     u8 pad170[0x68];
     Flags8 x1D8;
 } S;
-typedef struct { u8 pad0[0x10]; s32 x10; u8 pad14[4]; S **x18; u8 pad1C[4]; } Info;
-typedef struct { u16 key; s16 x; s16 y; s16 z; } K;
+
+typedef struct {
+    u8 pad0[0x10];
+    s32 x10;
+    u8 pad14[4];
+    S **x18;
+    u8 pad1C[4];
+} Info;
+
+typedef struct {
+    u16 key;
+    s16 x;
+    s16 y;
+    s16 z;
+} K;
+
 extern s32 map_sbss_00201E80;
+
 #define PP(i) (((S ***)(&map_sbss_00201E80 + 2))[i])
+
 extern Vec gfx_build_view_matrices_bss_004B4BD0;
+
 s32 Map_StreamGetResult(void *);
 void Map_FreeArea(void *);
 
@@ -49,9 +76,15 @@ void Map_LoadArea(S *a0, K *k, s32 a2) {
     s32 cur;
 
     side = -1;
-    if (a0->id == k->key) return;
-    if (((S **)(&map_sbss_00201E80)[2]) && *((S **)(&map_sbss_00201E80)[2]) == a0) side = 0;
-    if (((S **)(&map_sbss_00201E80)[3]) && *((S **)(&map_sbss_00201E80)[3]) == a0) side = 1;
+    if (a0->id == k->key) {
+        return;
+    }
+    if (((S **)(&map_sbss_00201E80)[2]) && *((S **)(&map_sbss_00201E80)[2]) == a0) {
+        side = 0;
+    }
+    if (((S **)(&map_sbss_00201E80)[3]) && *((S **)(&map_sbss_00201E80)[3]) == a0) {
+        side = 1;
+    }
     n = !side;
     if ((&map_sbss_00201E80)[1] != n && PP(side)) {
         sceVu0CopyVector(&v, &(*PP(side))->pos);
@@ -61,8 +94,12 @@ void Map_LoadArea(S *a0, K *k, s32 a2) {
             sceVu0CopyVector(&gfx_build_view_matrices_bss_004B4BD0, &v);
         }
     }
-    if (((S **)(&map_sbss_00201E80)[2])) sceVu0CopyVector(&v, &(*((S **)(&map_sbss_00201E80)[2]))->pos);
-    if (((S **)(&map_sbss_00201E80)[3])) sceVu0CopyVector(&v, &(*((S **)(&map_sbss_00201E80)[3]))->pos);
+    if (((S **)(&map_sbss_00201E80)[2])) {
+        sceVu0CopyVector(&v, &(*((S **)(&map_sbss_00201E80)[2]))->pos);
+    }
+    if (((S **)(&map_sbss_00201E80)[3])) {
+        sceVu0CopyVector(&v, &(*((S **)(&map_sbss_00201E80)[3]))->pos);
+    }
     cur = n;
     (&map_sbss_00201E80)[1] = cur;
     v.x = -1.0f * k->x;
@@ -70,7 +107,9 @@ void Map_LoadArea(S *a0, K *k, s32 a2) {
     v.z = -1.0f * k->z;
     v.w = 0.0f;
     if (PP(n)) {
-        if (k->key == (*PP(n))->id) return;
+        if (k->key == (*PP(n))->id) {
+            return;
+        }
         f = &(*PP(n))->x1D8;
         if (!f->f.b3) {
             f->f.b3 = 1;
@@ -108,7 +147,8 @@ void Map_LoadArea(S *a0, K *k, s32 a2) {
                     sceVu0CopyVector(&t2, &e2->a);
                     sceVu0AddVector(&t2, &t2, &b1);
                     t2.w = e2->a.w;
-                    PointLight_Add(cur, &t2, t2.w, e2->x18, e2->x10, e2->x14, e2->b1C, e2->b1D, e2->b1E, e2->b1F, e2->h20, e2->b22);
+                    PointLight_Add(cur, &t2, t2.w, e2->x18, e2->x10, e2->x14, e2->b1C, e2->b1D,
+                            e2->b1E, e2->b1F, e2->h20, e2->b22);
                 }
             }
         } else {

@@ -20,10 +20,10 @@ typedef struct sceCdCLOCK {
     unsigned char year;
 } sceCdCLOCK;
 
-int sceCdReadClock(sceCdCLOCK *clock)
-{
+int sceCdReadClock(sceCdCLOCK *clock) {
     int *p;
     int v;
+
     if (_sceCd_scmd_prechk(0xF) == 0) {
         return 0;
     }

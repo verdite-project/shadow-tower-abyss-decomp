@@ -11,18 +11,38 @@
    buffers. MB_CUR_MAX (vfprintf passes it to _mbtowc_r) is still here, the
    member's only .data, which is 8-aligned like the rest of this libc's. */
 int __mb_cur_max __attribute__((aligned(8))) = 1;
+
 static const struct lconv lconv = {
-    ".", "", "", "", "", "", "", "", "", "", 127, 127, 127, 127, 127, 127, 127, 127,
+    ".",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    127,
+    127,
+    127,
+    127,
+    127,
+    127,
+    127,
+    127,
 };
 
-char *_setlocale_r(struct Reent *data, int category, const char *locale)
-{
-    if (locale == 0)
+char *_setlocale_r(struct Reent *data, int category, const char *locale) {
+    if (locale == 0) {
         goto no_check;
-    if (strcmp(locale, "C") == 0)
+    }
+    if (strcmp(locale, "C") == 0) {
         goto found;
-    if (strcmp(locale, "") != 0)
+    }
+    if (strcmp(locale, "") != 0) {
         return 0;
+    }
 found:
     data->current_category = category;
     data->current_locale = locale;
@@ -30,17 +50,14 @@ no_check:
     return "C";
 }
 
-struct lconv *_localeconv_r(struct Reent *data)
-{
+struct lconv *_localeconv_r(struct Reent *data) {
     return (struct lconv *)&lconv;
 }
 
-char *setlocale(int category, const char *locale)
-{
+char *setlocale(int category, const char *locale) {
     return _setlocale_r(_impure_ptr, category, locale);
 }
 
-struct lconv *localeconv(void)
-{
+struct lconv *localeconv(void) {
     return _localeconv_r(_impure_ptr);
 }

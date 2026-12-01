@@ -11,6 +11,7 @@ s32 Map_LineTest(Vec *a0, Vec *a1, u8 flags, s32 a3, s32 t0, Vec *out) {
     s32 r1;
     s32 r2;
     f32 l;
+
     r1 = (flags & 1) ? Map_RaycastCapsule((Vec *)(a0), (Vec *)(a1), a3, t0, (Rec40c *)(h1)) : 0;
     r2 = (flags & 2) ? Map_RaycastSegment(a0, a1, a3, t0, h2) : 0;
     if (r1 && r2) {

@@ -1,6 +1,7 @@
 #include "common.h"
 #include "game/save.h"
 #include "game/player.h"
+
 extern PlayerData *player_data_00201DC0;
 
 void Player_SetStatByte(s32 arg0) {

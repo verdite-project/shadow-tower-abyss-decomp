@@ -16,29 +16,26 @@ typedef struct { /* field names derived */
    header words are volatile: the handler writes them from interrupt level
    while sceTtyWrite and sceTtyInit poll them.  The buffer and queue pointers
    below them are plain.  The names are ours. */
-typedef struct {       /* field names derived */
-    volatile int s;    /* 0x00 the DECI2 socket */
+typedef struct { /* field names derived */
+    volatile int s; /* 0x00 the DECI2 socket */
     volatile int wlen; /* 0x04 bytes left to send */
     volatile int rlen; /* 0x08 bytes received into rbuf */
     volatile int busy; /* 0x0C set while a send is outstanding */
-    char *wbuf;        /* 0x10 */
-    char *rbuf;        /* 0x14 */
-    TtyQueue *q;       /* 0x18 the receive queue */
-} TtyRec;              /* derived name */
+    char *wbuf; /* 0x10 */
+    char *rbuf; /* 0x14 */
+    TtyQueue *q; /* 0x18 the receive queue */
+} TtyRec; /* derived name */
 
 /* tty.o's .bss, in link order: the receive queue QueueInit sets up (a
    16-byte header and a 256-byte ring), the DECI2 socket record, then the send
    and receive packets (320 bytes each, 64-aligned for the DECI2 transfer). */
 static TtyQueue tty_queue; /* derived name */
-
 static TtyRec tty_rec; /* derived name */
 
 static char tty_sbuf[320] __attribute__((aligned(64))); /* derived name */
-
 static char tty_rbuf[320] __attribute__((aligned(64))); /* derived name */
 
-void *QueueInit(int size)
-{
+void *QueueInit(int size) {
     tty_queue.size = size;
     tty_queue.count = 0;
     tty_queue.wp = tty_queue.buf;
@@ -46,15 +43,16 @@ void *QueueInit(int size)
     return &tty_queue;
 }
 
-void QueuePeekWriteDone(TtyQueue *q)
-{
+void QueuePeekWriteDone(TtyQueue *q) {
     int count = q->count + 1;
     char *wp = q->wp + 1;
     int cap = q->size;
+
     q->count = count;
     cap += 0x10;
     {
         char *end = (char *)q + cap;
+
         q->wp = wp;
         if (wp == end) {
             q->wp = q->buf;
@@ -62,8 +60,7 @@ void QueuePeekWriteDone(TtyQueue *q)
     }
 }
 
-void QueuePeekReadDone(TtyQueue *q)
-{
+void QueuePeekReadDone(TtyQueue *q) {
     q->count--;
     q->rp++;
     if (q->rp == (char *)q + (q->size + 0x10)) {
@@ -71,8 +68,7 @@ void QueuePeekReadDone(TtyQueue *q)
     }
 }
 
-void sceTtyHandler(int event, int param, void *opt)
-{
+void sceTtyHandler(int event, int param, void *opt) {
     TtyRec *tty = opt;
     int n;
     int i;
@@ -99,7 +95,6 @@ void sceTtyHandler(int event, int param, void *opt)
         }
         tty->rlen = 0;
         return;
-
     case 3:
         n = sceDeci2ExSend(tty->s, tty->wbuf, (unsigned short)tty->wlen);
         if (n < 0) {
@@ -109,21 +104,18 @@ void sceTtyHandler(int event, int param, void *opt)
         tty->wbuf = tty->wbuf + n;
         tty->wlen = tty->wlen - n;
         return;
-
     case 4:
         if (tty->wlen != 0) {
             kprintf("TTY: err ti->wlen=%08x\n", tty->wlen);
         }
         break;
-
     default:
         return;
     }
     tty->busy = 0;
 }
 
-int sceTtyWrite(const char *buf, int len)
-{
+int sceTtyWrite(const char *buf, int len) {
     char *hdr;
     char *out;
     int n = 0;
@@ -170,8 +162,7 @@ int sceTtyWrite(const char *buf, int len)
     return i;
 }
 
-int sceTtyRead(void *buf, int size)
-{
+int sceTtyRead(void *buf, int size) {
     int i;
     char *p;
 
@@ -179,7 +170,8 @@ int sceTtyRead(void *buf, int size)
         p = (char *)buf + i;
         /* the queue's count, which the tty handler raises from interrupt
            level */
-        while (((volatile TtyQueue *)tty_rec.q)->count == 0) {}
+        while (((volatile TtyQueue *)tty_rec.q)->count == 0) {
+        }
         *p = *tty_rec.q->rp;
         QueuePeekReadDone(tty_rec.q);
         if (*p == '\n' || *p == '\r') {
@@ -189,8 +181,7 @@ int sceTtyRead(void *buf, int size)
     return i;
 }
 
-int sceTtyInit(void)
-{
+int sceTtyInit(void) {
     char *snd;
     char *rcv;
 

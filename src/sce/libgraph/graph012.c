@@ -3,21 +3,20 @@
 #include <stdio.h>
 #include <eeregs.h>
 
-#define GS_SYNCPATH_DUMP()                                                                         \
-    scePrintf("\t<D1_CHCR=%08x:", *D1_CHCR);                                                          \
-    scePrintf("D1_TADR=%08x:", *D1_TADR);                                                             \
-    scePrintf("D1_MADR=%08x:", *D1_MADR);                                                             \
-    scePrintf("D1_QWC=%08x>\r\n", *D1_QWC);                                                           \
-    scePrintf("\t<D2_CHCR=%08x:", *D2_CHCR);                                                          \
-    scePrintf("D2_TADR=%08x:", *D2_TADR);                                                             \
-    scePrintf("D2_MADR=%08x:", *D2_MADR);                                                             \
-    scePrintf("D2_QWC=%08x>\r\n", *D2_QWC);                                                           \
-    scePrintf("\t<VIF1_STAT=%08x:", *VIF1_STAT);                                                      \
-    scePrintf("GIF_STAT=%08x>\r\n", *GIF_STAT);                                                       \
+#define GS_SYNCPATH_DUMP()                       \
+    scePrintf("\t<D1_CHCR=%08x:", *D1_CHCR);     \
+    scePrintf("D1_TADR=%08x:", *D1_TADR);        \
+    scePrintf("D1_MADR=%08x:", *D1_MADR);        \
+    scePrintf("D1_QWC=%08x>\r\n", *D1_QWC);      \
+    scePrintf("\t<D2_CHCR=%08x:", *D2_CHCR);     \
+    scePrintf("D2_TADR=%08x:", *D2_TADR);        \
+    scePrintf("D2_MADR=%08x:", *D2_MADR);        \
+    scePrintf("D2_QWC=%08x>\r\n", *D2_QWC);      \
+    scePrintf("\t<VIF1_STAT=%08x:", *VIF1_STAT); \
+    scePrintf("GIF_STAT=%08x>\r\n", *GIF_STAT);  \
     return -1
 
-int sceGsSyncPath(int mode, unsigned short timeout)
-{
+int sceGsSyncPath(int mode, unsigned short timeout) {
     unsigned int i = 0;
     int r;
     int v;

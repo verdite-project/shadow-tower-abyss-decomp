@@ -10,5 +10,4 @@
 #define SCE_LIBVU0_LIBVU0_INTERNAL_H
 
 void memclr(void *p, int n); /* definition in sce/libvu0/libvu0.c */
-
 #endif /* SCE_LIBVU0_LIBVU0_INTERNAL_H */

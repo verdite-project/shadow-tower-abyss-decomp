@@ -1,8 +1,6 @@
 #include "game/gfx.h"
 
-
-void Gfx_ResetBlendState(void)
-{
+void Gfx_ResetBlendState(void) {
     GsPkt_BeginAD();
     GsPkt_SetReg(0x1A, 1);
     GsPkt_SetReg(0x42, 0xAA);

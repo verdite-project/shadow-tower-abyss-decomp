@@ -14,14 +14,15 @@
 int _kIntrDisabled(void) /* derived name */
 {
     int s;
+
     MFC0_STATUS(s);
     return (s ^ 1) & 1;
 }
 
-int DisableIntc(int cause)
-{
+int DisableIntc(int cause) {
     int eie;
     int rv;
+
     MFC0_STATUS(eie);
     eie &= COP0_STATUS_EIE;
     if (eie) {
@@ -35,10 +36,10 @@ int DisableIntc(int cause)
     return rv;
 }
 
-int EnableIntc(int cause)
-{
+int EnableIntc(int cause) {
     int eie;
     int rv;
+
     MFC0_STATUS(eie);
     eie &= COP0_STATUS_EIE;
     if (eie) {
@@ -52,10 +53,10 @@ int EnableIntc(int cause)
     return rv;
 }
 
-int DisableDmac(int channel)
-{
+int DisableDmac(int channel) {
     int eie;
     int rv;
+
     MFC0_STATUS(eie);
     eie &= COP0_STATUS_EIE;
     if (eie) {
@@ -69,10 +70,10 @@ int DisableDmac(int channel)
     return rv;
 }
 
-int EnableDmac(int channel)
-{
+int EnableDmac(int channel) {
     int eie;
     int rv;
+
     MFC0_STATUS(eie);
     eie &= COP0_STATUS_EIE;
     if (eie) {
@@ -86,30 +87,30 @@ int EnableDmac(int channel)
     return rv;
 }
 
-int iEnableIntc(int cause)
-{
+int iEnableIntc(int cause) {
     int r = _iEnableIntc(cause);
+
     SYNC();
     return r;
 }
 
-int iDisableIntc(int cause)
-{
+int iDisableIntc(int cause) {
     int r = _iDisableIntc(cause);
+
     SYNC();
     return r;
 }
 
-int iEnableDmac(int channel)
-{
+int iEnableDmac(int channel) {
     int r = _iEnableDmac(channel);
+
     SYNC();
     return r;
 }
 
-int iDisableDmac(int channel)
-{
+int iDisableDmac(int channel) {
     int r = _iDisableDmac(channel);
+
     SYNC();
     return r;
 }

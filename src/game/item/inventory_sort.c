@@ -1,9 +1,16 @@
 #include "game/item.h"
 #include "game/ui.h"
 #include "game/player.h"
+
 InventoryEntry *Inventory_GetEntry(s16);
 
-typedef struct { s16 h0; s16 h2; s16 h4; s16 h6; } PlayerVitals;
+typedef struct {
+    s16 h0;
+    s16 h2;
+    s16 h4;
+    s16 h6;
+} PlayerVitals;
+
 ItemDefinition *Item_GetTable(void);
 Byte6 *Inventory_GetSlot(s16);
 void Save_SetItemBit(s16);
@@ -18,7 +25,9 @@ static inline s16 equipmentCost(u32 id) {
     v = 0;
     e = Item_GetTable();
     q = Inventory_GetEntry(id);
-    if (id == -1) return -1;
+    if (id == -1) {
+        return -1;
+    }
     switch (e[id].xA) {
     case 1:
         v = e[id].x3D;
@@ -50,7 +59,9 @@ void Inventory_Sort(void) {
         s32 quantity;
 
         requested = D_004A3312[0];
-        if (requested == 0) break;
+        if (requested == 0) {
+            break;
+        }
         quantity = (s16)requested;
         id = shop_bss_004A3310[0];
         e = &Item_GetTable()[id];

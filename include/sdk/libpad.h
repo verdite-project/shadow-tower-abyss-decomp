@@ -32,5 +32,4 @@ int scePadSetReqState(int port, int slot, int state);
 int scePadSetVrefParam(int port, int slot, void *param);
 int scePadSetWarningLevel(int level);
 void scePadStateIntToStr(unsigned int state, char *str);
-
 #endif

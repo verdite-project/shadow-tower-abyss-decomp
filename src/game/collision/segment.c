@@ -1,7 +1,6 @@
 #include "game/collision.h"
 #include "sdk/libvu0.h"
 
-
 void Seg_ClosestPoints(CollClosestPoints *arg0, CollSegment *arg1, CollSegment *arg2) {
     Vec spF0;
     Vec spE0;
@@ -49,17 +48,30 @@ void Seg_ClosestPoints(CollClosestPoints *arg0, CollSegment *arg1, CollSegment *
     sceVu0SubVector(&spC0, &spD0, &spE0);
     if (flags) {
         u32 f = flags;
+
         if (f & 0xC) {
             sceVu0SubVector(&sp90, &spD0, &arg1->p);
             d = sceVu0InnerProduct(&sp90, &arg1->d);
-            if (d < 0.0f) t1 = 0.0f; else if (d > arg1->d.w) t1 = arg1->d.w; else t1 = d;
+            if (d < 0.0f) {
+                t1 = 0.0f;
+            } else if (d > arg1->d.w) {
+                t1 = arg1->d.w;
+            } else {
+                t1 = d;
+            }
             sceVu0ScaleVector(&sp80, &arg1->d, t1);
             sceVu0AddVector(&spE0, &sp80, &arg1->p);
         }
         if (f & 3) {
             sceVu0SubVector(&sp70, &spE0, &arg2->p);
             d = sceVu0InnerProduct(&sp70, &arg2->d);
-            if (d < 0.0f) t2 = 0.0f; else if (d > arg2->d.w) t2 = arg2->d.w; else t2 = d;
+            if (d < 0.0f) {
+                t2 = 0.0f;
+            } else if (d > arg2->d.w) {
+                t2 = arg2->d.w;
+            } else {
+                t2 = d;
+            }
             sceVu0ScaleVector(&sp60, &arg2->d, t2);
             sceVu0AddVector(&spD0, &sp60, &arg2->p);
         }

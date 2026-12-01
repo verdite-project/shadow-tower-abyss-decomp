@@ -22,58 +22,169 @@
 #include "sdk/libgraph.h"
 #include "sdk/libmc.h"
 #include "game/map_object.h"
-typedef struct { u64 FBP:9; u64 p0:7; u64 FBW:6; u64 p1:2; u64 PSM:6; u64 p2:2; u64 FBMSK:32; } GsFrame;
-typedef struct { u64 ZBP:9; u64 p0:15; u64 PSM:4; u64 p1:4; u64 ZMSK:1; u64 p2:31; } GsZbuf;
-typedef struct { u64 FBP:9; u64 FBW:6; u64 PSM:5; u64 p0:12; u64 DBX:11; u64 DBY:11; u64 p1:10; } GsDispfb;
-typedef struct { u64 OFX:16; u64 p0:16; u64 OFY:16; u64 p1:16; } GsXy;
-typedef struct { u64 PRIM:3; u64 IIP:1; u64 TME:1; u64 FGE:1; u64 ABE:1; u64 AA1:1; u64 FST:1; u64 CTXT:1; u64 FIX:1; u64 p0:53; } GsPrim;
-typedef struct { u64 pmode; u64 smode2; GsDispfb dispfb; u64 display; u64 bgcolor; } DispEnv;
+
 typedef struct {
-    GsFrame frame1; u64 frame1addr;
-    GsZbuf zbuf1; u64 zbuf1addr;
-    GsXy xyoffset1; u64 xyoffset1addr;
-    u64 scissor1; u64 scissor1addr;
-    u64 prmodecont; u64 prmodecontaddr;
-    u64 colclamp; u64 colclampaddr;
-    u64 dthe; u64 dtheaddr;
-    u64 test1; u64 test1addr;
+    u64 FBP : 9;
+    u64 p0 : 7;
+    u64 FBW : 6;
+    u64 p1 : 2;
+    u64 PSM : 6;
+    u64 p2 : 2;
+    u64 FBMSK : 32;
+} GsFrame;
+
+typedef struct {
+    u64 ZBP : 9;
+    u64 p0 : 15;
+    u64 PSM : 4;
+    u64 p1 : 4;
+    u64 ZMSK : 1;
+    u64 p2 : 31;
+} GsZbuf;
+
+typedef struct {
+    u64 FBP : 9;
+    u64 FBW : 6;
+    u64 PSM : 5;
+    u64 p0 : 12;
+    u64 DBX : 11;
+    u64 DBY : 11;
+    u64 p1 : 10;
+} GsDispfb;
+
+typedef struct {
+    u64 OFX : 16;
+    u64 p0 : 16;
+    u64 OFY : 16;
+    u64 p1 : 16;
+} GsXy;
+
+typedef struct {
+    u64 PRIM : 3;
+    u64 IIP : 1;
+    u64 TME : 1;
+    u64 FGE : 1;
+    u64 ABE : 1;
+    u64 AA1 : 1;
+    u64 FST : 1;
+    u64 CTXT : 1;
+    u64 FIX : 1;
+    u64 p0 : 53;
+} GsPrim;
+
+typedef struct {
+    u64 pmode;
+    u64 smode2;
+    GsDispfb dispfb;
+    u64 display;
+    u64 bgcolor;
+} DispEnv;
+
+typedef struct {
+    GsFrame frame1;
+    u64 frame1addr;
+    GsZbuf zbuf1;
+    u64 zbuf1addr;
+    GsXy xyoffset1;
+    u64 xyoffset1addr;
+    u64 scissor1;
+    u64 scissor1addr;
+    u64 prmodecont;
+    u64 prmodecontaddr;
+    u64 colclamp;
+    u64 colclampaddr;
+    u64 dthe;
+    u64 dtheaddr;
+    u64 test1;
+    u64 test1addr;
 } DrawEnv1;
+
 typedef struct {
-    u64 testa; u64 testaaddr;
-    GsPrim prim; u64 primaddr;
-    u64 rgbaq; u64 rgbaqaddr;
-    u64 xyz2a; u64 xyz2aaddr;
-    u64 xyz2b; u64 xyz2baddr;
-    u64 testb; u64 testbaddr;
+    u64 testa;
+    u64 testaaddr;
+    GsPrim prim;
+    u64 primaddr;
+    u64 rgbaq;
+    u64 rgbaqaddr;
+    u64 xyz2a;
+    u64 xyz2aaddr;
+    u64 xyz2b;
+    u64 xyz2baddr;
+    u64 testb;
+    u64 testbaddr;
 } Clear;
-typedef struct { DispEnv disp[2]; u64 giftag0[2]; DrawEnv1 draw0; Clear clear0; u64 giftag1[2]; DrawEnv1 draw1; Clear clear1; } DBuff;
+
+typedef struct {
+    DispEnv disp[2];
+    u64 giftag0[2];
+    DrawEnv1 draw0;
+    Clear clear0;
+    u64 giftag1[2];
+    DrawEnv1 draw1;
+    Clear clear1;
+} DBuff;
+
 typedef f32 Mtx_Mtx_BuildProjection[4][4];
+
 typedef struct {
     s16 m[16];
     f32 f20;
     union {
         u32 w;
         struct {
-            u32 a:1; u32 b:1; u32 c:1; u32 d:1; u32 e:2; u32 f:2;
-            u32 g:2; u32 h:2; u32 i:8; u32 rest:12;
+            u32 a : 1;
+            u32 b : 1;
+            u32 c : 1;
+            u32 d : 1;
+            u32 e : 2;
+            u32 f : 2;
+            u32 g : 2;
+            u32 h : 2;
+            u32 i : 8;
+            u32 rest : 12;
         } bf;
     } u24;
     u64 x28;
     u64 x30;
     u8 pad[8];
 } S;
+
 typedef struct {
     s32 x0, x4, x8, xC, x10, x14, x18, x1C;
     s32 pad20[9];
     s32 x44;
     s32 x48;
-    struct { u8 b0:1; u8 b1:1; u8 b2:1; u8 b3:5; } f4C;
+    struct {
+        u8 b0 : 1;
+        u8 b1 : 1;
+        u8 b2 : 1;
+        u8 b3 : 5;
+    } f4C;
     u8 pad4D[3];
 } Buf;
-typedef struct { s32 pad[4]; s32 x10; u8 x14; u8 pad15[3]; s32 *x18; s32 pad1C; } Info;
-typedef struct { u8 a:3; u8 b:3; u8 c:2; } BF;
+
+typedef struct {
+    s32 pad[4];
+    s32 x10;
+    u8 x14;
+    u8 pad15[3];
+    s32 *x18;
+    s32 pad1C;
+} Info;
+
+typedef struct {
+    u8 a : 3;
+    u8 b : 3;
+    u8 c : 2;
+} BF;
+
 extern s32 game_main_sdata_00201C00;
-typedef union { s32 a; MapObjArea **b[2]; } U_gMapSbss_00201E80;
+
+typedef union {
+    s32 a;
+    MapObjArea **b[2];
+} U_gMapSbss_00201E80;
+
 extern U_gMapSbss_00201E80 map_sbss_00201E80;
 extern s8 game_main_bss_00222700[0x30];
 extern s8 *sound_bank_load_bss_00222B50[];
@@ -145,6 +256,7 @@ extern s32 game_main_bss_00222730[0x4];
 extern s32 sound_bank_load_bss_00222B58[];
 extern s32 game_main_sdata_00201C30;
 extern void *sound_bank_load_bss_00222B68[];
+
 void Frame_FlushN(s32 arg0);
 void Frame_RenderLoading(void);
 s32 memalign(s32, s32);
@@ -171,11 +283,9 @@ s32 sceCdSync(s32);
 /* .bss */
 /* .bss */
 s8 sound_bank_load_bss_00222B20[0x30];
-
 s8 game_main_bss_00222AF0[0x30];
-
 s8 D_00222A80[0x70];
-u64 D_00222A60[0x4];      /* also D_00222A68, D_00222A70, D_00222A78 */
+u64 D_00222A60[0x4]; /* also D_00222A68, D_00222A70, D_00222A78 */
 U_GameFlags D_00222A10;
 Mtx D_002229D0;
 Mtx D_00222990;
@@ -205,7 +315,8 @@ void Mem_Init(void) {
     sound_bank_load_bss_00222B7C[0] = 0xF00000;
     sound_bank_load_bss_00222B70[0] = 0x100000;
     Mem_LayoutRegions(sound_bank_load_bss_00222B70);
-    Pool_Init((void *)(game_main_bss_00222700), (void *)(sound_bank_load_bss_00222B50[0]), (void *)(sound_bank_load_bss_00222B70[0]), 0x80);
+    Pool_Init((void *)(game_main_bss_00222700), (void *)(sound_bank_load_bss_00222B50[0]),
+            (void *)(sound_bank_load_bss_00222B70[0]), 0x80);
     Item_LoadTableB(game_main_bss_00222700);
     Item_LoadTables(game_main_bss_00222700);
     Databook_LoadRes(game_main_bss_00222700);
@@ -231,7 +342,8 @@ void Gfx_InitDisplay(void) {
     gs_packet_bss_002F1390.draw1.zbuf1.ZBP = 0x118;
     sceVu0CopyMatrix(D_00222850, matrix_from_data_001F2170);
     Display_BuildProjection(D_00222750, 640.0f, 1.0f, 65536.0f);
-    gs_packet_bss_002F1390.clear1.rgbaq = gs_packet_bss_002F1390.clear0.rgbaq = (u64)1 | ((u64)0xFF << 8) | ((u64)0xFF << 16) | ((u64)0 << 24) | ((u64)1 << 32);
+    gs_packet_bss_002F1390.clear1.rgbaq = gs_packet_bss_002F1390.clear0.rgbaq =
+            (u64)1 | ((u64)0xFF << 8) | ((u64)0xFF << 16) | ((u64)0 << 24) | ((u64)1 << 32);
     sfx_all_sbss_00201F2C = 0;
     sceGsSetDefDBuff(&gs_packet_bss_002F1160, 0, 640, 448, 3, 0x3A, 1);
     gs_packet_bss_002F1160.disp[0].dispfb.FBP = 0;
@@ -246,10 +358,16 @@ void Gfx_InitDisplay(void) {
     gs_packet_bss_002F1160.draw1.zbuf1addr = gs_packet_bss_002F1160.draw0.zbuf1addr = 0x4F;
     gs_packet_bss_002F1160.draw1.xyoffset1addr = gs_packet_bss_002F1160.draw0.xyoffset1addr = 0x19;
     gs_packet_bss_002F1160.draw1.scissor1addr = gs_packet_bss_002F1160.draw0.scissor1addr = 0x41;
-    gs_packet_bss_002F1160.clear0.testbaddr = gs_packet_bss_002F1160.clear0.testaaddr = gs_packet_bss_002F1160.draw0.test1addr = 0x48;
-    gs_packet_bss_002F1160.clear1.testbaddr = gs_packet_bss_002F1160.clear1.testaaddr = gs_packet_bss_002F1160.draw1.test1addr = 0x48;
-    gs_packet_bss_002F1390.draw0.xyoffset1.OFX = gs_packet_bss_002F1390.draw1.xyoffset1.OFX = gs_packet_bss_002F1160.draw0.xyoffset1.OFX = gs_packet_bss_002F1160.draw1.xyoffset1.OFX = 0x6C00;
-    gs_packet_bss_002F1390.draw0.xyoffset1.OFY = gs_packet_bss_002F1390.draw1.xyoffset1.OFY = gs_packet_bss_002F1160.draw0.xyoffset1.OFY = gs_packet_bss_002F1160.draw1.xyoffset1.OFY = 0x7200;
+    gs_packet_bss_002F1160.clear0.testbaddr = gs_packet_bss_002F1160.clear0.testaaddr =
+            gs_packet_bss_002F1160.draw0.test1addr = 0x48;
+    gs_packet_bss_002F1160.clear1.testbaddr = gs_packet_bss_002F1160.clear1.testaaddr =
+            gs_packet_bss_002F1160.draw1.test1addr = 0x48;
+    gs_packet_bss_002F1390.draw0.xyoffset1.OFX = gs_packet_bss_002F1390.draw1.xyoffset1.OFX =
+            gs_packet_bss_002F1160.draw0.xyoffset1.OFX =
+                    gs_packet_bss_002F1160.draw1.xyoffset1.OFX = 0x6C00;
+    gs_packet_bss_002F1390.draw0.xyoffset1.OFY = gs_packet_bss_002F1390.draw1.xyoffset1.OFY =
+            gs_packet_bss_002F1160.draw0.xyoffset1.OFY =
+                    gs_packet_bss_002F1160.draw1.xyoffset1.OFY = 0x7200;
     *(u32 *)&gs_packet_bss_002F1160.clear0.prim |= 0x200;
     *(u32 *)&gs_packet_bss_002F1160.clear1.prim |= 0x200;
     D_00222A70[0] = *(u64 *)&gs_packet_bss_002F1390.disp[0].dispfb;
@@ -270,14 +388,15 @@ void Sys_InitHardware(s32 arg0, s32 arg1, s32 arg2) {
     *(s32 *)0x1000E000 = temp_2;
     *(s32 *)0x1000E000 = temp_2;
     Iop_Reboot();
-    Arc_Mount((s32 *) arg0, arg1, arg2);
+    Arc_Mount((s32 *)arg0, arg1, arg2);
     Iop_LoadModulesFromArc(-0x14CD88B5);
     sceMcInit();
     sceSdRemoteInit();
 }
 
-void Mtx_BuildProjection(Mtx_Mtx_BuildProjection m0, Mtx_Mtx_BuildProjection m1, Mtx_Mtx_BuildProjection m2, f32 a, f32 b, f32 c, f32 d, f32 e, f32 f, f32 g, f32 h, f32 i, f32 j, f32 k)
-{
+void Mtx_BuildProjection(Mtx_Mtx_BuildProjection m0, Mtx_Mtx_BuildProjection m1,
+        Mtx_Mtx_BuildProjection m2, f32 a, f32 b, f32 c, f32 d, f32 e, f32 f, f32 g, f32 h, f32 i,
+        f32 j, f32 k) {
     Mtx_Mtx_BuildProjection t;
     f32 sx = j * f / a;
     f32 sy = j * g / a;
@@ -316,7 +435,6 @@ void Mtx_BuildProjection(Mtx_Mtx_BuildProjection m0, Mtx_Mtx_BuildProjection m1,
     m2[3][3] = 1.0f;
 }
 
-
 void Camera_UpdateView(void) {
     Rec10C a;
     Rec10C b;
@@ -346,7 +464,10 @@ void Camera_UpdateView(void) {
     fov = PI * fov / 360.0f;
     game_main_sdata_00201C14 = s * (128.0f * (1.0f / tanf(fov)));
     if (D_00222A10.raw[0] == 1) {
-        Mtx_BuildProjection(&D_00222910, &D_002228D0, &D_00222890, game_main_sdata_00201C14, 1.42857146f, 2.22996521f, 2048.0f, 2048.0f, 650.0f, 564.0f, (f32)game_main_sdata_00201C20, (f32)game_main_sdata_00201C24, game_main_sdata_00201C18, game_main_sdata_00201C1C);
+        Mtx_BuildProjection(&D_00222910, &D_002228D0, &D_00222890, game_main_sdata_00201C14,
+                1.42857146f, 2.22996521f, 2048.0f, 2048.0f, 650.0f, 564.0f,
+                (f32)game_main_sdata_00201C20, (f32)game_main_sdata_00201C24,
+                game_main_sdata_00201C18, game_main_sdata_00201C1C);
     } else {
         if (D_00222A10.raw[0] == 2) {
             k = 1.56097567f;
@@ -355,20 +476,29 @@ void Camera_UpdateView(void) {
             k = 1.42857146f;
             w = 616;
         }
-        Mtx_BuildProjection(&D_00222910, &D_002228D0, &D_00222890, game_main_sdata_00201C14, 1.0f, k, 2048.0f, 2048.0f, 929.0f, (f32)w, (f32)game_main_sdata_00201C20, (f32)game_main_sdata_00201C24, game_main_sdata_00201C18, game_main_sdata_00201C1C);
+        Mtx_BuildProjection(&D_00222910, &D_002228D0, &D_00222890, game_main_sdata_00201C14, 1.0f,
+                k, 2048.0f, 2048.0f, 929.0f, (f32)w, (f32)game_main_sdata_00201C20,
+                (f32)game_main_sdata_00201C24, game_main_sdata_00201C18, game_main_sdata_00201C1C);
     }
     game_main_sbss_00201E90 = 0.0f;
     s = (D_00222A10.raw[0] == 1) ? 1.24444449f : 1.0f;
     game_main_sdata_00201C14 = s * (320.0f * (1.0f / tanf(fov)));
     D_00222A44[0] = 0.933300018f;
     if (D_00222A10.raw[0] == 1) {
-        Mtx_BuildProjection(&D_002229D0, &D_00222990, &D_00222950, game_main_sdata_00201C14, 0.803571403f, 1.0f, 2048.0f, 2048.0f, 1355.0f, 993.0f, (f32)game_main_sdata_00201C20, (f32)game_main_sdata_00201C24, game_main_sdata_00201C18, game_main_sdata_00201C1C);
+        Mtx_BuildProjection(&D_002229D0, &D_00222990, &D_00222950, game_main_sdata_00201C14,
+                0.803571403f, 1.0f, 2048.0f, 2048.0f, 1355.0f, 993.0f,
+                (f32)game_main_sdata_00201C20, (f32)game_main_sdata_00201C24,
+                game_main_sdata_00201C18, game_main_sdata_00201C1C);
         D_00222A44[0] = 1.01980102f;
     } else {
-        Mtx_BuildProjection(&D_002229D0, &D_00222990, &D_00222950, game_main_sdata_00201C14, 1.0f, 1.0f, 2048.0f, 2048.0f, 1089.0f, 993.0f, (f32)game_main_sdata_00201C20, (f32)game_main_sdata_00201C24, game_main_sdata_00201C18, game_main_sdata_00201C1C);
+        Mtx_BuildProjection(&D_002229D0, &D_00222990, &D_00222950, game_main_sdata_00201C14, 1.0f,
+                1.0f, 2048.0f, 2048.0f, 1089.0f, 993.0f, (f32)game_main_sdata_00201C20,
+                (f32)game_main_sdata_00201C24, game_main_sdata_00201C18, game_main_sdata_00201C1C);
     }
     fov = game_main_sbss_00201E90;
-    gs_packet_bss_002F1510[0] = gs_packet_bss_002F1420[0] = 0x27F0000 | ((u64)__fixunssfdi(fov) << 32) | ((u64)__fixunssfdi(448.0f - fov - 1.0f) << 48);
+    gs_packet_bss_002F1510[0] = gs_packet_bss_002F1420[0] =
+            0x27F0000 | ((u64)__fixunssfdi(fov) << 32) |
+            ((u64)__fixunssfdi(448.0f - fov - 1.0f) << 48);
     sceVu0CopyMatrix(&game_main_bss_002F18C0, &D_00222950);
     sceVu0CopyMatrix(&game_main_bss_002F1900, &D_002229D0);
     sceVu0CopyMatrix(&game_main_bss_002F1700, &D_00222990);
@@ -391,11 +521,24 @@ void Camera_UpdateView(void) {
 
 void RenderState_Init(S *p) {
     s32 z;
+
     memset(p, 0, 0x40);
-    p->m[0] = 0x1000; p->m[1] = 0x1000; p->m[2] = 0x1000; p->m[3] = 0x1000;
-    p->m[4] = 0x1000; p->m[5] = 0x1000; p->m[6] = 0x1000; p->m[7] = 0x1000;
-    p->m[8] = 0x1000; p->m[9] = 0x1000; p->m[10] = 0x1000; p->m[11] = 0x1000;
-    p->m[12] = 0x1000; p->m[13] = 0x1000; p->m[14] = 0x1000; p->m[15] = 0x1000;
+    p->m[0] = 0x1000;
+    p->m[1] = 0x1000;
+    p->m[2] = 0x1000;
+    p->m[3] = 0x1000;
+    p->m[4] = 0x1000;
+    p->m[5] = 0x1000;
+    p->m[6] = 0x1000;
+    p->m[7] = 0x1000;
+    p->m[8] = 0x1000;
+    p->m[9] = 0x1000;
+    p->m[10] = 0x1000;
+    p->m[11] = 0x1000;
+    p->m[12] = 0x1000;
+    p->m[13] = 0x1000;
+    p->m[14] = 0x1000;
+    p->m[15] = 0x1000;
     p->f20 = 1.0f;
     p->u24.w = 0;
     z = 0;
@@ -412,12 +555,12 @@ void RenderState_Init(S *p) {
     p->x30 = -1;
 }
 
-
 void Frame_RenderGame(void) {
     Buf b;
     s32 z;
     f32 d;
     s32 t;
+
     t = Timer_GetTicks();
     Gfx_KickFrame();
     Gfx_EndScene();
@@ -472,8 +615,12 @@ void Frame_RenderGame(void) {
         D_00222A1C[0] = 0;
         D_00222A20[0] = 0;
         if (D_00222A12[0]) {
-            if ((&map_sbss_00201E80.a)[2]) Map_Draw(*((s32 **)&map_sbss_00201E80.a)[2]);
-            if ((&map_sbss_00201E80.a)[3]) Map_Draw(*((s32 **)&map_sbss_00201E80.a)[3]);
+            if ((&map_sbss_00201E80.a)[2]) {
+                Map_Draw(*((s32 **)&map_sbss_00201E80.a)[2]);
+            }
+            if ((&map_sbss_00201E80.a)[3]) {
+                Map_Draw(*((s32 **)&map_sbss_00201E80.a)[3]);
+            }
         }
         Enemies_DrawAll();
         Player_DrawWeapon(player_sbss_002022E4);
@@ -491,7 +638,6 @@ void Frame_RenderGame(void) {
     }
     ScreenFx_DrawAll();
     if (!Hud_IsHidden() != 0) {
-
         game_main_sbss_00201EB8 = 1;
     } else {
         game_main_sbss_00201EB8 = 0;
@@ -509,7 +655,9 @@ void Frame_RenderGame(void) {
     GsPkt_SetReg(0x41, 0x27F0000 | (s64)0x1BF0000 << 32);
     GsPkt_SetReg(0x49, 0);
     GsPkt_Flush();
-    if (!D_00222A52[0].f.b3) Menu_DrawWrap();
+    if (!D_00222A52[0].f.b3) {
+        Menu_DrawWrap();
+    }
     Menu_DrawBackground(0);
     GsPkt_EndLayer();
     Mdl_Nop();
@@ -522,7 +670,14 @@ void Frame_RenderGame(void) {
 
 #define C (map_sbss_00201E80.b[2])
 #define D (map_sbss_00201E80.b[3])
-static inline s32 IS_Frame_UpdateGame(MapObjArea **p) { if (p != NULL) return ((*p)->x1D8b & 1) != 0; else return 0; }
+
+static inline s32 IS_Frame_UpdateGame(MapObjArea **p) {
+    if (p != NULL) {
+        return ((*p)->x1D8b & 1) != 0;
+    } else {
+        return 0;
+    }
+}
 
 void Frame_UpdateGame(f32 dt) {
     Mtx v;
@@ -531,8 +686,12 @@ void Frame_UpdateGame(f32 dt) {
     Mtx m;
     s32 t;
 
-    if (C) Map_ResetArea(*C);
-    if (D) Map_ResetArea(*D);
+    if (C) {
+        Map_ResetArea(*C);
+    }
+    if (D) {
+        Map_ResetArea(*D);
+    }
     ItemObj_BindCaps();
     Enemies_ResetFlags();
     Snd_Update();
@@ -540,11 +699,19 @@ void Frame_UpdateGame(f32 dt) {
     Map_RecenterWorld();
     if (!(Hud_IsHidden() != 0) == 0) {
         t = Timer_GetTicks();
-        if (IS_Frame_UpdateGame(C)) Map_UpdateArea(*C, dt);
-        if (IS_Frame_UpdateGame(D)) Map_UpdateArea(*D, dt);
+        if (IS_Frame_UpdateGame(C)) {
+            Map_UpdateArea(*C, dt);
+        }
+        if (IS_Frame_UpdateGame(D)) {
+            Map_UpdateArea(*D, dt);
+        }
         game_main_bss_00222738[0] = Timer_GetTicks() - t;
         Glow_Reset();
-        if (((s8 *)player_sbss_002022E4)) Light_SetAmbient(((s8 *)player_sbss_002022E4) + 0x560, ((s8 *)player_sbss_002022E4) + 0x550, *(f32 *)(((s8 *)player_sbss_002022E4) + 0x570));
+        if (((s8 *)player_sbss_002022E4)) {
+            Light_SetAmbient(((s8 *)player_sbss_002022E4) + 0x560,
+                    ((s8 *)player_sbss_002022E4) + 0x550,
+                    *(f32 *)(((s8 *)player_sbss_002022E4) + 0x570));
+        }
         Light_UpdateModel((f32 *)&sound_emitter_bss_002F16C0, 1 << Player_GetCameraMode());
         Map_SetupAmbient();
         PointLight_Update((f32 *)&sound_emitter_bss_002F16C0);
@@ -584,8 +751,12 @@ void Frame_UpdateGame(f32 dt) {
         D_00222A10.raw[0] = Option_GetByte2();
     } else {
         t = Timer_GetTicks();
-        if (IS_Frame_UpdateGame(C)) Map_UpdateBones(*C);
-        if (IS_Frame_UpdateGame(D)) Map_UpdateBones(*D);
+        if (IS_Frame_UpdateGame(C)) {
+            Map_UpdateBones(*C);
+        }
+        if (IS_Frame_UpdateGame(D)) {
+            Map_UpdateBones(*D);
+        }
         game_main_bss_00222738[0] = Timer_GetTicks() - t;
         Actor_UpdateAllVisibility();
         t = Timer_GetTicks();
@@ -597,11 +768,13 @@ void Frame_UpdateGame(f32 dt) {
         ScreenFx_SetEnabled(1);
         Vibe_Enable(1);
     }
-    if (!D_00222A52[0].f.b3) Menu_ResetTimers();
+    if (!D_00222A52[0].f.b3) {
+        Menu_ResetTimers();
+    }
 }
+
 #undef C
 #undef D
-
 
 void Game_Shutdown(void) {
     Vibe_StopAll();
@@ -633,7 +806,6 @@ void Game_Shutdown(void) {
         break;
     }
 }
-
 
 void Frame_FlushN(s32 arg0) {
     s32 i;
@@ -688,7 +860,8 @@ void Loading_Loop(s32 arg0) {
             st++;
             break;
         case 2:
-            if (player_sbss_002022E4 != NULL && ((f = player_sbss_002022E4->x5A0.b) & 1) && !((f & 1) && ((f << 61) >> 63))) {
+            if (player_sbss_002022E4 != NULL && ((f = player_sbss_002022E4->x5A0.b) & 1) &&
+                    !((f & 1) && ((f << 61) >> 63))) {
                 Player_Respawn();
                 if (game_main_sbss_00201EA4 == 1) {
                     Save_ApplyLoaded();
@@ -769,6 +942,7 @@ void Loading_Loop(s32 arg0) {
     Menu_Open(0x12);
     Hud_ClearTimers();
 }
+
 #undef IDX
 #undef ARR
 
@@ -776,6 +950,7 @@ void Loading_Loop(s32 arg0) {
 
 void Game_StartSession(s32 arg0) {
     s32 v;
+
     TexAnim_Init();
     Lightning_InitAll();
     Glow_Init();
@@ -792,10 +967,12 @@ void Game_StartSession(s32 arg0) {
     Font_UploadTexture();
     Vibe_StopAll();
     gs_packet_sdata_00201C5C = 0x80000000;
-    Pool_Init((void *)(game_main_bss_00222AF0), (void *)((void *)sound_bank_load_bss_00222B5C[0]), (void *)(sound_bank_load_bss_00222B7C[0]), 0x400);
+    Pool_Init((void *)(game_main_bss_00222AF0), (void *)((void *)sound_bank_load_bss_00222B5C[0]),
+            (void *)(sound_bank_load_bss_00222B7C[0]), 0x400);
     Mdl_InitPool(D_00222A80, game_main_bss_00222AF0);
     if (game_main_sbss_00201EAC == 0) {
-        Sfx_InitSystem(sound_bank_load_bss_00222B60[0], sound_bank_load_bss_00222B80[0], 0x52BC6CE4);
+        Sfx_InitSystem(
+                sound_bank_load_bss_00222B60[0], sound_bank_load_bss_00222B80[0], 0x52BC6CE4);
         game_main_sbss_00201EAC = 1;
     }
     Sfx_ClearAll();
@@ -812,17 +989,28 @@ void Game_StartSession(s32 arg0) {
     }
     Loading_Loop(arg0);
     v = Option_GetBgmVolume() * 2;
-    if (v > 0x7F) v = 0x7F;
+    if (v > 0x7F) {
+        v = 0x7F;
+    }
     Snd_SetAllPortVolume(v);
     v = Option_GetSeVolume() * 2;
-    if (v > 0x7F) v = 0x7F;
+    if (v > 0x7F) {
+        v = 0x7F;
+    }
     Snd_SetBgmVolume(v);
     Snd_SetOutputMode(Option_GetOutputMode());
 }
 
 #define C (map_sbss_00201E80.b[2])
 #define D (map_sbss_00201E80.b[3])
-static inline s32 IS_Game_MainLoop(MapObjArea **p) { if (p != NULL) return ((*p)->x1D8b & 1) != 0; else return 0; }
+
+static inline s32 IS_Game_MainLoop(MapObjArea **p) {
+    if (p != NULL) {
+        return ((*p)->x1D8b & 1) != 0;
+    } else {
+        return 0;
+    }
+}
 
 s32 Game_MainLoop(s32 arg0) {
     s32 t;
@@ -847,8 +1035,12 @@ s32 Game_MainLoop(s32 arg0) {
         Gfx_WaitDraw();
         Frame_UpdateGame(0.033333335f);
         Player_UpdateFrame();
-        if (IS_Game_MainLoop(C)) Map_UpdateFog(*C);
-        if (IS_Game_MainLoop(D)) Map_UpdateFog(*D);
+        if (IS_Game_MainLoop(C)) {
+            Map_UpdateFog(*C);
+        }
+        if (IS_Game_MainLoop(D)) {
+            Map_UpdateFog(*D);
+        }
         Pool_PlanCompact(game_main_bss_00222AF0, -1);
         Pool_PlanCompact(sound_bank_load_bss_00222B20, -1);
         Sfx_PlanCompactPool();
@@ -861,9 +1053,9 @@ s32 Game_MainLoop(s32 arg0) {
     Game_Shutdown();
     return 0;
 }
+
 #undef C
 #undef D
-
 
 void Frame_Flush(void) {
     s32 var_16;
@@ -886,11 +1078,11 @@ void Frame_Flush(void) {
     Pool_Compact(sound_bank_load_bss_00222B20);
 }
 
-
 void Frame_RenderLoading(void) {
     Buf b;
     s32 z;
     f32 d;
+
     Gfx_KickFrame();
     Tex_BeginFrame();
     GsPkt_SetLayerRange(0, 0);
@@ -949,7 +1141,6 @@ void Frame_RenderLoading(void) {
     Tex_UploadQueuedWrap();
 }
 
-
 s32 Game_RunSubLoop(s32 arg0) {
     Mtx v;
     Rec10C a;
@@ -958,7 +1149,8 @@ s32 Game_RunSubLoop(s32 arg0) {
     s32 t;
 
     Font_UploadTexture();
-    Pool_Init((void *)(game_main_bss_00222AF0), (void *)((void *)sound_bank_load_bss_00222B5C[0]), (void *)(sound_bank_load_bss_00222B7C[0]), 0x200);
+    Pool_Init((void *)(game_main_bss_00222AF0), (void *)((void *)sound_bank_load_bss_00222B5C[0]),
+            (void *)(sound_bank_load_bss_00222B7C[0]), 0x200);
     Pool_PlanCompact(game_main_bss_00222AF0, -1);
     Pool_PlanCompact(sound_bank_load_bss_00222B20, -1);
     Menu_LoadSystemRes();
@@ -1010,9 +1202,8 @@ s32 Game_RunSubLoop(s32 arg0) {
     return 0;
 }
 
-
 void Game_Boot(void) {
-    Sys_InitHardware((s32)"\\TARGET\\STAZ.STZ", 0x100, 0);
+    Sys_InitHardware((s32) "\\TARGET\\STAZ.STZ", 0x100, 0);
     Gfx_InitDisplay();
     Snd_InitWrap();
     Input_Init();
@@ -1055,18 +1246,20 @@ void Game_Boot(void) {
     Font_Load(game_main_bss_00222700);
 }
 
-
 void main(void) {
     game_main_sbss_00201E94 = 0;
     Game_Boot();
     Save_InitOptions();
-    Pool_Init((void *)(sound_bank_load_bss_00222B20), (void *)(((*sound_bank_load_bss_00222B68))), (void *)((*D_00222B88)), 0x100);
+    Pool_Init((void *)(sound_bank_load_bss_00222B20), (void *)(((*sound_bank_load_bss_00222B68))),
+            (void *)((*D_00222B88)), 0x100);
     Pool_PlanCompact(sound_bank_load_bss_00222B20, -1U);
-    Menu_LoadGameRes((s32) sound_bank_load_bss_00222B20);
+    Menu_LoadGameRes((s32)sound_bank_load_bss_00222B20);
     Pool_Compact(sound_bank_load_bss_00222B20);
-    Pool_Init((void *)(game_main_bss_00222AF0), (void *)(((*((void **)sound_bank_load_bss_00222B5C)))), (void *)((*sound_bank_load_bss_00222B7C)), 0x200);
+    Pool_Init((void *)(game_main_bss_00222AF0),
+            (void *)(((*((void **)sound_bank_load_bss_00222B5C)))),
+            (void *)((*sound_bank_load_bss_00222B7C)), 0x200);
     Pool_PlanCompact(game_main_bss_00222AF0, -1U);
-    Snd_LoadSystemBank((s32) game_main_bss_00222AF0);
+    Snd_LoadSystemBank((s32)game_main_bss_00222AF0);
     Pool_Compact(game_main_bss_00222AF0);
 loop_1:
     if (game_request_sbss_00201E9C == 0) {
@@ -1080,13 +1273,14 @@ loop_1:
 }
 
 /* .data */
-s8 game_main_data_001F1BB0[0x10] = { 0, 0, 0, 0, 0, 0, -0x38, -0x3e, 0, -0x40, -0x58, -0x3c, 0, 0, -0x80, 0x3f };
+s8 game_main_data_001F1BB0[0x10] = { 0, 0, 0, 0, 0, 0, -0x38, -0x3e, 0, -0x40, -0x58, -0x3c, 0, 0,
+    -0x80, 0x3f };
+
 f32 game_main_data_001F1BC0[4] = { 15000.0f, 32000.0f, 0.4999995f, 0.0f };
 Rec10C game_main_data_001F1BD0 = { .v = { 0.0f, 0.0f, 1.0f, 1.0f } };
 Rec10C game_main_data_001F1BE0 = { .v = { 0.0f, 1.0f, 0.0f, 1.0f } };
 Rec10C game_main_data_001F1BF0 = { .v = { 0.0f, 0.0f, 1.0f, 1.0f } };
 Rec10C game_main_data_001F1C00 = { .v = { 0.0f, 1.0f, 0.0f, 1.0f } };
-
 /* .rodata */
 
 /* .bss */

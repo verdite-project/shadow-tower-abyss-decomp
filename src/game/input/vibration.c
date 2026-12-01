@@ -2,6 +2,7 @@
 #include "game/ee.h"
 #include "sdk/string.h"
 #include "sdk/math.h"
+
 typedef struct {
     f32 f0;
     f32 f4;
@@ -13,6 +14,7 @@ typedef struct {
     u8 f19;
     u8 pad[6];
 } Ent;
+
 extern s32 vibration_bss_003172E0[0x80];
 extern Flags8 vibration_bss_003174E0[0x10 / sizeof(Flags8)];
 
@@ -22,15 +24,15 @@ void Vibe_StartA(f32 fparg0, f32 fparg1, f32 fparg2, f32 fparg3, f32 fparg4) {
     s32 *var_4;
 
     var_5 = 0;
-    var_4 = (s32 *) (vibration_bss_003172E0);
+    var_4 = (s32 *)(vibration_bss_003172E0);
 loop_1:
     if (M2C_FIELD(var_4, u8 *, 0x19) == 0) {
-        var_4_2 = (u8 *) ((s32 *)((u8 *)vibration_bss_003172E0 + (var_5 << 5)));
+        var_4_2 = (u8 *)((s32 *)((u8 *)vibration_bss_003172E0 + (var_5 << 5)));
     } else {
         var_5 += 1;
-        var_4 = (s32*)((u8 *)var_4 + 0x20);
+        var_4 = (s32 *)((u8 *)var_4 + 0x20);
         if (var_5 >= 0x10) {
-            var_4_2 = (u8 *) (NULL);
+            var_4_2 = (u8 *)(NULL);
         } else {
             goto loop_1;
         }
@@ -40,7 +42,7 @@ loop_1:
         M2C_FIELD(var_4_2, f32 *, 4) = fparg1;
         M2C_FIELD(var_4_2, f32 *, 8) = fparg2;
         M2C_FIELD(var_4_2, f32 *, 0xC) = fparg3;
-        M2C_FIELD(var_4_2, f32 *, 0x10) = (f32) (16.0f * fparg4);
+        M2C_FIELD(var_4_2, f32 *, 0x10) = (f32)(16.0f * fparg4);
         M2C_FIELD(var_4_2, s32 *, 0x14) = 0;
         M2C_FIELD(var_4_2, s8 *, 0x18) = 1;
         M2C_FIELD(var_4_2, s8 *, 0x19) = 1;
@@ -53,15 +55,15 @@ void Vibe_StartB(f32 fparg0, f32 fparg1, f32 fparg2, f32 fparg3, f32 fparg4) {
     s32 *var_4;
 
     var_5 = 0;
-    var_4 = (s32 *) (vibration_bss_003172E0);
+    var_4 = (s32 *)(vibration_bss_003172E0);
 loop_1:
     if (M2C_FIELD(var_4, u8 *, 0x19) == 0) {
-        var_4_2 = (u8 *) ((s32 *)((u8 *)vibration_bss_003172E0 + (var_5 << 5)));
+        var_4_2 = (u8 *)((s32 *)((u8 *)vibration_bss_003172E0 + (var_5 << 5)));
     } else {
         var_5 += 1;
-        var_4 = (s32*)((u8 *)var_4 + 0x20);
+        var_4 = (s32 *)((u8 *)var_4 + 0x20);
         if (var_5 >= 0x10) {
-            var_4_2 = (u8 *) (NULL);
+            var_4_2 = (u8 *)(NULL);
         } else {
             goto loop_1;
         }
@@ -71,7 +73,7 @@ loop_1:
         M2C_FIELD(var_4_2, f32 *, 4) = fparg1;
         M2C_FIELD(var_4_2, f32 *, 8) = fparg2;
         M2C_FIELD(var_4_2, f32 *, 0xC) = fparg3;
-        M2C_FIELD(var_4_2, f32 *, 0x10) = (f32) (16.0f * fparg4);
+        M2C_FIELD(var_4_2, f32 *, 0x10) = (f32)(16.0f * fparg4);
         M2C_FIELD(var_4_2, s32 *, 0x14) = 0;
         M2C_FIELD(var_4_2, s8 *, 0x18) = 0;
         M2C_FIELD(var_4_2, s8 *, 0x19) = 1;
@@ -84,7 +86,7 @@ static inline s32 en_Vibe_Update(void) {
 
 void Vibe_Update(s32 on, f32 dt) {
     f32 r;
-    f32 acc[2] = {0};
+    f32 acc[2] = { 0 };
     Noise nz;
     s32 i;
     f32 v;
@@ -102,10 +104,12 @@ void Vibe_Update(s32 on, f32 dt) {
             nz.base = ((Ent *)vibration_bss_003172E0)[i].f8;
             nz.scale = ((Ent *)vibration_bss_003172E0)[i].f0;
             nz.f1C = ((Ent *)vibration_bss_003172E0)[i].f10;
-            Noise_Eval(&nz, 1, &r, ((Ent *)vibration_bss_003172E0)[i].f14, 0.0f, ((Ent *)vibration_bss_003172E0)[i].fC);
+            Noise_Eval(&nz, 1, &r, ((Ent *)vibration_bss_003172E0)[i].f14, 0.0f,
+                    ((Ent *)vibration_bss_003172E0)[i].fC);
             acc[((Ent *)vibration_bss_003172E0)[i].f18] += r;
             ((Ent *)vibration_bss_003172E0)[i].f14 += dt;
-            if (!(((Ent *)vibration_bss_003172E0)[i].f14 <= ((Ent *)vibration_bss_003172E0)[i].fC)) {
+            if (!(((Ent *)vibration_bss_003172E0)[i].f14 <=
+                        ((Ent *)vibration_bss_003172E0)[i].fC)) {
                 ((Ent *)vibration_bss_003172E0)[i].f19 = 0;
             }
         }
@@ -148,7 +152,6 @@ void Vibe_Enable(s32 on) {
         Pad_SetRumble(0, 0, 255.0f * powf(0.0f, 0.5f));
     }
 }
-
 
 void Vibe_StopAll(void) {
     Pad_SetRumbleLarge(0, 0, 0);

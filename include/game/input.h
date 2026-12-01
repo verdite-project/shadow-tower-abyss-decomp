@@ -13,9 +13,7 @@ void Vibe_StartA(f32, f32, f32, f32, f32);
 void Vibe_StartB(f32, f32, f32, f32, f32);
 void Vibe_StopAll(void);
 void Vibe_Update(s32, f32);
-
 /* Declared here by their owner, for the units that call them (the definition's spelling). */
 void Input_Init(void);
 void Input_Poll(void);
-
 #endif

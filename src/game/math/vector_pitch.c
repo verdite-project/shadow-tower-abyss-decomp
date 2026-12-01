@@ -2,11 +2,10 @@
 #include "sdk/libvu0.h"
 #include "sdk/math.h"
 
-void Vec_GetYawPitchBetween(Vec * p0_in, Vec * p1_in, Vec * p2_in, f32 * o1, f32 * o2) {
-    f32 * p0 = (f32 *)p0_in;
-    f32 * p1 = (f32 *)p1_in;
-    f32 * p2 = (f32 *)p2_in;
-
+void Vec_GetYawPitchBetween(Vec *p0_in, Vec *p1_in, Vec *p2_in, f32 *o1, f32 *o2) {
+    f32 *p0 = (f32 *)p0_in;
+    f32 *p1 = (f32 *)p1_in;
+    f32 *p2 = (f32 *)p2_in;
     Vec r;
     f32 a, c, b, e, d, w;
 

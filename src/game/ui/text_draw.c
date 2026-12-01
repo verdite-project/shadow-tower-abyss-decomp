@@ -1,5 +1,6 @@
 #include "sdk/string.h"
 #include "game/ui.h"
+
 typedef struct {
     f32 x0;
     f32 x4;
@@ -13,13 +14,28 @@ typedef struct {
     f32 x24;
     s8 *x28;
 } T;
-typedef struct { f32 x; f32 y; u8 b:3; u8 r:5; u8 p9[0xB]; f32 x64; u8 p68[8]; f32 z; f32 x74; } S;
+
+typedef struct {
+    f32 x;
+    f32 y;
+    u8 b : 3;
+    u8 r : 5;
+    u8 p9[0xB];
+    f32 x64;
+    u8 p68[8];
+    f32 z;
+    f32 x74;
+} S;
+
 void TextParam_Init(void *, void *, u64);
 s32 Text_Render(T *, Word1b);
 
 void Text_DrawScaledH(s16 h, s8 *str, u32 a, Word1b col, f32 x, f32 y, f32 sc) {
     T t;
-    if (str == 0) return;
+
+    if (str == 0) {
+        return;
+    }
     TextParam_Init(&t, str, strlen(str));
     t.x0 = x;
     t.x4 = y;
@@ -33,6 +49,7 @@ void Text_DrawScaledH(s16 h, s8 *str, u32 a, Word1b col, f32 x, f32 y, f32 sc) {
 
 void Text_Draw(char *str, s32 k, C_Text_Draw c, f32 x, f32 y, f32 z) {
     S s;
+
     if (str != NULL) {
         TextParam_Init(&s, str, strlen(str));
         s.x74 = 1.0f;
@@ -45,9 +62,9 @@ void Text_Draw(char *str, s32 k, C_Text_Draw c, f32 x, f32 y, f32 z) {
     }
 }
 
-
 void Text_DrawCentered(s8 *str, u32 a, s16 h, Word1b col, f32 x, f32 y, f32 sc) {
     T t;
+
     if (str == 0) {
         return;
     }

@@ -3,14 +3,14 @@
 #include "sdk/libvu0.h"
 #include "sdk/math.h"
 
-void Coll_SweepSegmentsInit(CollSweepHit *out, CollSegment *a0, CollSegment *a1,
-                                      CollSegment *b0, CollSegment *b1) {
+void Coll_SweepSegmentsInit(
+        CollSweepHit *out, CollSegment *a0, CollSegment *a1, CollSegment *b0, CollSegment *b1) {
     out->hit = 0;
     {
         s32 hit;
         f32 bestTime;
-        CollSegmentPair a = {{a0, a1}};
-        CollSegmentPair b = {{b0, b1}};
+        CollSegmentPair a = { { a0, a1 } };
+        CollSegmentPair b = { { b0, b1 } };
         CollClosestPoints end;
         CollClosestPoints start;
         Vec halfA;
@@ -34,7 +34,6 @@ void Coll_SweepSegmentsInit(CollSweepHit *out, CollSegment *a0, CollSegment *a1,
             out->hit = 2;
             return;
         }
-
         endResult = &end;
         Seg_ClosestPoints(endResult, a.segments[1], b.segments[1]);
         if (endResult->hit) {
@@ -49,10 +48,10 @@ void Coll_SweepSegmentsInit(CollSweepHit *out, CollSegment *a0, CollSegment *a1,
             return;
         }
         {
-            CollClosestPair endpoints = {&start, endResult};
+            CollClosestPair endpoints = { &start, endResult };
 
             step = 2.0f / (sqrtf(sceVu0InnerProduct(&start.separation, &start.separation)) +
-                           sqrtf(sceVu0InnerProduct(&end.separation, &end.separation)));
+                                  sqrtf(sceVu0InnerProduct(&end.separation, &end.separation)));
             if (!(step <= 1.0f)) {
                 step = 0.1f;
             }

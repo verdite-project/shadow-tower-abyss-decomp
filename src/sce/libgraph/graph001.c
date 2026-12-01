@@ -7,11 +7,9 @@
    mode until sceGsResetGraph sets it.  The stamp is 16-aligned in Sony's
    object; as the member's first object its alignment is the section's. */
 static char sceGsVersion[16] __attribute__((aligned(16))) = "PsIIlibgraph2500"; /* derived name */
+static sceGsGParam gsGParam = { 1, 2, 1, 3, 0, 0 }; /* derived name */
 
-static sceGsGParam gsGParam = {1, 2, 1, 3, 0, 0}; /* derived name */
-
-void sceGsResetGraph(short mode, short inter, short omode, short ffmd)
-{
+void sceGsResetGraph(short mode, short inter, short omode, short ffmd) {
     sceGsGParam *g;
 
     switch (mode) {
@@ -45,7 +43,6 @@ void sceGsResetGraph(short mode, short inter, short omode, short ffmd)
     }
 }
 
-sceGsGParam *sceGsGetGParam(void)
-{
+sceGsGParam *sceGsGetGParam(void) {
     return &gsGParam;
 }

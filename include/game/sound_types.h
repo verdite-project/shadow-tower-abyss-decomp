@@ -29,25 +29,25 @@ typedef struct {
     s16 x3C;
     s16 x3E;
     s32 x40;
-    union {             /* 0x044 */
+    union { /* 0x044 */
         s32 x44;
         f32 x44f;
     };
     u8 pad48[0x8];
     Vec x50;
-    union {             /* 0x060 */
+    union { /* 0x060 */
         s32 x60;
         f32 x60f;
     };
-    union {             /* 0x064 */
+    union { /* 0x064 */
         s32 x64;
         f32 x64f;
     };
-    union {             /* 0x068 */
+    union { /* 0x068 */
         s32 x68;
         f32 x68f;
     };
-    union {             /* 0x06c */
+    union { /* 0x06c */
         s8 x6C;
         u8 x6Cb;
     };
@@ -68,5 +68,4 @@ typedef struct {
     s32 x10;
     s32 x14;
 } BgmState;
-
 #endif

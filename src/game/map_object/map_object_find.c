@@ -1,8 +1,9 @@
 #include "m2c.h"
 #include "game/map_object.h"
+
 extern s32 map_sbss_00201E80;
 
-void * MapObj_Find(s32 arg0) {
+void *MapObj_Find(s32 arg0) {
     s32 var_v1;
     s32 var_v1_2;
     s8 *temp_a1;

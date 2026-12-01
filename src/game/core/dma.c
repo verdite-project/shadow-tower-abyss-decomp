@@ -101,7 +101,8 @@ void Dma_SprInit(void) {
     Dma_Wait();
 }
 
-void memset(s32 *, s32, s32);        /* extern */
+void memset(s32 *, s32, s32); /* extern */
+
 void Dma_ClearBuffer(void) {
     memset(dma_bss_00483100, 0, 0x3000);
 }

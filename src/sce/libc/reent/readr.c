@@ -5,9 +5,9 @@
 #include <unistd.h>
 #include <errno.h>
 
-long _read_r(Reent *ptr, int fd, void *buf, int cnt)
-{
+long _read_r(Reent *ptr, int fd, void *buf, int cnt) {
     long ret;
+
     errno = 0;
     ret = read(fd, buf, cnt);
     if (ret == -1) {

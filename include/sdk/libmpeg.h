@@ -5,5 +5,4 @@
 
 int sceMpegDemuxPss(void *mp, void *buf, int size);
 void sceMpegInit(void);
-
 #endif

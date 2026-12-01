@@ -13,15 +13,14 @@ static inline u32 mix(u32 hash, u32 word) {
     return hash;
 }
 
-u32 Fx_HashKey(u32 hash, u8 * block_in, s32 tail_in) {
-    u32 * block = (u32 *)block_in;
-    u32 * tail = (u32 *)tail_in;
-
+u32 Fx_HashKey(u32 hash, u8 *block_in, s32 tail_in) {
+    u32 *block = (u32 *)block_in;
+    u32 *tail = (u32 *)tail_in;
     s32 i;
 
     for (i = 0; i < KEY_WORDS; i++) {
         hash = mix(hash, *block);
-        block += 1;     /* with block++ the unrolled loop bumps it every two words */
+        block += 1; /* with block++ the unrolled loop bumps it every two words */
     }
     for (i = 0; i < 4; i++) {
         hash = mix(hash, tail[i]);

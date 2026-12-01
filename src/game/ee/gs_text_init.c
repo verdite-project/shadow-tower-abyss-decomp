@@ -1,6 +1,7 @@
 #include "game/data.h"
 #include "game/ee.h"
 #include "sdk/string.h"
+
 extern GsTextState *gs_text_00201E5C;
 extern GsTextStyle *gs_text_style_00201E60;
 

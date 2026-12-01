@@ -9,8 +9,7 @@
 #define __SERR 0x0040
 #define EOF (-1)
 
-int fflush(Fil *fp)
-{
+int fflush(Fil *fp) {
     register unsigned char *p;
     register int n, t;
 
@@ -19,15 +18,18 @@ int fflush(Fil *fp)
     }
     /* newlib's CHECK_INIT(fp), a do-while-zero macro wrapper */
     do {
-        if (fp->data == 0)
+        if (fp->data == 0) {
             fp->data = _impure_ptr;
-        if (fp->data->sdidinit == 0)
+        }
+        if (fp->data->sdidinit == 0) {
             __sinit(fp->data);
+        }
     } while (0);
     /* STA: this newlib's version: one test, a while loop */
     t = fp->flags;
-    if ((t & __SWR) == 0 || (p = fp->bf.base) == 0)
+    if ((t & __SWR) == 0 || (p = fp->bf.base) == 0) {
         return 0;
+    }
     n = fp->p - p; /* write this much */
     fp->p = p;
     fp->w = t & (__SLBF | __SNBF) ? 0 : fp->bf.size;

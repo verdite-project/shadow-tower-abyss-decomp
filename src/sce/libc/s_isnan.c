@@ -2,9 +2,9 @@
 /* newlib's libm/math source, built into libc.a. */
 #include <math.h>
 
-int isnan(long long x)
-{
+int isnan(long long x) {
     int lx, hx;
+
     do {
         lx = (int)x;
         hx = (int)(x >> 32);

@@ -3,8 +3,7 @@
 #include <eeregs.h>
 #include <eekernel.h>
 
-int sceGsSyncV(int mode)
-{
+int sceGsSyncV(int mode) {
     sceGsGParam *gp = sceGsGetGParam();
     long c;
 

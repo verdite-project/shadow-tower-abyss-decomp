@@ -6,8 +6,7 @@ typedef unsigned int u128 __attribute__((mode(TI)));
 
 /* Feeds n quadwords to VIF0's FIFO until VIF0 signals a stall; returns how
    many went. */
-int sceDevVif0PutFifo(void *src, int qwc)
-{
+int sceDevVif0PutFifo(void *src, int qwc) {
     u128 *addr = src;
     int n = qwc;
     int i = 0;

@@ -17,10 +17,13 @@ static int *FindAddress(int *p, int *end, int val);
 static int kCopy(int *dst, int *src, unsigned int n);
 
 static int initsys_syscalls[4] /* derived name */ = {
-    131, (int)FindAddress, 90, (int)kCopy,
+    131,
+    (int)FindAddress,
+    90,
+    (int)kCopy,
 };
 
-int __malloc_sema = 0;  /* derived name: __malloc_lock waits on it */
+int __malloc_sema = 0; /* derived name: __malloc_lock waits on it */
 int __malloc_sema2 = 0; /* derived name */
 
 void InitMallocSema(void) /* derived name */
@@ -38,14 +41,13 @@ void InitMallocSema(void) /* derived name */
 
 /* syscall 90 is Copy(dst, src, len); the leaf ignores its arguments, the
    kernel reads them out of $a0..$a2. */
-static void Copy(void *dst, void *src, int len)
-{
+static void Copy(void *dst, void *src, int len) {
     __asm__ __volatile__("addiu $3, $0, 90\n\tsyscall 0" : : : "$3", "memory");
 }
 
-static int kCopy(int *dst, int *src, unsigned int n)
-{
+static int kCopy(int *dst, int *src, unsigned int n) {
     unsigned int i;
+
     n >>= 2;
     for (i = 0; i < n; i++) {
         *dst++ = *src++;
@@ -55,8 +57,7 @@ static int kCopy(int *dst, int *src, unsigned int n)
 
 /* the handler installed as syscall 131: the first word from p to end that
    holds val */
-static int *FindAddress(int *p, int *end, int val)
-{
+static int *FindAddress(int *p, int *end, int val) {
     while (*p != val && p < end) {
         p++;
     }
@@ -107,13 +108,11 @@ void InitSyscallTable(void) /* derived name */
     syscall_table = ta;
 }
 
-static void setup(int num, int addr)
-{
+static void setup(int num, int addr) {
     __asm__ __volatile__("addiu $3, $0, 116\n\tsyscall 0" : : : "$3", "memory");
 }
 
-void _InitSys(void)
-{
+void _InitSys(void) {
     InitMallocSema();
     InitSyscallTable();
     InitAlarm();

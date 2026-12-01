@@ -8,49 +8,47 @@
 
 /* STA: macros: this game's libm emits no .rodata for these constants (the
    code loads them as immediates) */
-#define GET_FLOAT_WORD(i, d)                                                                       \
-    do {                                                                                           \
-        ieee_float_shape_type gf_u;                                                                \
-        gf_u.value = (d);                                                                          \
-        (i) = gf_u.word;                                                                           \
+#define GET_FLOAT_WORD(i, d)        \
+    do {                            \
+        ieee_float_shape_type gf_u; \
+        gf_u.value = (d);           \
+        (i) = gf_u.word;            \
     } while (0)
-#define SET_FLOAT_WORD(d, i)                                                                       \
-    do {                                                                                           \
-        ieee_float_shape_type sf_u;                                                                \
-        sf_u.word = (i);                                                                           \
-        (d) = sf_u.value;                                                                          \
+#define SET_FLOAT_WORD(d, i)        \
+    do {                            \
+        ieee_float_shape_type sf_u; \
+        sf_u.word = (i);            \
+        (d) = sf_u.value;           \
     } while (0)
 
-static const float bp[] = {1.0, 1.5},
-                   dp_h[] = {0.0, 5.84960938e-01}, /* 0x3f15c000 */
-    dp_l[] = {0.0, 1.56322085e-06},                /* 0x35d1cfdc */
-    zero = 0.0, one = 1.0, two = 2.0, two24 = 16777216.0, /* 0x4b800000 */
-    huge = 1.0e30, tiny = 1.0e-30,
-    /* poly coefs for (3/2)*(log(x)-2s-2/3*s**3 */
-    L1 = 6.0000002384e-01,      /* 0x3f19999a */
-    L2 = 4.2857143283e-01,      /* 0x3edb6db7 */
-    L3 = 3.3333334327e-01,      /* 0x3eaaaaab */
-    L4 = 2.7272811532e-01,      /* 0x3e8ba305 */
-    L5 = 2.3066075146e-01,      /* 0x3e6c3255 */
-    L6 = 2.0697501302e-01,      /* 0x3e53f142 */
-    P1 = 1.6666667163e-01,      /* 0x3e2aaaab */
-    P2 = -2.7777778450e-03,     /* 0xbb360b61 */
-    P3 = 6.6137559770e-05,      /* 0x388ab355 */
-    P4 = -1.6533901999e-06,     /* 0xb5ddea0e */
-    P5 = 4.1381369442e-08,      /* 0x3331bb4c */
-    lg2 = 6.9314718246e-01,     /* 0x3f317218 */
-    lg2_h = 6.93145752e-01,     /* 0x3f317200 */
-    lg2_l = 1.42860654e-06,     /* 0x35bfbe8c */
-    ovt = 4.2995665694e-08,     /* -(128-log2(ovfl+.5ulp)) */
-    cp = 9.6179670095e-01,      /* 0x3f76384f =2/(3ln2) */
-    cp_h = 9.6179199219e-01,    /* 0x3f763800 =head of cp */
-    cp_l = 4.7017383622e-06,    /* 0x369dc3a0 =tail of cp_h */
-    ivln2 = 1.4426950216e+00,   /* 0x3fb8aa3b =1/ln2 */
-    ivln2_h = 1.4426879883e+00, /* 0x3fb8aa00 =16b 1/ln2*/
-    ivln2_l = 7.0526075433e-06; /* 0x36eca570 =1/ln2 tail*/
+static const float bp[] = { 1.0, 1.5 }, dp_h[] = { 0.0, 5.84960938e-01 }, /* 0x3f15c000 */
+        dp_l[] = { 0.0, 1.56322085e-06 }, /* 0x35d1cfdc */
+        zero = 0.0, one = 1.0, two = 2.0, two24 = 16777216.0, /* 0x4b800000 */
+        huge = 1.0e30, tiny = 1.0e-30,
+                   /* poly coefs for (3/2)*(log(x)-2s-2/3*s**3 */
+        L1 = 6.0000002384e-01, /* 0x3f19999a */
+        L2 = 4.2857143283e-01, /* 0x3edb6db7 */
+        L3 = 3.3333334327e-01, /* 0x3eaaaaab */
+        L4 = 2.7272811532e-01, /* 0x3e8ba305 */
+        L5 = 2.3066075146e-01, /* 0x3e6c3255 */
+        L6 = 2.0697501302e-01, /* 0x3e53f142 */
+        P1 = 1.6666667163e-01, /* 0x3e2aaaab */
+        P2 = -2.7777778450e-03, /* 0xbb360b61 */
+        P3 = 6.6137559770e-05, /* 0x388ab355 */
+        P4 = -1.6533901999e-06, /* 0xb5ddea0e */
+        P5 = 4.1381369442e-08, /* 0x3331bb4c */
+        lg2 = 6.9314718246e-01, /* 0x3f317218 */
+        lg2_h = 6.93145752e-01, /* 0x3f317200 */
+        lg2_l = 1.42860654e-06, /* 0x35bfbe8c */
+        ovt = 4.2995665694e-08, /* -(128-log2(ovfl+.5ulp)) */
+        cp = 9.6179670095e-01, /* 0x3f76384f =2/(3ln2) */
+        cp_h = 9.6179199219e-01, /* 0x3f763800 =head of cp */
+        cp_l = 4.7017383622e-06, /* 0x369dc3a0 =tail of cp_h */
+        ivln2 = 1.4426950216e+00, /* 0x3fb8aa3b =1/ln2 */
+        ivln2_h = 1.4426879883e+00, /* 0x3fb8aa00 =16b 1/ln2*/
+        ivln2_l = 7.0526075433e-06; /* 0x36eca570 =1/ln2 tail*/
 
-float __ieee754_powf(float x, float y)
-{
+float __ieee754_powf(float x, float y) {
     float z, ax, z_h, z_l, p_h, p_l;
     float y1, t1, t2, r, s, t, u, v, w;
     int i, j, k, yisint, n;
@@ -60,11 +58,10 @@ float __ieee754_powf(float x, float y)
     GET_FLOAT_WORD(hy, y);
     ix = hx & 0x7fffffff;
     iy = hy & 0x7fffffff;
-
     /* y==zero: x**0 = 1 (no NaNs here, and a word below 0x00800000 is zero) */
-    if (iy < 0x00800000)
+    if (iy < 0x00800000) {
         return one;
-
+    }
     /* determine if y is an odd int when x < 0
      * yisint = 0	... y is not an integer
      * yisint = 1	... y is an odd int
@@ -72,56 +69,61 @@ float __ieee754_powf(float x, float y)
      */
     yisint = 0;
     if (hx < 0) {
-        if (iy >= 0x4b800000)
+        if (iy >= 0x4b800000) {
             yisint = 2; /* even integer y */
-        else if (iy >= 0x3f800000) {
+        } else if (iy >= 0x3f800000) {
             k = (iy >> 23) - 0x7f; /* exponent */
             j = iy >> (23 - k);
-            if ((j << (23 - k)) == iy)
+            if ((j << (23 - k)) == iy) {
                 yisint = 2 - (j & 1);
+            }
         }
     }
-
     /* special value of y (no infinities) */
     if (iy == 0x3f800000) { /* y is  +-1 */
-        if (hy < 0)
+        if (hy < 0) {
             return one / x;
-        else
+        } else {
             return x;
+        }
     }
-    if (hy == 0x40000000)
-        return x * x;       /* y is  2 */
+    if (hy == 0x40000000) {
+        return x * x; /* y is  2 */
+    }
     if (hy == 0x3f000000) { /* y is  0.5 */
-        if (hx >= 0)        /* x >= +0 */
+        if (hx >= 0) { /* x >= +0 */
             return __ieee754_sqrtf(x);
+        }
     }
-
     ax = fabsf(x);
     /* special value of x */
     if (ix < 0x00800000 || ix == 0x3f800000) {
-        z = ax;         /*x is +-0,+-1*/
-        if (hy < 0)
+        z = ax; /*x is +-0,+-1*/
+        if (hy < 0) {
             z = one / z; /* z = (1/|x|) */
+        }
         if (hx < 0) {
             if (((ix - 0x3f800000) | yisint) == 0) {
                 z = (z - z) / (z - z); /* (-1)**non-int is NaN */
-            } else if (yisint == 1)
+            } else if (yisint == 1) {
                 z = -z; /* (x<0)**odd = -(|x|**odd) */
+            }
         }
         return z;
     }
-
     /* (x<0)**(non-int) is NaN */
-    if (((((unsigned int)hx >> 31) - 1) | yisint) == 0)
+    if (((((unsigned int)hx >> 31) - 1) | yisint) == 0) {
         return (x - x) / (x - x);
-
+    }
     /* |y| is huge */
     if (iy > 0x4d000000) { /* if |y| > 2**27 */
         /* over/underflow if x is not close to one */
-        if (ix < 0x3f7ffff8)
+        if (ix < 0x3f7ffff8) {
             return (hy < 0) ? huge * huge : tiny * tiny;
-        if (ix > 0x3f800007)
+        }
+        if (ix > 0x3f800007) {
             return (hy > 0) ? huge * huge : tiny * tiny;
+        }
         /* now |1-x| is tiny <= 2**-20, suffice to compute
            log(x) by x-x^2/2+x^3/3-x^4/4 */
         t = x - one; /* t has 20 trailing zeros (STA: x, not ax, in this newlib) */
@@ -134,22 +136,22 @@ float __ieee754_powf(float x, float y)
         t2 = v - (t1 - u);
     } else {
         float s2, s_h, s_l, t_h, t_l;
+
         n = 0;
         n += ((ix) >> 23) - 0x7f;
         j = ix & 0x007fffff;
         /* determine interval */
         ix = j | 0x3f800000; /* normalize ix */
-        if (j <= 0x1cc471)
+        if (j <= 0x1cc471) {
             k = 0; /* |x|<sqrt(3/2) */
-        else if (j < 0x5db3d7)
+        } else if (j < 0x5db3d7) {
             k = 1; /* |x|<sqrt(3)   */
-        else {
+        } else {
             k = 0;
             n += 1;
             ix -= 0x00800000;
         }
         SET_FLOAT_WORD(ax, ix);
-
         /* compute s = s_h+s_l = (x-1)/(x+1) or (x-1.5)/(x+1.5) */
         u = ax - bp[k]; /* bp[0]=1.0, bp[1]=1.5 */
         v = one / (ax + bp[k]);
@@ -187,11 +189,10 @@ float __ieee754_powf(float x, float y)
         SET_FLOAT_WORD(t1, is & 0xfffff000);
         t2 = z_l - (((t1 - t) - dp_h[k]) - z_h);
     }
-
     s = one; /* s (sign of result -ve**odd) = -1 else = 1 */
-    if (((((unsigned int)hx >> 31) - 1) | (yisint - 1)) == 0)
+    if (((((unsigned int)hx >> 31) - 1) | (yisint - 1)) == 0) {
         s = -one; /* (-ve)**(odd int) */
-
+    }
     /* split up y into y1+y2 and compute (y1+y2)*(t1+t2) */
     GET_FLOAT_WORD(is, y);
     SET_FLOAT_WORD(y1, is & 0xfffff000);
@@ -203,17 +204,21 @@ float __ieee754_powf(float x, float y)
     /* STA: newlib's FLT_UWORD_EXP_MAX/MIN for floats with no infinities or
        denormals: 0x43010000 (129) and 0x42fc0000 (126) */
     if (j > 0) {
-        if (i > 0x43010000)
+        if (i > 0x43010000) {
             return s * huge * huge; /* overflow */
-        else if (i == 0x43010000)
-            if (p_l + ovt > z - p_h)
+        } else if (i == 0x43010000) {
+            if (p_l + ovt > z - p_h) {
                 return s * huge * huge; /* overflow */
+            }
+        }
     } else {
-        if (i > 0x42fc0000)
+        if (i > 0x42fc0000) {
             return s * tiny * tiny; /* underflow */
-        else if (i == 0x42fc0000)
-            if (p_l <= z - p_h)
+        } else if (i == 0x42fc0000) {
+            if (p_l <= z - p_h) {
                 return s * tiny * tiny; /* underflow */
+            }
+        }
     }
     /*
      * compute 2**(p_h+p_l)
@@ -225,8 +230,9 @@ float __ieee754_powf(float x, float y)
         k = ((n & 0x7fffffff) >> 23) - 0x7f; /* new k for n */
         SET_FLOAT_WORD(t, n & ~(0x007fffff >> k));
         n = ((n & 0x007fffff) | 0x00800000) >> (23 - k);
-        if (j < 0)
+        if (j < 0) {
             n = -n;
+        }
         p_h -= t;
     }
     t = p_l + p_h;
@@ -242,9 +248,10 @@ float __ieee754_powf(float x, float y)
     z = one - (r - z);
     GET_FLOAT_WORD(j, z);
     j += (n << 23);
-    if ((j >> 23) <= 0)
+    if ((j >> 23) <= 0) {
         z = scalbnf(z, n); /* subnormal output */
-    else
+    } else {
         SET_FLOAT_WORD(z, j);
+    }
     return s * z;
 }

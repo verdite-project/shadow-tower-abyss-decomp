@@ -35,20 +35,31 @@ void Enemy_UpdateTimers(Actor *actor, f32 dt) {
                 if (hp > 1) {
                     if (damage + 1 < hp) {
                         s32 applied = damage;
+
                         /* The guarded copy keeps CodeWarrior's retail register allocation. */
-                        if (damage > 0) applied = damage;
+                        if (damage > 0) {
+                            applied = damage;
+                        }
                         hp -= applied;
                         maxHp = actor->def->x0;
-                        if (hp < 0) hp = 0;
-                        if (maxHp < hp) hp = maxHp;
+                        if (hp < 0) {
+                            hp = 0;
+                        }
+                        if (maxHp < hp) {
+                            hp = maxHp;
+                        }
                         *hpSlot = (u16)hp;
                         actor->unk6BA = -damage;
                     } else {
                         remainingDamage = hp - 1;
                         hp -= remainingDamage;
                         maxHp = actor->def->x0;
-                        if (hp < 0) hp = 0;
-                        if (maxHp < hp) hp = maxHp;
+                        if (hp < 0) {
+                            hp = 0;
+                        }
+                        if (maxHp < hp) {
+                            hp = maxHp;
+                        }
                         *hpSlot = (u16)hp;
                         actor->unk6BA = -remainingDamage;
                     }

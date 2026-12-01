@@ -39,7 +39,7 @@ typedef struct {
 
 typedef s32 CollMeshOffsets[MESH_HEADER_WORDS];
 
-s32 Coll_CapsuleVsMesh(CollMeshHit *, CollMeshOffsets, u8 *, CollisionVector, CollisionVector, Mtx *, u8, u8);
+s32 Coll_CapsuleVsMesh(
+        CollMeshHit *, CollMeshOffsets, u8 *, CollisionVector, CollisionVector, Mtx *, u8, u8);
 s32 Coll_SphereVsMesh(CollMeshHit *, CollMeshOffsets, u8 *, CollisionVector, Mtx *, u8, u8);
-
 #endif

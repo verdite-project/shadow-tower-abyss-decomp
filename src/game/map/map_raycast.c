@@ -1,4 +1,5 @@
 #include "game/map.h"
+
 extern s32 map_sbss_00201E80;
 
 s32 Map_RaycastNearest(Rec20E *ray, u8 a1, s32 a2, Rec40c *out) {
@@ -14,7 +15,8 @@ s32 Map_RaycastNearest(Rec20E *ray, u8 a1, s32 a2, Rec40c *out) {
     f32 min;
     Rec40c *p;
 
-    for (i = 0, pp = (u8 ***)(&map_sbss_00201E80 + 2), pf = found, pb = best; i < 2; i++, pp++, pf++, pb++) {
+    for (i = 0, pp = (u8 ***)(&map_sbss_00201E80 + 2), pf = found, pb = best; i < 2;
+            i++, pp++, pf++, pb++) {
         if (*pp == 0 || ((**pp)[0x1D8] & 1) == 0) {
             *pf = 0;
             continue;

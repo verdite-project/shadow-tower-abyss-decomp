@@ -4,19 +4,57 @@
 #include "game/effect.h"
 #include "sdk/math.h"
 /* FxInstance, xE80 copied as one struct */
-typedef struct { char pad[0x18A]; unsigned char : 1; unsigned char f : 1; char p[0xCF5]; Q_Sfx_GetState q; } Obj_Sfx_GetState;
+typedef struct {
+    char pad[0x18A];
+    unsigned char : 1;
+    unsigned char f : 1;
+    char p[0xCF5];
+    Q_Sfx_GetState q;
+} Obj_Sfx_GetState;
+
 /* FxInstance, x150 copied as one struct */
-typedef struct { char pad[0x150]; Rec20B q; char p170[0x19]; unsigned char : 7; unsigned char f : 1; } Obj_Sfx_SetColor;
-typedef struct { char p[0x20]; f32 x20; f32 x24; f32 x28; char p2[4]; Vec t; } M;
-typedef struct { f32 pad[8]; f32 x; f32 p1; f32 z; f32 p2; f32 v[4]; } S;
-typedef struct { f32 x, y, z; u8 pad[0x30-12]; } C;
-typedef struct { C c[2]; } CC;
+typedef struct {
+    char pad[0x150];
+    Rec20B q;
+    char p170[0x19];
+    unsigned char : 7;
+    unsigned char f : 1;
+} Obj_Sfx_SetColor;
+
+typedef struct {
+    char p[0x20];
+    f32 x20;
+    f32 x24;
+    f32 x28;
+    char p2[4];
+    Vec t;
+} M;
+
+typedef struct {
+    f32 pad[8];
+    f32 x;
+    f32 p1;
+    f32 z;
+    f32 p2;
+    f32 v[4];
+} S;
+
+typedef struct {
+    f32 x, y, z;
+    u8 pad[0x30 - 12];
+} C;
+
+typedef struct {
+    C c[2];
+} CC;
+
 extern FxInstance sfx_system_bss_003407E0[];
 extern s8 matrix_from_data_001F2160[];
 extern f32 matrix_from_data_001F2170[0x10];
 extern FxParticle *sfx_system_sbss_00201FC0;
 extern CC *sfx_all_sbss_00201FD0;
 extern u8 sfx_bss_003406D0[0x10];
+
 s16 Tex_Release(void *);
 void Vec_GetYawPitchBetween(Vec *, Vec *, Vec *, f32 *, f32 *);
 void sceVu0RotMatrixX(f32 (*)[4], f32 *, f32);
@@ -24,7 +62,7 @@ void sceVu0RotMatrixY(f32 (*)[4], f32 (*)[4], f32);
 void sceVu0CopyMatrix(f32 (*)[4], f32 *);
 void sceVu0CopyVector(f32 *, f32 *);
 void sceVu0MulMatrix(f32 (*)[4], f32 (*)[4], f32 (*)[4]);
-s32 ActorList_FromHandle(u16 * p);
+s32 ActorList_FromHandle(u16 *p);
 void Mtx_RotateToward(void *, f32, f32);
 void Mtx_FromTransform(void *);
 void sceVu0AddVector(void *, void *, f32 *);
@@ -33,11 +71,12 @@ void sceVu0AddVector(void *, void *, f32 *);
 char D_0042C910[0xed0];
 
 s32 Sfx_Release(s32 p_in) {
-    char * p = (char *)p_in;
-
+    char *p = (char *)p_in;
     FxInstance *o = (FxInstance *)p;
-    if (p < sfx_system_bss_003407E0 || p > D_0042C910)
+
+    if (p < sfx_system_bss_003407E0 || p > D_0042C910) {
         return 0;
+    }
     Sfx_Free(o);
     o->active = 1;
     o->b4 = 1;
@@ -77,9 +116,8 @@ void Sfx_Free(FxInstance *o) {
 
 /* Bitfield setter on an object's flag byte at 0x188. */
 
-
 void Sfx_RequestStop(s32 o_in) {
-    FxInstance * o = (FxInstance *)o_in;
+    FxInstance *o = (FxInstance *)o_in;
 
     o->stop = 1;
 }
@@ -100,24 +138,24 @@ void Sfx_SetParam17C(void *arg0, f32 fparg0) {
     M2C_FIELD(arg0, f32 *, 0x17C) = fparg0;
 }
 
-s32 Sfx_GetDataPtr(s8 * arg0_in) {
+s32 Sfx_GetDataPtr(s8 *arg0_in) {
     s32 arg0 = (s32)arg0_in;
 
     return arg0 + 0xE80;
 }
 
-s32 Sfx_GetState(Obj_Sfx_GetState *o, Q_Sfx_GetState *q)
-{
-    if (!o)
+s32 Sfx_GetState(Obj_Sfx_GetState *o, Q_Sfx_GetState *q) {
+    if (!o) {
         return 0;
+    }
     o->q = *q;
     o->f = 1;
     return 1;
 }
 
-
 inline s32 has(void) {
     s32 r = 0;
+
     if (player_sbss_002022E4 != NULL && player_sbss_002022E4->unk518 != NULL) {
         r = 1;
     }
@@ -126,13 +164,14 @@ inline s32 has(void) {
 
 inline s32 sgn(f32 v) {
     s32 s = 1;
+
     if (v < 0.0f) {
         s = -1;
     }
     return s;
 }
 
-void Sfx_AimMatrix(s8 * m0, f32 mx, f32 my) {
+void Sfx_AimMatrix(s8 *m0, f32 mx, f32 my) {
     f32 *m;
     f32 a;
     f32 b;
@@ -144,7 +183,8 @@ void Sfx_AimMatrix(s8 * m0, f32 mx, f32 my) {
 
     if (m0 != NULL) {
         m = m0;
-        Vec_GetYawPitchBetween(m + 12, m + 8, has() ? &player_sbss_002022E4->body->ctl.pos : matrix_from_data_001F2160, &a, &b);
+        Vec_GetYawPitchBetween(m + 12, m + 8,
+                has() ? &player_sbss_002022E4->body->ctl.pos : matrix_from_data_001F2160, &a, &b);
         x = a;
         x = fabsf(x) < mx ? x : mx * (f32)(x < 0.0f ? -1 : 1);
         y = b;
@@ -160,10 +200,11 @@ void Sfx_AimMatrix(s8 * m0, f32 mx, f32 my) {
     }
 }
 
-void Sfx_ReleaseOwned(Actor * p) {
+void Sfx_ReleaseOwned(Actor *p) {
     s32 id = ActorList_FromHandle(p);
     s32 i = 0;
     FxInstance *e = sfx_system_bss_003407E0;
+
     do {
         if ((s32)e->owner == (s32)id) {
             e->owner = 0;
@@ -173,7 +214,7 @@ void Sfx_ReleaseOwned(Actor * p) {
     } while (i < 0x100);
 }
 
-s32 Sfx_GetOwner(void * arg0) {
+s32 Sfx_GetOwner(void *arg0) {
     s32 *temp_2;
 
     if (arg0 == NULL) {
@@ -186,17 +227,23 @@ s32 Sfx_GetOwner(void * arg0) {
     return 0;
 }
 
-void Sfx_SetOwner(void *a, void *p) { FxInstance *o = a; if (a && p) o->owner = (s32 *)ActorList_FromHandle(p); }
+void Sfx_SetOwner(void *a, void *p) {
+    FxInstance *o = a;
 
-void Sfx_SetFlag(FxInstance *o, int v)
-{
-    if (o)
-        o->b2 = v;
+    if (a && p) {
+        o->owner = (s32 *)ActorList_FromHandle(p);
+    }
 }
 
-void Sfx_SetColor(s32 o_in, Rec20C * q_in) {
-    Obj_Sfx_SetColor * o = (Obj_Sfx_SetColor *)o_in;
-    Rec20B * q = (Rec20B *)q_in;
+void Sfx_SetFlag(FxInstance *o, int v) {
+    if (o) {
+        o->b2 = v;
+    }
+}
+
+void Sfx_SetColor(s32 o_in, Rec20C *q_in) {
+    Obj_Sfx_SetColor *o = (Obj_Sfx_SetColor *)o_in;
+    Rec20B *q = (Rec20B *)q_in;
 
     if (o) {
         if (q) {
@@ -206,30 +253,39 @@ void Sfx_SetColor(s32 o_in, Rec20C * q_in) {
         }
         {
             int v = 0;
+
             o->f = v;
         }
     }
 }
 
+void Sfx_GetMatrix(void *src, f32 (*dst)[4]) {
+    f32(*m)[4] = src;
 
-void Sfx_GetMatrix(void *src, f32 (*dst)[4])
-{
-    f32 (*m)[4] = src;
-    if (src)
+    if (src) {
         sceVu0CopyMatrix(dst, m);
+    }
 }
 
-
-void Sfx_SetPosition(s8 * arg0, void * arg1) {
+void Sfx_SetPosition(s8 *arg0, void *arg1) {
     if (arg0 != 0) {
         sceVu0CopyVector((f32 *)(arg0 + 0x30), arg1);
     }
 }
 
-void Sfx_SetMatrixOrAim(s8 * a, void * b) {
-M *arg1 = b; FxInstance *arg0 = a; if (a != NULL) { if (arg0->header->aim) { Mtx_RotateToward(arg0, arg1->x20, arg1->x28); sceVu0CopyVector(&arg0->m.m[3], &arg1->t); return; } sceVu0CopyMatrix(arg0, arg1); }
-}
+void Sfx_SetMatrixOrAim(s8 *a, void *b) {
+    M *arg1 = b;
+    FxInstance *arg0 = a;
 
+    if (a != NULL) {
+        if (arg0->header->aim) {
+            Mtx_RotateToward(arg0, arg1->x20, arg1->x28);
+            sceVu0CopyVector(&arg0->m.m[3], &arg1->t);
+            return;
+        }
+        sceVu0CopyMatrix(arg0, arg1);
+    }
+}
 
 void Sfx_SetTransform(s8 *arg0, s8 *unused) {
     S s;
@@ -247,7 +303,6 @@ void Sfx_SetTransform(s8 *arg0, s8 *unused) {
     }
 }
 
-
 void Sfx_OffsetAll(f32 *arg0) {
     s32 i;
     FxInstance *a;
@@ -263,7 +318,8 @@ void Sfx_OffsetAll(f32 *arg0) {
     for (i = 0; i < sfx_system_sbss_00201FAC; i++) {
         if (sfx_system_sbss_00201FC0[i].active && !sfx_system_sbss_00201FC0[i].local) {
             sceVu0AddVector(&sfx_system_sbss_00201FC0[i], &sfx_system_sbss_00201FC0[i], arg0);
-            sceVu0AddVector(&sfx_system_sbss_00201FC0[i].x100, &sfx_system_sbss_00201FC0[i].x100, arg0);
+            sceVu0AddVector(
+                    &sfx_system_sbss_00201FC0[i].x100, &sfx_system_sbss_00201FC0[i].x100, arg0);
             sfx_all_sbss_00201FD0[i].c[sfx_all_sbss_00201F2C].x += arg0[0];
             sfx_all_sbss_00201FD0[i].c[sfx_all_sbss_00201F2C].y += arg0[1];
             sfx_all_sbss_00201FD0[i].c[sfx_all_sbss_00201F2C].z += arg0[2];

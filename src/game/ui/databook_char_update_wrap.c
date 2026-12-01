@@ -4,26 +4,60 @@
 #include "sdk/string.h"
 #include "sdk/stdio.h"
 #include "game/item.h"
+
 InventoryEntry *Inventory_GetEntry(s16);
+
 typedef UiArg Arg;
-typedef struct { s32 x0; u32 n; s32 x8; s32 xC; Word3B e[1]; } Tbl;
+
+typedef struct {
+    s32 x0;
+    u32 n;
+    s32 x8;
+    s32 xC;
+    Word3B e[1];
+} Tbl;
+
 extern Qword2 databook_char_update_wrap_data_001F2EC0;
+
 void DbChar_Update(Rec10c *arg0);
 s32 UiAnim_SetTarget(f32, s32, s32);
 void Snd_PlaySe(s32, u8);
 
-typedef struct { u8 pad0[0x54]; Rec30d *x54; u8 pad58[4]; Rec30d *x5C; } Sub_DbCharProc_DrawInfo;
-typedef struct { u8 pad0[0x14]; f32 x14; f32 x18; u8 pad1C[0x10]; f32 x2C; f32 x30; u8 pad34[8]; u32 x3C; } Win_DbCharProc_DrawInfo;
+typedef struct {
+    u8 pad0[0x54];
+    Rec30d *x54;
+    u8 pad58[4];
+    Rec30d *x5C;
+} Sub_DbCharProc_DrawInfo;
+
+typedef struct {
+    u8 pad0[0x14];
+    f32 x14;
+    f32 x18;
+    u8 pad1C[0x10];
+    f32 x2C;
+    f32 x30;
+    u8 pad34[8];
+    u32 x3C;
+} Win_DbCharProc_DrawInfo;
+
 void Text_Draw(f32, f32, f32, s8 *, s32, u32);
 Sub_DbCharProc_DrawInfo *MenuLayout_GetSub(s32);
 ItemDefinition *Item_GetTable(void);
+
 extern u8 db_char_proc_draw_info_bss_004A13A0[0x40];
 extern s32 db_char_proc_draw_info_sbss_00202188;
-typedef union { f32 raw[0x8]; SpriteRect v; } U_gDbCharProcDrawInfoData_001F2EE0;
+
+typedef union {
+    f32 raw[0x8];
+    SpriteRect v;
+} U_gDbCharProcDrawInfoData_001F2EE0;
+
 extern U_gDbCharProcDrawInfoData_001F2EE0 db_char_proc_draw_info_data_001F2EE0;
-void DbCharProc_DrawInfo(Rec40h * o, s32 a1, u32 mode, s32 a3) {
+
+void DbCharProc_DrawInfo(Rec40h *o, s32 a1, u32 mode, s32 a3) {
     SpriteRect t = db_char_proc_draw_info_data_001F2EE0.v;
-    s8 buf[0x100] = {0};
+    s8 buf[0x100] = { 0 };
     Word1b col;
     Rec30d *r;
     ItemDefinition *e;
@@ -99,6 +133,7 @@ void DbCharProc_DrawInfo(Rec40h * o, s32 a1, u32 mode, s32 a3) {
                     strcpy(buf, "---");
                 } else if (Item_GetCategory(a3) == 1) {
                     u16 k = Item_GetTable()[a3].x20;
+
                     switch (k) {
                     case 5:
                     case 6:
@@ -135,9 +170,8 @@ void DbCharProc_DrawInfo(Rec40h * o, s32 a1, u32 mode, s32 a3) {
 }
 
 void DbChar_UpdateWrap(s32 arg0) {
-    DbChar_Update((void *) arg0);
+    DbChar_Update((void *)arg0);
 }
-
 
 void DbChar_Update(Rec10c *arg0) {
     Qword2 q;
@@ -161,9 +195,11 @@ void DbChar_Update(Rec10c *arg0) {
         e = t->e;
         for (i = 0; i < t->n; i++, e++) {
             if (Bestiary_IsSeen(e->id)) {
-                databook_char_update_wrap_bss_004A11A0[databook_char_update_wrap_sbss_0020218C] = e->id;
+                databook_char_update_wrap_bss_004A11A0[databook_char_update_wrap_sbss_0020218C] =
+                        e->id;
             } else {
-                databook_char_update_wrap_bss_004A11A0[databook_char_update_wrap_sbss_0020218C] = -1;
+                databook_char_update_wrap_bss_004A11A0[databook_char_update_wrap_sbss_0020218C] =
+                        -1;
             }
             databook_char_update_wrap_sbss_0020218C++;
         }
@@ -210,7 +246,8 @@ void DbChar_Update(Rec10c *arg0) {
             k = n + 1;
         }
         if (databook_char_update_wrap_sbss_0020218C != 0) {
-            k = (k + databook_char_update_wrap_sbss_0020218C) % databook_char_update_wrap_sbss_0020218C;
+            k = (k + databook_char_update_wrap_sbss_0020218C) %
+                databook_char_update_wrap_sbss_0020218C;
         }
         if (UiAnim_SetTarget(n, 0, 0)) {
             if (databook_char_update_wrap_bss_004A13E0[0] != k) {
@@ -220,15 +257,24 @@ void DbChar_Update(Rec10c *arg0) {
         }
         break;
     }
-    Ui_LoadCharImage(databook_char_update_wrap_bss_004A11A0[databook_char_update_wrap_bss_004A13E0[0]]);
+    Ui_LoadCharImage(
+            databook_char_update_wrap_bss_004A11A0[databook_char_update_wrap_bss_004A13E0[0]]);
 }
 
 /* .rodata */
 
 /* .data */
-u8 databook_char_update_wrap_data_001F2E80[0x40] = { 0, 0, 0x40, 0xc0, 0xa6, 0xf, 0, 0, 0, 0, 0, 0xc0, 0xa5, 0xf, 0, 0, 0, 0, 0x80, 0xbf, 0xa4, 0xf, 0, 0, 0, 0, 0, 0, 0xa3, 0xf, 0, 0, 0, 0, 0x80, 0x3f, 0xa2, 0xf, 0, 0, 0, 0, 0, 0x40, 0xa1, 0xf, 0, 0, 0, 0, 0x40, 0x40, 0xa0, 0xf, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
-Qword2 databook_char_update_wrap_data_001F2EC0 = { .w = { 0, 5, 0, (u32)databook_char_update_wrap_data_001F2E80, 7, 0xc0400000, 0, 0 } };
-U_gDbCharProcDrawInfoData_001F2EE0 db_char_proc_draw_info_data_001F2EE0 = { 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f };
+u8 databook_char_update_wrap_data_001F2E80[0x40] = { 0, 0, 0x40, 0xc0, 0xa6, 0xf, 0, 0, 0, 0, 0,
+    0xc0, 0xa5, 0xf, 0, 0, 0, 0, 0x80, 0xbf, 0xa4, 0xf, 0, 0, 0, 0, 0, 0, 0xa3, 0xf, 0, 0, 0, 0,
+    0x80, 0x3f, 0xa2, 0xf, 0, 0, 0, 0, 0, 0x40, 0xa1, 0xf, 0, 0, 0, 0, 0x40, 0x40, 0xa0, 0xf, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0 };
+
+Qword2 databook_char_update_wrap_data_001F2EC0 = {
+    .w = { 0, 5, 0, (u32)databook_char_update_wrap_data_001F2E80, 7, 0xc0400000, 0, 0 }
+};
+
+U_gDbCharProcDrawInfoData_001F2EE0 db_char_proc_draw_info_data_001F2EE0 = { 1.0f, 0.0f, 0.0f, 1.0f,
+    0.0f, 0.0f, 0.0f, 0.0f };
 
 /* .bss */
 s32 databook_char_update_wrap_bss_004A13E0[0x4];

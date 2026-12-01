@@ -7,36 +7,39 @@
 /* eeloadfile.o's .data: -1 until _lf_bind has bound the loadfile server, then
    the stamp _lf_version accepts besides the library's own (its four dots are
    the member's first .rodata, 0x636710). */
-static int lf_bind_state __attribute__((aligned(8))) = -1; /* derived name; .data 8-aligned in retail */
-
+static int lf_bind_state __attribute__((aligned(8))) =
+        -1; /* derived name; .data 8-aligned in retail */
 static char *lf_stamp = "...."; /* derived name */
 
 /* the member's .bss: the loadfile RPC buffer (0x200 bytes sent), the
    server's client record and the IOP module's version stamp */
 static char lf_buf[0x200] __attribute__((aligned(64))); /* derived name */
-
 static sceSifRpcClientData lf_cd __attribute__((aligned(64))); /* derived name */
 
 static char lf_iopVersion[4]; /* derived name */
 
-int _lf_bind(void)
-{
+int _lf_bind(void) {
     int i;
     int r;
     int val;
-    if (lf_bind_state >= 0)
+
+    if (lf_bind_state >= 0) {
         goto ret0;
+    }
 loop:
     r = sceSifBindRpc(&lf_cd, 0x80000006, 0);
-    if (r < 0)
+    if (r < 0) {
         return -1;
+    }
     val = lf_cd.serve;
-    if (val == 0)
+    if (val == 0) {
         goto delay;
+    }
     lf_bind_state = 0;
     r = sceSifCallRpc(&lf_cd, 0xFF, 0, 0, 0, lf_buf, 4, 0, 0);
-    if (r < 0)
+    if (r < 0) {
         return 0xFFFEFFFF;
+    }
     __builtin_memcpy(lf_iopVersion, lf_buf, 4);
     return 0;
 delay:
@@ -50,25 +53,26 @@ ret0:
     return 0;
 }
 
-int _lf_version(void)
-{
+int _lf_version(void) {
     void *s3 = __ps2_klibinfo__ + 12;
     void *s1 = lf_iopVersion;
     int s2 = 0;
     char *v;
-    if (memcmp(s1, s3, 4) == 0)
+
+    if (memcmp(s1, s3, 4) == 0) {
         goto done;
+    }
     v = lf_stamp;
-    if (memcmp(s1, v, 4) == 0)
+    if (memcmp(s1, v, 4) == 0) {
         goto done;
+    }
     v = lf_stamp;
     s2 = (0 < (unsigned int)memcmp(s3, v, 4));
 done:
     return s2;
 }
 
-int sceSifLoadFileReset(void)
-{
+int sceSifLoadFileReset(void) {
     lf_bind_state = -1;
     memset(lf_iopVersion, 0, 4);
     return 0;
@@ -89,8 +93,7 @@ typedef struct { /* field names derived */
     SceLfArgBuf args;
 } SceLfRpcBuf; /* derived name */
 
-int _sceSifLoadModuleBuffer(void *addr, int arglen, int args, void *ret)
-{
+int _sceSifLoadModuleBuffer(void *addr, int arglen, int args, void *ret) {
     SceLfRpcBuf *p;
     int r;
 
@@ -123,8 +126,7 @@ int _sceSifLoadModuleBuffer(void *addr, int arglen, int args, void *ret)
 }
 
 /* STA: SDK 2.5 adds the module stop/unload/search calls (RPC 7 to 10). */
-int sceSifStopModule(int modid, int arglen, int args, void *ret)
-{
+int sceSifStopModule(int modid, int arglen, int args, void *ret) {
     SceLfRpcBuf *p;
     int r;
 
@@ -155,8 +157,7 @@ int sceSifStopModule(int modid, int arglen, int args, void *ret)
     return r;
 }
 
-int sceSifUnloadModule(int modid)
-{
+int sceSifUnloadModule(int modid) {
     if (_lf_bind() < 0) {
         return 0xFFFF0000;
     }
@@ -170,8 +171,7 @@ int sceSifUnloadModule(int modid)
     return *(int *)lf_buf;
 }
 
-int sceSifSearchModuleByName(const char *name)
-{
+int sceSifSearchModuleByName(const char *name) {
     char *buf;
 
     if (_lf_bind() < 0) {
@@ -189,8 +189,7 @@ int sceSifSearchModuleByName(const char *name)
     return *(int *)buf;
 }
 
-int sceSifSearchModuleByAddress(const void *addr)
-{
+int sceSifSearchModuleByAddress(const void *addr) {
     if (_lf_bind() < 0) {
         return 0xFFFF0000;
     }
@@ -204,19 +203,17 @@ int sceSifSearchModuleByAddress(const void *addr)
     return *(int *)lf_buf;
 }
 
-void sceSifLoadModuleBuffer(void *addr, int arglen, int args)
-{
+void sceSifLoadModuleBuffer(void *addr, int arglen, int args) {
     int local[4];
+
     _sceSifLoadModuleBuffer(addr, arglen, args, &local);
 }
 
-int sceSifLoadStartModuleBuffer(void *addr, int arglen, int args, void *ret)
-{
+int sceSifLoadStartModuleBuffer(void *addr, int arglen, int args, void *ret) {
     return _sceSifLoadModuleBuffer(addr, arglen, args, ret);
 }
 
-int _sceSifLoadModule(void *name, int arglen, int args, int ret, int rpcno)
-{
+int _sceSifLoadModule(void *name, int arglen, int args, int ret, int rpcno) {
     char *buf;
     int r;
 
@@ -249,19 +246,17 @@ int _sceSifLoadModule(void *name, int arglen, int args, int ret, int rpcno)
     return r;
 }
 
-int sceSifLoadModule(void *name, int arglen, int args)
-{
+int sceSifLoadModule(void *name, int arglen, int args) {
     int local;
+
     return _sceSifLoadModule(name, arglen, args, (int)&local, 0);
 }
 
-int sceSifLoadStartModule(void *name, int arglen, int args, int ret)
-{
+int sceSifLoadStartModule(void *name, int arglen, int args, int ret) {
     return _sceSifLoadModule(name, arglen, args, ret, 0);
 }
 
-int _sceSifLoadElfPart(void *name, int sec, int out, int rpcno)
-{
+int _sceSifLoadElfPart(void *name, int sec, int out, int rpcno) {
     char *buf;
     int r;
 
@@ -288,19 +283,17 @@ int _sceSifLoadElfPart(void *name, int sec, int out, int rpcno)
     return 0;
 }
 
-int sceSifLoadElfPart(void *name, int sec, int out)
-{
+int sceSifLoadElfPart(void *name, int sec, int out) {
     return _sceSifLoadElfPart(name, sec, out, 1);
 }
 
-int sceSifLoadElf(void *name, int out)
-{
+int sceSifLoadElf(void *name, int out) {
     return _sceSifLoadElfPart(name, (int)"all", out, 1);
 }
 
-int sceSifGetIopAddr(int addr, void *data, int type)
-{
+int sceSifGetIopAddr(int addr, void *data, int type) {
     int r;
+
     if (_lf_bind() < 0) {
         return 0xFFFF0000;
     }
@@ -325,8 +318,7 @@ int sceSifGetIopAddr(int addr, void *data, int type)
     return 0;
 }
 
-int sceSifSetIopAddr(int addr, void *data, int type)
-{
+int sceSifSetIopAddr(int addr, void *data, int type) {
     if (_lf_bind() < 0) {
         return 0xFFFF0000;
     }

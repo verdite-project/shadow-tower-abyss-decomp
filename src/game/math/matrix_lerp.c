@@ -2,11 +2,10 @@
 #include "sdk/libvu0.h"
 #include "sdk/math.h"
 #include "game/math.h"
+
 extern f32 matrix_from_data_001F2170[0x10];
 
-
-void Mtx_LerpNormalize(f32 (*m0)[4], f32 (*m1)[4], f32 (*m2)[4], f32 t)
-{
+void Mtx_LerpNormalize(f32 (*m0)[4], f32 (*m1)[4], f32 (*m2)[4], f32 t) {
     sceVu0InterVector(m0[0], m1[0], m2[0], t);
     sceVu0InterVector(m0[1], m1[1], m2[1], t);
     sceVu0InterVector(m0[2], m1[2], m2[2], t);
@@ -15,9 +14,9 @@ void Mtx_LerpNormalize(f32 (*m0)[4], f32 (*m1)[4], f32 (*m2)[4], f32 t)
     sceVu0Normalize(m0[2], m0[2]);
 }
 
-
 void Mtx_LerpScaled(Vec *out, Vec *a, Vec *b, f32 t) {
     Vec la, lb, ls;
+
     la.x = sqrtf(sceVu0InnerProduct(&a[0], &a[0]));
     la.y = sqrtf(sceVu0InnerProduct(&a[1], &a[1]));
     la.z = sqrtf(sceVu0InnerProduct(&a[2], &a[2]));
@@ -47,9 +46,9 @@ void Mtx_LerpNormalizeB(Mtx *d, Mtx *a, Mtx *b, f32 t) {
     d->m[3].w = 1.0f;
 }
 
-
 void Mtx_LerpScaledB(Vec *out, Vec *a, Vec *b, f32 t) {
     Vec la, lb, ls;
+
     la.x = sqrtf(sceVu0InnerProduct(&a[0], &a[0]));
     la.y = sqrtf(sceVu0InnerProduct(&a[1], &a[1]));
     la.z = sqrtf(sceVu0InnerProduct(&a[2], &a[2]));
@@ -70,9 +69,7 @@ void Mtx_LerpScaledB(Vec *out, Vec *a, Vec *b, f32 t) {
     sceVu0ScaleVector(&out[2], &out[2], ls.z);
 }
 
-
-void Mtx_Lerp(f32 (*m0)[4], f32 (*m1)[4], f32 (*m2)[4], f32 t)
-{
+void Mtx_Lerp(f32 (*m0)[4], f32 (*m1)[4], f32 (*m2)[4], f32 t) {
     sceVu0InterVector(m0[0], m1[0], m2[0], t);
     sceVu0InterVector(m0[1], m1[1], m2[1], t);
     sceVu0InterVector(m0[2], m1[2], m2[2], t);
@@ -80,11 +77,12 @@ void Mtx_Lerp(f32 (*m0)[4], f32 (*m1)[4], f32 (*m2)[4], f32 t)
     m0[3][3] = 1.0f;
 }
 
-
 void Mtx_AxisAngle(f32 *m, Vec *axis, f32 ang) {
     Vec v;
     f32 c, s, t;
-    f32 xx, yy, zz, xy, yz, zx, xs, ys, zs; f32 x, y, z;
+    f32 xx, yy, zz, xy, yz, zx, xs, ys, zs;
+    f32 x, y, z;
+
     c = cosf(ang);
     s = sinf(ang);
     t = 1.0f - c;
@@ -93,8 +91,18 @@ void Mtx_AxisAngle(f32 *m, Vec *axis, f32 ang) {
         return;
     }
     sceVu0Normalize(&v, axis);
-    x = v.x; y = v.y; z = v.z;
-    xx = x * x; yy = y * y; zz = z * z; xy = x * y; yz = y * z; zx = z * x; xs = x * s; ys = y * s; zs = z * s;
+    x = v.x;
+    y = v.y;
+    z = v.z;
+    xx = x * x;
+    yy = y * y;
+    zz = z * z;
+    xy = x * y;
+    yz = y * z;
+    zx = z * x;
+    xs = x * s;
+    ys = y * s;
+    zs = z * s;
     m[0] = c + t * xx;
     m[4] = t * xy - zs;
     m[8] = ys + t * zx;

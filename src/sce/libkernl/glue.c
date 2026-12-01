@@ -15,12 +15,10 @@
 extern char _end[];
 
 static int tty_opened = 0; /* derived name */
-
 static char *heap_ptr = _end; /* derived name */
 
 /* STA: SDK 2.5 no longer reopens the tty here */
-void sceResetttyinit(void)
-{
+void sceResetttyinit(void) {
     tty_opened = 0;
 }
 
@@ -77,8 +75,7 @@ __asm__(".section .text\n"
         "    .set reorder\n"
         "    .set at\n");
 
-long long VSync2(void)
-{
+long long VSync2(void) {
     volatile int flag;
     volatile long long val;
     int intr;
@@ -88,19 +85,21 @@ long long VSync2(void)
     intr = DIntr();
     *INTC_STAT = 4;
     __asm__ volatile("sync");
-    if (intr)
+    if (intr) {
         EIntr();
-    while ((*INTC_STAT & 4) == 0 && flag == 0) {}
+    }
+    while ((*INTC_STAT & 4) == 0 && flag == 0) {
+    }
     intr = DIntr();
     *INTC_STAT = 4;
     __asm__ volatile("sync");
-    if (intr)
+    if (intr) {
         EIntr();
+    }
     return val;
 }
 
-int write(int fd, const void *buf, int size)
-{
+int write(int fd, const void *buf, int size) {
     if (fd - 1 < 2U) {
         if (tty_opened == 0) {
             if (sceTtyInit() == 0) {
@@ -113,8 +112,7 @@ int write(int fd, const void *buf, int size)
     return -1;
 }
 
-int read(int fd, void *buf, int size)
-{
+int read(int fd, void *buf, int size) {
     if (fd == 0) {
         if (tty_opened == 0) {
             if (sceTtyInit() == 0) {
@@ -127,24 +125,20 @@ int read(int fd, void *buf, int size)
     return -1;
 }
 
-int open(void)
-{
+int open(void) {
     *(int *)__errno() = 5;
     return -1;
 }
 
-int close(int fd)
-{
+int close(int fd) {
     return -1;
 }
 
-int ioctl(void)
-{
+int ioctl(void) {
     return -1;
 }
 
-long lseek(int fd, long offset, int whence)
-{
+long lseek(int fd, long offset, int whence) {
     return -1;
 }
 
@@ -209,39 +203,33 @@ __asm__(".section .text\n"
         "    .set reorder\n"
         "    .set at\n");
 
-int isatty(int fd)
-{
+int isatty(int fd) {
     return 1;
 }
 
-int fstat(int fd, struct stat *st)
-{
+int fstat(int fd, struct stat *st) {
     st->st_blksize = 0;
     st->st_mode = S_IFCHR;
     return 0;
 }
 
-int getpid(void)
-{
+int getpid(void) {
     return 1;
 }
 
-int kill(int pid, int sig)
-{
+int kill(int pid, int sig) {
     if (pid == 1) {
         Exit(sig);
     }
     return 0;
 }
 
-int stat(void)
-{
+int stat(void) {
     *(int *)__errno() = 5;
     return -1;
 }
 
-int unlink(void)
-{
+int unlink(void) {
     *(int *)__errno() = 5;
     return -1;
 }

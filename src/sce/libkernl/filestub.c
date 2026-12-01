@@ -15,25 +15,50 @@
    _fs_version's stamp, is defined beside its one user below. */
 
 volatile int _sceFs_q[32] = {
-    -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
-    -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
+    -1,
 };
 
 static int fs_inited = 0; /* derived name */
-
 static int fs_sema = -1; /* derived name */
-
 static int iob_sema = -1; /* derived name */
-
 static int q_sema = -1; /* derived name */
-
 /* the member's .bss: the ioctl caller's argument pointer, the 64-aligned RPC
    send buffer, receive buffer and reply packet the IOP writes (the handler
    reads the words at +0x10 and +0x14 of it), the iob table, the RPC client,
    the IOP module's version stamp and the command handler's buffer */
 /* STA: SDK 2.5's sceFsInit sends the reply packet's address from here */
 static void *fsInitArg; /* derived name */
-
 static void *fsIoctlArg; /* derived name */
 
 /* The requests the FS calls send in fsSendBuf.  Each starts with the
@@ -100,29 +125,26 @@ static union { /* field names derived */
 } fsSendBuf __attribute__((aligned(64))); /* derived name */
 
 static int fsRecvBuf[16] __attribute__((aligned(64))); /* derived name */
-
 static char fsRcvPkt[0x440] __attribute__((aligned(64))); /* derived name */
 
 static char fsIobTab[0x200]; /* derived name */
-
 static sceSifRpcClientData fsClient; /* derived name */
-
 static char fsVersion[4]; /* derived name */
 
 static char fsCmdBuf[0x40] __attribute__((aligned(64))); /* derived name */
 
 /* STA: SDK 2.5's interrupt callback: the function the second command
    handler calls, and its argument */
-typedef struct {            /* field names derived */
+typedef struct { /* field names derived */
     void (*func)(void *);
     void *arg;
-} FsIntrCb;                 /* derived name */
+} FsIntrCb; /* derived name */
 
-static FsIntrCb fsIntrCb;   /* derived name */
+static FsIntrCb fsIntrCb; /* derived name */
 
-void _sceFsIobSemaMK(void)
-{
+void _sceFsIobSemaMK(void) {
     struct SemaParam args;
+
     if (iob_sema == -1) {
         args.option = 0;
         args.initCount = 1;
@@ -132,10 +154,10 @@ void _sceFsIobSemaMK(void)
     }
 }
 
-void *new_iob(void)
-{
+void *new_iob(void) {
     char *p;
     char *end;
+
     _sceFsIobSemaMK();
     WaitSema(iob_sema);
     p = fsIobTab;
@@ -152,9 +174,9 @@ void *new_iob(void)
     return 0;
 }
 
-void *get_iob(unsigned int i)
-{
+void *get_iob(unsigned int i) {
     char *p;
+
     _sceFsIobSemaMK();
     WaitSema(iob_sema);
     if (i < 0x20) {
@@ -192,8 +214,7 @@ typedef struct { /* field names derived */
    local (the header's request id, command, buffer and size, then a
    command's destination and length), filled by a four-byte record copy
    through the uncached window. */
-void _sceFs_Rcv_Intr(void)
-{
+void _sceFs_Rcv_Intr(void) {
     int id;
     int cmd;
     int buf;
@@ -208,8 +229,9 @@ void _sceFs_Rcv_Intr(void)
     *(SceFsVersion *)&cmd = *(SceFsVersion *)((int)(fsRcvPkt + 0x4) | 0x20000000);
     *(SceFsVersion *)&buf = *(SceFsVersion *)((int)(fsRcvPkt + 0x8) | 0x20000000);
     *(SceFsVersion *)&size = *(SceFsVersion *)((int)(fsRcvPkt + 0xC) | 0x20000000);
-    if (id >= 0)
+    if (id >= 0) {
         memcpy((void *)buf, (void *)((int)(fsRcvPkt + 0x10) | 0x20000000), size);
+    }
     switch (cmd) {
     case 2:
         q = (int *)((int)(fsRcvPkt + 0x14) | 0x20000000);
@@ -266,9 +288,9 @@ void _sceFs_Rcv_Intr(void)
     }
 }
 
-void _sceFsSemInit(void)
-{
+void _sceFsSemInit(void) {
     struct SemaParam self;
+
     if (fs_sema == -1) {
         self.initCount = 1;
         self.maxCount = 1;
@@ -277,15 +299,13 @@ void _sceFsSemInit(void)
     }
 }
 
-int _sceFsWaitS(int arg)
-{
+int _sceFsWaitS(int arg) {
     _sceFsSemInit();
     WaitSema(fs_sema);
     return 0;
 }
 
-void _sceFsSigSema(void)
-{
+void _sceFsSigSema(void) {
     SignalSema(fs_sema);
 }
 
@@ -323,8 +343,7 @@ static void _sceFs_Intr_Cb(void *pkt, FsIntrCb *cb) /* derived name */
     __asm__ __volatile__(".word 0x42000038" : : : "memory"); /* ei */
 }
 
-int sceFsInit(void)
-{
+int sceFsInit(void) {
     char *p;
     char *end;
     int i;
@@ -375,26 +394,27 @@ int sceFsInit(void)
    word. */
 static char *fs_stamp = "...."; /* derived name */
 
-int _fs_version(void)
-{
+int _fs_version(void) {
     char *s3 = __ps2_klibinfo__ + 12;
     char *s1 = fsVersion;
     int s2 = 0;
     int v0;
+
     v0 = memcmp(s1, s3, 4);
-    if (v0 == 0)
+    if (v0 == 0) {
         goto done;
+    }
     v0 = memcmp(s1, fs_stamp, 4);
-    if (v0 == 0)
+    if (v0 == 0) {
         goto done;
+    }
     v0 = memcmp(s3, fs_stamp, 4);
     s2 = (unsigned)0 < (unsigned)v0;
 done:
     return s2;
 }
 
-int sceFsReset(void)
-{
+int sceFsReset(void) {
     fs_inited = 0;
     memset(fsVersion, 0, 4);
     return 0;
@@ -413,8 +433,7 @@ typedef struct { /* field names derived */
    new_iob() check.  One status local, rc, carries the RPC result, the
    uncached reply word and the returned index, the way sceLseek keeps its
    own.  The descriptor is stored before the in-use flag is or-ed. */
-int sceOpen(unsigned char *name, int flags, ...)
-{
+int sceOpen(unsigned char *name, int flags, ...) {
     int *g = fsSendBuf.w;
     int mode;
     SceIob *iob;
@@ -426,8 +445,9 @@ int sceOpen(unsigned char *name, int flags, ...)
     struct SemaParam buf;
 
     _sceFsWaitS(0);
-    if (fs_inited == 0)
+    if (fs_inited == 0) {
         sceFsInit();
+    }
     if (_fs_version() != 0) {
         _sceFsSigSema();
         return 0xFFFEFFFC;
@@ -485,8 +505,7 @@ int sceOpen(unsigned char *name, int flags, ...)
     return rc;
 }
 
-int sceClose(unsigned int fd)
-{
+int sceClose(unsigned int fd) {
     int *g = fsSendBuf.w;
     SceIob *iob;
     int handle;
@@ -539,13 +558,11 @@ int sceClose(unsigned int fd)
 /* whether a descriptor was opened with the no-wait flag (0x8000, SCE_NOWAIT
    in the public SDK naming), read from the open-mode half of the
    descriptor's in-use word.  The name is ours. */
-static inline int isNowait(unsigned short mode)
-{
+static inline int isNowait(unsigned short mode) {
     return mode & 0x8000;
 }
 
-int sceLseek(unsigned int fd, int offset, int whence)
-{
+int sceLseek(unsigned int fd, int offset, int whence) {
     int *g = fsSendBuf.w;
     SceIob *iob;
     int inuse;
@@ -608,8 +625,7 @@ int sceLseek(unsigned int fd, int offset, int whence)
     return result;
 }
 
-int sceRead(int fd, void *buf, int nbyte)
-{
+int sceRead(int fd, void *buf, int nbyte) {
     FsReadReq *g = &fsSendBuf.rd;
     SceIob *iob;
     int inuse;
@@ -677,8 +693,7 @@ int sceRead(int fd, void *buf, int nbyte)
     return result;
 }
 
-int sceWrite(int fd, void *buf, int nbyte)
-{
+int sceWrite(int fd, void *buf, int nbyte) {
     FsWriteReq *g = &fsSendBuf.wr;
     SceIob *iob;
     int inuse;
@@ -769,8 +784,7 @@ typedef struct { /* field names derived */
     char b[1024];
 } SceIoctlArg; /* derived name */
 
-int sceIoctl(unsigned int fd, int request, void *argp)
-{
+int sceIoctl(unsigned int fd, int request, void *argp) {
     int *g = fsSendBuf.w;
     SceIob *iob;
     int uv;
@@ -782,7 +796,6 @@ int sceIoctl(unsigned int fd, int request, void *argp)
 
     rc = 1; /* a dead assignment the 2001 source carried: the sceSifCallRpc
                result below overwrites it, and nothing reads it before. */
-
     iob = get_iob(fd);
     _sceFsWaitS(5);
     fsIoctlArg = argp;
@@ -854,8 +867,7 @@ int sceIoctl(unsigned int fd, int request, void *argp)
 }
 
 int sceIoctl2(unsigned int fd, int request, void *argp, unsigned int arglen, void *bufp,
-              unsigned int buflen)
-{
+        unsigned int buflen) {
     int *g = fsSendBuf.w;
     SceIob *iob;
     int uv;
@@ -912,8 +924,7 @@ int sceIoctl2(unsigned int fd, int request, void *argp, unsigned int arglen, voi
     return result;
 }
 
-int _sceCallCode(void *name, int code)
-{
+int _sceCallCode(void *name, int code) {
     int *g = fsSendBuf.w;
     int uv;
     int h;
@@ -959,13 +970,11 @@ int _sceCallCode(void *name, int code)
     return result;
 }
 
-int sceRemove(void *name)
-{
+int sceRemove(void *name) {
     return _sceCallCode(name, 6);
 }
 
-int sceMkdir(char *name, int mode)
-{
+int sceMkdir(char *name, int mode) {
     int *g = fsSendBuf.w;
     int uv;
     int h;
@@ -1012,13 +1021,11 @@ int sceMkdir(char *name, int mode)
     return result;
 }
 
-int sceRmdir(void *name)
-{
+int sceRmdir(void *name) {
     return _sceCallCode(name, 8);
 }
 
-int sceFormat(unsigned char *dev, unsigned char *blockdev, unsigned char *arg, int arglen)
-{
+int sceFormat(unsigned char *dev, unsigned char *blockdev, unsigned char *arg, int arglen) {
     int *g = fsSendBuf.w;
     int uv;
     int h;
@@ -1045,6 +1052,7 @@ int sceFormat(unsigned char *dev, unsigned char *blockdev, unsigned char *arg, i
     } else {
         for (i = 0; i < 0x400; i++) {
             char *d = (char *)g + 0x40C;
+
             d[i] = blockdev[i];
             if (d[i] == 0) {
                 break;
@@ -1060,6 +1068,7 @@ int sceFormat(unsigned char *dev, unsigned char *blockdev, unsigned char *arg, i
     }
     for (i = 0; i < arglen; i++) {
         char *d = (char *)g + 0x80C;
+
         d[i] = arg[i];
     }
     g[0x303] = arglen;
@@ -1087,8 +1096,7 @@ int sceFormat(unsigned char *dev, unsigned char *blockdev, unsigned char *arg, i
     return result;
 }
 
-int sceAddDrv(void *drv)
-{
+int sceAddDrv(void *drv) {
     FsAddDrvReq *g = &fsSendBuf.drv;
     int uv;
     int h;
@@ -1124,13 +1132,11 @@ int sceAddDrv(void *drv)
     return result;
 }
 
-int sceDelDrv(void *name)
-{
+int sceDelDrv(void *name) {
     return _sceCallCode(name, 0x10);
 }
 
-int sceDopen(void *name)
-{
+int sceDopen(void *name) {
     SceIob *iob;
     int rc;
 
@@ -1158,8 +1164,7 @@ int sceDopen(void *name)
     return rc;
 }
 
-int sceDclose(unsigned int fd)
-{
+int sceDclose(unsigned int fd) {
     int *g = fsSendBuf.w;
     void *obj;
     int handle;
@@ -1208,8 +1213,7 @@ int sceDclose(unsigned int fd)
     return 0;
 }
 
-int sceDread(unsigned int fd, int dbuf)
-{
+int sceDread(unsigned int fd, int dbuf) {
     int *g = fsSendBuf.w;
     void *obj;
     int handle;
@@ -1254,8 +1258,7 @@ int sceDread(unsigned int fd, int dbuf)
     return result;
 }
 
-int sceGetstat(unsigned char *name, void *stat)
-{
+int sceGetstat(unsigned char *name, void *stat) {
     FsGetstatReq *g = &fsSendBuf.st;
     int uv;
     int h;
@@ -1309,8 +1312,7 @@ typedef struct { /* field names derived */
     char v[0x40];
 } SceFsStat; /* derived name */
 
-int sceChstat(unsigned char *name, void *stat, int mask)
-{
+int sceChstat(unsigned char *name, void *stat, int mask) {
     int *g = fsSendBuf.w;
     int uv;
     int h;
@@ -1359,8 +1361,7 @@ int sceChstat(unsigned char *name, void *stat, int mask)
     return result;
 }
 
-int sceRename(unsigned char *oldname, unsigned char *newname)
-{
+int sceRename(unsigned char *oldname, unsigned char *newname) {
     int *g = fsSendBuf.w;
     int uv;
     int h;
@@ -1384,6 +1385,7 @@ int sceRename(unsigned char *oldname, unsigned char *newname)
     }
     for (i = 0; i < 0x400; i++) {
         char *d = (char *)g + 0x40C;
+
         d[i] = newname[i];
         if (d[i] == 0) {
             break;
@@ -1416,13 +1418,11 @@ int sceRename(unsigned char *oldname, unsigned char *newname)
     return result;
 }
 
-int sceChdir(void *name)
-{
+int sceChdir(void *name) {
     return _sceCallCode(name, 0x12);
 }
 
-int sceSync(unsigned char *name, int flag)
-{
+int sceSync(unsigned char *name, int flag) {
     int *g = fsSendBuf.w;
     int uv;
     int h;
@@ -1468,9 +1468,8 @@ int sceSync(unsigned char *name, int flag)
     return result;
 }
 
-int sceMount(unsigned char *fsname, unsigned char *devname, int flag, unsigned char *arg,
-             int arglen)
-{
+int sceMount(
+        unsigned char *fsname, unsigned char *devname, int flag, unsigned char *arg, int arglen) {
     int *g = fsSendBuf.w;
     int uv;
     int h;
@@ -1494,6 +1493,7 @@ int sceMount(unsigned char *fsname, unsigned char *devname, int flag, unsigned c
     }
     for (i = 0; i < 0x400; i++) {
         char *d = (char *)g + 0x40C;
+
         d[i] = devname[i];
         if (d[i] == 0) {
             break;
@@ -1508,6 +1508,7 @@ int sceMount(unsigned char *fsname, unsigned char *devname, int flag, unsigned c
     }
     for (i = 0; i < arglen; i++) {
         char *d = (char *)g + 0x80C;
+
         d[i] = arg[i];
     }
     g[0x304] = arglen;
@@ -1536,13 +1537,11 @@ int sceMount(unsigned char *fsname, unsigned char *devname, int flag, unsigned c
     return result;
 }
 
-int sceUmount(void *name)
-{
+int sceUmount(void *name) {
     return _sceCallCode(name, 0x15);
 }
 
-long long sceLseek64(int fd, long long offset, int whence)
-{
+long long sceLseek64(int fd, long long offset, int whence) {
     int *g = fsSendBuf.w;
     SceIob *iob;
     int inuse;
@@ -1607,8 +1606,7 @@ long long sceLseek64(int fd, long long offset, int whence)
 }
 
 int sceDevctl(unsigned char *name, int cmd, unsigned char *arg, unsigned int arglen, void *bufp,
-              unsigned int buflen)
-{
+        unsigned int buflen) {
     int *g = fsSendBuf.w;
     int uv;
     int h;
@@ -1636,6 +1634,7 @@ int sceDevctl(unsigned char *name, int cmd, unsigned char *arg, unsigned int arg
     }
     for (i = 0; i < arglen; i++) {
         char *d = (char *)g + 0x40C;
+
         d[i] = arg[i];
     }
     g[0x204] = arglen;
@@ -1667,8 +1666,7 @@ int sceDevctl(unsigned char *name, int cmd, unsigned char *arg, unsigned int arg
     return result;
 }
 
-int sceSymlink(unsigned char *existing, unsigned char *newpath)
-{
+int sceSymlink(unsigned char *existing, unsigned char *newpath) {
     int *g = fsSendBuf.w;
     int uv;
     int h;
@@ -1692,6 +1690,7 @@ int sceSymlink(unsigned char *existing, unsigned char *newpath)
     }
     for (i = 0; i < 0x400; i++) {
         char *d = (char *)g + 0x40C;
+
         d[i] = newpath[i];
         if (d[i] == 0) {
             break;
@@ -1723,8 +1722,7 @@ int sceSymlink(unsigned char *existing, unsigned char *newpath)
     return result;
 }
 
-int sceReadlink(unsigned char *name, void *buf, unsigned int len)
-{
+int sceReadlink(unsigned char *name, void *buf, unsigned int len) {
     FsReadlinkReq *g = &fsSendBuf.rl;
     int uv;
     int h;

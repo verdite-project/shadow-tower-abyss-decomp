@@ -2,9 +2,9 @@
    code does, not taken from SDK headers) */
 #include <libdev_internal.h>
 
-int sceDevVu0GetStat(void)
-{
+int sceDevVu0GetStat(void) {
     unsigned int s;
+
     LIBDEV_CFC2(s, vi29);
     if (s & 0x2) {
         return 1;

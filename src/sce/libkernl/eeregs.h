@@ -52,7 +52,7 @@
 /* VIF1. */
 #define VIF1_STAT ((volatile int *)0x10003C00)
 #define VIF1_FBRST ((volatile int *)0x10003C10) /* derived name */
-#define VIF1_FIFO ((volatile void *)0x10005000)  /* derived name */
+#define VIF1_FIFO ((volatile void *)0x10005000) /* derived name */
 
 /* DMA channel 0, VIF0. */ /* derived name */
 #define D0_CHCR ((volatile int *)0x10008000)
@@ -72,12 +72,12 @@
 /* DMA channel 3, from IPU. */
 #define D3_CHCR ((volatile int *)0x1000B000)
 #define D3_MADR ((volatile int *)0x1000B010) /* derived name */
-#define D3_QWC ((volatile int *)0x1000B020)  /* derived name */
+#define D3_QWC ((volatile int *)0x1000B020) /* derived name */
 
 /* DMA channel 4, to IPU. */
 #define D4_CHCR ((volatile int *)0x1000B400)
 #define D4_MADR ((volatile int *)0x1000B410) /* derived name */
-#define D4_QWC ((volatile int *)0x1000B420)  /* derived name */
+#define D4_QWC ((volatile int *)0x1000B420) /* derived name */
 #define D4_TADR ((volatile int *)0x1000B430) /* derived name */
 
 /* DMA channels 5 to 7, SIF0 to SIF2. */ /* derived name */
@@ -100,18 +100,18 @@
 
 /* Dn_CHCR fields, shared by every channel's control register. */ /* derived name */
 #define D_CHCR_DIR_FROM_MEMORY 0x1 /* bit0: DIR, the transfer reads memory */
-#define D_CHCR_MOD_CHAIN 0x4       /* bits2-3: MOD, DMAtag chain */
-#define D_CHCR_TTE 0x40            /* bit6: TTE, transfer the DMAtag too */
-#define D_CHCR_STR 0x100           /* bit8: STR, start; set while the transfer runs */
+#define D_CHCR_MOD_CHAIN 0x4 /* bits2-3: MOD, DMAtag chain */
+#define D_CHCR_TTE 0x40 /* bit6: TTE, transfer the DMAtag too */
+#define D_CHCR_STR 0x100 /* bit8: STR, start; set while the transfer runs */
 
 /* DMA controller. */
 #define D_CTRL ((volatile int *)0x1000E000)
-#define D_STAT ((volatile int *)0x1000E010)    /* derived name */
-#define D_PCR ((volatile int *)0x1000E020)     /* derived name */
-#define D_SQWC ((volatile int *)0x1000E030)    /* derived name */
-#define D_RBSR ((volatile int *)0x1000E040)    /* derived name */
-#define D_RBOR ((volatile int *)0x1000E050)    /* derived name */
-#define D_STADR ((volatile int *)0x1000E060)   /* derived name */
+#define D_STAT ((volatile int *)0x1000E010) /* derived name */
+#define D_PCR ((volatile int *)0x1000E020) /* derived name */
+#define D_SQWC ((volatile int *)0x1000E030) /* derived name */
+#define D_RBSR ((volatile int *)0x1000E040) /* derived name */
+#define D_RBOR ((volatile int *)0x1000E050) /* derived name */
+#define D_STADR ((volatile int *)0x1000E060) /* derived name */
 #define D_ENABLER ((volatile int *)0x1000F520) /* derived name */
 #define D_ENABLEW ((volatile int *)0x1000F590) /* derived name */
 

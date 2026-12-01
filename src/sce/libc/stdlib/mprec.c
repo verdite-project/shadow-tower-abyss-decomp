@@ -4,8 +4,7 @@
 #include <reent.h>
 #include <libc_internal.h>
 
-_Bigint *_Balloc(Reent *ptr, int k)
-{
+_Bigint *_Balloc(Reent *ptr, int k) {
     _Bigint *rv;
     int x;
 
@@ -31,16 +30,14 @@ _Bigint *_Balloc(Reent *ptr, int k)
     return rv;
 }
 
-void _Bfree(Reent *ptr, _Bigint *v)
-{
+void _Bfree(Reent *ptr, _Bigint *v) {
     if (v) {
         v->_next = ptr->freelist[v->_k];
         ptr->freelist[v->_k] = v;
     }
 }
 
-_Bigint *_multadd(Reent *ptr, _Bigint *b, int m, int a)
-{
+_Bigint *_multadd(Reent *ptr, _Bigint *b, int m, int a) {
     _Bigint *b1;
     unsigned int *x;
     unsigned int xi, y, z;
@@ -69,8 +66,7 @@ _Bigint *_multadd(Reent *ptr, _Bigint *b, int m, int a)
     return b;
 }
 
-_Bigint *_s2b(Reent *ptr, const char *s, int nd0, int nd, unsigned int y9)
-{
+_Bigint *_s2b(Reent *ptr, const char *s, int nd0, int nd, unsigned int y9) {
     _Bigint *b;
     int i, k;
     int x, y;
@@ -84,20 +80,22 @@ _Bigint *_s2b(Reent *ptr, const char *s, int nd0, int nd, unsigned int y9)
     i = 9;
     if (9 < nd0) {
         s += 9;
-        do
+        do {
             b = _multadd(ptr, b, 10, *s++ - '0');
-        while (++i < nd0);
+        } while (++i < nd0);
         s++;
-    } else
+    } else {
         s += 10;
-    for (; i < nd; i++)
+    }
+    for (; i < nd; i++) {
         b = _multadd(ptr, b, 10, *s++ - '0');
+    }
     return b;
 }
 
-int _hi0bits(unsigned int x)
-{
+int _hi0bits(unsigned int x) {
     int n = 0;
+
     if ((x & 0xFFFF0000) == 0) {
         n = 16;
         x <<= 16;
@@ -123,10 +121,10 @@ int _hi0bits(unsigned int x)
     return n;
 }
 
-int _lo0bits(unsigned int *y)
-{
+int _lo0bits(unsigned int *y) {
     unsigned int v = *y;
     int n;
+
     if (v & 7) {
         if (v & 1) {
             return 0;
@@ -168,8 +166,7 @@ int _lo0bits(unsigned int *y)
     return n;
 }
 
-_Bigint *_i2b(Reent *ptr, int i)
-{
+_Bigint *_i2b(Reent *ptr, int i) {
     _Bigint *b;
 
     b = _Balloc(ptr, 1);
@@ -180,12 +177,11 @@ _Bigint *_i2b(Reent *ptr, int i)
 
 /* newlib mprec.h Storeinc for a little-endian target: the two halves of the
    word go out as halfword stores. */
-#define Storeinc(a, b, c)                                                                          \
-    (((unsigned short *)(a))[1] = (unsigned short)(b),                                             \
-     ((unsigned short *)(a))[0] = (unsigned short)(c), (a)++)
+#define Storeinc(a, b, c)                              \
+    (((unsigned short *)(a))[1] = (unsigned short)(b), \
+            ((unsigned short *)(a))[0] = (unsigned short)(c), (a)++)
 
-_Bigint *_multiply(Reent *ptr, _Bigint *a, _Bigint *b)
-{
+_Bigint *_multiply(Reent *ptr, _Bigint *a, _Bigint *b) {
     _Bigint *c;
     int k, wa, wb, wc;
     unsigned int carry, *x, *xa, *xae, *xb, *xbe, *xc, *xc0, y, z;
@@ -248,13 +244,12 @@ _Bigint *_multiply(Reent *ptr, _Bigint *a, _Bigint *b)
     return c;
 }
 
-_Bigint *_pow5mult(Reent *ptr, _Bigint *b, int k)
-{
+_Bigint *_pow5mult(Reent *ptr, _Bigint *b, int k) {
     _Bigint *b1;
     _Bigint *p5;
     _Bigint *p51;
     int i;
-    static const int p05[3] = {5, 25, 125};
+    static const int p05[3] = { 5, 25, 125 };
 
     i = k & 3;
     if (i != 0) {
@@ -289,8 +284,7 @@ _Bigint *_pow5mult(Reent *ptr, _Bigint *b, int k)
     return b;
 }
 
-_Bigint *_lshift(Reent *ptr, _Bigint *b, int k)
-{
+_Bigint *_lshift(Reent *ptr, _Bigint *b, int k) {
     int i, k1, n, n1;
     _Bigint *b1;
     unsigned int *x, *x1, *xe, z;
@@ -328,30 +322,31 @@ _Bigint *_lshift(Reent *ptr, _Bigint *b, int k)
     return b1;
 }
 
-int __mcmp(_Bigint *a, _Bigint *b)
-{
+int __mcmp(_Bigint *a, _Bigint *b) {
     unsigned int *xa, *xa0, *xb, *xb0;
     int i, j;
 
     i = a->_wds;
     j = b->_wds;
-    if (i -= j)
+    if (i -= j) {
         return i;
+    }
     xa0 = a->_x;
     xa = xa0 + j;
     xb0 = b->_x;
     xb = xb0 + j;
     for (;;) {
-        if (*--xa != *--xb)
+        if (*--xa != *--xb) {
             return *xa < *xb ? -1 : 1;
-        if (xa <= xa0)
+        }
+        if (xa <= xa0) {
             break;
+        }
     }
     return 0;
 }
 
-_Bigint *__mdiff(Reent *ptr, _Bigint *a, _Bigint *b)
-{
+_Bigint *__mdiff(Reent *ptr, _Bigint *a, _Bigint *b) {
     _Bigint *c;
     int i, wa, wb;
     int borrow, y, z;
@@ -414,8 +409,7 @@ typedef union {
 #define word0(x) ((x).i[1])
 #define word1(x) ((x).i[0])
 
-double _ulp(double xx)
-{
+double _ulp(double xx) {
     MpDouble x;
     MpDouble a;
     int L;
@@ -439,8 +433,7 @@ double _ulp(double xx)
     return a.d;
 }
 
-double _b2d(_Bigint *a, int *e)
-{
+double _b2d(_Bigint *a, int *e) {
     unsigned int *xa, *xa0, w, y, z;
     int k;
     MpDouble d;
@@ -469,8 +462,7 @@ double _b2d(_Bigint *a, int *e)
     return d.d;
 }
 
-_Bigint *_d2b(Reent *ptr, double dd, int *e, int *bits)
-{
+_Bigint *_d2b(Reent *ptr, double dd, int *e, int *bits) {
     _Bigint *b;
     int de, i, k;
     unsigned int *x, y, z;
@@ -511,8 +503,7 @@ _Bigint *_d2b(Reent *ptr, double dd, int *e, int *bits)
     return b;
 }
 
-double _ratio(_Bigint *a, _Bigint *b)
-{
+double _ratio(_Bigint *a, _Bigint *b) {
     MpDouble da;
     MpDouble db;
     int k, ka, kb;
@@ -530,16 +521,37 @@ double _ratio(_Bigint *a, _Bigint *b)
 }
 
 const double __mprec_tens[] = {
-    1e0,  1e1,  1e2,  1e3,  1e4,  1e5,  1e6,  1e7,  1e8,  1e9,  1e10, 1e11, 1e12,
-    1e13, 1e14, 1e15, 1e16, 1e17, 1e18, 1e19, 1e20, 1e21, 1e22, 1e23, 1e24,
+    1e0,
+    1e1,
+    1e2,
+    1e3,
+    1e4,
+    1e5,
+    1e6,
+    1e7,
+    1e8,
+    1e9,
+    1e10,
+    1e11,
+    1e12,
+    1e13,
+    1e14,
+    1e15,
+    1e16,
+    1e17,
+    1e18,
+    1e19,
+    1e20,
+    1e21,
+    1e22,
+    1e23,
+    1e24,
 };
 
-const double __mprec_bigtens[] = {1e16, 1e32, 1e64, 1e128, 1e256};
+const double __mprec_bigtens[] = { 1e16, 1e32, 1e64, 1e128, 1e256 };
+const double __mprec_tinytens[] = { 1e-16, 1e-32, 1e-64, 1e-128, 1e-256 };
 
-const double __mprec_tinytens[] = {1e-16, 1e-32, 1e-64, 1e-128, 1e-256};
-
-double _mprec_log10(int dig)
-{
+double _mprec_log10(int dig) {
     double v = 1.0;
 
     if (dig < 24) {

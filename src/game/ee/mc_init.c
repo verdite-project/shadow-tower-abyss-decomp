@@ -1,11 +1,10 @@
-
 #include "game/ee.h"
 #include "sdk/libmc.h"
 
-s32 Mc_Init(void)
-{
+s32 Mc_Init(void) {
     s32 r = sceMcInit();
     s32 i;
+
     if (r == 0) {
         mc_state_004B63B8.cmd = 0;
         mc_state_004B63B8.step = 0;

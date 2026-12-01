@@ -11,8 +11,7 @@
    line */
 static SifCmdResetData resetData __attribute__((aligned(64))); /* derived name */
 
-int sceSifResetIop(char *arg, int mode)
-{
+int sceSifResetIop(char *arg, int mode) {
     sceSifDmaData dma;
     int i;
     unsigned int addr;
@@ -44,14 +43,13 @@ int sceSifResetIop(char *arg, int mode)
     return 0;
 }
 
-int sceSifIsAliveIop(void)
-{
+int sceSifIsAliveIop(void) {
     int t = sceSifGetReg(4) & 0x10000;
+
     return t != 0;
 }
 
-int sceSifSyncIop(void)
-{
+int sceSifSyncIop(void) {
     if (sceSifGetReg(4) & 0x40000) {
         sceResetttyinit(); /* STA: SDK 2.5 no longer clears the bit here */
         return 1;
@@ -59,14 +57,14 @@ int sceSifSyncIop(void)
     return 0;
 }
 
-int sceSifRebootIop(const char *arg)
-{
+int sceSifRebootIop(const char *arg) {
     char buf[80];
     char *s = "rom0:UDNL ";
     char *d;
     char *p;
 
-    for (p = (char *)arg; *p != 0; p++) {}
+    for (p = (char *)arg; *p != 0; p++) {
+    }
     /* the ten characters of "rom0:UDNL " plus the terminator */
     if ((unsigned int)(p + 11 - (char *)arg) > 80) {
         scePrintf("too long parameter '%s'\n", arg);

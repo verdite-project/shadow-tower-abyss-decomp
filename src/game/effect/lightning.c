@@ -2,21 +2,39 @@
 #include "sdk/libvu0.h"
 #include "sdk/math.h"
 #include "game/effect.h"
-typedef struct { char pad[0x10]; char sub[0x4D0]; } E;
-typedef struct { E e[64]; } B;
-typedef struct { u8 pad0[8]; f32 x8; f32 xC; f32 x10; f32 x14; } LP;
+
+typedef struct {
+    char pad[0x10];
+    char sub[0x4D0];
+} E;
+
+typedef struct {
+    E e[64];
+} B;
+
+typedef struct {
+    u8 pad0[8];
+    f32 x8;
+    f32 xC;
+    f32 x10;
+    f32 x14;
+} LP;
+
 extern B vibration_bss_003174F0[2];
 extern Mtx sound_emitter_bss_002F16C0;
+
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 Vec D_0033E500[0x100];
+
 void Lightning_ResetPoints(void);
 
-void Lightning_InitAll(void)
-{
+void Lightning_InitAll(void) {
     s32 j, i;
+
     for (j = 0; j < 2; j++) {
-        for (i = 0; i < 64; i++)
+        for (i = 0; i < 64; i++) {
             Lightning_Init(vibration_bss_003174F0[j].e[i].sub);
+        }
     }
     Lightning_ResetPoints();
 }
@@ -37,13 +55,21 @@ static inline void body(LP *P, u32 **po, Vec *L, Vec *dir, Vec *c) {
 
     tbl = D_0033E500;
     for (k = 0; k < 4; k++) {
-        tr[k].x = sound_emitter_bss_002F16C0.m[0].x * L[k].x + sound_emitter_bss_002F16C0.m[1].x * L[k].y + sound_emitter_bss_002F16C0.m[2].x * L[k].z;
-        tr[k].y = sound_emitter_bss_002F16C0.m[0].y * L[k].x + sound_emitter_bss_002F16C0.m[1].y * L[k].y + sound_emitter_bss_002F16C0.m[2].y * L[k].z;
-        tr[k].z = sound_emitter_bss_002F16C0.m[0].z * L[k].x + sound_emitter_bss_002F16C0.m[1].z * L[k].y + sound_emitter_bss_002F16C0.m[2].z * L[k].z;
+        tr[k].x = sound_emitter_bss_002F16C0.m[0].x * L[k].x +
+                  sound_emitter_bss_002F16C0.m[1].x * L[k].y +
+                  sound_emitter_bss_002F16C0.m[2].x * L[k].z;
+        tr[k].y = sound_emitter_bss_002F16C0.m[0].y * L[k].x +
+                  sound_emitter_bss_002F16C0.m[1].y * L[k].y +
+                  sound_emitter_bss_002F16C0.m[2].y * L[k].z;
+        tr[k].z = sound_emitter_bss_002F16C0.m[0].z * L[k].x +
+                  sound_emitter_bss_002F16C0.m[1].z * L[k].y +
+                  sound_emitter_bss_002F16C0.m[2].z * L[k].z;
         tr[k].w = L[k].w;
         sceVu0CopyVector(&nd[k], &dir[k]);
         nd[k].w = nd[k].z + (nd[k].x + nd[k].y);
-        if (nd[k].w != 0.0f) nd[k].w = 1.0f;
+        if (nd[k].w != 0.0f) {
+            nd[k].w = 1.0f;
+        }
     }
     L2 = L;
     for (i = 0; i < 256; i++) {
@@ -56,11 +82,15 @@ static inline void body(LP *P, u32 **po, Vec *L, Vec *dir, Vec *c) {
             col.w = 0.0f;
             if (!(d <= 0.0f)) {
                 s = 0.5f * (d * (P->x10 * d) - P->x8);
-                if (s < 0.0f) s = 0.0f;
+                if (s < 0.0f) {
+                    s = 0.0f;
+                }
                 sum += s;
                 col.w = s * (4.0f * (P->x14 * nd[k].w));
             }
-            if (!(h <= 0.0f)) sum += 0.125f * (P->xC * h);
+            if (!(h <= 0.0f)) {
+                sum += 0.125f * (P->xC * h);
+            }
             if (!(sum <= 0.0f)) {
                 sum = sum * (1.0f + L2[k].w);
                 col.x += sum * (c->x * nd[k].x);
@@ -71,9 +101,15 @@ static inline void body(LP *P, u32 **po, Vec *L, Vec *dir, Vec *c) {
             col.y += col.w * nd[k].y;
             col.z += col.w * nd[k].z;
         }
-        if (!(col.x <= 255.0f)) col.x = 255.0f;
-        if (!(col.y <= 255.0f)) col.y = 255.0f;
-        if (!(col.z <= 255.0f)) col.z = 255.0f;
+        if (!(col.x <= 255.0f)) {
+            col.x = 255.0f;
+        }
+        if (!(col.y <= 255.0f)) {
+            col.y = 255.0f;
+        }
+        if (!(col.z <= 255.0f)) {
+            col.z = 255.0f;
+        }
         *(*po)++ = (u32)col.z << 16 | ((u32)col.x | (u32)col.y << 8) | 0x80000000;
     }
 }

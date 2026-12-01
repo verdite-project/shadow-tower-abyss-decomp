@@ -27,9 +27,22 @@ typedef struct {
     u8 records[1];
 } MapCastModel;
 
-typedef struct { MdlRes *model; } MapCastResource;
-typedef struct { u8 pad00[0x1A]; s16 index; u8 pad1C[0x14]; } MapCastSection;
-typedef struct { s32 frameHandle; Flags8 flags; u8 pad05[3]; } MapCastElement;
+typedef struct {
+    MdlRes *model;
+} MapCastResource;
+
+typedef struct {
+    u8 pad00[0x1A];
+    s16 index;
+    u8 pad1C[0x14];
+} MapCastSection;
+
+typedef struct {
+    s32 frameHandle;
+    Flags8 flags;
+    u8 pad05[3];
+} MapCastElement;
+
 typedef struct {
     u8 pad00[4];
     MapCastResource *resource;
@@ -50,34 +63,148 @@ typedef struct {
     u8 meshIndex;
     u8 pad133[0xD];
 } MapCastFrame;
-typedef struct { u8 pad00[0xC0]; MapCastFrame frames[1]; } MapCastFrames;
-typedef struct { u8 pad[0xC0]; MdlBone el[1]; } B;
-typedef struct { s32 off; s32 pad[3]; } Ent;
-typedef struct { u8 pad[0x10]; u8 **p; u8 pad14[0x2C]; Ent t[1]; } H_Map_GetNodeTransform;
-typedef struct { u128 q[10]; } Big;
-typedef struct { f32 x, y, z; s16 rx, ry, rz; u16 sx, sy, sz; s16 x18; u8 pad1A[6]; u8 x20; s8 x21; u8 pad22[2]; u8 x24; s8 x25; u8 pad26[2]; Flags8 f28; u8 pad29[3]; Key x2C; } E_Map_DrawArea;
-typedef struct { s32 **h; Flags8 f; u8 pad[3]; } P8_Map_DrawArea;
+
+typedef struct {
+    u8 pad00[0xC0];
+    MapCastFrame frames[1];
+} MapCastFrames;
+
+typedef struct {
+    u8 pad[0xC0];
+    MdlBone el[1];
+} B;
+
+typedef struct {
+    s32 off;
+    s32 pad[3];
+} Ent;
+
+typedef struct {
+    u8 pad[0x10];
+    u8 **p;
+    u8 pad14[0x2C];
+    Ent t[1];
+} H_Map_GetNodeTransform;
+
+typedef struct {
+    u128 q[10];
+} Big;
+
+typedef struct {
+    f32 x, y, z;
+    s16 rx, ry, rz;
+    u16 sx, sy, sz;
+    s16 x18;
+    u8 pad1A[6];
+    u8 x20;
+    s8 x21;
+    u8 pad22[2];
+    u8 x24;
+    s8 x25;
+    u8 pad26[2];
+    Flags8 f28;
+    u8 pad29[3];
+    Key x2C;
+} E_Map_DrawArea;
+
+typedef struct {
+    s32 **h;
+    Flags8 f;
+    u8 pad[3];
+} P8_Map_DrawArea;
+
 /* a view of MdlBone, not merged */
-typedef struct { u8 pad[0xC0]; Mtx m0; Mtx m1; } N;
+typedef struct {
+    u8 pad[0xC0];
+    Mtx m0;
+    Mtx m1;
+} N;
+
 /* a view of MapObjArea, not merged */
 typedef struct O_Map_DrawArea O_Map_DrawArea;
+
 /* a view of MdlBone, not merged */
-typedef struct { Mtx m[5]; } El_Map_DrawArea;
-typedef struct { u8 pad[0xBA]; u16 xBA; u8 xBC; } D;
-typedef struct { u8 b0:1; u8 b1:1; u8 b2:1; u8 b3:1; } F;
-typedef struct { u8 pad[0x20]; s32 x20; u8 pad24[0x64]; s16 x88; s16 x8A; u8 pad8c[0x158 - 0x8C]; D *x158; u8 pad15c[0x1D8 - 0x15C]; F x1D8; } O_Map_Draw;
-typedef struct { char pad[0xBA]; u16 h; } T_Map_UpdateTexAnim;
-typedef struct { char pad[0x158]; T_Map_UpdateTexAnim *t; } Obj;
-typedef struct { Vec v[8]; } V8;
-typedef struct { u8 pad[0xA0]; } A0;
-typedef struct { u8 pad[0x1C]; u8 bit; u8 pad2[0xF]; } E_Map_UpdateSfxVisibility;
-typedef struct { s8 *p; u8 b0:1; u8 b1:1; } Slot;
 typedef struct {
-    u8 pad0[0x78]; u16 n; u8 pad7A[0x12]; s16 i8C; s16 i8E;
-    u8 pad90[0xC0]; E_Map_UpdateSfxVisibility *elems; s32 *tbl; u8 pad158[0x38]; Slot *slots;
-    u8 pad194[0x44]; u8 f0:1;
+    Mtx m[5];
+} El_Map_DrawArea;
+
+typedef struct {
+    u8 pad[0xBA];
+    u16 xBA;
+    u8 xBC;
+} D;
+
+typedef struct {
+    u8 b0 : 1;
+    u8 b1 : 1;
+    u8 b2 : 1;
+    u8 b3 : 1;
+} F;
+
+typedef struct {
+    u8 pad[0x20];
+    s32 x20;
+    u8 pad24[0x64];
+    s16 x88;
+    s16 x8A;
+    u8 pad8c[0x158 - 0x8C];
+    D *x158;
+    u8 pad15c[0x1D8 - 0x15C];
+    F x1D8;
+} O_Map_Draw;
+
+typedef struct {
+    char pad[0xBA];
+    u16 h;
+} T_Map_UpdateTexAnim;
+
+typedef struct {
+    char pad[0x158];
+    T_Map_UpdateTexAnim *t;
+} Obj;
+
+typedef struct {
+    Vec v[8];
+} V8;
+
+typedef struct {
+    u8 pad[0xA0];
+} A0;
+
+typedef struct {
+    u8 pad[0x1C];
+    u8 bit;
+    u8 pad2[0xF];
+} E_Map_UpdateSfxVisibility;
+
+typedef struct {
+    s8 *p;
+    u8 b0 : 1;
+    u8 b1 : 1;
+} Slot;
+
+typedef struct {
+    u8 pad0[0x78];
+    u16 n;
+    u8 pad7A[0x12];
+    s16 i8C;
+    s16 i8E;
+    u8 pad90[0xC0];
+    E_Map_UpdateSfxVisibility *elems;
+    s32 *tbl;
+    u8 pad158[0x38];
+    Slot *slots;
+    u8 pad194[0x44];
+    u8 f0 : 1;
 } O_Map_UpdateSfxVisibility;
-typedef struct { u8 t:2; u8 b2:1; u8 b3:1; u8 b4:1; } EF;
+
+typedef struct {
+    u8 t : 2;
+    u8 b2 : 1;
+    u8 b3 : 1;
+    u8 b4 : 1;
+} EF;
+
 typedef struct {
     f32 x, y, z;
     u8 padC[0xC];
@@ -96,8 +223,17 @@ typedef struct {
     EF x30;
     u8 pad31[0x23];
 } E_Map_UpdateEnemySpawns;
-typedef struct { Actor **x0; s32 x4; } S_Map_UpdateEnemySpawns;
-typedef struct { u8 pad[0xC4]; u8 xC4; } P158;
+
+typedef struct {
+    Actor **x0;
+    s32 x4;
+} S_Map_UpdateEnemySpawns;
+
+typedef struct {
+    u8 pad[0xC4];
+    u8 xC4;
+} P158;
+
 /* a view of MapObjArea, not merged */
 typedef struct {
     s32 x0;
@@ -117,7 +253,11 @@ typedef struct {
     u8 pad15C[0x20];
     S_Map_UpdateEnemySpawns *x17C;
 } O_Map_UpdateEnemySpawns;
-typedef struct { s32 **obj; } P8_Map_UpdateBones;
+
+typedef struct {
+    s32 **obj;
+} P8_Map_UpdateBones;
+
 typedef struct {
     u8 pad[0x10];
     f32 v[3];
@@ -126,10 +266,25 @@ typedef struct {
     u8 pad24[0x154];
     Rec40a ***x178;
     u8 pad17C[0x5C];
-    u8 b0:1;
+    u8 b0 : 1;
 } O_Map_SetOrigin;
-typedef struct O_Map_RecenterWorld { s8 pad0[0x10]; f32 pos[3]; s32 x1C; s32 x20; s8 pad24[0x154]; struct O_Map_RecenterWorld ***x178; s8 pad17C[0x5C]; u8 x1D8; } O_Map_RecenterWorld;
-typedef struct { s32 pad[3]; s32 c; } E_Map_ResetArea;
+
+typedef struct O_Map_RecenterWorld {
+    s8 pad0[0x10];
+    f32 pos[3];
+    s32 x1C;
+    s32 x20;
+    s8 pad24[0x154];
+    struct O_Map_RecenterWorld ***x178;
+    s8 pad17C[0x5C];
+    u8 x1D8;
+} O_Map_RecenterWorld;
+
+typedef struct {
+    s32 pad[3];
+    s32 c;
+} E_Map_ResetArea;
+
 /* a view of MapObjArea, not merged */
 typedef struct {
     s32 pad0;
@@ -144,6 +299,7 @@ typedef struct {
     s32 r[24];
     E_Map_ResetArea *e;
 } S_Map_ResetArea;
+
 extern Mtx matrix_from_data_001F2170;
 extern MapObjArea **player_sbss_002022BC;
 extern u32 sound_sbss_002022B8;
@@ -151,7 +307,8 @@ extern Big glow_init_bss_0030D0E0;
 extern MapObjArea **map_sbss_00201E88[2];
 extern s32 map_sbss_00201E80;
 extern f32 gfx_build_view_matrices_bss_004B4BD0[0x4];
-void * Mdl_GetFrameData(void *);
+
+void *Mdl_GetFrameData(void *);
 void sceVu0CopyVector(void *, void *);
 void sceVu0CopyMatrix(void *, void *);
 void sceVu0AddVector(Vec *, Vec *, Vec *);
@@ -174,7 +331,8 @@ static inline void recordCastHit(CollMeshHit *hit, MapCastObject *object, MdlRes
     hit->section = NULL;
 }
 
-s32 MapColl_CapsuleCastAll(MapCastObject *object, CollMeshHit *hit, Vec *endpoints, u8 mask, u8 firstHit) {
+s32 MapColl_CapsuleCastAll(
+        MapCastObject *object, CollMeshHit *hit, Vec *endpoints, u8 mask, u8 firstHit) {
     MapCastElement *element;
     MapCastModel *model;
     s32 part;
@@ -187,27 +345,37 @@ s32 MapColl_CapsuleCastAll(MapCastObject *object, CollMeshHit *hit, Vec *endpoin
     u32 meshIndex;
 
     found = 0;
-    if (!mask || object == NULL) return 0;
-    if (object->flags.f.b1 || !object->flags.f.b0) return 0;
-    if (object->resource == NULL || (model = object->resource->model) == NULL) return 0;
+    if (!mask || object == NULL) {
+        return 0;
+    }
+    if (object->flags.f.b1 || !object->flags.f.b0) {
+        return 0;
+    }
+    if (object->resource == NULL || (model = object->resource->model) == NULL) {
+        return 0;
+    }
     section = object->sections;
     element = object->elements;
-    meshes = (CollMeshOffsets *)((u32)model->records + model->count16 * 16 +
-                                model->count8 * 8 + model->count4 * 4);
+    meshes = (CollMeshOffsets *)((u32)model->records + model->count16 * 16 + model->count8 * 8 +
+                                 model->count4 * 4);
     data = *model->data;
     frames = (MapCastFrames *)Mdl_GetFrameData((void *)(element->frameHandle));
-    if (frames == NULL || model->meshCount == 0) return 0;
+    if (frames == NULL || model->meshCount == 0) {
+        return 0;
+    }
     for (part = 0; part < object->partCount; part++, section++, element++) {
         if (section->index != -1 && element->flags.f.b0 && !element->flags.f.b1) {
             meshIndex = frames->frames[part + 1].meshIndex;
             if (meshIndex != 0xFF && meshIndex < model->meshCount) {
                 offsets = meshes[meshIndex];
                 if (offsets[MESH_COUNTS] != 0 && offsets[MESH_BOUNDS] != 0 &&
-                    Coll_CapsuleVsMesh(hit, offsets, data, endpoints, endpoints + 1,
-                                                 &frames->frames[part + 1].transform, mask, 1)) {
+                        Coll_CapsuleVsMesh(hit, offsets, data, endpoints, endpoints + 1,
+                                &frames->frames[part + 1].transform, mask, 1)) {
                     recordCastHit(hit, object, model, part);
                     found = 1;
-                    if (firstHit) return found;
+                    if (firstHit) {
+                        return found;
+                    }
                 }
             }
         }
@@ -215,7 +383,8 @@ s32 MapColl_CapsuleCastAll(MapCastObject *object, CollMeshHit *hit, Vec *endpoin
     return found;
 }
 
-s32 MapColl_SphereCastAll(MapCastObject *object, CollMeshHit *hit, Vec *sphere, u8 mask, u8 firstHit) {
+s32 MapColl_SphereCastAll(
+        MapCastObject *object, CollMeshHit *hit, Vec *sphere, u8 mask, u8 firstHit) {
     MapCastElement *element;
     MapCastModel *model;
     s32 part;
@@ -228,34 +397,43 @@ s32 MapColl_SphereCastAll(MapCastObject *object, CollMeshHit *hit, Vec *sphere, 
     u32 meshIndex;
 
     found = 0;
-    if (!mask || object == NULL) return 0;
-    if (object->flags.f.b1 || !object->flags.f.b0) return 0;
-    if (object->resource == NULL || (model = object->resource->model) == NULL) return 0;
+    if (!mask || object == NULL) {
+        return 0;
+    }
+    if (object->flags.f.b1 || !object->flags.f.b0) {
+        return 0;
+    }
+    if (object->resource == NULL || (model = object->resource->model) == NULL) {
+        return 0;
+    }
     section = object->sections;
     element = object->elements;
-    meshes = (CollMeshOffsets *)((u32)model->records + model->count16 * 16 +
-                                model->count8 * 8 + model->count4 * 4);
+    meshes = (CollMeshOffsets *)((u32)model->records + model->count16 * 16 + model->count8 * 8 +
+                                 model->count4 * 4);
     data = *model->data;
     frames = (MapCastFrames *)Mdl_GetFrameData((void *)(element->frameHandle));
-    if (frames == NULL || model->meshCount == 0) return 0;
+    if (frames == NULL || model->meshCount == 0) {
+        return 0;
+    }
     for (part = 0; part < object->partCount; part++, section++, element++) {
         if (section->index != -1 && element->flags.f.b0 && !element->flags.f.b1) {
             meshIndex = frames->frames[part + 1].meshIndex;
             if (meshIndex != 0xFF && meshIndex < model->meshCount) {
                 offsets = meshes[meshIndex];
                 if (offsets[MESH_COUNTS] != 0 && offsets[MESH_BOUNDS] != 0 &&
-                    Coll_SphereVsMesh(hit, offsets, data, sphere,
-                                                 &frames->frames[part + 1].transform, mask, 1)) {
+                        Coll_SphereVsMesh(hit, offsets, data, sphere,
+                                &frames->frames[part + 1].transform, mask, 1)) {
                     recordCastHit(hit, object, model, part);
                     found = 1;
-                    if (firstHit) return found;
+                    if (firstHit) {
+                        return found;
+                    }
                 }
             }
         }
     }
     return found;
 }
-
 
 void Map_GetNodeTransform(H_Map_GetNodeTransform *h, B *base, s32 i, Vec *v, Mtx *m) {
     Ent *t;
@@ -263,6 +441,7 @@ void Map_GetNodeTransform(H_Map_GetNodeTransform *h, B *base, s32 i, Vec *v, Mtx
     u8 *p;
     s32 e;
     u8 b;
+
     t = h->t;
     el = &base->el[i];
     p = *h->p;
@@ -301,11 +480,13 @@ struct O_Map_DrawArea {
     u8 pad18C[0x1D8 - 0x18C];
     Flags8 f1D8;
 };
+
 static inline void mk(E_Map_DrawArea *e, N *s1, s32 i, s32 j) {
     f32 pos[4];
     f32 rot[4];
     f32 scl[4];
     u32 k;
+
     for (k = 0; k < 3; k++) {
         pos[k] = ((f32 *)e)[k];
         rot[k] = 0.00024414062f * ((s16 *)e)[k + 6];
@@ -316,11 +497,13 @@ static inline void mk(E_Map_DrawArea *e, N *s1, s32 i, s32 j) {
     scl[3] = 1.0f;
     Mtx_Compose(&((El_Map_DrawArea *)s1)[i + 1].m[j], pos, rot, scl);
 }
+
 static inline void mk2(E_Map_DrawArea *e, N *s1, s32 i, s32 j) {
     f32 pos[4];
     f32 rot[4];
     f32 scl[4];
     s32 k;
+
     for (k = 0; k < 3; k++) {
         pos[k] = (&e->x)[k];
         rot[k] = 0.00024414062f * (&e->rx)[k];
@@ -363,15 +546,25 @@ void Map_DrawArea(O_Map_DrawArea *o, s32 (*cb)(s32 **, Key)) {
     m1 = 0;
     m2 = 0;
     m3 = 0;
-    if (!o->f1D8.f.b0) return;
+    if (!o->f1D8.f.b0) {
+        return;
+    }
     id = o->x8C;
-    if (o->x8E != -2) id = o->x8E;
+    if (o->x8E != -2) {
+        id = o->x8E;
+    }
     k = id;
-    if (k != -1) m1 = tb[k];
+    if (k != -1) {
+        m1 = tb[k];
+    }
     if (player_sbss_002022BC != 0 && (a = *player_sbss_002022BC) != 0 && a != o) {
         j = a->x8C;
-        if (a->x8E != -2) j = a->x8E;
-        if (j != -1) m2 = a->x154[j + 0x20];
+        if (a->x8E != -2) {
+            j = a->x8E;
+        }
+        if (j != -1) {
+            m2 = a->x154[j + 0x20];
+        }
     }
     fp = o->x178->h;
     s1 = (N *)Mdl_GetFrameData((void *)((s32)fp));
@@ -380,22 +573,38 @@ void Map_DrawArea(O_Map_DrawArea *o, s32 (*cb)(s32 **, Key)) {
     c0 = **(s32 **)*fp;
     for (i = 0; i < o->n; i++, e++, p++) {
         key.w = e->x2C.w;
-        if (e->x18 == -1) continue;
-        if (e->f28.f.b0) continue;
-        if (!p->f.f.b0) continue;
+        if (e->x18 == -1) {
+            continue;
+        }
+        if (e->f28.f.b0) {
+            continue;
+        }
+        if (!p->f.f.b0) {
+            continue;
+        }
         e->f28.f.b4 = 0;
         if (k == -1) {
-            if (!key.f.b.f.b5) continue;
-            if (e->x24 != 0 && sound_sbss_002022B8 != e->x24) continue;
+            if (!key.f.b.f.b5) {
+                continue;
+            }
+            if (e->x24 != 0 && sound_sbss_002022B8 != e->x24) {
+                continue;
+            }
             bit = 1 << e->x20;
-            if (!(m2 & bit)) continue;
+            if (!(m2 & bit)) {
+                continue;
+            }
         } else {
             bit = 1 << e->x20;
-            if (!(m1 & bit)) continue;
+            if (!(m1 & bit)) {
+                continue;
+            }
         }
         m3 |= bit;
         e->f28.f.b4 = 1;
-        if (cb(fp, key) != 0) continue;
+        if (cb(fp, key) != 0) {
+            continue;
+        }
         if (e->f28.f.b2) {
             mk(e, s1, i, 5);
             mk2(e, s1, i, 3);
@@ -419,6 +628,7 @@ void Map_DrawArea(O_Map_DrawArea *o, s32 (*cb)(s32 **, Key)) {
         sceVu0CopyVector(&D, &zero_vec_003139A0);
         {
             f32 w;
+
             D.w = 1.0f;
             w = A.w;
             A.w = 1.0f;
@@ -438,57 +648,62 @@ void Map_DrawArea(O_Map_DrawArea *o, s32 (*cb)(s32 **, Key)) {
     MapObj_DrawAll(o, cb, m1, m3, id);
 }
 
-s32 Map_FilterOpaque(void *a, Rec4D h)
-{
-    if (!h.f)
+s32 Map_FilterOpaque(void *a, Rec4D h) {
+    if (!h.f) {
         return 1;
+    }
     Mdl_SetLayerForMesh(a, h, 0);
     return 0;
 }
 
-
-s32 Map_FilterTranslucent(void *a, Rec4C h)
-{
-    if (h.f)
+s32 Map_FilterTranslucent(void *a, Rec4C h) {
+    if (h.f) {
         return 1;
+    }
     Mdl_SetLayerForMesh(a, *(Rec4D *)&h, 3);
     return 0;
 }
 
-
 void Map_Draw(s32 o_in) {
-    O_Map_Draw * o = (O_Map_Draw *)o_in;
+    O_Map_Draw *o = (O_Map_Draw *)o_in;
 
     o->x88 = 0;
     o->x8A = 0;
     if (!o->x1D8.b2 && !o->x1D8.b3) {
-    Gfx_SetFogScale(u2f(o->x158->xBA));
-    if (o->x158->xBC & 1) Map_DrawArea(o, Map_FilterOpaque);
-    Map_DrawArea(o, Map_FilterTranslucent);
-    Mdl_FlushLayer();
-    if (o->x20) o->x20--;
+        Gfx_SetFogScale(u2f(o->x158->xBA));
+        if (o->x158->xBC & 1) {
+            Map_DrawArea(o, Map_FilterOpaque);
+        }
+        Map_DrawArea(o, Map_FilterTranslucent);
+        Mdl_FlushLayer();
+        if (o->x20) {
+            o->x20--;
+        }
     }
 }
 
-void Map_UpdateTexAnim(s8 * o_in) {
-    Obj * o = (Obj *)o_in;
-
+void Map_UpdateTexAnim(s8 *o_in) {
+    Obj *o = (Obj *)o_in;
     u32 v = o->t->h;
+
     Gfx_SetFogScale(v);
 }
 
-s32 Map_GetFogEntry(void * arg0, s32 arg1) {
+s32 Map_GetFogEntry(void *arg0, s32 arg1) {
     return M2C_FIELD(arg0, s32 *, 0x144) + (arg1 << 7);
 }
 
 void Map_UpdateFog(MapObjArea *a) {
     s32 i;
+
     for (i = 0; i < a->x74; i++) {
         V8 *q = &((V8 *)a->x144)[i];
-        Fog_BuildPlanes(&((A0 *)a->x188)[i], &q->v[0], &q->v[2], &zero_vec_003139A0, &zero_vec_003139A0, &q->v[1], &q->v[3], &zero_vec_003139A0, &zero_vec_003139A0, &q->v[5], &q->v[4]);
+
+        Fog_BuildPlanes(&((A0 *)a->x188)[i], &q->v[0], &q->v[2], &zero_vec_003139A0,
+                &zero_vec_003139A0, &q->v[1], &q->v[3], &zero_vec_003139A0, &zero_vec_003139A0,
+                &q->v[5], &q->v[4]);
     }
 }
-
 
 void Map_UpdateSfxVisibility(O_Map_UpdateSfxVisibility *o) {
     E_Map_UpdateSfxVisibility *e;
@@ -515,7 +730,8 @@ void Map_UpdateSfxVisibility(O_Map_UpdateSfxVisibility *o) {
         if (idx != -1) {
             m1 = t[idx];
         }
-        if (player_sbss_002022BC != NULL && (p = *player_sbss_002022BC) != NULL && p != o && p->i8C != -1) {
+        if (player_sbss_002022BC != NULL && (p = *player_sbss_002022BC) != NULL && p != o &&
+                p->i8C != -1) {
             m2 = p->tbl[p->i8C + 0x20];
         }
         i = 0;
@@ -523,33 +739,32 @@ void Map_UpdateSfxVisibility(O_Map_UpdateSfxVisibility *o) {
             off1 = 0;
             off2 = 0;
             do {
-            e = (E_Map_UpdateSfxVisibility *)((s8 *)o->elems + off1);
-            s = (Slot *)((s8 *)o->slots + off2);
-            if (s->p != NULL && !s->b1) {
-                Sfx_SetFlag(s->p, 0);
-                if (e->bit < 0x20) {
-                    if (idx == -1) {
-                        if (!(m2 & (1 << e->bit))) {
+                e = (E_Map_UpdateSfxVisibility *)((s8 *)o->elems + off1);
+                s = (Slot *)((s8 *)o->slots + off2);
+                if (s->p != NULL && !s->b1) {
+                    Sfx_SetFlag(s->p, 0);
+                    if (e->bit < 0x20) {
+                        if (idx == -1) {
+                            if (!(m2 & (1 << e->bit))) {
+                            } else {
+                                goto on;
+                            }
+                        } else if (!(m1 & (1 << e->bit))) {
                         } else {
                             goto on;
                         }
-                    } else if (!(m1 & (1 << e->bit))) {
-                    } else {
-                        goto on;
-                    }
-                } else if (idx != -1) {
+                    } else if (idx != -1) {
 on:
-                    Sfx_SetFlag(s->p, 1);
+                        Sfx_SetFlag(s->p, 1);
+                    }
                 }
-            }
-            i++;
-            off1 += 0x2C;
-            off2 += 8;
+                i++;
+                off1 += 0x2C;
+                off2 += 8;
             } while (i < o->n);
         }
     }
 }
-
 
 static inline s32 inr(E_Map_UpdateEnemySpawns *e, O_Map_UpdateEnemySpawns *o, u16 *r) {
     Vec pos;
@@ -557,15 +772,24 @@ static inline s32 inr(E_Map_UpdateEnemySpawns *e, O_Map_UpdateEnemySpawns *o, u1
     volatile f32 h;
     f32 d;
     s32 k;
+
     Player_GetPos(&cam);
-    for (k = 0; k < 3; k++) (&pos.x)[k] = (&e->x)[k];
+    for (k = 0; k < 3; k++) {
+        (&pos.x)[k] = (&e->x)[k];
+    }
     pos.w = 1.0f;
     sceVu0AddVector(&pos, &pos, &o->x10);
     h = fabsf(pos.y - cam.y);
     d = Vec_DistXZ(&pos, &cam);
-    if (u2f(r[0]) < d) goto no;
-    if (r[1] == 0) goto yes;
-    if (h <= u2f(r[1])) goto yes;
+    if (u2f(r[0]) < d) {
+        goto no;
+    }
+    if (r[1] == 0) {
+        goto yes;
+    }
+    if (h <= u2f(r[1])) {
+        goto yes;
+    }
 no:
     return 0;
 yes:
@@ -589,8 +813,12 @@ void Map_UpdateEnemySpawns(O_Map_UpdateEnemySpawns *o) {
     u32 *w2;
 
     idx = -1;
-    if (map_sbss_00201E88[0] && *map_sbss_00201E88[0] == o) idx = 0;
-    if (map_sbss_00201E88[1] && *map_sbss_00201E88[1] == o) idx = 1;
+    if (map_sbss_00201E88[0] && *map_sbss_00201E88[0] == o) {
+        idx = 0;
+    }
+    if (map_sbss_00201E88[1] && *map_sbss_00201E88[1] == o) {
+        idx = 1;
+    }
     for (i = 0; i < o->x70; i++) {
         e = &o->x13C[i];
         s = &o->x17C[i];
@@ -613,34 +841,50 @@ void Map_UpdateEnemySpawns(O_Map_UpdateEnemySpawns *o) {
         k = e2->x1A % 100;
         j2 = k >> 5;
         m2 = 1 << (k & 31);
-        if (s2->x0 == 0) continue;
+        if (s2->x0 == 0) {
+            continue;
+        }
         a = *s2->x0;
-        if (a == 0) continue;
-        if (!a->x5A0.f.b0) continue;
+        if (a == 0) {
+            continue;
+        }
+        if (!a->x5A0.f.b0) {
+            continue;
+        }
         if (a->x5A0.f.b0 && a->x5A0.f.b2) {
             if ((u8)Enemy_Get5B2b3(a) == 1) {
                 Enemy_Despawn(a);
-                if (!e2->x30.b3 && o->xA8) o->xA8--;
+                if (!e2->x30.b3 && o->xA8) {
+                    o->xA8--;
+                }
                 o->x98[j2] |= m2;
             } else if (!e2->x30.b3 && !inr(e2, o, &e2->x1E)) {
                 Enemy_Despawn(a);
-                if (o->xA8) o->xA8--;
+                if (o->xA8) {
+                    o->xA8--;
+                }
                 o->x98[j2] |= m2;
             }
         } else if (MapState_GetCounter(o->x0, k) < e2->x2C) {
             if (e2->x30.t != 2 || (o->xA0[j2] & m2)) {
                 if (inr(e2, o, &e2->x26)) {
                     if (!e2->x30.b3 && !(o->xA8 < o->x158->xC4)) {
-                        if (!e2->x30.b4) o->x98[j2] |= m2;
+                        if (!e2->x30.b4) {
+                            o->x98[j2] |= m2;
+                        }
                     } else if (e2->x30.t == 1) {
                         Enemy_Respawn(a);
-                        if (!e2->x30.b3) o->xA8++;
+                        if (!e2->x30.b3) {
+                            o->xA8++;
+                        }
                     } else {
                         w2 = &o->x98[j2];
                         if (!(*w2 & m2)) {
                             if ((u32)Rand_Next() % 100 < e2->x2A) {
                                 Enemy_Respawn(a);
-                                if (!e2->x30.b3) o->xA8++;
+                                if (!e2->x30.b3) {
+                                    o->xA8++;
+                                }
                             }
                             *w2 |= m2;
                         }
@@ -654,34 +898,45 @@ void Map_UpdateEnemySpawns(O_Map_UpdateEnemySpawns *o) {
 }
 
 void Map_UpdateBones(MapObjArea *a) {
-    if (a == NULL || ((P8_Map_UpdateBones *)a->x178) == NULL) return;
-    Mdl_UpdateBoneMatricesCur((*((P8_Map_UpdateBones *)a->x178)->obj), (s32 *)&matrix_from_data_001F2170);
+    if (a == NULL || ((P8_Map_UpdateBones *)a->x178) == NULL) {
+        return;
+    }
+    Mdl_UpdateBoneMatricesCur(
+            (*((P8_Map_UpdateBones *)a->x178)->obj), (s32 *)&matrix_from_data_001F2170);
     MapObj_ResetBones(a);
 }
 
-void Map_UpdateArea(MapObjArea * arg0_in, f32 f) {
-    u8 * arg0 = (u8 *)arg0_in;
-
+void Map_UpdateArea(MapObjArea *arg0_in, f32 f) {
+    u8 *arg0 = (u8 *)arg0_in;
     s32 *t;
-    Mdl_UpdateBoneMatricesCur((void *)(***(s32 ***)(arg0 + 0x178)), (s32 *)&matrix_from_data_001F2170);
+
+    Mdl_UpdateBoneMatricesCur(
+            (void *)(***(s32 ***)(arg0 + 0x178)), (s32 *)&matrix_from_data_001F2170);
     MapObj_UpdateAll(arg0, f);
     Map_UpdateEnemySpawns(arg0);
     Map_UpdateSfxVisibility(arg0);
     t = *(s32 **)(arg0 + 0xC);
-    if (t != NULL) Script_RunAll(*t);
+    if (t != NULL) {
+        Script_RunAll(*t);
+    }
 }
 
 static inline f32 diff_Map_SetOrigin(f32 *a, f32 *b) {
     f32 d;
-    if ((d = a[0] - b[0]) != 0.0f) return d;
-    if ((d = a[1] - b[1]) != 0.0f) return d;
+
+    if ((d = a[0] - b[0]) != 0.0f) {
+        return d;
+    }
+    if ((d = a[1] - b[1]) != 0.0f) {
+        return d;
+    }
     d = a[2] - b[2];
     return d != 0.0f ? d : 0.0f;
 }
 
-void Map_SetOrigin(s32 o_in, void * v_in) {
-    O_Map_SetOrigin * o = (O_Map_SetOrigin *)o_in;
-    f32 * v = (f32 *)v_in;
+void Map_SetOrigin(s32 o_in, void *v_in) {
+    O_Map_SetOrigin *o = (O_Map_SetOrigin *)o_in;
+    f32 *v = (f32 *)v_in;
 
     if (diff_Map_SetOrigin(o->v, v) != 0.0f) {
         sceVu0CopyVector(o->v, v);
@@ -695,8 +950,13 @@ void Map_SetOrigin(s32 o_in, void * v_in) {
 
 static inline f32 diff_Map_RecenterWorld(f32 *a, f32 *b) {
     f32 d;
-    if ((d = a[0] - b[0]) != 0.0f) return d;
-    if ((d = a[1] - b[1]) != 0.0f) return d;
+
+    if ((d = a[0] - b[0]) != 0.0f) {
+        return d;
+    }
+    if ((d = a[1] - b[1]) != 0.0f) {
+        return d;
+    }
     d = a[2] - b[2];
     return d != 0.0f ? d : 0.0f;
 }
@@ -744,23 +1004,43 @@ void Map_RecenterWorld(void) {
     }
 }
 
-void Map_ResetArea(MapObjArea * a_in) {
-    S_Map_ResetArea * a = (S_Map_ResetArea *)a_in;
-
+void Map_ResetArea(MapObjArea *a_in) {
+    S_Map_ResetArea *a = (S_Map_ResetArea *)a_in;
     s32 base;
     s32 p;
     s32 i;
+
     base = *(*a->p4)[4];
-    if (a->n[0]) a->r[0] = base + a->o[0];
-    if (a->n[1]) a->r[1] = base + a->o[1];
-    if (a->n[2]) a->r[2] = base + a->o[2];
-    if (a->n[3]) a->r[3] = base + a->o[3];
-    if (a->n[4]) a->r[4] = base + a->o[4];
-    if (a->n[5]) a->r[5] = base + a->o[5];
-    if (a->n[7]) a->r[6] = base + a->o[6];
-    if (a->n[6]) a->r[7] = base + a->o[8];
-    if (a->n[8]) a->r[13] = base + a->o[11];
-    if (a->n[9]) a->r[14] = base + a->o[12];
+    if (a->n[0]) {
+        a->r[0] = base + a->o[0];
+    }
+    if (a->n[1]) {
+        a->r[1] = base + a->o[1];
+    }
+    if (a->n[2]) {
+        a->r[2] = base + a->o[2];
+    }
+    if (a->n[3]) {
+        a->r[3] = base + a->o[3];
+    }
+    if (a->n[4]) {
+        a->r[4] = base + a->o[4];
+    }
+    if (a->n[5]) {
+        a->r[5] = base + a->o[5];
+    }
+    if (a->n[7]) {
+        a->r[6] = base + a->o[6];
+    }
+    if (a->n[6]) {
+        a->r[7] = base + a->o[8];
+    }
+    if (a->n[8]) {
+        a->r[13] = base + a->o[11];
+    }
+    if (a->n[9]) {
+        a->r[14] = base + a->o[12];
+    }
     a->r[11] = a->o64 ? base + a->o64 : 0;
     a->r[12] = a->o68 ? base + a->o68 : 0;
     a->r[8] = base + a->o[9];
@@ -769,31 +1049,49 @@ void Map_ResetArea(MapObjArea * a_in) {
     a->r[16] = a->o[14] ? base + a->o[14] : 0;
     a->r[10] = a->r[9] + 0x36;
     p = (s32)*a->p8;
-    if (a->n[0]) a->r[17] = p;
+    if (a->n[0]) {
+        a->r[17] = p;
+    }
     p += a->n[0] * 8;
-    if (a->n[2]) a->r[18] = p;
+    if (a->n[2]) {
+        a->r[18] = p;
+    }
     p += a->n[2] * 8;
-    if (a->n[3]) a->r[20] = p;
-    p += a->n[3] * 8; p = (p + 0xF) & ~0xF;
-    if (a->n[1]) a->r[19] = p;
-    p += a->n[1] * 0x80; p = (p + 0xF) & ~0xF;
-    if (a->n[4]) a->r[21] = p;
+    if (a->n[3]) {
+        a->r[20] = p;
+    }
+    p += a->n[3] * 8;
+    p = (p + 0xF) & ~0xF;
+    if (a->n[1]) {
+        a->r[19] = p;
+    }
+    p += a->n[1] * 0x80;
+    p = (p + 0xF) & ~0xF;
+    if (a->n[4]) {
+        a->r[21] = p;
+    }
     p += a->n[4] * 0xA0;
-    if (a->n[5]) a->r[22] = p;
+    if (a->n[5]) {
+        a->r[22] = p;
+    }
     p += a->n[5] * 4;
-    if (a->n[6]) a->r[23] = p;
+    if (a->n[6]) {
+        a->r[23] = p;
+    }
     p += a->n[6] * 8;
-    if (a->n[10]) a->e = (E_Map_ResetArea *)p;
+    if (a->n[10]) {
+        a->e = (E_Map_ResetArea *)p;
+    }
     for (i = 0; i < a->n[10]; i++) {
         E_Map_ResetArea *q = &a->e[i];
+
         q->pad[2] = *(*a->p4)[4] + q->c;
     }
 }
 
-
-void Map_CopyOrigin(s32 obj_in, void * v_in) {
-    u8 * obj = (u8 *)obj_in;
-    f32 * v = (f32 *)v_in;
+void Map_CopyOrigin(s32 obj_in, void *v_in) {
+    u8 *obj = (u8 *)obj_in;
+    f32 *v = (f32 *)v_in;
 
     sceVu0CopyVector(v, (f32 *)(obj + 0x10));
 }

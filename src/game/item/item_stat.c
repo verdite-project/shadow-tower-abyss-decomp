@@ -1,4 +1,5 @@
 #include "game/item.h"
+
 InventoryEntry *Inventory_GetEntry(s16);
 ItemDefinition *Item_GetTable(void);
 u8 *Inventory_GetSlot(s16);

@@ -1,7 +1,14 @@
 #include "game/item.h"
-typedef struct { u8 pad[0xA2]; u8 a; u8 b; u8 c[2]; } St;
+
+typedef struct {
+    u8 pad[0xA2];
+    u8 a;
+    u8 b;
+    u8 c[2];
+} St;
+
 ItemDefinition *Item_GetTable(void);
-void * PlayerData_Get(void);
+void *PlayerData_Get(void);
 
 void Inventory_Recount(void) {
     ItemDefinition *it;

@@ -4,8 +4,7 @@
 
 int sceDevVif0GetStat(void);
 
-int sceDevVif0Pause(int mode)
-{
+int sceDevVif0Pause(int mode) {
     int s = sceDevVif0GetStat();
 
     if (s == 0) {

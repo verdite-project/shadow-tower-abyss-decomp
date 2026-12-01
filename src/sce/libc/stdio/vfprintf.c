@@ -17,22 +17,20 @@
 /* fvwrite.h */
 struct __siov {
     const void *iov_base; /* 0x0 */
-    int iov_len;          /* 0x4 */
+    int iov_len; /* 0x4 */
 };
 
 struct __suio {
     struct __siov *uio_iov; /* 0x0 */
-    int uio_iovcnt;         /* 0x4 */
-    int uio_resid;          /* 0x8 */
+    int uio_iovcnt; /* 0x4 */
+    int uio_resid; /* 0x8 */
 };
 
 /* __sprint, a file static (sce/libc/stdio/vfiprintf.c holds the global of
    the same name). */
 static int __sprint(fp, uio)
 Fil *fp;
-
 register struct __suio *uio;
-
 {
     register int err;
 
@@ -48,8 +46,7 @@ register struct __suio *uio;
 
 /* __sbprintf, a file static (sce/libc/stdio/vfiprintf.c holds the global of
    the same name). */
-static int __sbprintf(Fil *fp, const char *fmt, void *ap)
-{
+static int __sbprintf(Fil *fp, const char *fmt, void *ap) {
     int ret;
     Fil fake;
     unsigned char buf[BUFSIZ];
@@ -60,18 +57,18 @@ static int __sbprintf(Fil *fp, const char *fmt, void *ap)
     fake.file = fp->file;
     fake.cookie = fp->cookie;
     fake.write = fp->write;
-
     /* set up the buffer */
     fake.bf.base = fake.p = buf;
     fake.bf.size = fake.w = sizeof(buf);
     fake.lbfsize = 0;
-
     /* do the work, then copy any error status */
     ret = vfprintf(&fake, fmt, ap);
-    if (ret >= 0 && fflush(&fake))
+    if (ret >= 0 && fflush(&fake)) {
         ret = EOF;
-    if (fake.flags & __SERR)
+    }
+    if (fake.flags & __SERR) {
         fp->flags |= __SERR;
+    }
     return ret;
 }
 
@@ -105,12 +102,12 @@ extern int isinf(double d);
 extern int isnan(double d);
 
 #define _REENT (_impure_ptr)
-#define CHECK_INIT(fp)                                                                             \
-    do {                                                                                           \
-        if ((fp)->data == 0)                                                                       \
-            (fp)->data = _REENT;                                                                   \
-        if (!(fp)->data->sdidinit)                                                                 \
-            __sinit((fp)->data);                                                                   \
+#define CHECK_INIT(fp)             \
+    do {                           \
+        if ((fp)->data == 0)       \
+            (fp)->data = _REENT;   \
+        if (!(fp)->data->sdidinit) \
+            __sinit((fp)->data);   \
     } while (0)
 #define cantwrite(fp) ((((fp)->flags & __SWR) == 0 || (fp)->bf.base == NULL) && __swsetup(fp))
 #define __sferror(p) ((p)->flags & __SERR)
@@ -137,17 +134,13 @@ union double_union {
 #define Sign_bit ((unsigned int)0x80000000L)
 
 static char *cvt(Reent *data, double value, int ndigits, int flags, char *sign, int *decpt, int ch,
-                 int *length);
-
+        int *length);
 static int exponent(char *p0, int exp, int fmtch);
 
 int vfprintf(fp, fmt0, ap)
 Fil *fp;
-
 const char *fmt0;
-
 va_list ap;
-
 {
     CHECK_INIT(fp);
     return _vfprintf_r(fp->data, fp, fmt0, ap);
@@ -208,44 +201,44 @@ va_list ap;
     static const char zeroes[PADSIZE] = {'0', '0', '0', '0', '0', '0', '0', '0',
                                          '0', '0', '0', '0', '0', '0', '0', '0'};
 
-#define PRINT(ptr, len)                                                                            \
-    {                                                                                              \
-        iovp->iov_base = (ptr);                                                                    \
-        iovp->iov_len = (len);                                                                     \
-        uio.uio_resid += (len);                                                                    \
-        iovp++;                                                                                    \
-        if (++uio.uio_iovcnt >= NIOV) {                                                            \
-            if (__sprint(fp, &uio))                                                                \
-                goto error;                                                                        \
-            iovp = iov;                                                                            \
-        }                                                                                          \
+#define PRINT(ptr, len)                 \
+    {                                   \
+        iovp->iov_base = (ptr);         \
+        iovp->iov_len = (len);          \
+        uio.uio_resid += (len);         \
+        iovp++;                         \
+        if (++uio.uio_iovcnt >= NIOV) { \
+            if (__sprint(fp, &uio))     \
+                goto error;             \
+            iovp = iov;                 \
+        }                               \
     }
-#define PAD(howmany, with)                                                                         \
-    {                                                                                              \
-        if ((n = (howmany)) > 0) {                                                                 \
-            while (n > PADSIZE) {                                                                  \
-                PRINT(with, PADSIZE);                                                              \
-                n -= PADSIZE;                                                                      \
-            }                                                                                      \
-            PRINT(with, n);                                                                        \
-        }                                                                                          \
+#define PAD(howmany, with)            \
+    {                                 \
+        if ((n = (howmany)) > 0) {    \
+            while (n > PADSIZE) {     \
+                PRINT(with, PADSIZE); \
+                n -= PADSIZE;         \
+            }                         \
+            PRINT(with, n);           \
+        }                             \
     }
-#define FLUSH()                                                                                    \
-    {                                                                                              \
-        if (uio.uio_resid && __sprint(fp, &uio))                                                   \
-            goto error;                                                                            \
-        uio.uio_iovcnt = 0;                                                                        \
-        iovp = iov;                                                                                \
+#define FLUSH()                                  \
+    {                                            \
+        if (uio.uio_resid && __sprint(fp, &uio)) \
+            goto error;                          \
+        uio.uio_iovcnt = 0;                      \
+        iovp = iov;                              \
     }
 
-#define SARG()                                                                                     \
-    (flags & LONGINT    ? va_arg(ap, long)                                                         \
-     : flags & SHORTINT ? (long)(short)va_arg(ap, int)                                             \
-                        : (long)va_arg(ap, int))
-#define UARG()                                                                                     \
-    (flags & LONGINT    ? va_arg(ap, unsigned long)                                                \
-     : flags & SHORTINT ? (unsigned long)(unsigned short)va_arg(ap, int)                           \
-                        : (unsigned long)va_arg(ap, unsigned int))
+#define SARG()                                                \
+    (flags & LONGINT           ? va_arg(ap, long)             \
+            : flags & SHORTINT ? (long)(short)va_arg(ap, int) \
+                               : (long)va_arg(ap, int))
+#define UARG()                                                                  \
+    (flags & LONGINT           ? va_arg(ap, unsigned long)                      \
+            : flags & SHORTINT ? (unsigned long)(unsigned short)va_arg(ap, int) \
+                               : (unsigned long)va_arg(ap, unsigned int))
 
     /* sorry, fprintf(read_only_file, "") returns EOF, not 0 */
     if (cantwrite(fp))
@@ -636,6 +629,7 @@ error:
     /* NOTREACHED */
 }
 #endif
+
 __asm__(".section .text\n"
         "    .set noat\n"
         "    .set noreorder\n"
@@ -2408,13 +2402,9 @@ __asm__(".section .text\n"
 
 static char *cvt(data, value, ndigits, flags, sign, decpt, ch, length)
 Reent *data;
-
 double value;
-
 int ndigits, flags, *decpt, ch, *length;
-
 char *sign;
-
 {
     int mode, dsgn;
     char *digits, *bp, *rve;
@@ -2432,25 +2422,28 @@ char *sign;
         }
         mode = 2; /* ndigits significant digits */
     }
-
     tmp.d = value;
     if (word0(tmp) & Sign_bit) { /* this will check for < 0 and -0.0 */
         value = -value;
         *sign = '-';
-    } else
+    } else {
         *sign = '\000';
+    }
     digits = _dtoa_r(data, value, mode, ndigits, decpt, &dsgn, &rve);
     if ((ch != 'g' && ch != 'G') || flags & ALT) { /* Print trailing zeros */
         bp = digits + ndigits;
         if (ch == 'f') {
-            if (*digits == '0' && value)
+            if (*digits == '0' && value) {
                 *decpt = -ndigits + 1;
+            }
             bp += *decpt;
         }
-        if (value == 0) /* kludge for __dtoa irregularity */
+        if (value == 0) { /* kludge for __dtoa irregularity */
             rve = bp;
-        while (rve < bp)
+        }
+        while (rve < bp) {
             *rve++ = '0';
+        }
     }
     *length = rve - digits;
     return (digits);
@@ -2458,9 +2451,7 @@ char *sign;
 
 static int exponent(p0, exp, fmtch)
 char *p0;
-
 int exp, fmtch;
-
 {
     register char *p, *t;
     char expbuf[MAXEXP];
@@ -2470,8 +2461,9 @@ int exp, fmtch;
     if (exp < 0) {
         exp = -exp;
         *p++ = '-';
-    } else
+    } else {
         *p++ = '+';
+    }
     t = expbuf + MAXEXP;
     if (exp > 9) {
         do {

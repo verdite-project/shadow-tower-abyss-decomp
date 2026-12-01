@@ -1,5 +1,6 @@
 #include "game/ee.h"
 #include "sdk/libmc.h"
+
 s32 sceMcGetInfo(s32, s32);
 
 s32 Mc_StepGetInfo(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, u32 st) {

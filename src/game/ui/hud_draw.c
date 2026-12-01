@@ -6,56 +6,136 @@
 #include "game/ui.h"
 #include "game/math.h"
 #include "sdk/stdio.h"
-typedef struct { char p[8]; s32 v; char q[4]; } E_Hud_ClearTimers;
-typedef struct { s32 x0; s32 x4; u8 pad8[0x24]; f32 x2C; f32 x30; f32 x34; f32 x38; UiColor x3C; } E_Hud_DrawStatus;
-typedef struct { u32 n; E_Hud_DrawStatus *e; } L;
-typedef struct { u8 pad[0x28]; f32 x28; } P_Hud_DrawStatus;
-typedef struct { s32 x0; P_Hud_DrawStatus *p; } T_Hud_DrawStatus;
-typedef struct { u8 pad[8]; f32 x8; u8 padC[4]; } F;
+
+typedef struct {
+    char p[8];
+    s32 v;
+    char q[4];
+} E_Hud_ClearTimers;
+
+typedef struct {
+    s32 x0;
+    s32 x4;
+    u8 pad8[0x24];
+    f32 x2C;
+    f32 x30;
+    f32 x34;
+    f32 x38;
+    UiColor x3C;
+} E_Hud_DrawStatus;
+
+typedef struct {
+    u32 n;
+    E_Hud_DrawStatus *e;
+} L;
+
+typedef struct {
+    u8 pad[0x28];
+    f32 x28;
+} P_Hud_DrawStatus;
+
+typedef struct {
+    s32 x0;
+    P_Hud_DrawStatus *p;
+} T_Hud_DrawStatus;
+
+typedef struct {
+    u8 pad[8];
+    f32 x8;
+    u8 padC[4];
+} F;
+
 typedef Bits8 B8;
-typedef struct { f32 a; f32 t; u8 pad8[4]; B8 f; u8 padD[3]; } T_Hud_UpdateGauges;
-typedef struct { u8 pad[4]; s16 x4; s16 x6; } G;
-typedef struct { u32 w[15]; UiColor col; } Buf;
-typedef struct { u8 pad[0x94]; u8 x94; } P_Hud_DrawShortcuts;
-typedef struct { s32 k0; s32 k4; u8 t8; u8 pad[7]; } K;
-typedef struct { u8 pad[0x20]; u16 x20; u8 pad22[0x6E]; } E_Hud_UpdateShortcuts;
-typedef struct { u8 pad0[0xA]; u16 type; u8 pad1[0x30]; u8 max; u8 pad2[0x53]; } Rec;
-typedef struct { u8 pad[8]; s8 st; u8 pad2[7]; } Out;
+
+typedef struct {
+    f32 a;
+    f32 t;
+    u8 pad8[4];
+    B8 f;
+    u8 padD[3];
+} T_Hud_UpdateGauges;
+
+typedef struct {
+    u8 pad[4];
+    s16 x4;
+    s16 x6;
+} G;
+
+typedef struct {
+    u32 w[15];
+    UiColor col;
+} Buf;
+
+typedef struct {
+    u8 pad[0x94];
+    u8 x94;
+} P_Hud_DrawShortcuts;
+
+typedef struct {
+    s32 k0;
+    s32 k4;
+    u8 t8;
+    u8 pad[7];
+} K;
+
+typedef struct {
+    u8 pad[0x20];
+    u16 x20;
+    u8 pad22[0x6E];
+} E_Hud_UpdateShortcuts;
+
+typedef struct {
+    u8 pad0[0xA];
+    u16 type;
+    u8 pad1[0x30];
+    u8 max;
+    u8 pad2[0x53];
+} Rec;
+
+typedef struct {
+    u8 pad[8];
+    s8 st;
+    u8 pad2[7];
+} Out;
+
 extern s32 hud_draw_data_001F306C[], hud_draw_data_001F307C[];
 extern E_Hud_ClearTimers hud_draw_bss_004A28E0[64];
 extern E_Hud_ClearTimers hud_draw_bss_004A2CE0[64];
 extern T_Hud_UpdateGauges hud_draw_data_001F3060;
 extern T_Hud_UpdateGauges hud_draw_data_001F3070;
 extern K item_menu_proc_draw_info_bss_004A30E0[];
+
 void Hud_DrawStatus(L *l, T_Hud_DrawStatus *t);
 void Hud_HandleInput(P_Hud_HandleInput *p);
 void Hud_UpdateGauges(void);
 void Hud_DrawShortcuts(Buf *src, s32 a1, s32 key);
 void Hud_UpdateShortcuts(void);
 void Hud_UpdateWeaponSlots(void);
-E_MenuLayout_Get * MenuLayout_Get(s32);
-void* MenuLayout_GetSub(s32 i);
-void * PlayerData_Get(void);
+E_MenuLayout_Get *MenuLayout_Get(s32);
+void *MenuLayout_GetSub(s32 i);
+void *PlayerData_Get(void);
 void Ui_DrawElem(u8 *, UiElementList *);
 void Text_Draw(f32, s8 *, f32, f32, s32, u32);
 void Text_DrawCentered(f32, s8 *, f32, f32, s32, s32, u32);
 void Snd_PlaySe(s32, u8);
 s16 Equip_GetSlotItem(s32);
-ItemDefinition* Item_GetTable(void);
+ItemDefinition *Item_GetTable(void);
 void Color_Pulse(f32, UiColor *);
 void Color_Double(f32, UiColor *);
 
-s32 Hud_IsHidden(void)
-{
+s32 Hud_IsHidden(void) {
     s32 r = hud_draw_sbss_002021C0;
-    if (r)
+
+    if (r) {
         hud_draw_sbss_002021CC = 0;
-    if (hud_draw_sbss_002021CC)
+    }
+    if (hud_draw_sbss_002021CC) {
         return Menu_GetMode() == 0x12;
+    }
     return r;
 }
 
-void Hud_Reset(s32 * unused0) {
+void Hud_Reset(s32 *unused0) {
     hud_draw_sbss_002021D8 = -1;
     hud_draw_sbss_002021DC = -1;
     hud_draw_sbss_002021CC = 1;
@@ -65,20 +145,19 @@ void Hud_Reset(s32 * unused0) {
     ((Rec10B *)hud_draw_data_001F307C)->f = 1;
 }
 
-void Hud_ClearTimers(void)
-{
+void Hud_ClearTimers(void) {
     s32 i;
+
     for (i = 63; i >= 0; i--) {
         hud_draw_bss_004A2CE0[i].v = 0;
         hud_draw_bss_004A28E0[i].v = 0;
     }
 }
 
-
-void Hud_DrawMain(void)
-{
+void Hud_DrawMain(void) {
     s32 a = *(s32 *)MenuLayout_Get((s32)(1));
     void *b = MenuLayout_GetSub(1);
+
     Msg_Draw();
     Ui_BeginSprites();
     Hud_DrawStatus((void *)a, b);
@@ -90,7 +169,6 @@ void Hud_DrawMain(void)
 
 void Hud_DrawStatus(L *l, T_Hud_DrawStatus *t) {
     f32 o = 0.0f;
-
     s16 *fp;
     ActorCtl *s;
     u32 i;
@@ -126,7 +204,9 @@ void Hud_DrawStatus(L *l, T_Hud_DrawStatus *t) {
                 l->e[i].x30 = 16 + (j % 2) * 2;
                 l->e[i].x3C.x0 = 0x80FFFFFF;
                 ((F *)hud_draw_bss_004A2CE0)[j].x8 += 16.0f;
-                if (((F *)hud_draw_bss_004A2CE0)[j].x8 > 128.0f) ((F *)hud_draw_bss_004A2CE0)[j].x8 = 128.0f;
+                if (((F *)hud_draw_bss_004A2CE0)[j].x8 > 128.0f) {
+                    ((F *)hud_draw_bss_004A2CE0)[j].x8 = 128.0f;
+                }
                 l->e[i].x3C.x3 = (s32)((F *)hud_draw_bss_004A2CE0)[j].x8;
                 Ui_DrawElem(&l->e[i], (&t[j % 3 + 5]));
             }
@@ -137,7 +217,9 @@ void Hud_DrawStatus(L *l, T_Hud_DrawStatus *t) {
                 l->e[i].x30 = 16 + (j % 2) * 2;
                 l->e[i].x3C.x0 = 0x80FFFFFF;
                 ((F *)hud_draw_bss_004A2CE0)[j].x8 -= 16.0f;
-                if (((F *)hud_draw_bss_004A2CE0)[j].x8 < 0.0f) ((F *)hud_draw_bss_004A2CE0)[j].x8 = 0.0f;
+                if (((F *)hud_draw_bss_004A2CE0)[j].x8 < 0.0f) {
+                    ((F *)hud_draw_bss_004A2CE0)[j].x8 = 0.0f;
+                }
                 l->e[i].x3C.x3 = (s32)((F *)hud_draw_bss_004A2CE0)[j].x8;
                 Ui_DrawElem(&l->e[i], (&t[j % 3 + 5]));
             }
@@ -158,7 +240,9 @@ void Hud_DrawStatus(L *l, T_Hud_DrawStatus *t) {
                 l->e[i].x30 = 69 - (j % 2) * 2;
                 l->e[i].x3C.x0 = 0x80FFFFFF;
                 ((F *)hud_draw_bss_004A28E0)[j].x8 += 16.0f;
-                if (((F *)hud_draw_bss_004A28E0)[j].x8 > 128.0f) ((F *)hud_draw_bss_004A28E0)[j].x8 = 128.0f;
+                if (((F *)hud_draw_bss_004A28E0)[j].x8 > 128.0f) {
+                    ((F *)hud_draw_bss_004A28E0)[j].x8 = 128.0f;
+                }
                 l->e[i].x3C.x3 = (s32)((F *)hud_draw_bss_004A28E0)[j].x8;
                 Ui_DrawElem(&l->e[i], (&t[j % 3 + 11]));
             }
@@ -169,7 +253,9 @@ void Hud_DrawStatus(L *l, T_Hud_DrawStatus *t) {
                 l->e[i].x30 = 69 - (j % 2) * 2;
                 l->e[i].x3C.x0 = 0x80FFFFFF;
                 ((F *)hud_draw_bss_004A28E0)[j].x8 -= 16.0f;
-                if (((F *)hud_draw_bss_004A28E0)[j].x8 < 0.0f) ((F *)hud_draw_bss_004A28E0)[j].x8 = 0.0f;
+                if (((F *)hud_draw_bss_004A28E0)[j].x8 < 0.0f) {
+                    ((F *)hud_draw_bss_004A28E0)[j].x8 = 0.0f;
+                }
                 l->e[i].x3C.x3 = (s32)((F *)hud_draw_bss_004A28E0)[j].x8;
                 Ui_DrawElem(&l->e[i], (&t[j % 3 + 11]));
             }
@@ -184,9 +270,11 @@ void Hud_DrawStatus(L *l, T_Hud_DrawStatus *t) {
             sprintf(buf1, hud_draw_rodata_001FD410, hud_draw_sbss_002021D8);
             col = l->e[i].x3C;
             col.x3 = (s32)((f32 *)&hud_draw_data_001F3060)[0];
-            Text_DrawCentered(O + (l->e[i].x2C - 120.0f), buf1, O + l->e[i].x30, 1.0f, 0, 16, col.x0);
+            Text_DrawCentered(
+                    O + (l->e[i].x2C - 120.0f), buf1, O + l->e[i].x30, 1.0f, 0, 16, col.x0);
             sprintf(buf1, hud_draw_rodata_001FD418, fp[0]);
-            Text_DrawCentered(O + (l->e[i].x2C - 36.0f), buf1, O + l->e[i].x30, 1.0f, 0, 16, col.x0);
+            Text_DrawCentered(
+                    O + (l->e[i].x2C - 36.0f), buf1, O + l->e[i].x30, 1.0f, 0, 16, col.x0);
         }
         if (id == 4000) {
             l->e[i].x2C = 28.0f;
@@ -203,14 +291,16 @@ void Hud_DrawStatus(L *l, T_Hud_DrawStatus *t) {
             Text_DrawCentered(l->e[i].x2C - 36.0f, buf2, l->e[i].x30, 1.0f, 0, 16, col.x0);
         }
         if (id == 1010) {
-            (*(f32 *)&hud_draw_sbss_002021C4) = Approachf((*(f32 *)&hud_draw_sbss_002021C4), (f32)fp[2] / (f32)fp[0], 4.0f);
+            (*(f32 *)&hud_draw_sbss_002021C4) =
+                    Approachf((*(f32 *)&hud_draw_sbss_002021C4), (f32)fp[2] / (f32)fp[0], 4.0f);
             l->e[i].x3C.x0 = 0x80A0A0A0;
             l->e[i].x34 = (*(f32 *)&hud_draw_sbss_002021C4);
             t[l->e[i].x0].p->x28 = 170.0f * (*(f32 *)&hud_draw_sbss_002021C4);
             Ui_DrawElem(&l->e[i], (&t[l->e[i].x0]));
         }
         if (id == 2010) {
-            (*(f32 *)&hud_draw_sbss_002021C8) = Approachf((*(f32 *)&hud_draw_sbss_002021C8), (f32)fp[3] / (f32)fp[1], 4.0f);
+            (*(f32 *)&hud_draw_sbss_002021C8) =
+                    Approachf((*(f32 *)&hud_draw_sbss_002021C8), (f32)fp[3] / (f32)fp[1], 4.0f);
             l->e[i].x3C.x0 = 0x80A0A0A0;
             l->e[i].x34 = (*(f32 *)&hud_draw_sbss_002021C8);
             t[l->e[i].x0].p->x28 = 170.0f * (*(f32 *)&hud_draw_sbss_002021C8);
@@ -230,16 +320,14 @@ void Hud_DrawStatus(L *l, T_Hud_DrawStatus *t) {
         Hud_DrawShortcuts(&l->e[i], (s32)(&t[l->e[i].x0]), id);
     }
 }
+
 #undef O
 
-
-void Hud_Update(void *p)
-{
+void Hud_Update(void *p) {
     Hud_HandleInput(p);
     Hud_UpdateWeaponSlots();
     Hud_UpdateShortcuts();
 }
-
 
 void Hud_HandleInput(P_Hud_HandleInput *p) {
     s8 *b;
@@ -380,11 +468,15 @@ static inline void upd(T_Hud_UpdateGauges *t, s32 *last, s16 *src) {
     }
     if (t->t < 20.0f) {
         t->a += 8.0f;
-        if (t->a > 128.0f) t->a = 128.0f;
+        if (t->a > 128.0f) {
+            t->a = 128.0f;
+        }
     }
     if (t->t > 120.0f) {
         t->a -= 8.0f;
-        if (t->a < 0.0f) t->a = 0.0f;
+        if (t->a < 0.0f) {
+            t->a = 0.0f;
+        }
     }
     if (t->t > 160.0f) {
         t->f.b0 = 1;
@@ -394,17 +486,37 @@ static inline void upd(T_Hud_UpdateGauges *t, s32 *last, s16 *src) {
 
 void Hud_UpdateGauges(void) {
     G *g = PlayerData_Get();
+
     upd(&hud_draw_data_001F3060, &hud_draw_sbss_002021D8, &g->x4);
     upd(&hud_draw_data_001F3070, &hud_draw_sbss_002021DC, &g->x6);
 }
 
 static inline s32 kind(s32 idx, ItemDefinition *e) {
-    if (idx < 0) return -1;
+    if (idx < 0) {
+        return -1;
+    }
     Item_GetCategory(idx);
     switch (e->x20) {
-    case 1: case 3: case 5: case 7: case 8: case 10: case 14:
+    case 1:
+    case 3:
+    case 5:
+    case 7:
+    case 8:
+    case 10:
+    case 14:
         return 1;
-    case 2: case 4: case 6: case 9: case 11: case 12: case 13: case 15: case 16: case 17: case 18: case 19:
+    case 2:
+    case 4:
+    case 6:
+    case 9:
+    case 11:
+    case 12:
+    case 13:
+    case 15:
+    case 16:
+    case 17:
+    case 18:
+    case 19:
         return 2;
     }
     return -1;
@@ -419,7 +531,8 @@ void Hud_DrawShortcuts(Buf *src, s32 a1, s32 key) {
     Buf buf;
 
     p = PlayerData_Get();
-    if (hud_draw_sdata_00201D64 != (p->x94 & 1) || hud_draw_sdata_00201D60 != (s16)Equip_GetSlotItem(0)) {
+    if (hud_draw_sdata_00201D64 != (p->x94 & 1) ||
+            hud_draw_sdata_00201D60 != (s16)Equip_GetSlotItem(0)) {
         hud_draw_sdata_00201D64 = p->x94 & 1;
         hud_draw_sdata_00201D60 = (s16)Equip_GetSlotItem(0);
         hud_draw_sbss_002021D0 = 150.0f;
@@ -443,16 +556,22 @@ void Hud_DrawShortcuts(Buf *src, s32 a1, s32 key) {
             case 1:
                 if (i == 6 && !(p->x94 & 1)) {
                     Color_Double(hud_draw_sbss_002020D4, &buf.col);
-                    if (!(hud_draw_sbss_002021D0 <= 0.0f)) hud_draw_sbss_002021D0 -= 1.0f;
+                    if (!(hud_draw_sbss_002021D0 <= 0.0f)) {
+                        hud_draw_sbss_002021D0 -= 1.0f;
+                    }
                 }
                 if (i == 5 && (p->x94 & 1) == 1) {
-                    if (!(hud_draw_sbss_002021D0 <= 0.0f)) hud_draw_sbss_002021D0 -= 1.0f;
+                    if (!(hud_draw_sbss_002021D0 <= 0.0f)) {
+                        hud_draw_sbss_002021D0 -= 1.0f;
+                    }
                 }
                 break;
             case 2:
                 if (i == 6 || i == 5) {
                     Color_Double(hud_draw_sbss_002020D4, &buf.col);
-                    if (!(hud_draw_sbss_002021D0 <= 0.0f)) hud_draw_sbss_002021D0 -= 1.0f;
+                    if (!(hud_draw_sbss_002021D0 <= 0.0f)) {
+                        hud_draw_sbss_002021D0 -= 1.0f;
+                    }
                 }
                 break;
             }
@@ -462,7 +581,9 @@ void Hud_DrawShortcuts(Buf *src, s32 a1, s32 key) {
             case 1:
                 if (i == 5 && (p->x94 & 1) == 1) {
                     Color_Double(hud_draw_sbss_002020D4, &buf.col);
-                    if (!(hud_draw_sbss_002021D0 <= 0.0f)) hud_draw_sbss_002021D0 -= 1.0f;
+                    if (!(hud_draw_sbss_002021D0 <= 0.0f)) {
+                        hud_draw_sbss_002021D0 -= 1.0f;
+                    }
                 }
                 break;
             }
@@ -482,12 +603,22 @@ static inline void sub5(E_Hud_UpdateShortcuts *e1) {
     case 6:
         item_menu_proc_draw_info_bss_004A30E0[4].k4 = 0x2727;
         break;
-    case 7: case 8: case 10: case 14:
+    case 7:
+    case 8:
+    case 10:
+    case 14:
         break;
     case 9:
         item_menu_proc_draw_info_bss_004A30E0[4].k4 = 0x2713;
         break;
-    case 11: case 12: case 13: case 15: case 16: case 17: case 18: case 19:
+    case 11:
+    case 12:
+    case 13:
+    case 15:
+    case 16:
+    case 17:
+    case 18:
+    case 19:
         item_menu_proc_draw_info_bss_004A30E0[4].k4 = -1;
         break;
     }
@@ -535,13 +666,28 @@ void Hud_UpdateShortcuts(void) {
     item_menu_proc_draw_info_bss_004A30E0[4].k0 = 0x271B;
     if (e1 != 0) {
         switch (e1->x20) {
-        case 7: case 8: case 9: case 10: case 14:
+        case 7:
+        case 8:
+        case 9:
+        case 10:
+        case 14:
             item_menu_proc_draw_info_bss_004A30E0[4].k0 = 0x2721;
             break;
-        case 1: case 2: case 3: case 4: case 5: case 6:
+        case 1:
+        case 2:
+        case 3:
+        case 4:
+        case 5:
+        case 6:
             item_menu_proc_draw_info_bss_004A30E0[4].k0 = 0x272F;
             break;
-        case 11: case 12: case 13: case 16: case 17: case 18: case 19:
+        case 11:
+        case 12:
+        case 13:
+        case 16:
+        case 17:
+        case 18:
+        case 19:
             item_menu_proc_draw_info_bss_004A30E0[4].k0 = 0x2725;
             break;
         case 15:
@@ -566,13 +712,18 @@ void Hud_UpdateShortcuts(void) {
                 item_menu_proc_draw_info_bss_004A30E0[4].k4 = 0x2717;
             }
             break;
-        case 14: case 7: case 8: case 10:
+        case 14:
+        case 7:
+        case 8:
+        case 10:
             item_menu_proc_draw_info_bss_004A30E0[4].k4 = 0x2726;
             break;
-        case 3: case 5:
+        case 3:
+        case 5:
             item_menu_proc_draw_info_bss_004A30E0[4].k4 = 0x2717;
             break;
-        case 2: case 4:
+        case 2:
+        case 4:
             item_menu_proc_draw_info_bss_004A30E0[4].k4 = 0x272B;
             break;
         default:
@@ -589,7 +740,10 @@ void Hud_UpdateShortcuts(void) {
         switch (e1->x20) {
         case 0:
             break;
-        case 7: case 8: case 10: case 14:
+        case 7:
+        case 8:
+        case 10:
+        case 14:
             item_menu_proc_draw_info_bss_004A30E0[6].k0 = 0x2723;
             break;
         case 9:
@@ -616,7 +770,11 @@ void Hud_UpdateShortcuts(void) {
         case 19:
             item_menu_proc_draw_info_bss_004A30E0[6].k0 = 0x2712;
             break;
-        case 11: case 12: case 13: case 16: case 17:
+        case 11:
+        case 12:
+        case 13:
+        case 16:
+        case 17:
             item_menu_proc_draw_info_bss_004A30E0[6].k0 = 0x271C;
             break;
         case 15:
@@ -633,7 +791,10 @@ void Hud_UpdateShortcuts(void) {
     item_menu_proc_draw_info_bss_004A30E0[5].k4 = -1;
     if (e0 != 0) {
         switch (e0->x20) {
-        case 14: case 7: case 8: case 10:
+        case 14:
+        case 7:
+        case 8:
+        case 10:
             item_menu_proc_draw_info_bss_004A30E0[5].k0 = 0x272C;
             break;
         case 1:
@@ -654,7 +815,6 @@ void Hud_UpdateShortcuts(void) {
         }
     }
 }
-
 
 void Hud_UpdateWeaponSlots(void) {
     s32 i;

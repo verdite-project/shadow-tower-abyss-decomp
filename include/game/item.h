@@ -6,7 +6,9 @@
 #include "obj3d.h"
 
 /* One inventory entry: the count and the 3 bytes the entry keeps (PlayerData.e[i]). */
-typedef struct { u8 x0, x1, x2, x3; } InventoryEntry;
+typedef struct {
+    u8 x0, x1, x2, x3;
+} InventoryEntry;
 
 typedef struct {
     Vec m[3];
@@ -23,15 +25,15 @@ typedef struct {
     s8 padA5;
     s8 fA6;
     s8 fA7;
-    u8 a0:1;
-    u8 a1:1;
-    u8 a2:4;
-    u8 a6:1;
-    u8 a7:1;
-    u8 c0:1;
-    u8 c1:1;
-    u8 c2:1;
-    u8 c3:5;
+    u8 a0 : 1;
+    u8 a1 : 1;
+    u8 a2 : 4;
+    u8 a6 : 1;
+    u8 a7 : 1;
+    u8 c0 : 1;
+    u8 c1 : 1;
+    u8 c2 : 1;
+    u8 c3 : 5;
     u16 fAA;
     s16 fAC;
     s16 fAE;
@@ -53,12 +55,12 @@ typedef struct {
     s16 pad9e[4];
     s8 fA6;
     s8 fA7;
-    u8 a0:1;
-    u8 a1:1;
-    u8 a2:6;
-    u8 c0:1;
-    u8 c1:1;
-    u8 c2:6;
+    u8 a0 : 1;
+    u8 a1 : 1;
+    u8 a2 : 6;
+    u8 c0 : 1;
+    u8 c1 : 1;
+    u8 c2 : 6;
     u16 fAA;
     s16 fAC;
     u16 fAE;
@@ -77,7 +79,12 @@ typedef struct {
     u8 pad9E[6];
     u8 xA4;
     u8 padA5[3];
-    struct { u8 b0:1; u8 b1:1; u8 b2:1; u8 b3:5; } xA8;
+    struct {
+        u8 b0 : 1;
+        u8 b1 : 1;
+        u8 b2 : 1;
+        u8 b3 : 5;
+    } xA8;
 } Obj_ItemObj_TestPickRay;
 
 typedef struct {
@@ -92,18 +99,38 @@ typedef struct {
     u8 pad22[0x7];
     u8 x29;
     u8 pad2A[0x2];
-    union {             /* 0x02c */
+    union { /* 0x02c */
         u16 x2C[8];
-        struct { u8 q8_2C[0x4]; u16 x30[6]; };
+        struct {
+            u8 q8_2C[0x4];
+            u16 x30[6];
+        };
     };
     u8 x3C;
     u8 x3D;
     u8 pad3E[0x1];
     u8 x3F;
-    union {             /* 0x040 */
+    union { /* 0x040 */
         u16 x40[0x28];
-        struct { f32 x40f; f32 x44; f32 x48; f32 x4C; u8 q12_50[0x6]; u8 x56; u8 x57; };
-        struct { u16 x40uh; u16 x42; u8 x44b; u8 x45; u8 x46; u8 x47; u8 x48b; u8 x49; };
+        struct {
+            f32 x40f;
+            f32 x44;
+            f32 x48;
+            f32 x4C;
+            u8 q12_50[0x6];
+            u8 x56;
+            u8 x57;
+        };
+        struct {
+            u16 x40uh;
+            u16 x42;
+            u8 x44b;
+            u8 x45;
+            u8 x46;
+            u8 x47;
+            u8 x48b;
+            u8 x49;
+        };
     };
 } ItemDefinition;
 
@@ -114,10 +141,10 @@ s32 Inventory_HasItem(s16 i);
 void Inventory_Recount(void);
 void Inventory_RemoveOne(s16 x);
 void ItemMdl_Update(void);
-Obj3D* ItemObj_AllocSlot(s16 id, u8 side);
+Obj3D *ItemObj_AllocSlot(s16 id, u8 side);
 void ItemObj_BindCaps(void);
 void ItemObj_Draw(void);
-Obj3D* ItemObj_FindPickTarget(void);
+Obj3D *ItemObj_FindPickTarget(void);
 void ItemObj_Init(void);
 void ItemObj_PickUp(Obj3D *o);
 void ItemObj_ResetAll(void);
@@ -128,23 +155,21 @@ void Item_ClearNewFlag(s16);
 s32 Item_GetCategory(s32);
 s32 Item_GetStatValue(s32, s32);
 void Item_LoadTables(s8 *);
-
 /* Declared here by their owner, for the units that call them (the definition's spelling). */
 void Inventory_ChangeCount(s32 idx, s32 n, s32 v);
 s32 Inventory_CountItem(s32 arg0, s32 arg1);
 s32 Inventory_GetFlag(s16 i);
-s32 ItemMdl_SetTransform(s32 key, u16 arg1_in, Vec * arg2_in);
-void ItemObj_FreeOwned(s32 * a0);
-s32 ItemObj_OffsetAll(s32 arg0, u16 arg1, Vec * arg2_in);
-void ItemObj_SetPools(void * arg0_in, s32 arg1);
-Obj3D * ItemObj_SpawnAt(s16 id, f32 * a, f32 * b);
-Obj_ItemObj_SpawnFromMap * ItemObj_SpawnFromMap(s32 * arg0, s16 id, Vec * a, Vec * b, s16 arg4);
-void ItemObj_UpdateTransforms(f32 * arg0);
-void Item_GetStatBlock(void * d_in, s16 idx, u8 k);
-s32 Item_LoadTableB(s8 * a);
+s32 ItemMdl_SetTransform(s32 key, u16 arg1_in, Vec *arg2_in);
+void ItemObj_FreeOwned(s32 *a0);
+s32 ItemObj_OffsetAll(s32 arg0, u16 arg1, Vec *arg2_in);
+void ItemObj_SetPools(void *arg0_in, s32 arg1);
+Obj3D *ItemObj_SpawnAt(s16 id, f32 *a, f32 *b);
+Obj_ItemObj_SpawnFromMap *ItemObj_SpawnFromMap(s32 *arg0, s16 id, Vec *a, Vec *b, s16 arg4);
+void ItemObj_UpdateTransforms(f32 *arg0);
+void Item_GetStatBlock(void *d_in, s16 idx, u8 k);
+s32 Item_LoadTableB(s8 *a);
 
 extern s32 item_object_bss_004B4B74[];
-
 
 /* Functions the game's units call across files. */
 void ItemObj_SetRotation(s32 o_in, s32 id);

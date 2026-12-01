@@ -1,8 +1,7 @@
 /* libgcc.a member _si_to_df.o (from fp-bit.c, double) */
 #include "dp-bit.h"
 
-long long litodp(int arg_a)
-{
+long long litodp(int arg_a) {
     fp_number_type_d in;
 
     in.class = CLASS_NUMBER;

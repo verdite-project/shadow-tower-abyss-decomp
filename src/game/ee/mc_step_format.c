@@ -1,14 +1,25 @@
 #include "game/ee.h"
 #include "sdk/libmc.h"
-typedef struct { char pad[0x80]; s32 a; s32 b; s32 state; s32 step; char p90[8]; s32 err; s32 retry; } S;
+
+typedef struct {
+    char pad[0x80];
+    s32 a;
+    s32 b;
+    s32 state;
+    s32 step;
+    char p90[8];
+    s32 err;
+    s32 retry;
+} S;
+
 s32 sceMcFormat(s32, s32);
 
-s32 Mc_StepFormat(void)
-{
+s32 Mc_StepFormat(void) {
     S *p = &mc_state_004B63B8;
     s32 a = p->a;
     s32 b = p->b;
     s32 res;
+
     switch (p->step) {
     case 0:
         p->step = 1;

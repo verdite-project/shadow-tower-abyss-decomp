@@ -5,11 +5,9 @@
 
 extern sceMcTblGetDir mc_dir_buf_004B68C0[];
 
-
 #define t (&mc_state_004B63B8)
 
-s32 Mc_StepWriteChecked(void)
-{
+s32 Mc_StepWriteChecked(void) {
     u8 *source;
     u32 sourceOffset;
     s32 result;
@@ -35,8 +33,11 @@ s32 Mc_StepWriteChecked(void)
         mc_step_write_checked_bss_004B6388[0] = 0;
         break;
     case 1:
-        t->x90 = Mc_StepGetInfo(port, slot, &t->type[port * 4 + slot], &t->free[port * 4 + slot], &t->format[port * 4 + slot], t->x90);
-        if (t->x90 > 0) break;
+        t->x90 = Mc_StepGetInfo(port, slot, &t->type[port * 4 + slot], &t->free[port * 4 + slot],
+                &t->format[port * 4 + slot], t->x90);
+        if (t->x90 > 0) {
+            break;
+        }
         t->err = Mc_GetInfoStatus(t->x90);
         if (t->err != 0) {
             t->cmd = 0;
@@ -71,25 +72,32 @@ s32 Mc_StepWriteChecked(void)
         }
         break;
     case 4:
-        if (sceMcSync(1, 0, &result) == 0) break;
+        if (sceMcSync(1, 0, &result) == 0) {
+            break;
+        }
         if (result < 0) {
             if (t->retry == 2) {
-                if (result == -2) t->err = 3;
-                else if (result == -4) {
+                if (result == -2) {
+                    t->err = 3;
+                } else if (result == -4) {
                     mc_step_write_checked_bss_004B68D0[0] = 0;
                     t->step++;
                     break;
-                } else t->err = 100;
+                } else {
+                    t->err = 100;
+                }
                 return result;
             }
             t->retry++;
             t->step--;
             break;
         }
-        if (result == 0) mc_step_write_checked_bss_004B68D0[0] = 0;
+        if (result == 0) {
+            mc_step_write_checked_bss_004B68D0[0] = 0;
+        }
         t->step++;
         break;
-case 5: {
+    case 5: {
         u32 fileSize;
         s32 reservedClusters;
 
@@ -123,7 +131,8 @@ case 5: {
         t->retry = 0;
         t->step++;
     case 10:
-        if (sceMcOpen(port, slot, (char *)t->name, mc_step_write_checked_bss_004B68D0[0] == 0 ? 0x203 : 3) != 0) {
+        if (sceMcOpen(port, slot, (char *)t->name,
+                    mc_step_write_checked_bss_004B68D0[0] == 0 ? 0x203 : 3) != 0) {
             if (t->retry == 2) {
                 t->cmd = 0;
                 t->err = 0x3D;
@@ -135,11 +144,15 @@ case 5: {
         }
         break;
     case 11:
-        if (sceMcSync(1, 0, &result) == 0) break;
+        if (sceMcSync(1, 0, &result) == 0) {
+            break;
+        }
         if (result < 0) {
             if (t->retry == 2) {
                 Mc_SetErrorStatus(result);
-                if (t->err == 100) t->err = 0x3D;
+                if (t->err == 100) {
+                    t->err = 0x3D;
+                }
                 t->cmd = 0;
                 return -5;
             }
@@ -152,7 +165,8 @@ case 5: {
         t->step++;
         break;
     case 12:
-        status = sceMcSeek(mc_step_read_checked_bss_004B6474[0], mc_step_write_checked_bss_004B6380[0] - 0x20, 0);
+        status = sceMcSeek(mc_step_read_checked_bss_004B6474[0],
+                mc_step_write_checked_bss_004B6380[0] - 0x20, 0);
         if (status != 0) {
             if (t->retry == 2) {
                 t->err = 0x3D;
@@ -165,7 +179,9 @@ case 5: {
         }
         break;
     case 13:
-        if (sceMcSync(1, 0, &result) == 0) break;
+        if (sceMcSync(1, 0, &result) == 0) {
+            break;
+        }
         if (result < 0) {
             if (t->retry == 2) {
                 t->err = 0x3D;
@@ -196,7 +212,9 @@ case 5: {
         }
         break;
     case 16:
-        if (sceMcSync(1, 0, &result) == 0) break;
+        if (sceMcSync(1, 0, &result) == 0) {
+            break;
+        }
         if (result < 0) {
             if (t->retry != 2 && result != -8) {
                 t->retry++;
@@ -224,7 +242,9 @@ case 5: {
         }
         break;
     case 18:
-        if (sceMcSync(1, 0, &result) == 0) break;
+        if (sceMcSync(1, 0, &result) == 0) {
+            break;
+        }
         if (result < 0) {
             if (t->retry == 2) {
                 t->err = 0x3D;
@@ -243,11 +263,15 @@ case 5: {
             bytes = t->size - mc_step_write_checked_bss_004B6384[0];
             if (mc_step_write_checked_bss_004B6384[0] == 0) {
                 *(u32 *)D_004B6478 = t->size;
-                if (bytes > 0x3FA) bytes = 0x3FB;
+                if (bytes > 0x3FA) {
+                    bytes = 0x3FB;
+                }
                 dataStart = 4;
             } else {
                 dataStart = 0;
-                if (bytes > 0x3FE) bytes = 0x3FF;
+                if (bytes > 0x3FE) {
+                    bytes = 0x3FF;
+                }
             }
             used = bytes + dataStart;
             checksum = 0;
@@ -277,7 +301,9 @@ case 5: {
                 mc_step_write_checked_bss_004B6384[0]++;
             }
             mc_step_write_checked_bss_004B6384[0] += bytes;
-            if (used & 0x1F) used = (used & ~0x1F) + 0x20;
+            if (used & 0x1F) {
+                used = (used & ~0x1F) + 0x20;
+            }
             mc_step_write_checked_bss_004B6388[0] = used;
             t->retry = 0;
             t->step++;
@@ -286,7 +312,8 @@ case 5: {
         }
         break;
     case 20:
-        status = sceMcWrite(mc_step_read_checked_bss_004B6474[0], D_004B6478, mc_step_write_checked_bss_004B6388[0]);
+        status = sceMcWrite(mc_step_read_checked_bss_004B6474[0], D_004B6478,
+                mc_step_write_checked_bss_004B6388[0]);
         if (status != 0) {
             if (t->retry == 2) {
                 t->err = 0x3D;
@@ -299,7 +326,9 @@ case 5: {
         }
         break;
     case 21:
-        if (sceMcSync(1, 0, &result) == 0) break;
+        if (sceMcSync(1, 0, &result) == 0) {
+            break;
+        }
         if (result < 0) {
             if (t->retry != 2 && result != -8) {
                 t->retry++;
@@ -327,7 +356,9 @@ case 5: {
         }
         break;
     case 23:
-        if (sceMcSync(1, 0, &result) == 0) break;
+        if (sceMcSync(1, 0, &result) == 0) {
+            break;
+        }
         t->cmd = 0;
         if (result < 0) {
             if (t->retry == 2) {
@@ -341,8 +372,12 @@ case 5: {
         t->err = 0x3E;
         return 1;
     case 100:
-        if (sceMcSync(1, 0, &result) == 0) break;
-        if (mc_step_read_checked_bss_004B6474[0] < 0) goto fail;
+        if (sceMcSync(1, 0, &result) == 0) {
+            break;
+        }
+        if (mc_step_read_checked_bss_004B6474[0] < 0) {
+            goto fail;
+        }
         t->retry = 0;
         t->step++;
         break;
@@ -359,12 +394,16 @@ case 5: {
         }
         break;
     case 102:
-        if (sceMcSync(1, 0, &result) == 0) break;
-    fail:
+        if (sceMcSync(1, 0, &result) == 0) {
+            break;
+        }
+fail:
         status = t->x90;
         t->err = 0x3D;
         t->cmd = 0;
-        if (status >= 0) status = -999;
+        if (status >= 0) {
+            status = -999;
+        }
         return status;
     }
     return 0;

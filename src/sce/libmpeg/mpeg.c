@@ -13,8 +13,7 @@
 /* The DMAC and IPU registers are hardware the DMAC itself updates, so every
    access is volatile, except the second write of the enable register at
    0x1000F590, whose address is already live from the first write. */
-void sceMpegInit(void)
-{
+void sceMpegInit(void) {
     int intr;
 
     intr = DIntr();
@@ -30,15 +29,13 @@ void sceMpegInit(void)
     sceIpuInit();
 }
 
-int sceMpegCreate(sceMpeg *mp, void *buf, int size)
-{
+int sceMpegCreate(sceMpeg *mp, void *buf, int size) {
     MpegSys *p;
     unsigned int n;
 
     memset(buf, 0, size); /* STA: SDK 2.5 clears the work area */
     p = (MpegSys *)((((unsigned int)buf + 3) >> 2) << 2);
     n = size - ((char *)p - (char *)buf);
-
     if (n < sizeof(MpegSys)) {
         _Error(p, "The size of work area is too small");
         return 0;
@@ -112,19 +109,17 @@ int sceMpegCreate(sceMpeg *mp, void *buf, int size)
     p->tmpRefGOPreset = 0;
 }
 
-int sceMpegDelete(sceMpeg *m)
-{
+int sceMpegDelete(sceMpeg *m) {
     return 1;
 }
 
-void sceMpegAddBs(sceMpeg *mp, int data, int size)
-{
+void sceMpegAddBs(sceMpeg *mp, int data, int size) {
     _sendDataToIPU(mp->sys, data, (size + 0x13) / 16 * 16);
 }
 
-int sceMpegGetPicture(sceMpeg *mp, unsigned int buf, int size)
-{
+int sceMpegGetPicture(sceMpeg *mp, unsigned int buf, int size) {
     MpegSys *p = mp->sys;
+
     buf = (buf & 0x0FFFFFFF) | 0x20000000;
     p->csc = 1;
     p->imageBuff = buf;
@@ -134,9 +129,9 @@ int sceMpegGetPicture(sceMpeg *mp, unsigned int buf, int size)
     return _getpic(mp);
 }
 
-int sceMpegGetPictureRAW8(sceMpeg *mp, unsigned int buf, int size, int a3)
-{
+int sceMpegGetPictureRAW8(sceMpeg *mp, unsigned int buf, int size, int a3) {
     MpegSys *p = mp->sys;
+
     p->buffSize = size;
     p->imageBuff = (buf & 0x0FFFFFFF) | 0x20000000;
     p->csc = 0;
@@ -145,10 +140,10 @@ int sceMpegGetPictureRAW8(sceMpeg *mp, unsigned int buf, int size, int a3)
     return _getpic(mp);
 }
 
-int sceMpegGetPictureRAW8xy(sceMpeg *mp, unsigned int buf, int mbw, int mbh)
-{
+int sceMpegGetPictureRAW8xy(sceMpeg *mp, unsigned int buf, int mbw, int mbh) {
     MpegSys *p = mp->sys;
     int prod;
+
     p->buffHeight = mbh << 4;
     p->imageBuff = (buf & 0x0FFFFFFF) | 0x20000000;
     prod = mbw * mbh;
@@ -158,36 +153,35 @@ int sceMpegGetPictureRAW8xy(sceMpeg *mp, unsigned int buf, int mbw, int mbh)
     return _getpic(mp);
 }
 
-void sceMpegSetDecodeMode(sceMpeg *mp, int ni, int np, int nb)
-{
+void sceMpegSetDecodeMode(sceMpeg *mp, int ni, int np, int nb) {
     MpegSys *p = mp->sys;
+
     p->ni = ni;
     p->np = np;
     p->nb = nb;
 }
 
-void sceMpegGetDecodeMode(sceMpeg *mp, int *ni, int *np, int *nb)
-{
+void sceMpegGetDecodeMode(sceMpeg *mp, int *ni, int *np, int *nb) {
     MpegSys *p = mp->sys;
+
     *ni = p->ni;
     *np = p->np;
     *nb = p->nb;
 }
 
-int sceMpegIsEnd(sceMpeg *mp)
-{
+int sceMpegIsEnd(sceMpeg *mp) {
     return mp->sys->isEnd;
 }
 
-int sceMpegIsRefBuffEmpty(sceMpeg *mp)
-{
+int sceMpegIsRefBuffEmpty(sceMpeg *mp) {
     MpegSys *p = mp->sys;
+
     return p->refCount == 0;
 }
 
-void sceMpegReset(sceMpeg *mp)
-{
+void sceMpegReset(sceMpeg *mp) {
     MpegSys *p = mp->sys;
+
     p->isEnd = 0;
     p->refCount = 0;
     p->outState = 0;
@@ -199,43 +193,50 @@ void sceMpegReset(sceMpeg *mp)
     _initSeqAgain(p);
 }
 
-int sceMpegClearRefBuff(sceMpeg *mp)
-{
+int sceMpegClearRefBuff(sceMpeg *mp) {
     MpegSys *p = mp->sys;
 
-    if (p->forwFrame != 0)
+    if (p->forwFrame != 0) {
         *(int *)((char *)p->forwFrame + 0x28) = 0;
-    if (p->forwTop != 0)
+    }
+    if (p->forwTop != 0) {
         *(int *)((char *)p->forwTop + 0x28) = 0;
-    if (p->forwBot != 0)
+    }
+    if (p->forwBot != 0) {
         *(int *)((char *)p->forwBot + 0x28) = 0;
-    if (p->backFrame != 0)
+    }
+    if (p->backFrame != 0) {
         *(int *)((char *)p->backFrame + 0x28) = 0;
-    if (p->backTop != 0)
+    }
+    if (p->backTop != 0) {
         *(int *)((char *)p->backTop + 0x28) = 0;
-    if (p->backBot != 0)
+    }
+    if (p->backBot != 0) {
         *(int *)((char *)p->backBot + 0x28) = 0;
+    }
     return 1;
 }
 
-sceMpegCallback sceMpegAddCallback(sceMpeg *mp, int type, sceMpegCallback func, void *data)
-{
+sceMpegCallback sceMpegAddCallback(sceMpeg *mp, int type, sceMpegCallback func, void *data) {
     MpegSys *p = mp->sys;
     sceMpegCallback old;
+
     p->cb[type].data = data;
     old = p->cb[type].func;
     p->cb[type].func = func;
     return old;
 }
 
-int _dispatchMpegCallback(sceMpeg *mp, int *cbdata)
-{
+int _dispatchMpegCallback(sceMpeg *mp, int *cbdata) {
     int rv = 0;
+
     if (mp != 0) {
         MpegSys *p = mp->sys;
+
         if (p != 0) {
             int type = *cbdata;
             sceMpegCallback fn = p->cb[type].func;
+
             if (fn != 0) {
                 rv = fn(mp, cbdata, p->cb[type].data);
             }
@@ -244,90 +245,82 @@ int _dispatchMpegCallback(sceMpeg *mp, int *cbdata)
     return rv;
 }
 
-void _dispatchMpegCbNodata(sceMpeg *mp)
-{
+void _dispatchMpegCbNodata(sceMpeg *mp) {
     int buf[8];
+
     buf[0] = 1;
     _dispatchMpegCallback(mp, buf);
 }
 
-void sceMpegSetDefaultPtsGap(sceMpeg *mp, long long gap)
-{
+void sceMpegSetDefaultPtsGap(sceMpeg *mp, long long gap) {
     MpegSys *p = mp->sys;
+
     p->usePtsGap = 1;
     p->ptsGap = gap;
 }
 
-void sceMpegResetDefaultPtsGap(sceMpeg *mp)
-{
+void sceMpegResetDefaultPtsGap(sceMpeg *mp) {
     MpegSys *p = mp->sys;
+
     p->usePtsGap = 0;
     p->ptsGap = 0;
 }
 
-void sceMpegSetImageBuff(sceMpeg *mp, int buff)
-{
+void sceMpegSetImageBuff(sceMpeg *mp, int buff) {
     mp->sys->imageBuff = buff;
 }
 
-int sceMpegDispWidth(sceMpeg *mp)
-{
+int sceMpegDispWidth(sceMpeg *mp) {
     return mp->sys->dispWidth;
 }
 
-int sceMpegDispHeight(sceMpeg *mp)
-{
+int sceMpegDispHeight(sceMpeg *mp) {
     return mp->sys->dispHeight;
 }
 
-int *sceMpegDispCenterOffX(sceMpeg *mp)
-{
+int *sceMpegDispCenterOffX(sceMpeg *mp) {
     return mp->sys->centerOffX;
 }
 
 /* returns the horizontal offsets too, as the ROM's code does */
-int *sceMpegDispCenterOffY(sceMpeg *mp)
-{
+int *sceMpegDispCenterOffY(sceMpeg *mp) {
     return mp->sys->centerOffX;
 }
 
-int sceSetBrokenLink(sceMpeg *mp, int pending)
-{
+int sceSetBrokenLink(sceMpeg *mp, int pending) {
     MpegSys *p = mp->sys;
     int old = p->brokenLink;
+
     p->brokenLink = pending;
     return old;
 }
 
-void sceSetPtm(sceMpeg *mp, long long ptm)
-{
+void sceSetPtm(sceMpeg *mp, long long ptm) {
     MpegSys *p = mp->sys;
+
     p->ptm = ptm;
     p->ptmState = 1;
 }
 
-void _alalcInit(MpegHeap *heap, int base, int size)
-{
+void _alalcInit(MpegHeap *heap, int base, int size) {
     heap->base = base;
     heap->size = size;
     heap->cur = base;
     heap->dynamic = base;
 }
 
-void _alalcSetDynamic(MpegHeap *heap)
-{
+void _alalcSetDynamic(MpegHeap *heap) {
     heap->dynamic = heap->cur;
 }
 
-void _alalcFree(MpegHeap *heap)
-{
+void _alalcFree(MpegHeap *heap) {
     heap->cur = heap->dynamic;
 }
 
-int _alalcAlloc(MpegSys *p, MpegHeap *heap, int size, unsigned int align)
-{
+int _alalcAlloc(MpegSys *p, MpegHeap *heap, int size, unsigned int align) {
     unsigned int rounded;
     unsigned int total;
+
     rounded = ((heap->cur + align - 1) / align) * align;
     total = rounded + size;
     if (heap->base + heap->size >= total) {
@@ -338,13 +331,11 @@ int _alalcAlloc(MpegSys *p, MpegHeap *heap, int size, unsigned int align)
     return 0;
 }
 
-int _alalcRest(MpegHeap *heap)
-{
+int _alalcRest(MpegHeap *heap) {
     return heap->base + heap->size - heap->cur;
 }
 
-int _getpic(sceMpeg *mp)
-{
+int _getpic(sceMpeg *mp) {
     int code = 1;
     int ret = 0;
     MpegSys *p = mp->sys;
@@ -391,8 +382,7 @@ int _getpic(sceMpeg *mp)
     return 1;
 }
 
-int _decodeOrSkipFrame(sceMpeg *mp, int count, int limit)
-{
+int _decodeOrSkipFrame(sceMpeg *mp, int count, int limit) {
     int skip = 0;
     int ret;
     MpegSys *p = mp->sys;
@@ -428,16 +418,14 @@ int _decodeOrSkipFrame(sceMpeg *mp, int count, int limit)
     return ret;
 }
 
-int _decodeOrSkip(sceMpeg *mp, int count, int limit)
-{
+int _decodeOrSkip(sceMpeg *mp, int count, int limit) {
     if (mp->sys->picture_structure != 3) {
         return _decodeOrSkipField(mp, count, limit);
     }
     return _decodeOrSkipFrame(mp, count, limit);
 }
 
-int _decodeOrSkipField(sceMpeg *mp, int count, int limit)
-{
+int _decodeOrSkipField(sceMpeg *mp, int count, int limit) {
     int dec = 0;
     int ret;
     int want;
@@ -489,10 +477,10 @@ int _decodeOrSkipField(sceMpeg *mp, int count, int limit)
     return ret;
 }
 
-int _sceMpegFlush(sceMpeg *mp)
-{
+int _sceMpegFlush(sceMpeg *mp) {
     MpegSys *p = mp->sys;
     int ret = 0;
+
     if (p->refCount != 0 && p->outState != 0) {
         _lastFrame(p);
         mp->frameCount = p->totalFrames - p->frameBase;

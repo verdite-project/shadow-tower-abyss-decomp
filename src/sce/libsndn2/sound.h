@@ -105,5 +105,4 @@ int SgStPcmLseek(unsigned int ch, unsigned int offset);
 void SgStPcmVolume(unsigned long long mask, unsigned int left, int right);
 int SgStPcmIopReadAddr(unsigned int ch);
 int SgStPcmBufMode(int mode, long mask, int addr);
-
 #endif /* SCE_LIBSNDN2_SOUND_H */

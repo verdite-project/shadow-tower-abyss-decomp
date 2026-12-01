@@ -3,8 +3,7 @@
 #include <libdev_internal.h>
 
 /* 0 idle, 1 stopped, 2 waiting, 3 transferring to VU0, 4 decoding */
-int sceDevVif0GetStat(void)
-{
+int sceDevVif0GetStat(void) {
     unsigned int v = LIBDEV_REG32(VIF0_STAT);
 
     if (!(v & 3)) {

@@ -7,18 +7,78 @@
 #include "game/item.h"
 #include "game/math.h"
 #include "game/effect.h"
-typedef struct { u8 pad[0x14]; s32 x14; u8 b0:1; u8 b1:1; } G2C4;
-typedef struct { u8 lo:3; u8 f3:3; } BF;
-typedef struct { f32 v[4]; s32 x10; u8 b14; char p15[3]; s32 x18; } Out;
-typedef struct { u8 pad[0x1C]; u16 x1C; u8 p[0xA]; } T_Map_StreamUpdate;
+
+typedef struct {
+    u8 pad[0x14];
+    s32 x14;
+    u8 b0 : 1;
+    u8 b1 : 1;
+} G2C4;
+
+typedef struct {
+    u8 lo : 3;
+    u8 f3 : 3;
+} BF;
+
+typedef struct {
+    f32 v[4];
+    s32 x10;
+    u8 b14;
+    char p15[3];
+    s32 x18;
+} Out;
+
+typedef struct {
+    u8 pad[0x1C];
+    u16 x1C;
+    u8 p[0xA];
+} T_Map_StreamUpdate;
+
 /* a view of MapObjArea, not merged */
-typedef struct { s32 id; u8 pad[0x6E]; u16 x72; u8 p74[0xCC]; T_Map_StreamUpdate *x140; u8 p144[0x40]; Word2 *x184; } O_MapObj_DropItem;
-typedef struct { s32 x0; char p[0x8A]; s16 x8E; } U_Map_FindLoaded;
-typedef struct { s32 id; } O_Map_GetLightIndex;
-typedef struct { char pad[0x1D8]; u8 b0:1; } O2;
-typedef struct { u8 pad[0x20]; u16 x20; u8 pad2[0x30 - 0x22]; } Ent;
+typedef struct {
+    s32 id;
+    u8 pad[0x6E];
+    u16 x72;
+    u8 p74[0xCC];
+    T_Map_StreamUpdate *x140;
+    u8 p144[0x40];
+    Word2 *x184;
+} O_MapObj_DropItem;
+
+typedef struct {
+    s32 x0;
+    char p[0x8A];
+    s16 x8E;
+} U_Map_FindLoaded;
+
+typedef struct {
+    s32 id;
+} O_Map_GetLightIndex;
+
+typedef struct {
+    char pad[0x1D8];
+    u8 b0 : 1;
+} O2;
+
+typedef struct {
+    u8 pad[0x20];
+    u16 x20;
+    u8 pad2[0x30 - 0x22];
+} Ent;
+
 /* a view of MapObjArea, not merged */
-typedef struct { s32 id; u8 pad[0x72]; u16 x76; u8 pad2[0x148 - 0x78]; Ent *x148; u8 pad3[0x18C - 0x14C]; u32 *x18C; u8 pad4[0x1D8 - 0x190]; u8 x1D8; } O_Map_GetGlowIndex;
+typedef struct {
+    s32 id;
+    u8 pad[0x72];
+    u16 x76;
+    u8 pad2[0x148 - 0x78];
+    Ent *x148;
+    u8 pad3[0x18C - 0x14C];
+    u32 *x18C;
+    u8 pad4[0x1D8 - 0x190];
+    u8 x1D8;
+} O_Map_GetGlowIndex;
+
 extern G2C4 *D_002022C4;
 extern BF D_00222A54[];
 extern u8 load_buf_00270F40[0x80000];
@@ -31,6 +91,7 @@ extern s32 map_bss_004B4BC8[];
 extern s32 map_bss_004B4BCC[];
 extern s32 map_bss_004B4BB8[];
 extern f32 map_bss_004B4B94[];
+
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
 /* .bss */
 s32 map_bss_004B4BC0[0x4];
@@ -38,10 +99,20 @@ s32 map_bss_004B4BB0[0x4];
 
 extern f32 D_004B4B98[];
 extern s32 D_004B4B9C[];
-typedef struct { f32 v[4]; char p10[0x14]; s32 x24; char p28[8]; s32 h; s32 x34; } View_Map_StreamGetResult;
+
+typedef struct {
+    f32 v[4];
+    char p10[0x14];
+    s32 x24;
+    char p28[8];
+    s32 h;
+    s32 x34;
+} View_Map_StreamGetResult;
+
 extern MapObjArea **map_sbss_00201E80[2];
 extern MapObjArea **map_sbss_00201E88;
 extern MapObjArea **map_sbss_00201E8C;
+
 s32 Task_KillWrap(s32);
 s32 Task_SetPriorityWrap(u8 *, s32, u8 *);
 void Dma_SprCopy(u8 *, u8 *, s32);
@@ -49,9 +120,8 @@ s32 Obj_SetTimerEx(s32, s32, s32, s32);
 void Map_FreeArea(void *);
 void Task_Register(void (*)());
 void ItemObj_DropToGround(MapObjArea **, s32, MapObjArea *);
-void * ItemObj_Drop(void *, s16, void *, void *, s32, s32);
+void *ItemObj_Drop(void *, s16, void *, void *, s32, s32);
 void Script_SendEvent(s32, s32, s32);
-
 
 void Map_StreamUpdate(void) {
     u8 buf[0x100];
@@ -60,8 +130,13 @@ void Map_StreamUpdate(void) {
     s32 off;
     s32 r;
     s32 x;
-    if (D_002022C4 == 0) return;
-    if (D_002022C4->b1 && D_002022C4->x14 != 0) return;
+
+    if (D_002022C4 == 0) {
+        return;
+    }
+    if (D_002022C4->b1 && D_002022C4->x14 != 0) {
+        return;
+    }
     if (map_bss_004B4BB0[0] != -1) {
         if (map_bss_004B4BC0[0] != 0) {
             if ((u8)Task_KillWrap(map_bss_004B4BC0[0])) {
@@ -71,7 +146,9 @@ void Map_StreamUpdate(void) {
                 map_bss_004B4BC0[0] = 0;
             }
         }
-        if (map_bss_004B4BC0[0] != 0) return;
+        if (map_bss_004B4BC0[0] != 0) {
+            return;
+        }
         map_bss_004B4BBC[0] = 0;
         map_bss_004B4BB4[0] = map_bss_004B4BB0[0];
         map_bss_004B4B90[0] = map_bss_004B4B90[0];
@@ -97,9 +174,14 @@ void Map_StreamUpdate(void) {
             off = q << 4;
             r = n - off;
             FlushCache(0);
-            Dma_SprCopy((u8 *)(**(s32 **)(*(s32 *)map_bss_004B4BC4[0] + 0x24) + map_bss_004B4BCC[0]), load_buf_00270F40, q);
+            Dma_SprCopy(
+                    (u8 *)(**(s32 **)(*(s32 *)map_bss_004B4BC4[0] + 0x24) + map_bss_004B4BCC[0]),
+                    load_buf_00270F40, q);
             if (r > 0) {
-                memcpy((u8 *)(**(s32 **)(*(s32 *)map_bss_004B4BC4[0] + 0x24) + map_bss_004B4BCC[0]) + off, load_buf_00270F40 + off, r);
+                memcpy((u8 *)(**(s32 **)(*(s32 *)map_bss_004B4BC4[0] + 0x24) +
+                               map_bss_004B4BCC[0]) +
+                                off,
+                        load_buf_00270F40 + off, r);
             }
             map_bss_004B4BCC[0] += n;
             Task_RemoveWrap(map_bss_004B4BC0[0]);
@@ -114,7 +196,9 @@ void Map_StreamUpdate(void) {
                     }
                 }
                 if (D_004B4BBE[0]) {
-                    if (Obj_SetTimer(map_bss_004B4BC0[0], 2)) break;
+                    if (Obj_SetTimer(map_bss_004B4BC0[0], 2)) {
+                        break;
+                    }
                 }
                 D_004B4BBE[0] = 0;
                 Map_LoadTextures(map_bss_004B4BC4[0]);
@@ -130,7 +214,6 @@ void Map_StreamUpdate(void) {
         }
     }
 }
-
 
 void Map_StreamFlush(void) {
     if ((*map_bss_004B4BC0) != 0) {
@@ -159,15 +242,20 @@ static inline void reset(void) {
     map_bss_004B4BC4[0] = 0;
     D_004B4BBE[0] = 0;
 }
+
 static inline s32 status(void) {
     s32 r = 0;
-    if (map_bss_004B4BC0[0] != 0) r = Task_KillWrap(map_bss_004B4BC0[0]);
+
+    if (map_bss_004B4BC0[0] != 0) {
+        r = Task_KillWrap(map_bss_004B4BC0[0]);
+    }
     return r;
 }
 
 void Map_StreamStart(void) {
     s8 *p;
     s32 x;
+
     if (map_bss_004B4BB4[0] != -1) {
         if ((u8)status() != 3 && (u8)status() != 6) {
             while (!map_bss_004B4BBC[0]) {
@@ -194,12 +282,12 @@ void Map_StreamStart(void) {
     }
 }
 
-
-s32 Map_StreamGetResult(Out *o)
-{
+s32 Map_StreamGetResult(Out *o) {
     s32 r = 0;
-    if (((View_Map_StreamGetResult *)map_bss_004B4B90)->h)
+
+    if (((View_Map_StreamGetResult *)map_bss_004B4B90)->h) {
         r = Task_KillWrap(((View_Map_StreamGetResult *)map_bss_004B4B90)->h);
+    }
     if (o) {
         sceVu0CopyVector(o->v, ((View_Map_StreamGetResult *)map_bss_004B4B90)->v);
         o->x10 = ((View_Map_StreamGetResult *)map_bss_004B4B90)->x24;
@@ -222,7 +310,6 @@ void Map_RequestArea(s32 arg0, f32 *arg1, s32 arg2) {
         D_004B4B9C[0] = 0;
     }
 }
-
 
 void Map_StreamInit(void) {
     if ((*map_bss_004B4BC0) != 0) {
@@ -253,40 +340,63 @@ void MapObj_DropItem(u16 a0, u16 a1) {
     O_MapObj_DropItem **h;
     s32 i;
     O_MapObj_DropItem *o;
+
     h = 0;
-    if (C) { O_MapObj_DropItem *t = *C; if (t && t->id == a0) h = C; }
-    if (D) { O_MapObj_DropItem *t = *D; if (t && t->id == a0) h = D; }
-    if (h == 0) return;
+    if (C) {
+        O_MapObj_DropItem *t = *C;
+
+        if (t && t->id == a0) {
+            h = C;
+        }
+    }
+    if (D) {
+        O_MapObj_DropItem *t = *D;
+
+        if (t && t->id == a0) {
+            h = D;
+        }
+    }
+    if (h == 0) {
+        return;
+    }
     i = 0;
     if (0 < (*h)->x72) {
         do {
             Word2 *u;
             T_Map_StreamUpdate *t;
+
             t = &(*h)->x140[i];
             u = &(*h)->x184[i];
-            if (t->x1C == a1) ItemObj_DropToGround(h, u->x0, *h);
+            if (t->x1C == a1) {
+                ItemObj_DropToGround(h, u->x0, *h);
+            }
             i++;
         } while (i < (*h)->x72);
     }
 }
+
 #undef C
 #undef D
-
 
 void MapObj_SpawnItem(s32 a0, s32 a1, s32 a2, s32 a3, s32 t0, u16 id, s32 t2) {
     Rec4 *o;
     Rec4 *p;
+
     o = 0;
     p = map_sbss_00201E80[2];
-    if (p && p->p && *p->p == id) o = p;
+    if (p && p->p && *p->p == id) {
+        o = p;
+    }
     p = map_sbss_00201E80[3];
-    if (p && p->p && *p->p == id) o = p;
+    if (p && p->p && *p->p == id) {
+        o = p;
+    }
     if (o && (u32)a0 < 0x400 && id < 200 && Inventory_CountItem(a0, 1)) {
         ItemObj_Drop((void *)(o), a0, (void *)(a1), (void *)(a2), t2, (s32)(0));
     }
 }
 
-void MapObj_SendEvent(void * arg0, s32 arg1) {
+void MapObj_SendEvent(void *arg0, s32 arg1) {
     s32 *temp_6;
 
     if (arg0 != NULL) {
@@ -296,17 +406,19 @@ void MapObj_SendEvent(void * arg0, s32 arg1) {
         }
     }
 }
-#undef C
-#undef D
-#undef C
-#undef D
 
+#undef C
+#undef D
+#undef C
+#undef D
 
 s32 *Map_FindLoaded(s32 arg0) {
-    if ((M2C_FIELD(&map_sbss_00201E80, s32 **, 8) != NULL) && (*M2C_FIELD(&map_sbss_00201E80, s32 **, 8) == arg0)) {
+    if ((M2C_FIELD(&map_sbss_00201E80, s32 **, 8) != NULL) &&
+            (*M2C_FIELD(&map_sbss_00201E80, s32 **, 8) == arg0)) {
         return M2C_FIELD(&map_sbss_00201E80, s32 **, 8);
     }
-    if ((M2C_FIELD(&map_sbss_00201E80, s32 **, 0xC) != NULL) && (*M2C_FIELD(&map_sbss_00201E80, s32 **, 0xC) == arg0)) {
+    if ((M2C_FIELD(&map_sbss_00201E80, s32 **, 0xC) != NULL) &&
+            (*M2C_FIELD(&map_sbss_00201E80, s32 **, 0xC) == arg0)) {
         return M2C_FIELD(&map_sbss_00201E80, s32 **, 0xC);
     }
     return NULL;
@@ -314,27 +426,50 @@ s32 *Map_FindLoaded(s32 arg0) {
 
 void Map_SetVar(s32 arg0, s16 arg1) {
     U_Map_FindLoaded *r = 0;
-    if ((map_sbss_00201E88 ? (*map_sbss_00201E88)->x1D8.b0 != 0 : 0) && ((U_Map_FindLoaded *)*map_sbss_00201E88)->x0 == arg0) r = (U_Map_FindLoaded *)*map_sbss_00201E88;
-    if ((map_sbss_00201E8C ? (*map_sbss_00201E8C)->x1D8.b0 != 0 : 0) && ((U_Map_FindLoaded *)*map_sbss_00201E8C)->x0 == arg0) r = (U_Map_FindLoaded *)*map_sbss_00201E8C;
-    if (r) r->x8E = arg1;
+
+    if ((map_sbss_00201E88 ? (*map_sbss_00201E88)->x1D8.b0 != 0 : 0) &&
+            ((U_Map_FindLoaded *)*map_sbss_00201E88)->x0 == arg0) {
+        r = (U_Map_FindLoaded *)*map_sbss_00201E88;
+    }
+    if ((map_sbss_00201E8C ? (*map_sbss_00201E8C)->x1D8.b0 != 0 : 0) &&
+            ((U_Map_FindLoaded *)*map_sbss_00201E8C)->x0 == arg0) {
+        r = (U_Map_FindLoaded *)*map_sbss_00201E8C;
+    }
+    if (r) {
+        r->x8E = arg1;
+    }
 }
 
-static inline s32 act(O_Map_GetLightIndex **p) { return p ? (((O2 *)*p)->b0 != 0) : 0; }
+static inline s32 act(O_Map_GetLightIndex **p) {
+    return p ? (((O2 *)*p)->b0 != 0) : 0;
+}
+
 s16 Map_GetLightIndex(s32 id, s32 base) {
     s32 r = -1;
-    if (act(((O_Map_GetLightIndex **)map_sbss_00201E88)) && (*((O_Map_GetLightIndex **)map_sbss_00201E88))->id == id) r = 0;
-    if (act(((O_Map_GetLightIndex **)map_sbss_00201E8C)) && (*((O_Map_GetLightIndex **)map_sbss_00201E8C))->id == id) r = 1;
-    if (r == -1) return r;
+
+    if (act(((O_Map_GetLightIndex **)map_sbss_00201E88)) &&
+            (*((O_Map_GetLightIndex **)map_sbss_00201E88))->id == id) {
+        r = 0;
+    }
+    if (act(((O_Map_GetLightIndex **)map_sbss_00201E8C)) &&
+            (*((O_Map_GetLightIndex **)map_sbss_00201E8C))->id == id) {
+        r = 1;
+    }
+    if (r == -1) {
+        return r;
+    }
     return base + r * 64;
 }
 
 #define TB ((O_Map_GetGlowIndex ***)&map_sbss_00201E80)
+
 static inline O_Map_GetGlowIndex *get(s32 arg0) {
     s32 var_v1;
     s32 var_v1_2;
     O_Map_GetGlowIndex *t;
     O_Map_GetGlowIndex *t2;
     O_Map_GetGlowIndex *r;
+
     r = NULL;
     if (TB[2] != NULL) {
         var_v1 = ((*TB[2])->x1D8 & 1) != 0;
@@ -372,17 +507,16 @@ u16 Map_GetGlowIndex(s32 arg0, s32 arg1) {
     }
     return 0;
 }
+
 #undef TB
 #undef TB
 #undef C
 #undef D
 #undef TB
 
-
-void MapObj_SpawnSfx(s16 arg0, s16 arg1, Vec * arg2_in, Vec * arg3_in) {
+void MapObj_SpawnSfx(s16 arg0, s16 arg1, Vec *arg2_in, Vec *arg3_in) {
     s32 arg2 = (s32)arg2_in;
     s32 arg3 = (s32)arg3_in;
-
     f32 mtx[16];
     f32 scale[4];
     s32 var_v1;

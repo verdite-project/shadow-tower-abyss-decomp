@@ -1,5 +1,7 @@
 #include "game/data.h"
-void memset(s32 *, s32, s32);        /* extern */
+
+void memset(s32 *, s32, s32); /* extern */
+
 extern u8 movie_bss_004BD310[];
 extern u8 D_004BD311[];
 extern u8 D_004BD312[];

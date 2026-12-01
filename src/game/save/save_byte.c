@@ -1,11 +1,33 @@
 #include "game/data.h"
 #include "game/save.h"
 #include "sdk/string.h"
+
 typedef InvSlot Slot;
-typedef struct { u8 x0[0x20]; u8 x20[0x20]; u8 x40[0x20]; u8 x60[0x120]; u8 x180[0x40]; } Rec_Save_InitNewGame;
-typedef struct { u8 pad0[0xE]; u8 xE; u8 xF; u8 pad10[0xA0 - 0x10]; u32 xA0[0x40]; } Sv;
+
+typedef struct {
+    u8 x0[0x20];
+    u8 x20[0x20];
+    u8 x40[0x20];
+    u8 x60[0x120];
+    u8 x180[0x40];
+} Rec_Save_InitNewGame;
+
+typedef struct {
+    u8 pad0[0xE];
+    u8 xE;
+    u8 xF;
+    u8 pad10[0xA0 - 0x10];
+    u32 xA0[0x40];
+} Sv;
+
 typedef SaveRec Rec_Save_BuildGame;
-typedef struct { u8 pad0[0x60]; s16 x60[16]; u8 pad80[0x1C0 - 0x80]; } Grp;
+
+typedef struct {
+    u8 pad0[0x60];
+    s16 x60[16];
+    u8 pad80[0x1C0 - 0x80];
+} Grp;
+
 typedef struct {
     Rec_Save_BuildGame r0;
     u8 pad20[0xF];
@@ -22,11 +44,21 @@ typedef struct {
     u8 pad5C00[0x7C00 - 0x5C00];
     Rec_Save_BuildGame r5;
 } Big_Save_BuildGame;
+
 typedef SaveRec Rec_Save_BuildOptions;
-typedef struct { Rec_Save_BuildOptions r0; u8 x20[0x10]; Rec_Save_BuildOptions r1; u8 pad[0x80]; Rec_Save_BuildOptions r2; } Big_Save_BuildOptions;
+
+typedef struct {
+    Rec_Save_BuildOptions r0;
+    u8 x20[0x10];
+    Rec_Save_BuildOptions r1;
+    u8 pad[0x80];
+    Rec_Save_BuildOptions r2;
+} Big_Save_BuildOptions;
+
 extern PlayerData *player_data_00201DC0;
 extern Rec_Save_InitNewGame *save_byte_sdata_00201DC4;
-void * PlayerData_Get(void);
+
+void *PlayerData_Get(void);
 
 u8 Save_GetByte2E(void) {
     return player_data_00201DC0->x2E;
@@ -38,6 +70,7 @@ u8 Save_GetByte2F(void) {
 
 static inline Slot *slot(s16 id) {
     Slot *s;
+
     if (0 > id || id >= 0x400) {
         s = NULL;
     } else {
@@ -49,6 +82,7 @@ static inline Slot *slot(s16 id) {
 void Save_InitNewGame(void) {
     Sv *sv;
     s32 i;
+
     sv = PlayerData_Get();
     for (i = 0; i < 0x2A; i++) {
         memset(save_byte_sdata_00201DC4[i].x0, 0, 0x20);
@@ -114,7 +148,9 @@ void Save_InitNewGame(void) {
 }
 
 #define FCC(s) ((s)[0] | ((s)[1] << 8) | ((s)[2] << 16) | ((s)[3] << 24))
-static inline void init_Save_BuildGame(Rec_Save_BuildGame *p, const s8 *s, u32 x4, u32 x10, u32 x14) {
+
+static inline void init_Save_BuildGame(
+        Rec_Save_BuildGame *p, const s8 *s, u32 x4, u32 x10, u32 x14) {
     p->tag = FCC(s);
     p->x4 = x4;
     p->a = 0x43;
@@ -194,7 +230,9 @@ void Save_BuildGame(Big_Save_BuildGame *b) {
 }
 
 #define FCC(s) ((s)[0] | ((s)[1] << 8) | ((s)[2] << 16) | ((s)[3] << 24))
-static inline void init_Save_BuildOptions(Rec_Save_BuildOptions *p, const s8 *s, u32 x4, u32 x10, u32 x14) {
+
+static inline void init_Save_BuildOptions(
+        Rec_Save_BuildOptions *p, const s8 *s, u32 x4, u32 x10, u32 x14) {
     p->tag = FCC(s);
     p->x4 = x4;
     p->a = 0x43;
@@ -207,8 +245,8 @@ static inline void init_Save_BuildOptions(Rec_Save_BuildOptions *p, const s8 *s,
     p->x1C = 0;
 }
 
-void Save_BuildOptions(s8 * b_in) {
-    Big_Save_BuildOptions * b = (Big_Save_BuildOptions *)b_in;
+void Save_BuildOptions(s8 *b_in) {
+    Big_Save_BuildOptions *b = (Big_Save_BuildOptions *)b_in;
 
     memset(b, 0, 0xF0);
     b->x20[0] = 0x20;

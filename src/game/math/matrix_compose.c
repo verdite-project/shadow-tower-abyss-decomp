@@ -1,5 +1,6 @@
 #include "common.h"
 #include "sdk/libvu0.h"
+
 extern Mtx mdl_create_instance_data_001F2340[];
 
 void Mtx_Compose(Mtx *m, Vec *t, Vec *r, Vec *s) {

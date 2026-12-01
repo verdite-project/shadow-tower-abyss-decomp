@@ -25,4 +25,5 @@ u8 hud_draw_bss_004A2CD0[0x10];
 u8 hud_draw_bss_004A28E0[0x3f0];
 u8 equip_draw_bss_004A28D0[0x10];
 s32 equip_draw_bss_004A28C0[0x4];
+
 u8 equip_draw_bss_004A1A50[0xe70] __attribute__((aligned(4)));

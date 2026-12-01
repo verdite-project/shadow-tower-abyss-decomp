@@ -6,8 +6,7 @@ typedef struct {
     int rem;
 } div_t;
 
-div_t div(int numer, int denom)
-{
+div_t div(int numer, int denom) {
     div_t r;
 
     r.quot = numer / denom;

@@ -2,7 +2,6 @@
 #include <math.h>
 #include <math_private.h>
 
-
 typedef union {
     double value;
     struct {
@@ -11,84 +10,69 @@ typedef union {
     } parts;
 } ieee_double_shape_type;
 
-#define EXTRACT_WORDS(hi, lo, d)                                                                   \
-    do {                                                                                           \
-        ieee_double_shape_type ew_u;                                                               \
-        ew_u.value = (d);                                                                          \
-        (hi) = ew_u.parts.msw;                                                                     \
-        (lo) = ew_u.parts.lsw;                                                                     \
+#define EXTRACT_WORDS(hi, lo, d)     \
+    do {                             \
+        ieee_double_shape_type ew_u; \
+        ew_u.value = (d);            \
+        (hi) = ew_u.parts.msw;       \
+        (lo) = ew_u.parts.lsw;       \
     } while (0)
-#define INSERT_WORDS(d, ix0, ix1)                                                                  \
-    do {                                                                                           \
-        ieee_double_shape_type iw_u;                                                               \
-        iw_u.parts.msw = (ix0);                                                                    \
-        iw_u.parts.lsw = (ix1);                                                                    \
-        (d) = iw_u.value;                                                                          \
-    } while (0)
-
-#define GET_HIGH_WORD(i, d)                                                                        \
-    do {                                                                                           \
-        ieee_double_shape_type gh_u;                                                               \
-        gh_u.value = (d);                                                                          \
-        (i) = gh_u.parts.msw;                                                                      \
-    } while (0)
-#define GET_LOW_WORD(i, d)                                                                         \
-    do {                                                                                           \
-        ieee_double_shape_type gl_u;                                                               \
-        gl_u.value = (d);                                                                          \
-        (i) = gl_u.parts.lsw;                                                                      \
-    } while (0)
-#define SET_HIGH_WORD(d, v)                                                                        \
-    do {                                                                                           \
-        ieee_double_shape_type sh_u;                                                               \
-        sh_u.value = (d);                                                                          \
-        sh_u.parts.msw = (v);                                                                      \
-        (d) = sh_u.value;                                                                          \
-    } while (0)
-#define SET_LOW_WORD(d, v)                                                                         \
-    do {                                                                                           \
-        ieee_double_shape_type sl_u;                                                               \
-        sl_u.value = (d);                                                                          \
-        sl_u.parts.lsw = (v);                                                                      \
-        (d) = sl_u.value;                                                                          \
+#define INSERT_WORDS(d, ix0, ix1)    \
+    do {                             \
+        ieee_double_shape_type iw_u; \
+        iw_u.parts.msw = (ix0);      \
+        iw_u.parts.lsw = (ix1);      \
+        (d) = iw_u.value;            \
     } while (0)
 
-static const double bp[] = {1.0, 1.5}, dp_h[] = {0.0, 5.84962487220764160156e-01},
-                    dp_l[] = {0.0, 1.35003920212974897128e-08};
-static const double zero = 0.0,
-    one = 1.0,
-    two = 2.0,
-    two53 = 9007199254740992.0,
-    huge = 1.0e300,
-    tiny = 1.0e-300,
-    L1 = 5.99999999999994648725e-01,
-    L2 = 4.28571428578550184252e-01,
-    L3 = 3.33333329818377432918e-01,
-    L4 = 2.72728123808534006489e-01,
-    L5 = 2.30660745775561754067e-01,
-    L6 = 2.06975017800338417784e-01,
-    P1 = 1.66666666666666019037e-01,
-    P2 = -2.77777777770155933842e-03,
-    P3 = 6.61375632143793436117e-05,
-    P4 = -1.65339022054652515390e-06,
-    P5 = 4.13813679705723846039e-08,
-    lg2 = 6.93147180559945286227e-01,
-    lg2_h = 6.93147182464599609375e-01,
-    lg2_l = -1.90465429995776804525e-09,
-    ovt = 8.0085662595372944372e-0017,
-    cp = 9.61796693925975554329e-01,
-    cp_h = 9.61796700954437255859e-01,
-    cp_l = -7.02846165095275826516e-09,
-    ivln2 = 1.44269504088896338700e+00,
-    ivln2_h = 1.44269502162933349609e+00,
-    ivln2_l = 1.92596299112661746887e-08;
+#define GET_HIGH_WORD(i, d)          \
+    do {                             \
+        ieee_double_shape_type gh_u; \
+        gh_u.value = (d);            \
+        (i) = gh_u.parts.msw;        \
+    } while (0)
+#define GET_LOW_WORD(i, d)           \
+    do {                             \
+        ieee_double_shape_type gl_u; \
+        gl_u.value = (d);            \
+        (i) = gl_u.parts.lsw;        \
+    } while (0)
+#define SET_HIGH_WORD(d, v)          \
+    do {                             \
+        ieee_double_shape_type sh_u; \
+        sh_u.value = (d);            \
+        sh_u.parts.msw = (v);        \
+        (d) = sh_u.value;            \
+    } while (0)
+#define SET_LOW_WORD(d, v)           \
+    do {                             \
+        ieee_double_shape_type sl_u; \
+        sl_u.value = (d);            \
+        sl_u.parts.lsw = (v);        \
+        (d) = sl_u.value;            \
+    } while (0)
+
+static const double bp[] = { 1.0, 1.5 }, dp_h[] = { 0.0, 5.84962487220764160156e-01 },
+                    dp_l[] = { 0.0, 1.35003920212974897128e-08 };
+
+static const double zero = 0.0, one = 1.0, two = 2.0, two53 = 9007199254740992.0, huge = 1.0e300,
+                    tiny = 1.0e-300, L1 = 5.99999999999994648725e-01,
+                    L2 = 4.28571428578550184252e-01, L3 = 3.33333329818377432918e-01,
+                    L4 = 2.72728123808534006489e-01, L5 = 2.30660745775561754067e-01,
+                    L6 = 2.06975017800338417784e-01, P1 = 1.66666666666666019037e-01,
+                    P2 = -2.77777777770155933842e-03, P3 = 6.61375632143793436117e-05,
+                    P4 = -1.65339022054652515390e-06, P5 = 4.13813679705723846039e-08,
+                    lg2 = 6.93147180559945286227e-01, lg2_h = 6.93147182464599609375e-01,
+                    lg2_l = -1.90465429995776804525e-09, ovt = 8.0085662595372944372e-0017,
+                    cp = 9.61796693925975554329e-01, cp_h = 9.61796700954437255859e-01,
+                    cp_l = -7.02846165095275826516e-09, ivln2 = 1.44269504088896338700e+00,
+                    ivln2_h = 1.44269502162933349609e+00, ivln2_l = 1.92596299112661746887e-08;
 
 double fabs(double x);
 double scalbn(double x, int n);
 double __ieee754_sqrt(double x);
 
-double __ieee754_pow(double x, double y)
-{
+double __ieee754_pow(double x, double y) {
     double z, ax, z_h, z_l, p_h, p_l;
     double y1, t1, t2, r, s, t, u, v, w;
     int i, j, k, yisint, n;
@@ -99,16 +83,15 @@ double __ieee754_pow(double x, double y)
     EXTRACT_WORDS(hy, ly, y);
     ix = hx & 0x7fffffff;
     iy = hy & 0x7fffffff;
-
     /* y==zero: x**0 = 1 */
-    if ((iy | ly) == 0)
+    if ((iy | ly) == 0) {
         return one;
-
+    }
     /* +-NaN return x+y */
     if (ix > 0x7ff00000 || ((ix == 0x7ff00000) && (lx != 0)) || iy > 0x7ff00000 ||
-        ((iy == 0x7ff00000) && (ly != 0)))
+            ((iy == 0x7ff00000) && (ly != 0))) {
         return x + y;
-
+    }
     /* determine if y is an odd int when x < 0
      * yisint = 0	... y is not an integer
      * yisint = 1	... y is an odd int
@@ -116,80 +99,89 @@ double __ieee754_pow(double x, double y)
      */
     yisint = 0;
     if (hx < 0) {
-        if (iy >= 0x43400000)
+        if (iy >= 0x43400000) {
             yisint = 2; /* even integer y */
-        else if (iy >= 0x3ff00000) {
+        } else if (iy >= 0x3ff00000) {
             k = (iy >> 20) - 0x3ff; /* exponent */
             if (k > 20) {
                 j = ly >> (52 - k);
-                if ((j << (52 - k)) == ly)
+                if ((j << (52 - k)) == ly) {
                     yisint = 2 - (j & 1);
+                }
             } else if (ly == 0) {
                 j = iy >> (20 - k);
-                if ((j << (20 - k)) == iy)
+                if ((j << (20 - k)) == iy) {
                     yisint = 2 - (j & 1);
+                }
             }
         }
     }
-
     /* special value of y */
     if (ly == 0) {
-        if (iy == 0x7ff00000) {                  /* y is +-inf */
-            if (((ix - 0x3ff00000) | lx) == 0)
-                return y - y;        /* inf**+-1 is NaN */
-            else if (ix >= 0x3ff00000) /* (|x|>1)**+-inf = inf,0 */
+        if (iy == 0x7ff00000) { /* y is +-inf */
+            if (((ix - 0x3ff00000) | lx) == 0) {
+                return y - y; /* inf**+-1 is NaN */
+            } else if (ix >= 0x3ff00000) { /* (|x|>1)**+-inf = inf,0 */
                 return (hy >= 0) ? y : zero;
-            else /* (|x|<1)**-,+inf = inf,0 */
+            } else { /* (|x|<1)**-,+inf = inf,0 */
                 return (hy < 0) ? -y : zero;
+            }
         }
         if (iy == 0x3ff00000) { /* y is  +-1 */
-            if (hy < 0)
+            if (hy < 0) {
                 return one / x;
-            else
+            } else {
                 return x;
+            }
         }
-        if (hy == 0x40000000)
-            return x * x;       /* y is  2 */
+        if (hy == 0x40000000) {
+            return x * x; /* y is  2 */
+        }
         if (hy == 0x3fe00000) { /* y is  0.5 */
-            if (hx >= 0)        /* x >= +0 */
+            if (hx >= 0) { /* x >= +0 */
                 return __ieee754_sqrt(x);
+            }
         }
     }
-
     ax = fabs(x);
     /* special value of x */
     if (lx == 0) {
         if (ix == 0x7ff00000 || ix == 0 || ix == 0x3ff00000) {
-            z = ax;          /*x is +-0,+-inf,+-1*/
-            if (hy < 0)
+            z = ax; /*x is +-0,+-inf,+-1*/
+            if (hy < 0) {
                 z = one / z; /* z = (1/|x|) */
+            }
             if (hx < 0) {
                 if (((ix - 0x3ff00000) | yisint) == 0) {
                     z = (z - z) / (z - z); /* (-1)**non-int is NaN */
-                } else if (yisint == 1)
+                } else if (yisint == 1) {
                     z = -z; /* (x<0)**odd = -(|x|**odd) */
+                }
             }
             return z;
         }
     }
-
     /* (x<0)**(non-int) is NaN */
-    if (((((unsigned int)hx >> 31) - 1) | yisint) == 0)
+    if (((((unsigned int)hx >> 31) - 1) | yisint) == 0) {
         return (x - x) / (x - x);
-
+    }
     /* |y| is huge */
-    if (iy > 0x41e00000) {     /* if |y| > 2**31 */
+    if (iy > 0x41e00000) { /* if |y| > 2**31 */
         if (iy > 0x43f00000) { /* if |y| > 2**64, must o/uflow */
-            if (ix <= 0x3fefffff)
+            if (ix <= 0x3fefffff) {
                 return (hy < 0) ? huge * huge : tiny * tiny;
-            if (ix >= 0x3ff00000)
+            }
+            if (ix >= 0x3ff00000) {
                 return (hy > 0) ? huge * huge : tiny * tiny;
+            }
         }
         /* over/underflow if x is not close to one */
-        if (ix < 0x3fefffff)
+        if (ix < 0x3fefffff) {
             return (hy < 0) ? huge * huge : tiny * tiny;
-        if (ix > 0x3ff00000)
+        }
+        if (ix > 0x3ff00000) {
             return (hy > 0) ? huge * huge : tiny * tiny;
+        }
         /* now |1-x| is tiny <= 2**-20, suffice to compute
            log(x) by x-x^2/2+x^3/3-x^4/4 */
         t = x - 1; /* t has 20 trailing zeros */
@@ -201,6 +193,7 @@ double __ieee754_pow(double x, double y)
         t2 = v - (t1 - u);
     } else {
         double s2, s_h, s_l, t_h, t_l;
+
         n = 0;
         /* take care subnormal number */
         if (ix < 0x00100000) {
@@ -212,17 +205,16 @@ double __ieee754_pow(double x, double y)
         j = ix & 0x000fffff;
         /* determine interval */
         ix = j | 0x3ff00000; /* normalize ix */
-        if (j <= 0x3988E)
+        if (j <= 0x3988E) {
             k = 0; /* |x|<sqrt(3/2) */
-        else if (j < 0xBB67A)
+        } else if (j < 0xBB67A) {
             k = 1; /* |x|<sqrt(3)   */
-        else {
+        } else {
             k = 0;
             n += 1;
             ix -= 0x00100000;
         }
         SET_HIGH_WORD(ax, ix);
-
         /* compute s = s_h+s_l = (x-1)/(x+1) or (x-1.5)/(x+1.5) */
         u = ax - bp[k]; /* bp[0]=1.0, bp[1]=1.5 */
         v = one / (ax + bp[k]);
@@ -257,11 +249,10 @@ double __ieee754_pow(double x, double y)
         SET_LOW_WORD(t1, 0);
         t2 = z_l - (((t1 - t) - dp_h[k]) - z_h);
     }
-
     s = one; /* s (sign of result -ve**odd) = -1 else = 1 */
-    if (((((unsigned int)hx >> 31) - 1) | (yisint - 1)) == 0)
+    if (((((unsigned int)hx >> 31) - 1) | (yisint - 1)) == 0) {
         s = -one; /* (-ve)**(odd int) */
-
+    }
     /* split up y into y1+y2 and compute (y1+y2)*(t1+t2) */
     y1 = y;
     SET_LOW_WORD(y1, 0);
@@ -269,19 +260,21 @@ double __ieee754_pow(double x, double y)
     p_h = y1 * t1;
     z = p_l + p_h;
     EXTRACT_WORDS(j, i, z);
-    if (j >= 0x40900000) {                           /* z >= 1024 */
-        if (((j - 0x40900000) | i) != 0)             /* if z > 1024 */
-            return s * huge * huge;                  /* overflow */
-        else {
-            if (p_l + ovt > z - p_h)
+    if (j >= 0x40900000) { /* z >= 1024 */
+        if (((j - 0x40900000) | i) != 0) { /* if z > 1024 */
+            return s * huge * huge; /* overflow */
+        } else {
+            if (p_l + ovt > z - p_h) {
                 return s * huge * huge; /* overflow */
+            }
         }
-    } else if ((j & 0x7fffffff) >= 0x4090cc00) {     /* z <= -1075 */
-        if (((j - 0xc090cc00) | i) != 0)             /* z < -1075 */
-            return s * tiny * tiny;                  /* underflow */
-        else {
-            if (p_l <= z - p_h)
+    } else if ((j & 0x7fffffff) >= 0x4090cc00) { /* z <= -1075 */
+        if (((j - 0xc090cc00) | i) != 0) { /* z < -1075 */
+            return s * tiny * tiny; /* underflow */
+        } else {
+            if (p_l <= z - p_h) {
                 return s * tiny * tiny; /* underflow */
+            }
         }
     }
     /*
@@ -296,8 +289,9 @@ double __ieee754_pow(double x, double y)
         t = zero;
         SET_HIGH_WORD(t, n & ~(0x000fffff >> k));
         n = ((n & 0x000fffff) | 0x00100000) >> (20 - k);
-        if (j < 0)
+        if (j < 0) {
             n = -n;
+        }
         p_h -= t;
     }
     t = p_l + p_h;
@@ -312,9 +306,10 @@ double __ieee754_pow(double x, double y)
     z = one - (r - z);
     GET_HIGH_WORD(j, z);
     j += (n << 20);
-    if ((j >> 20) <= 0)
+    if ((j >> 20) <= 0) {
         z = scalbn(z, n); /* subnormal output */
-    else
+    } else {
         SET_HIGH_WORD(z, j);
+    }
     return s * z;
 }

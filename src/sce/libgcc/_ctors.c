@@ -13,5 +13,4 @@
 /* We declare the lists here with two elements each,
    so that they are valid empty lists if no other definition is loaded.  */
 func_ptr __CTOR_LIST__[2];
-
 func_ptr __DTOR_LIST__[2];

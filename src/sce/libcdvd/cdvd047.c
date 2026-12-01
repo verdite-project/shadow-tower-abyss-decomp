@@ -11,40 +11,33 @@
  * by sceCdStInit, sceCdStStop and sceCdStPause, and tested by sceCdStRead
  * (explicit zero initialiser, so it stays in .data). */
 static int stStarted = 0; /* derived name */
-
 /* The member's own .bss: the mode record every call but sceCdStStart passes. */
 static CdRMode stMode; /* derived name */
 
-int sceCdStInit(int bufmax, int bankmax, void *buf)
-{
+int sceCdStInit(int bufmax, int bankmax, void *buf) {
     stStarted = 0;
     return sceCdStream(bufmax, bankmax, buf, 5, &stMode);
 }
 
-int sceCdStStart(int lsn, CdRMode *mode)
-{
+int sceCdStStart(int lsn, CdRMode *mode) {
     stStarted = 1;
     return sceCdStream(lsn, 0, 0, 1, mode);
 }
 
-int sceCdStSeekF(int lsn)
-{
+int sceCdStSeekF(int lsn) {
     return sceCdStream(lsn, 0, 0, 9, &stMode);
 }
 
-int sceCdStSeek(int lsn)
-{
+int sceCdStSeek(int lsn) {
     return sceCdStream(lsn, 0, 0, 4, &stMode);
 }
 
-int sceCdStStop(void)
-{
+int sceCdStStop(void) {
     stStarted = 0;
     return sceCdStream(0, 0, 0, 3, &stMode);
 }
 
-int sceCdStRead(int sectors, void *buf, int mode, int *err)
-{
+int sceCdStRead(int sectors, void *buf, int mode, int *err) {
     int got;
     unsigned int r;
     unsigned int n;
@@ -70,8 +63,8 @@ int sceCdStRead(int sectors, void *buf, int mode, int *err)
                 rerr = e;
                 if (SCE_CD_debug > 0) {
                     scePrintf(
-                        "sceCdStRead BLK Read cur_size= %d read_size= %d req_size= %d err 0x%x\n",
-                        got, n, sectors, e);
+                            "sceCdStRead BLK Read cur_size= %d read_size= %d req_size= %d err 0x%x\n",
+                            got, n, sectors, e);
                 }
             } else if (n == 0) {
                 sceCdDelayThread(8);
@@ -90,8 +83,7 @@ int sceCdStRead(int sectors, void *buf, int mode, int *err)
     return got;
 }
 
-int sceCdStPause(void)
-{
+int sceCdStPause(void) {
     stStarted = 0;
     if (SCE_CD_debug > 0) {
         scePrintf("sceCdStPause call\n");
@@ -99,8 +91,7 @@ int sceCdStPause(void)
     return sceCdStream(0, 0, 0, 7, &stMode);
 }
 
-int sceCdStResume(void)
-{
+int sceCdStResume(void) {
     stStarted = 1;
     if (SCE_CD_debug > 0) {
         scePrintf("sceCdStResume call\n");
@@ -108,8 +99,7 @@ int sceCdStResume(void)
     return sceCdStream(0, 0, 0, 8, &stMode);
 }
 
-int sceCdStStat(void)
-{
+int sceCdStStat(void) {
     if (SCE_CD_debug > 0) {
         scePrintf("sceCdStStat call\n");
     }
@@ -117,18 +107,17 @@ int sceCdStStat(void)
 }
 
 typedef struct { /* field names derived */
-    int lsn;     /* 0x0, the sector, or the buffer size for the init command */
+    int lsn; /* 0x0, the sector, or the buffer size for the init command */
     int sectors; /* 0x4, the count, or the bank count for the init command */
-    void *buf;   /* 0x8 */
-    int cmd;     /* 0xC */
+    void *buf; /* 0x8 */
+    int cmd; /* 0xC */
     unsigned char trycount;
     unsigned char spindlctrl;
     unsigned char datapattern;
     unsigned char pad;
 } CdStreamCmd; /* derived name */
 
-int sceCdStream(int lsn, int sectors, void *buf, int cmd, CdRMode *mode)
-{
+int sceCdStream(int lsn, int sectors, void *buf, int cmd, CdRMode *mode) {
     CdStreamCmd *sd = (CdStreamCmd *)_sceCd_ncmdsdata;
     int *p;
     int v;

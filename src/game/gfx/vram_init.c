@@ -1,6 +1,7 @@
 #include "game/gfx_types.h"
 #include "sdk/string.h"
 #include "game/gfx.h"
+
 typedef struct {
     s32 x0;
     s32 x4;
@@ -11,10 +12,12 @@ typedef struct {
     s32 x28;
     u8 pad[0xC];
 } G;
+
 extern G texture_bss_004830C0;
 extern VramBlk vram_blocks_0047F0C0[0x100];
 extern TexHashNode texture_hash_bss_004800C0[];
 extern u8 texture_hash_bss_0047F080[];
+
 s32 Vram_AllocBlock(s16);
 
 void Vram_Init(s32 a0, s32 a1) {
@@ -55,14 +58,15 @@ void Vram_Init(s32 a0, s32 a1) {
     }
     vram_blocks_0047F0C0[0xFF].x0 = 0;
     vram_blocks_0047F0C0[0].x2 = 0xFF;
-
     texture_bss_004830C0.x12--;
     if (vram_blocks_0047F0C0[0].x0 == 0) {
         texture_bss_004830C0.x10 = -1;
     } else {
         vram_blocks_0047F0C0[vram_blocks_0047F0C0[0].x0].x2 = vram_blocks_0047F0C0[0].x2;
         vram_blocks_0047F0C0[vram_blocks_0047F0C0[0].x2].x0 = vram_blocks_0047F0C0[0].x0;
-        if (texture_bss_004830C0.x10 == 0) texture_bss_004830C0.x10 = vram_blocks_0047F0C0[0].x0;
+        if (texture_bss_004830C0.x10 == 0) {
+            texture_bss_004830C0.x10 = vram_blocks_0047F0C0[0].x0;
+        }
     }
     texture_bss_004830C0.x16++;
     if (texture_bss_004830C0.x14 == -1) {

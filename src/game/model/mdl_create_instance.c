@@ -3,10 +3,12 @@
 #include "sdk/string.h"
 #include "sdk/eekernel.h"
 #include "game/core.h"
-void * Pool_Alloc(void *, s32);
+
+void *Pool_Alloc(void *, s32);
+
 extern Mtx mdl_create_instance_data_001F2340[];
 
-MdlInst ** Mdl_CreateInstance(s32 * pool, MdlRes ** sourceHandle, s32 firstNode, s32 count) {
+MdlInst **Mdl_CreateInstance(s32 *pool, MdlRes **sourceHandle, s32 firstNode, s32 count) {
     s8 *entry;
     s32 nodeCount;
     MdlInst *instance;

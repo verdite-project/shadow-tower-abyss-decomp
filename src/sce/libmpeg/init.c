@@ -10,14 +10,12 @@
 #include <stdio.h>
 #include <libipu.h>
 
-void _initSeqAgain(MpegSys *p)
-{
+void _initSeqAgain(MpegSys *p) {
     p->isMpeg2 = 0;
     _ipuSetMPEG1(1);
 }
 
-void _lastFrame(MpegSys *p)
-{
+void _lastFrame(MpegSys *p) {
     int frame = p->totalFrames;
 
     if (p->isSecondField) {
@@ -34,8 +32,7 @@ void _lastFrame(MpegSys *p)
 }
 
 /* the macroblock buffers live in scratchpad */
-void _clearOnce(MpegSys *p)
-{
+void _clearOnce(MpegSys *p) {
     int v = 0x70000000;
 
     _ipuSetMPEG1(1);
@@ -46,8 +43,7 @@ void _clearOnce(MpegSys *p)
     p->mbcont.cur = 0;
 }
 
-void _clearEach(MpegSys *p)
-{
+void _clearEach(MpegSys *p) {
     int intr;
 
     p->isTop32dirty = 1;
@@ -68,24 +64,23 @@ void _clearEach(MpegSys *p)
     sceIpuSync(0, 0);
 }
 
-void _ErrMessage(char *msg)
-{
+void _ErrMessage(char *msg) {
     scePrintf("[MPEG ERROR]%s\n", msg); /* STA: SDK 2.5 prints through scePrintf */
 }
 
-void _Error1(MpegSys *p, char *fmt, int val)
-{
+void _Error1(MpegSys *p, char *fmt, int val) {
     char buf[0x100];
+
     sprintf(buf, fmt, val);
     _Error(p, buf);
 }
 
-void _Error(MpegSys *p, char *msg)
-{
+void _Error(MpegSys *p, char *msg) {
     sceMpeg *mp = p->mp;
 
     if (mp != 0 && p != 0 && p->cb[0].func != 0) {
         int local[2];
+
         local[0] = 0;
         local[1] = (int)msg;
         _dispatchMpegCallback(mp, local);
@@ -95,8 +90,7 @@ void _Error(MpegSys *p, char *msg)
 }
 
 /* the bitstream goes to the IPU by a DMA chain built in the record */
-void _sendDataToIPU(MpegSys *p, int data, int size)
-{
+void _sendDataToIPU(MpegSys *p, int data, int size) {
     long long *tags = (long long *)(((unsigned int)p->tagBuf + 15) >> 4 << 4);
     long long *tag = tags;
     int a = data;
@@ -127,8 +121,7 @@ void _sendDataToIPU(MpegSys *p, int data, int size)
     }
 }
 
-int _RefImageInit(int *img, int width, int height)
-{
+int _RefImageInit(int *img, int width, int height) {
     img[0x4 / 4] = width;
     img[0x8 / 4] = height;
     img[0xC / 4] = width >> 4;
@@ -136,8 +129,7 @@ int _RefImageInit(int *img, int width, int height)
     return 1;
 }
 
-void _sequenceHeader(MpegSys *p)
-{
+void _sequenceHeader(MpegSys *p) {
     unsigned int v;
 
     p->picStructure = 0;
@@ -168,8 +160,7 @@ void _sequenceHeader(MpegSys *p)
     _initSeq(p->mp);
 }
 
-void _initSeq(sceMpeg *mp)
-{
+void _initSeq(sceMpeg *mp) {
     MpegSys *r = mp->sys;
     MpegHeap *heap;
     unsigned int size;
@@ -185,8 +176,8 @@ void _initSeq(sceMpeg *mp)
     }
     r->widthMB = (r->horizontal_size + 15) >> 4;
     r->heightMB = (r->isMpeg2 != 0 && r->progressive_sequence == 0)
-                      ? ((r->vertical_size + 31) >> 5) * 2
-                      : (r->vertical_size + 15) >> 4;
+                          ? ((r->vertical_size + 31) >> 5) * 2
+                          : (r->vertical_size + 15) >> 4;
     w = r->widthMB * 16;
     h = r->heightMB * 16;
     if (w != mp->width || h != mp->height) {
@@ -198,9 +189,9 @@ void _initSeq(sceMpeg *mp)
         r->frameBuff[0] = _alalcAlloc(r, heap, size, 64);
         r->frameBuff[1] = _alalcAlloc(r, heap, size, 64);
         r->frameBuff[2] = _alalcAlloc(r, heap, size, 64);
-        _initRefImages(r->refFrame0, r->refFrame1, r->refFrame2, r->refTop0, r->refTop1,
-                       r->refTop2, r->refBot0, r->refBot1, r->refBot2, r->frameBuff[0],
-                       r->frameBuff[1], r->frameBuff[2], w, h);
+        _initRefImages(r->refFrame0, r->refFrame1, r->refFrame2, r->refTop0, r->refTop1, r->refTop2,
+                r->refBot0, r->refBot1, r->refBot2, r->frameBuff[0], r->frameBuff[1],
+                r->frameBuff[2], w, h);
         _RefImageInit(r->refFrame0, w, h);
         _RefImageInit(r->refFrame1, w, h);
         _RefImageInit(r->refFrame2, w, h);
@@ -215,14 +206,12 @@ void _initSeq(sceMpeg *mp)
 
 /* The uncached-accelerated alias of a frame buffer address, an inline helper
  * computed afresh at each of its three uses; the helper's name is ours. */
-static inline int _uncachedAddr(int addr)
-{
+static inline int _uncachedAddr(int addr) {
     return (addr & 0x0FFFFFFF) | 0x20000000;
 }
 
 void _initRefImages(int *frame0, int *frame1, int *frame2, int *top0, int *top1, int *top2,
-                    int *bot0, int *bot1, int *bot2, int y, int cb, int cr, int width, int height)
-{
+        int *bot0, int *bot1, int *bot2, int y, int cb, int cr, int width, int height) {
     int size = width * height;
 
     *frame0 = _uncachedAddr(y);
@@ -236,8 +225,7 @@ void _initRefImages(int *frame0, int *frame1, int *frame2, int *top0, int *top1,
     *bot2 = _uncachedAddr(cr + size / 512 * 384);
 }
 
-void _setDefaultQM(MpegSys *p, int cmd, unsigned char *qm)
-{
+void _setDefaultQM(MpegSys *p, int cmd, unsigned char *qm) {
     int buf[8];
     int intr;
 
@@ -260,8 +248,7 @@ void _setDefaultQM(MpegSys *p, int cmd, unsigned char *qm)
     _dispatchMpegCallback(p->mp, buf);
 }
 
-void _sequenceExtension(MpegSys *p)
-{
+void _sequenceExtension(MpegSys *p) {
     unsigned int v;
     int horiz_ext;
     int vert_ext;
@@ -292,8 +279,7 @@ void _sequenceExtension(MpegSys *p)
     p->vbv_buffer_size_value = p->vbv_buffer_size_value + (vbv_ext << 10);
 }
 
-void _sequenceDisplayExtension(MpegSys *p)
-{
+void _sequenceDisplayExtension(MpegSys *p) {
     _nextBit(p, 3);
     if (_nextBit(p, 1) != 0) {
         _nextBit(p, 8);
@@ -305,22 +291,18 @@ void _sequenceDisplayExtension(MpegSys *p)
     p->display_vertical_size = _nextBit(p, 14);
 }
 
-void _sequenceScalableExtension(MpegSys *p)
-{
+void _sequenceScalableExtension(MpegSys *p) {
     _Error(p, "_sequenceScalableExtension() is not implemented");
 }
 
-void _unknown_extension(MpegSys *p)
-{
+void _unknown_extension(MpegSys *p) {
     _Error(p, "Unknown Extension");
 }
 
-void _pictureSpatialScalableExtension(MpegSys *p)
-{
+void _pictureSpatialScalableExtension(MpegSys *p) {
     _Error(p, "_pictureSpatialScalableExtension is not supported");
 }
 
-void _pictureTemporalScalableExtension(MpegSys *p)
-{
+void _pictureTemporalScalableExtension(MpegSys *p) {
     _Error(p, "_pictureTemporalScalableExtension is not supported");
 }

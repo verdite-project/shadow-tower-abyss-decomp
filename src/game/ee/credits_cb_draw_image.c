@@ -8,21 +8,21 @@ typedef struct {
 } AnimVertex;
 
 s32 Credits_EvalAnim(u32, void *, s32);
+
 extern f32 credits_load_bss_004BC2F0[];
 
 void CreditsCb_DrawImage(CreditsNode *node) {
     AnimVertex vertices[4];
 
-    if (!Credits_EvalAnim(credits_load_bss_004BC2F0[0], (void *)(node->entry), vertices))
+    if (!Credits_EvalAnim(credits_load_bss_004BC2F0[0], (void *)(node->entry), vertices)) {
         node->skipDraw = 1;
-    else
+    } else {
         node->skipDraw = 0;
-
+    }
     node->image.position[0] = vertices[0].position;
     node->image.position[1] = vertices[1].position;
     node->image.position[2] = vertices[2].position;
     node->image.position[3] = vertices[3].position;
-
     node->image.color[0][0] = vertices[0].color;
     node->image.color[0][1] = vertices[0].color >> 8;
     node->image.color[0][2] = vertices[0].color >> 16;

@@ -3,18 +3,29 @@
 
 typedef struct {
     char pad[0x80];
-    s32 port; s32 slot; s32 x88; s32 state;
-    s32 x90; s32 x94; s32 x98; s32 x9c;
-    s32 name; s32 xa4; s32 mode; s32 maxent; s32 table;
+    s32 port;
+    s32 slot;
+    s32 x88;
+    s32 state;
+    s32 x90;
+    s32 x94;
+    s32 x98;
+    s32 x9c;
+    s32 name;
+    s32 xa4;
+    s32 mode;
+    s32 maxent;
+    s32 table;
 } T;
+
 s32 sceMcGetDir(s32, s32, s32, s32, s32, s32);
 
-s32 Mc_StepGetDir(void)
-{
+s32 Mc_StepGetDir(void) {
     T *t = &mc_state_004B63B8;
     s32 r;
     s32 port = t->port;
     s32 slot = t->slot;
+
     switch (t->state) {
     case 0:
         t->state = 1;
@@ -41,9 +52,13 @@ s32 Mc_StepGetDir(void)
                 return 1;
             }
             if (t->x9c == 2) {
-                if (r == -2) t->x98 = 3;
-                else if (r == -4) t->x98 = 100;
-                else t->x98 = 100;
+                if (r == -2) {
+                    t->x98 = 3;
+                } else if (r == -4) {
+                    t->x98 = 100;
+                } else {
+                    t->x98 = 100;
+                }
                 return r;
             }
             t->x9c++;

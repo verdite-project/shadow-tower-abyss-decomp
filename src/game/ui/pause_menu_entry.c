@@ -2,9 +2,25 @@
 #include "game/data.h"
 #include "game/sound.h"
 #include "game/ui.h"
-typedef struct { s32 state; s32 buttons; u8 next; u8 pad[5]; u8 pad_e; } Menu;
-typedef struct { s32 x0; u32 x4; u8 b8; char p9[5]; u8 bE; } Obj;
+
+typedef struct {
+    s32 state;
+    s32 buttons;
+    u8 next;
+    u8 pad[5];
+    u8 pad_e;
+} Menu;
+
+typedef struct {
+    s32 x0;
+    u32 x4;
+    u8 b8;
+    char p9[5];
+    u8 bE;
+} Obj;
+
 extern s32 D_004A32CC[];
+
 void Snd_PlaySe(s32, u8);
 s32 UiAnim_SetTarget(s32, s32, f32);
 void Text_Draw(const void *p, s32 n, Color c, f32 x, f32 y, f32 s);
@@ -15,9 +31,8 @@ void Text_Draw(const void *p, s32 n, Color c, f32 x, f32 y, f32 s);
 
 f32 D_004A32B0[0xc];
 
-void PauseMenu_Update(Word1 * m_in) {
-    Menu * m = (Menu *)m_in;
-
+void PauseMenu_Update(Word1 *m_in) {
+    Menu *m = (Menu *)m_in;
     UiAnim *info;
     s32 i;
     s32 n;
@@ -87,24 +102,27 @@ void PauseMenu_Update(Word1 * m_in) {
     }
 }
 
-s32 D_001F3140[0x8] = { (s32)"ITEM", (s32)"EQUIPMENT", (s32)"DATABOOK", (s32)"LOAD GAME", (s32)"OPTION" };
-s32 PauseMenu_GetEntry(s32 i)
-{
-    if (i < 0 || i > 5)
+s32 D_001F3140[0x8] = { (s32) "ITEM", (s32) "EQUIPMENT", (s32) "DATABOOK", (s32) "LOAD GAME",
+    (s32) "OPTION" };
+
+s32 PauseMenu_GetEntry(s32 i) {
+    if (i < 0 || i > 5) {
         return 0;
+    }
     return D_001F3140[i];
 }
 
-void Pause_DrawText(void)
-{
+void Pause_DrawText(void) {
     Color c;
+
     *(u32 *)&c = 0x80808080;
     Text_Draw("\202o\202`\202t\202r\202d", 1, c, 320.0f, 200.0f, 1.0f); /* ＰＡＵＳＥ */
 }
 
-void Pause_HandleEvent(Obj * o) {
-    if (o->x0 == 25)
+void Pause_HandleEvent(Obj *o) {
+    if (o->x0 == 25) {
         PlayTime_Pause();
+    }
     if (o->x0 == 22 && ((o->x4 & 1) || (o->x4 & 0x4000))) {
         Snd_PlaySe(0x65, o->bE);
         o->b8 = 18;

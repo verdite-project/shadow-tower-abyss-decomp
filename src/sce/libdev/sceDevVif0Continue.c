@@ -4,8 +4,7 @@
 
 int sceDevVif0GetStat(void);
 
-int sceDevVif0Continue(void)
-{
+int sceDevVif0Continue(void) {
     if (sceDevVif0GetStat() != 1) {
         return 0;
     }

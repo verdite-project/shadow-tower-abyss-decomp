@@ -2,8 +2,7 @@
    code does, not taken from SDK headers) */
 #include <libdev_internal.h>
 
-int sceDevVu0Continue(void)
-{
+int sceDevVu0Continue(void) {
     int ret = 0;
     int st = sceDevVu0GetStat();
 

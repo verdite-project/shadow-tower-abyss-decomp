@@ -4,8 +4,7 @@
 #include <string.h>
 #include <libc_internal.h>
 
-static int quorem(_Bigint *b, _Bigint *S)
-{
+static int quorem(_Bigint *b, _Bigint *S) {
     int n;
     int borrow, y;
     unsigned int carry, q, ys;
@@ -102,10 +101,9 @@ union double_union {
 #define Sign_bit 0x80000000
 #define n_bigtens 5
 
-char *_dtoa_r(Reent *ptr, double _d, int mode, int ndigits, int *decpt, int *sign, char **rve)
-{
+char *_dtoa_r(Reent *ptr, double _d, int mode, int ndigits, int *decpt, int *sign, char **rve) {
     int bbits, b2, b5, be, dig, i, ieps, ilim, ilim0, ilim1, j, j1, k, k0, k_check, leftright, m2,
-        m5, s2, s5, spec_case, try_quick;
+            m5, s2, s5, spec_case, try_quick;
     union double_union d, d2, eps;
     int L;
     int denorm;
@@ -115,14 +113,12 @@ char *_dtoa_r(Reent *ptr, double _d, int mode, int ndigits, int *decpt, int *sig
     char *s, *s0;
 
     d.d = _d;
-
     if (ptr->result) {
         ptr->result->_k = ptr->result_k;
         ptr->result->_maxwds = 1 << ptr->result_k;
         _Bfree(ptr, ptr->result);
         ptr->result = 0;
     }
-
     if (word0(d) & Sign_bit) {
         /* set sign for everything, including 0's */
         *sign = 1;
@@ -130,7 +126,6 @@ char *_dtoa_r(Reent *ptr, double _d, int mode, int ndigits, int *decpt, int *sig
     } else {
         *sign = 0;
     }
-
     if ((word0(d) & Exp_mask) == Exp_mask) {
         /* Infinity or NaN */
         *decpt = 9999;
@@ -148,13 +143,11 @@ char *_dtoa_r(Reent *ptr, double _d, int mode, int ndigits, int *decpt, int *sig
         }
         return s;
     }
-
     b = _d2b(ptr, d.d, &be, &bbits);
     if ((i = (int)(word0(d) >> Exp_shift1 & (Exp_mask >> Exp_shift1))) != 0) {
         d2.d = d.d;
         word0(d2) &= Frac_mask1;
         word0(d2) |= Exp_11;
-
         i -= Bias;
         denorm = 0;
     } else {
@@ -214,7 +207,7 @@ char *_dtoa_r(Reent *ptr, double _d, int mode, int ndigits, int *decpt, int *sig
         break;
     case 2:
         leftright = 0;
-        /* no break */
+    /* no break */
     case 4:
         if (ndigits <= 0) {
             ndigits = 1;
@@ -223,7 +216,7 @@ char *_dtoa_r(Reent *ptr, double _d, int mode, int ndigits, int *decpt, int *sig
         break;
     case 3:
         leftright = 0;
-        /* no break */
+    /* no break */
     case 5:
         i = ndigits + k + 1;
         ilim = i;
@@ -238,7 +231,6 @@ char *_dtoa_r(Reent *ptr, double _d, int mode, int ndigits, int *decpt, int *sig
     }
     ptr->result = _Balloc(ptr, ptr->result_k);
     s = s0 = (char *)ptr->result;
-
     if (ilim >= 0 && ilim <= Quick_max && try_quick) {
         /* Try to get by with floating-point arithmetic. */
 
@@ -335,13 +327,12 @@ char *_dtoa_r(Reent *ptr, double _d, int mode, int ndigits, int *decpt, int *sig
                 }
             }
         }
-    fast_failed:
+fast_failed:
         s = s0;
         d.d = d2.d;
         k = k0;
         ilim = ilim0;
     }
-
     /* Do we have a "small" integer? */
 
     if (be >= 0 && k <= Int_max) {
@@ -361,7 +352,7 @@ char *_dtoa_r(Reent *ptr, double _d, int mode, int ndigits, int *decpt, int *sig
             if (i == ilim) {
                 d.d += d.d;
                 if (d.d > ds || (d.d == ds && L & 1)) {
-                bump_up:
+bump_up:
                     while (*--s == '9') {
                         if (s == s0) {
                             k++;
@@ -379,7 +370,6 @@ char *_dtoa_r(Reent *ptr, double _d, int mode, int ndigits, int *decpt, int *sig
         }
         goto ret1;
     }
-
     m2 = b2;
     m5 = b5;
     mhi = mlo = 0;
@@ -429,7 +419,6 @@ char *_dtoa_r(Reent *ptr, double _d, int mode, int ndigits, int *decpt, int *sig
     if (s5 > 0) {
         S = _pow5mult(ptr, S, s5);
     }
-
     /* Check for special case that d is a normalized power of 2. */
 
     spec_case = 0; /* STA: this newlib clears it first */
@@ -441,7 +430,6 @@ char *_dtoa_r(Reent *ptr, double _d, int mode, int ndigits, int *decpt, int *sig
             spec_case = 1;
         }
     }
-
     /* Arrange for convenient computation of quotients:
      * shift left if necessary so divisor has 4 leading 0 bits.
      */
@@ -477,12 +465,12 @@ char *_dtoa_r(Reent *ptr, double _d, int mode, int ndigits, int *decpt, int *sig
     }
     if (ilim <= 0 && mode > 2) {
         if (ilim < 0 || __mcmp(b, S = _multadd(ptr, S, 5, 0)) <= 0) {
-            /* no digits, fcvt style */
-        no_digits:
+/* no digits, fcvt style */
+no_digits:
             k = -1 - ndigits;
             goto ret;
         }
-    one_digit:
+one_digit:
         *s++ = '1';
         k++;
         goto ret;
@@ -491,7 +479,6 @@ char *_dtoa_r(Reent *ptr, double _d, int mode, int ndigits, int *decpt, int *sig
         if (m2 > 0) {
             mhi = _lshift(ptr, mhi, m2);
         }
-
         /* Compute mlo -- check for special case
          * that d is a normalized power of 2.
          */
@@ -500,10 +487,9 @@ char *_dtoa_r(Reent *ptr, double _d, int mode, int ndigits, int *decpt, int *sig
         if (spec_case) {
             mhi = _Balloc(ptr, mhi->_k);
             memcpy((char *)&mhi->_sign, (char *)&mlo->_sign,
-                   mlo->_wds * sizeof(int) + 2 * sizeof(int));
+                    mlo->_wds * sizeof(int) + 2 * sizeof(int));
             mhi = _lshift(ptr, mhi, Log2P);
         }
-
         for (i = 1;; i++) {
             dig = quorem(b, S) + '0';
             /* Do we yet have the shortest decimal string
@@ -536,7 +522,7 @@ char *_dtoa_r(Reent *ptr, double _d, int mode, int ndigits, int *decpt, int *sig
             }
             if (j1 > 0) {
                 if (dig == '9') { /* possible if i == 1 */
-                round_9_up:
+round_9_up:
                     *s++ = '9';
                     goto roundoff;
                 }
@@ -564,13 +550,12 @@ char *_dtoa_r(Reent *ptr, double _d, int mode, int ndigits, int *decpt, int *sig
             b = _multadd(ptr, b, 10, 0);
         }
     }
-
     /* Round off last digit */
 
     b = _lshift(ptr, b, 1);
     j = __mcmp(b, S);
     if (j > 0 || (j == 0 && dig & 1)) {
-    roundoff:
+roundoff:
         while (*--s == '9') {
             if (s == s0) {
                 k++;

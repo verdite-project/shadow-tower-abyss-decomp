@@ -2,6 +2,7 @@
 #include "sdk/math.h"
 #include "game/math.h"
 #include "game/collision.h"
+
 void sceVu0SubVector(void *, void *, void *);
 f32 sceVu0InnerProduct(void *, void *);
 void sceVu0ScaleVector(Vec *, Vec *, f32);
@@ -12,11 +13,9 @@ void sceVu0Normalize(Vec *, Vec *);
 void sceVu0InversMatrix(f32 (*)[4], s32);
 void sceVu0ApplyMatrix(f32 *, f32 (*)[4], s32);
 
-
-s32 Coll_CylinderVsSegment(void * c_in, void * v_in, f32 r, f32 h) {
-    Rec20 * c = (Rec20 *)c_in;
-    Vec * v = (Vec *)v_in;
-
+s32 Coll_CylinderVsSegment(void *c_in, void *v_in, f32 r, f32 h) {
+    Rec20 *c = (Rec20 *)c_in;
+    Vec *v = (Vec *)v_in;
     Vec sc;
     Vec dv;
     Vec ax;
@@ -70,7 +69,6 @@ s32 Coll_CylinderVsSegment(void * c_in, void * v_in, f32 r, f32 h) {
     return sceVu0InnerProduct(&dv, &dv) - t <= r2;
 }
 
-
 s32 Coll_SphereVsSphere(s8 *arg0, s8 *arg1) {
     f32 d[4];
     f32 e[4];
@@ -88,11 +86,12 @@ s32 Coll_SphereVsSphere(s8 *arg0, s8 *arg1) {
     sceVu0CopyVector(e, arg0 + 0x10);
     e[3] = 0;
     len = sceVu0InnerProduct(e, e);
-    if (len <= 0.0f) return 0;
+    if (len <= 0.0f) {
+        return 0;
+    }
     t = sceVu0InnerProduct(d, e) * sceVu0InnerProduct(d, e) / len;
     return sceVu0InnerProduct(d, d) - t <= r;
 }
-
 
 s32 Coll_SegmentVsSphere(Vec *a, Vec *b, Vec *s, f32 r) {
     Vec p;
@@ -122,7 +121,7 @@ s32 Coll_SegmentVsSphere(Vec *a, Vec *b, Vec *s, f32 r) {
     return v ^ 1;
 }
 
-s32 Coll_RayVsAabb(void * arg0, void * arg1, f32 fparg0, void * arg2) {
+s32 Coll_RayVsAabb(void *arg0, void *arg1, f32 fparg0, void *arg2) {
     f32 temp_f4;
     f32 temp_f3;
     f32 temp_f2;
@@ -149,20 +148,22 @@ s32 Coll_RayVsAabb(void * arg0, void * arg1, f32 fparg0, void * arg2) {
         return 0;
     }
     temp_f1_4 = M2C_FIELD(arg2, f32 *, 0x10);
-    if (!((temp_f4 - fparg0) <= temp_f1_4) && !((M2C_FIELD(arg1, f32 *, 0) - fparg0) <= temp_f1_4)) {
+    if (!((temp_f4 - fparg0) <= temp_f1_4) &&
+            !((M2C_FIELD(arg1, f32 *, 0) - fparg0) <= temp_f1_4)) {
         return 0;
     }
     temp_f1_5 = M2C_FIELD(arg2, f32 *, 0x14);
-    if (!((temp_f3 - fparg0) <= temp_f1_5) && !((M2C_FIELD(arg1, f32 *, 4) - fparg0) <= temp_f1_5)) {
+    if (!((temp_f3 - fparg0) <= temp_f1_5) &&
+            !((M2C_FIELD(arg1, f32 *, 4) - fparg0) <= temp_f1_5)) {
         return 0;
     }
     temp_f1_6 = M2C_FIELD(arg2, f32 *, 0x18);
-    if (!((temp_f2 - fparg0) <= temp_f1_6) && !((M2C_FIELD(arg1, f32 *, 8) - fparg0) <= temp_f1_6)) {
+    if (!((temp_f2 - fparg0) <= temp_f1_6) &&
+            !((M2C_FIELD(arg1, f32 *, 8) - fparg0) <= temp_f1_6)) {
         return 0;
     }
     return 1;
 }
-
 
 s32 Coll_SphereVsTriangle(Vec *out, Vec *sph, Vec *tri, Vec *n, s32 a4, s32 a5, f32 *dist) {
     Vec p;
@@ -230,7 +231,6 @@ s32 Coll_SphereVsTriangle(Vec *out, Vec *sph, Vec *tri, Vec *n, s32 a4, s32 a5, 
     }
     return 0;
 }
-
 
 s32 Coll_SweptVsTriangle(Vec *out, Vec *p, Vec *q, Vec *v, Vec *n, s32 i, s32 two, f32 *dist) {
     Vec h;

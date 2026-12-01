@@ -74,6 +74,7 @@ void Input_Update(s32 port) {
     }
     if (state->mode != 0xFF && state->settleFrames == 0) {
         InputPadRecord *record = Pad_GetRecord(port, 0);
+
         state->previousButtons = state->buttons;
         state->buttons = record->buttons;
         state->pressed = record->pressed;
@@ -95,6 +96,7 @@ void Input_Update(s32 port) {
             if (state->mode == 2) {
                 f32 f;
                 s16 v = record->pressure[i];
+
                 if (v < 0) {
                     f = 0.0f;
                 } else if (v > 240) {

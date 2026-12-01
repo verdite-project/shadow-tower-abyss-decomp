@@ -20,10 +20,15 @@
 
 s32 mc_step_write_checked_bss_004B68D0[0xc];
 u8 mc_dir_buf_004B68C0[0x10];
+
 u8 mc_step_read_checked_bss_004B6474[0x44c] __attribute__((aligned(4))); /* also D_004B6478 */
+
 s32 mc_set_error_status_bss_004B6450[0x9];
 s32 mc_get_result_bss_004B644C[0x1];
-u8 mc_step_read_bss_004B63B4[0x98] __attribute__((aligned(4))); /* also mc_state_004B63B8, D_004B6418 */
+
+u8 mc_step_read_bss_004B63B4[0x98]
+        __attribute__((aligned(4))); /* also mc_state_004B63B8, D_004B6418 */
+
 s32 mc_step_copy_file_bss_004B63B0[0x1];
 s32 mc_step_copy_file_bss_004B63AC[0x1];
 s32 mc_step_copy_file_bss_004B63A8[0x1];
