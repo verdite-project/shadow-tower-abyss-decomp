@@ -13,42 +13,6 @@ extern u8 equip_draw_bss_00496B60[0x1000];
 extern u8 equip_draw_bss_00495B60[0x1000];
 
 typedef void (*Fn)(void);
-
-typedef struct {
-    s32 idx;
-    s32 x4;
-    s32 x8[9];
-    f32 f2C;
-    s32 x30[4];
-} A;
-
-typedef struct {
-    s32 idx;
-    s32 x4;
-    s32 x8;
-    f32 fC;
-    s32 x10[12];
-} B;
-
-typedef struct {
-    u32 n;
-    A *e;
-} LA;
-
-typedef struct {
-    u32 n;
-    B *e;
-} LB;
-
-typedef struct {
-    u32 n;
-    Rec40j *p;
-} L;
-
-typedef struct {
-    L *l;
-} O;
-
 typedef UiArg Arg;
 
 typedef struct {
@@ -94,9 +58,6 @@ void ItemMenuProc_Pos(s32 i, s8 *a1, s8 *a2);
 void Text_Draw(f32, f32, f32, void *, s32, Color);
 void Menu_DrawFrame(f32, s32, s32, s32);
 void Ui_DrawSpriteRotated(s32, f32, Qword *, Qword *, UiColor *, s32);
-E_MenuLayout_Get *MenuLayout_Get(s32);
-void *MenuLayout_GetSub(s32);
-void Ui_DrawList(void *, void *, void *, s32);
 void Inventory_ChangeCount(s16, s32, s32);
 void ItemMenuProc_DrawInfo(s8 *a0, s32 a1, u32 a2, s32 a3);
 s32 UiAnim_SetTarget(f32, s32, s32);
@@ -150,7 +111,7 @@ void ItemMenu_Draw(u8 *arg0) {
         item_menu_draw_sdata_00201D70 = Approachf(item_menu_draw_sdata_00201D70, -0.02f, 3.5f);
         id = item_menu_draw_sdata_00201D68[item_menu_draw_bss_004A3290[0]];
         if (id > 0) {
-            c.x0 = 0x80808080;
+            c.w = 0x80808080;
             Text_Draw(622.0f, 17.0f, 1.1f, (void *)(get(id)), 2, *(Color *)&c);
         }
     } else {
@@ -180,41 +141,40 @@ void ItemMenu_Draw(u8 *arg0) {
         item_menu_draw_sbss_00202200 =
                 item_menu_draw_sbss_00202200 - item_menu_draw_sbss_00202200 / 4.0f;
     }
-    col.x0 = 0;
-    col.x0b[3] = item_menu_draw_sbss_00202200;
+    col.w = 0;
+    col.b[3] = item_menu_draw_sbss_00202200;
     Ui_DrawSpriteRotated(0, 0.0f, &a, &b, &col, 0);
     ItemMenu_DrawStats(arg0, item_menu_draw_sdata_00201D74);
 }
 
 void ItemMenu_DrawStats(u8 *unused, f32 f) {
-    A a;
-    B b;
-    LB *lb;
-    s32 base2;
+    UiElem a;
+    UiElem b;
+    UiList *lb;
+    UiSpriteGroup *base2;
     u32 i;
-    LA *la;
+    UiList *la;
     s32 t;
-    s32 base;
+    UiSpriteGroup *base;
 
-    la = *(LA **)((s8 *)MenuLayout_Get(2) + 4);
-    base = (s32)MenuLayout_GetSub((s32)(2));
+    la = *(UiList **)((s8 *)MenuLayout_Get(2) + 4);
+    base = MenuLayout_GetSub(2);
     Menu_DrawBackground(0);
-    for (i = 0; i < la->n; i++) {
-        a = la->e[i];
-        a.f2C = f;
-        Ui_DrawList((void *)(&a), (void *)(base + la->e[i].idx * 8),
-                (void *)((void (*)())ItemMenuProc_DrawGauge), (s32)(0));
+    for (i = 0; i < la->count; i++) {
+        a = la->elems[i];
+        a.x = f;
+        Ui_DrawList(&a, &base[la->elems[i].group], (void *)((void (*)())ItemMenuProc_DrawGauge),
+                (s32)(0));
     }
-    lb = *(LB **)((s8 *)MenuLayout_Get(0) + 0x2C);
-    base2 = (s32)MenuLayout_GetSub((s32)(0));
+    lb = *(UiList **)((s8 *)MenuLayout_Get(0) + 0x2C);
+    base2 = MenuLayout_GetSub(0);
     t = (s32)PlayerData_Get();
     Menu_DrawBackground(0);
-    for (i = 0; i < lb->n; i++) {
-        b = lb->e[i];
-        b.fC = f;
-        Ui_DrawList((void *)(&b), (void *)(base2 + lb->e[i].idx * 8),
-                (void *)(MenuProc_DrawStatValue),
-                (s32)Menu_CalcStatBar(b.x4, (u16 *)(t + 0x20), (u16 *)(0),
+    for (i = 0; i < lb->count; i++) {
+        b = lb->elems[i];
+        b.ofs_x = f;
+        Ui_DrawList(&b, &base2[lb->elems[i].group], MenuProc_DrawStatValue,
+                (s32)Menu_CalcStatBar(b.id, (u16 *)(t + 0x20), (u16 *)(0),
                         (u16 *)((s8 *)item_menu_draw_bss_004A32A0), (u16 *)(0)));
     }
 }
@@ -244,17 +204,17 @@ void ItemMenuProc_DrawGauge(s8 *a0, s32 a1, u32 a2) {
 
 void ItemMenu_DrawRing(f32 ang, s32 arg) {
     u32 i;
-    L *l;
-    s8 *base;
-    Rec40j e;
+    UiList *l;
+    UiSpriteGroup *base;
+    UiElem e;
     Vec2 q;
     f32 d, a, t, dx, dy;
 
-    l = ((O *)MenuLayout_Get(2))->l;
-    base = (s8 *)(s32)MenuLayout_GetSub((s32)(2));
+    l = MenuLayout_Get(2)->lists[0];
+    base = MenuLayout_GetSub(2);
     Menu_DrawBackground(0);
-    for (i = 0; i < l->n; i++) {
-        e = l->p[i];
+    for (i = 0; i < l->count; i++) {
+        e = l->elems[i];
         {
             Vec2 p = { 0 };
 
@@ -270,21 +230,9 @@ void ItemMenu_DrawRing(f32 ang, s32 arg) {
             e.x = -70.0f + d * sinf(a);
             e.y = 276.0f + d * cosf(a);
         }
-        Ui_DrawList((void *)(&e), (void *)((s32)(base + l->p[i].idx * 8)),
-                (void *)(ItemMenuProc_DrawInfo), arg);
+        Ui_DrawList(&e, &base[l->elems[i].group], ItemMenuProc_DrawInfo, arg);
     }
 }
-
-typedef struct {
-    u8 p0[0x14];
-    f32 x14;
-    f32 x18;
-    u8 p1C[0x10];
-    f32 x2C;
-    f32 x30;
-    u8 p34[8];
-    u32 x3C;
-} Win_ItemMenuProc_DrawInfo;
 
 typedef union {
     f32 raw[0x8];
@@ -292,7 +240,7 @@ typedef union {
 } U_gItemMenuProcDrawInfoData_001F30E0;
 
 extern U_gItemMenuProcDrawInfoData_001F30E0 item_menu_proc_draw_info_data_001F30E0;
-extern Win_ItemMenuProc_DrawInfo item_menu_proc_draw_info_bss_004A3250;
+extern UiElem item_menu_proc_draw_info_bss_004A3250;
 
 static inline s32 isStackable(ItemDefinition *e) {
     if (e->category == 0 && e->use.use_type == 5) {
@@ -340,11 +288,11 @@ void ItemMenuProc_DrawInfo(s8 *a0, s32 a1, u32 a2, s32 a3) {
         }
         break;
     case 10001:
-        item_menu_proc_draw_info_bss_004A3250.x2C = *(f32 *)(a0 + 0x38);
-        item_menu_proc_draw_info_bss_004A3250.x30 = *(f32 *)(a0 + 0x3C);
-        item_menu_proc_draw_info_bss_004A3250.x14 = 1.25f;
-        item_menu_proc_draw_info_bss_004A3250.x18 = 1.25f;
-        item_menu_proc_draw_info_bss_004A3250.x3C = 0x80FFFFFF;
+        item_menu_proc_draw_info_bss_004A3250.x = *(f32 *)(a0 + 0x38);
+        item_menu_proc_draw_info_bss_004A3250.y = *(f32 *)(a0 + 0x3C);
+        item_menu_proc_draw_info_bss_004A3250.scale_x = 1.25f;
+        item_menu_proc_draw_info_bss_004A3250.scale_y = 1.25f;
+        item_menu_proc_draw_info_bss_004A3250.color.w = 0x80FFFFFF;
         Ui_DrawWindow(&item_menu_proc_draw_info_bss_004A3250);
         break;
     case 400:
@@ -361,7 +309,7 @@ void ItemMenuProc_DrawInfo(s8 *a0, s32 a1, u32 a2, s32 a3) {
         }
         break;
     case 500:
-        q = *(s8 **)((s32)MenuLayout_GetSub((s32)(0)) + 0x54) + 0x330;
+        q = *(s8 **)((s32)MenuLayout_GetSub(0) + 0x54) + 0x330;
         t.x10 = *(f32 *)(a0 + 0x38);
         t.x14 = *(f32 *)(a0 + 0x3C);
         Ui_DrawSprite(*(s32 *)(q + 4), q + 0x10, q + 0x20, a0 + 0x2C, &t, 0);

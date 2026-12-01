@@ -8,29 +8,6 @@
 #include "sdk/math.h"
 
 typedef struct {
-    s32 x0;
-    s32 x4;
-    u8 pad[0x38];
-} E_Hud_Draw;
-
-typedef struct {
-    u32 n;
-    E_Hud_Draw *arr;
-} L;
-
-typedef struct {
-    s32 x0;
-    L *x4;
-    L *x8;
-    L *xC;
-} R;
-
-typedef struct {
-    s32 pad;
-    UiList *list;
-} Res;
-
-typedef struct {
     u8 b0 : 1;
     u8 r : 7;
 } G;
@@ -87,20 +64,6 @@ typedef struct {
     s32 a;
     s32 b;
 } Arg_Option_ResetLayoutB;
-
-typedef struct {
-    u8 pad0[0x84];
-    Rec30f *x84;
-    u8 pad88[0xC];
-    Rec30f *x94;
-} P;
-
-typedef struct {
-    u8 pad0[0x84];
-    Rec30f *x84;
-    u8 pad88[0xC];
-    Rec30f *x94;
-} P191110;
 
 typedef union {
     u32 w;
@@ -216,13 +179,9 @@ s32 Option_MapKeyTypeE(s32 x);
 s32 Option_MapKeyTypeF(s32 x);
 void OptionProc_DrawKeyAssign(s8 *o, s32 unused, u32 id, s8 *p);
 void Option_DrawSliderValue(A191110_Option_DrawSliderValue *o, u32 kind, s32 alpha);
-E_MenuLayout_Get *MenuLayout_Get(s32);
-void *MenuLayout_GetSub(s32);
-void Ui_DrawElem(u8 *, UiElementList *);
 void *Msg_GetText(int);
 void Text_Draw(f32, s32, f32, f32, u32, u32);
 void Menu_DrawFrame(s32, s32, s32, f32);
-void Ui_DrawList(void *, void *, void *, s32);
 void Ui_DrawSpriteRotated(s32, f32, Qword *, Qword *, void *, s32);
 void CreditsProc_DrawText(void);
 s32 MenuStack_Pop(void);
@@ -293,18 +252,18 @@ void Hud_Draw(void) {
         break;
     case 1: {
         u32 i;
-        L *l;
-        s8 *q;
+        UiList *l;
+        UiSpriteGroup *q;
 
         Ui_DrawItemIcon(1, 1, 3, option_bss_004A10E0[0]);
-        l = ((R *)MenuLayout_Get(5))->x4;
+        l = MenuLayout_Get(5)->lists[1];
         q = MenuLayout_GetSub(5);
-        for (i = 0; i < l->n; i++) {
-            if (l->arr) {
-                E_Hud_Draw *e = &l->arr[i];
+        for (i = 0; i < l->count; i++) {
+            if (l->elems) {
+                UiElem *e = &l->elems[i];
 
-                if (e->x4 == 0x1005) {
-                    Ui_DrawElem(e, q + e->x0 * 8);
+                if (e->id == 0x1005) {
+                    Ui_DrawElem(e, &q[e->group]);
                 }
             }
         }
@@ -319,18 +278,18 @@ void Hud_Draw(void) {
     }
     case 2: {
         u32 i;
-        L *l;
-        s8 *q;
+        UiList *l;
+        UiSpriteGroup *q;
 
         Ui_DrawItemIcon(1, 1, 3, option_bss_004A10E4[0]);
-        l = ((R *)MenuLayout_Get(5))->xC;
+        l = MenuLayout_Get(5)->lists[3];
         q = MenuLayout_GetSub(5);
-        for (i = 0; i < l->n; i++) {
-            if (l->arr) {
-                E_Hud_Draw *e = &l->arr[i];
+        for (i = 0; i < l->count; i++) {
+            if (l->elems) {
+                UiElem *e = &l->elems[i];
 
-                if (e->x4 == 0x1068) {
-                    Ui_DrawElem(e, q + e->x0 * 8);
+                if (e->id == 0x1068) {
+                    Ui_DrawElem(e, &q[e->group]);
                 }
             }
         }
@@ -345,18 +304,18 @@ void Hud_Draw(void) {
     }
     case 3: {
         u32 i;
-        L *l;
-        s8 *q;
+        UiList *l;
+        UiSpriteGroup *q;
 
         Ui_DrawItemIcon(1, 1, 2, option_bss_004A10E8[0]);
-        l = ((R *)MenuLayout_Get(5))->x8;
+        l = MenuLayout_Get(5)->lists[2];
         q = MenuLayout_GetSub(5);
-        for (i = 0; i < l->n; i++) {
-            if (l->arr) {
-                E_Hud_Draw *e = &l->arr[i];
+        for (i = 0; i < l->count; i++) {
+            if (l->elems) {
+                UiElem *e = &l->elems[i];
 
-                if (e->x4 == 0x1068) {
-                    Ui_DrawElem(e, q + e->x0 * 8);
+                if (e->id == 0x1068) {
+                    Ui_DrawElem(e, &q[e->group]);
                 }
             }
         }
@@ -384,16 +343,15 @@ void Option_DrawFrame(u8 *arg0) {
     Qword b;
     u32 i;
     UiList *l;
-    s32 base;
+    UiSpriteGroup *base;
 
     a = option_data_001F2D80[0];
     b = option_data_001F2D90[0];
     if (option_sbss_00202130 != 0) {
-        l = ((Res *)MenuLayout_Get(3))->list;
-        base = (s32)MenuLayout_GetSub(3);
-        for (i = 0; i < l->n; i++) {
-            Ui_DrawList((void *)(&l->items[i]), (void *)(base + l->items[i].x0i * 8),
-                    (void *)(CreditsProc_DrawText), (s32)(0));
+        l = MenuLayout_Get(3)->lists[1];
+        base = MenuLayout_GetSub(3);
+        for (i = 0; i < l->count; i++) {
+            Ui_DrawList(&l->elems[i], &base[l->elems[i].group], CreditsProc_DrawText, (s32)(0));
         }
         Menu_DrawBackground(0);
         if (arg0[8] == 6) {
@@ -1166,7 +1124,7 @@ void OptionProc_DrawSound(A_OptionProc_DrawSound *o, s32 unused, u32 kind, Optio
     Rec18a s;
     s32 h;
     s32 r;
-    Rec30f *e;
+    UiSprite *e;
 
     h = b->x8;
     s = option_data_001F2C90.v;
@@ -1184,10 +1142,10 @@ void OptionProc_DrawSound(A_OptionProc_DrawSound *o, s32 unused, u32 kind, Optio
         switch (kind) {
         case 0xC8:
             if (b->x4 == 0xFA4) {
-                e = ((P *)MenuLayout_GetSub(0))->x94;
+                e = MenuLayout_GetSub(0)[18].sprites;
                 s.x = o->x38;
                 s.y = o->x3C;
-                Ui_DrawSprite(e->x4, e->v10, e->v20, &o->x2C, &s, 0);
+                Ui_DrawSprite(e->tex, e->rect, e->uv.v, &o->x2C, &s, 0);
             }
             break;
         case 0xC9:
@@ -1208,18 +1166,18 @@ void OptionProc_DrawSound(A_OptionProc_DrawSound *o, s32 unused, u32 kind, Optio
             break;
         case 0xCB:
             if (r != 0 && b->x4 == 0xFA4) {
-                e = &((P *)MenuLayout_GetSub(0))->x84[1];
+                e = &MenuLayout_GetSub(0)[16].sprites[1];
                 s.x = o->x38 + ((f32 *)option_bss_004A10C8)[0];
                 s.y = o->x3C;
-                Ui_DrawSprite(e->x4, e->v10, e->v20, &col, &s, 1);
+                Ui_DrawSprite(e->tex, e->rect, e->uv.v, &col, &s, 1);
             }
             break;
         case 0xCC:
             if (r != 0 && b->x4 == 0xFA4) {
-                e = ((P *)MenuLayout_GetSub(0))->x84;
+                e = MenuLayout_GetSub(0)[16].sprites;
                 s.x = o->x38 + ((f32 *)option_bss_004A10C4)[0];
                 s.y = o->x3C;
-                Ui_DrawSprite(e->x4, e->v10, e->v20, &col, &s, 1);
+                Ui_DrawSprite(e->tex, e->rect, e->uv.v, &col, &s, 1);
             }
             break;
         case 0x190:
@@ -1237,7 +1195,7 @@ void OptionProc_DrawScreen(A191110_OptionProc_DrawScreen *o, s32 unused, u32 kin
     s32 h;
     s32 alpha;
     s32 r;
-    Rec30f *e;
+    UiSprite *e;
 
     h = b->x8;
     s = option_data_001F2C70.v;
@@ -1258,10 +1216,10 @@ void OptionProc_DrawScreen(A191110_OptionProc_DrawScreen *o, s32 unused, u32 kin
         switch (kind) {
         case 0xC8:
             if (b->x4 == 0xFA4) {
-                e = ((P191110 *)MenuLayout_GetSub(0))->x94;
+                e = MenuLayout_GetSub(0)[18].sprites;
                 s.x = o->x38;
                 s.y = o->x3C;
-                Ui_DrawSprite(e->x4, e->v10, e->v20, &o->x2C, &s, 0);
+                Ui_DrawSprite(e->tex, e->rect, e->uv.v, &o->x2C, &s, 0);
             }
             break;
         case 0xC9:
@@ -1282,18 +1240,18 @@ void OptionProc_DrawScreen(A191110_OptionProc_DrawScreen *o, s32 unused, u32 kin
             break;
         case 0xCB:
             if (r != 0 && b->x4 == 0xFA4) {
-                e = &((P191110 *)MenuLayout_GetSub(0))->x84[1];
+                e = &MenuLayout_GetSub(0)[16].sprites[1];
                 s.x = o->x38 + ((f32 *)option_bss_004A10C8)[0];
                 s.y = o->x3C;
-                Ui_DrawSprite(e->x4, e->v10, e->v20, &col, &s, 1);
+                Ui_DrawSprite(e->tex, e->rect, e->uv.v, &col, &s, 1);
             }
             break;
         case 0xCC:
             if (r != 0 && b->x4 == 0xFA4) {
-                e = ((P191110 *)MenuLayout_GetSub(0))->x84;
+                e = MenuLayout_GetSub(0)[16].sprites;
                 s.x = o->x38 + ((f32 *)option_bss_004A10C4)[0];
                 s.y = o->x3C;
-                Ui_DrawSprite(e->x4, e->v10, e->v20, &col, &s, 1);
+                Ui_DrawSprite(e->tex, e->rect, e->uv.v, &col, &s, 1);
             }
             break;
         }
@@ -1308,7 +1266,7 @@ void OptionProc_DrawController(
     s32 h;
     s32 alpha;
     s32 r;
-    Rec30f *e;
+    UiSprite *e;
 
     h = b->x8;
     s = option_data_001F2C50.v;
@@ -1332,10 +1290,10 @@ void OptionProc_DrawController(
         switch (kind) {
         case 0xC8:
             if (b->x4 == 0xFA4) {
-                e = ((P191110 *)MenuLayout_GetSub(0))->x94;
+                e = MenuLayout_GetSub(0)[18].sprites;
                 s.x = o->x38;
                 s.y = o->x3C;
-                Ui_DrawSprite(e->x4, e->v10, e->v20, &o->x2C, &s, 0);
+                Ui_DrawSprite(e->tex, e->rect, e->uv.v, &o->x2C, &s, 0);
             }
             break;
         case 0xC9:
@@ -1350,18 +1308,18 @@ void OptionProc_DrawController(
             break;
         case 0xCB:
             if (r != 0 && b->x4 == 0xFA4) {
-                e = &((P191110 *)MenuLayout_GetSub(0))->x84[1];
+                e = &MenuLayout_GetSub(0)[16].sprites[1];
                 s.x = o->x38 + ((f32 *)option_bss_004A10C8)[0];
                 s.y = o->x3C;
-                Ui_DrawSprite(e->x4, e->v10, e->v20, &col, &s, 1);
+                Ui_DrawSprite(e->tex, e->rect, e->uv.v, &col, &s, 1);
             }
             break;
         case 0xCC:
             if (r != 0 && b->x4 == 0xFA4) {
-                e = ((P191110 *)MenuLayout_GetSub(0))->x84;
+                e = MenuLayout_GetSub(0)[16].sprites;
                 s.x = o->x38 + ((f32 *)option_bss_004A10C4)[0];
                 s.y = o->x3C;
-                Ui_DrawSprite(e->x4, e->v10, e->v20, &col, &s, 1);
+                Ui_DrawSprite(e->tex, e->rect, e->uv.v, &col, &s, 1);
             }
             break;
         }

@@ -1,16 +1,6 @@
 #include "m2c.h"
 #include "game/data.h"
 #include "game/ui.h"
-/* a view of UiElem, not merged */
-typedef struct {
-    u32 n;
-    Rec40g *e;
-} List;
-
-typedef struct {
-    u8 pad[0x34];
-    List *list;
-} Ctx;
 
 typedef struct {
     u8 p : 4;
@@ -39,9 +29,6 @@ extern s32 game_over_reset_sbss_0020221C;
 Rec18a pause_menu_open_data_001F31E0 = { 0x3f800000, 0x3f80000000000000, 0.0f, 0.0f };
 
 void GameOverProc_DrawText(A *o, s32 mode, u32 kind, u32 c);
-Ctx *MenuLayout_Get(s32);
-void *MenuLayout_GetSub(s32);
-void Ui_DrawList(UiElem *, s32, void (*)(), s32);
 void Text_Draw(f32, const char *, f32, f32, u32, u32);
 void *Msg_GetText(int);
 void Color_Pulse(f32, UiColor *);
@@ -60,11 +47,11 @@ void GameOver_Reset(s32 *unused0) {
 void GameOver_DrawFrame(Arg *arg0) {
     Rec4d col;
     u32 i;
-    List *list;
-    s32 base;
+    UiList *list;
+    UiSpriteGroup *base;
 
-    list = MenuLayout_Get(0)->list;
-    base = (s32)MenuLayout_GetSub((s32)(0));
+    list = MenuLayout_Get(0)->lists[13];
+    base = MenuLayout_GetSub(0);
     if (arg0->type != 0x1C && arg0->type != 0x1E && arg0->type != 0x1F) {
         switch (game_over_reset_sbss_00202210) {
         case 0:
@@ -93,8 +80,8 @@ void GameOver_DrawFrame(Arg *arg0) {
     }
     col.w = 0x80505050;
     col.b[3] = game_over_reset_sbss_00202218;
-    for (i = 0; i < list->n; i++) {
-        Ui_DrawList(&list->e[i], base + list->e[i].idx * 8, GameOverProc_DrawText, col.w);
+    for (i = 0; i < list->count; i++) {
+        Ui_DrawList(&list->elems[i], &base[list->elems[i].group], GameOverProc_DrawText, col.w);
     }
     Menu_DrawBackground(0);
     Ui_BeginSprites();

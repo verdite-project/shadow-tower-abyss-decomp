@@ -23,11 +23,6 @@ typedef struct {
     E e[2];
 } M_SaveMenu_DrawSlot;
 
-typedef struct {
-    u8 p0[0xAC];
-    s8 *xAC;
-} G;
-
 extern M_SaveMenu_DrawSlot option_bss_004A1050;
 extern s32 option_bss_004A105C[];
 
@@ -42,9 +37,6 @@ void SaveMenu_DrawSlot(s8 *o, s32 sel, u32 id);
 void SaveMenu_SelectDevice(s8 *arg0);
 void MenuProc_Set(s32 *, s32, s32, void (*)(), s32, f32);
 void Snd_PlaySe(s32, s32);
-UiList **MenuLayout_Get(s32);
-void *MenuLayout_GetSub(s32);
-void Ui_DrawList(UiElem *, s32, void (*)(), s32);
 void Text_Draw(s8 *, s32, u32, f32, f32, f32);
 s32 MenuStack_Pop(void);
 
@@ -78,10 +70,10 @@ void SaveMenu_Exit(O_SaveMenu_Exit *o) {
 void SaveMenu_DrawFrame(u8 *a0) {
     u32 i;
     UiList *l;
-    s32 base;
+    UiSpriteGroup *base;
 
-    l = MenuLayout_Get(4)[0];
-    base = (s32)MenuLayout_GetSub((s32)(4));
+    l = MenuLayout_Get(4)->lists[0];
+    base = MenuLayout_GetSub(4);
     if (*(s32 *)a0 == 0x19) {
         option_bss_004A1050.e[0].b0 = 0;
         option_bss_004A1050.e[1].b0 = 0;
@@ -92,9 +84,9 @@ void SaveMenu_DrawFrame(u8 *a0) {
         option_bss_004A1050.xC -= 16.0f;
     }
     Ui_SetAlphaClamped(option_bss_004A1050.xC);
-    for (i = 0; i < l->n; i++) {
-        Ui_DrawList(&l->items[i], base + l->items[i].x0i * 8, SaveMenu_DrawSlot,
-                option_bss_004A1050.sel);
+    for (i = 0; i < l->count; i++) {
+        Ui_DrawList(
+                &l->elems[i], &base[l->elems[i].group], SaveMenu_DrawSlot, option_bss_004A1050.sel);
     }
     Menu_DrawBackground(0);
     Ui_BeginSprites();
@@ -122,7 +114,7 @@ void SaveMenu_Open(Word2 *a) {
 void SaveMenu_DrawSlot(s8 *o, s32 sel, u32 id) {
     SpriteRect t;
     ColorWord col;
-    s8 *p;
+    UiSprite *p;
 
     t = save_menu_data_001F2A50.v[0];
     if (id < 500) {
@@ -150,14 +142,14 @@ void SaveMenu_DrawSlot(s8 *o, s32 sel, u32 id) {
         }
         break;
     case 0x226:
-        p = ((G *)(s32)MenuLayout_GetSub((s32)(0)))->xAC;
+        p = MenuLayout_GetSub(0)[21].sprites;
         col.w = 0x30808080;
         t.x0[0] = 1.0f;
         t.x0[3] = 1.0f;
         t.x10 = *(f32 *)(o + 0x38);
         t.x14 = *(f32 *)(o + 0x3C);
         col.w = (sel == option_bss_004A1050.sel) ? 0x40808000 : 0x30808080;
-        Ui_DrawSprite(*(s32 *)(p + 4), p + 0x10, p + 0x20, &col, &t, id);
+        Ui_DrawSprite(p->tex, p->rect, p->uv.v, &col, &t, id);
         {
             s8 buf[16] = { 0 };
 

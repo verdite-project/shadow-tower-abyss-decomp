@@ -22,27 +22,7 @@ extern Qword2 databook_char_update_wrap_data_001F2EC0;
 void DbChar_Update(Rec10c *arg0);
 s32 UiAnim_SetTarget(f32, s32, s32);
 void Snd_PlaySe(s32, u8);
-
-typedef struct {
-    u8 pad0[0x54];
-    Rec30d *x54;
-    u8 pad58[4];
-    Rec30d *x5C;
-} Sub_DbCharProc_DrawInfo;
-
-typedef struct {
-    u8 pad0[0x14];
-    f32 x14;
-    f32 x18;
-    u8 pad1C[0x10];
-    f32 x2C;
-    f32 x30;
-    u8 pad34[8];
-    u32 x3C;
-} Win_DbCharProc_DrawInfo;
-
 void Text_Draw(f32, f32, f32, s8 *, s32, u32);
-Sub_DbCharProc_DrawInfo *MenuLayout_GetSub(s32);
 
 extern u8 db_char_proc_draw_info_bss_004A13A0[0x40];
 extern s32 db_char_proc_draw_info_sbss_00202188;
@@ -66,7 +46,7 @@ void DbCharProc_DrawInfo(Rec40h *o, s32 a1, u32 mode, s32 a3) {
     SpriteRect t = db_char_proc_draw_info_data_001F2EE0.v;
     s8 buf[0x100] = { 0 };
     Word1b col;
-    Rec30d *r;
+    UiSprite *r;
     ItemDefinition *e;
 
     if (mode < 300) {
@@ -79,11 +59,11 @@ void DbCharProc_DrawInfo(Rec40h *o, s32 a1, u32 mode, s32 a3) {
         return;
     }
     if (mode == 500) {
-        r = &MenuLayout_GetSub(0)->x54[19];
+        r = &MenuLayout_GetSub(0)[10].sprites[19];
         col.w = 0x30808080;
         t.x10 = o->x38;
         t.x14 = o->x3C;
-        Ui_DrawSprite(r->x4, r->x10, r->x20, &col, &t, mode);
+        Ui_DrawSprite(r->tex, r->rect, r->uv.v, &col, &t, mode);
     }
     if (mode == 501) {
         col.w = 0x80808080;
@@ -101,32 +81,32 @@ void DbCharProc_DrawInfo(Rec40h *o, s32 a1, u32 mode, s32 a3) {
     }
     switch (mode) {
     case 300:
-        r = &MenuLayout_GetSub(0)->x54[a1 + 15];
+        r = &MenuLayout_GetSub(0)[10].sprites[a1 + 15];
         col.w = 0x30808080;
         t.x10 = o->x38;
         t.x14 = o->x3C;
-        Ui_DrawSprite(r->x4, r->x10, r->x20, &col, &t, mode);
+        Ui_DrawSprite(r->tex, r->rect, r->uv.v, &col, &t, mode);
         break;
     case 301:
-        r = &MenuLayout_GetSub(0)->x5C[a1 + 15];
+        r = &MenuLayout_GetSub(0)[11].sprites[a1 + 15];
         col.w = 0x30808080;
         t.x0[0] = 1.1f;
         t.x0[3] = 1.0f;
         t.x10 = o->x38 - 5.0f;
         t.x14 = o->x3C - 4.0f;
-        Ui_DrawSprite(r->x4, r->x10, r->x20, &col, &t, mode);
+        Ui_DrawSprite(r->tex, r->rect, r->uv.v, &col, &t, mode);
         break;
     }
     switch (a1) {
     case 0:
         switch (mode) {
         case 10001:
-            ((Win_DbCharProc_DrawInfo *)db_char_proc_draw_info_bss_004A13A0)->x2C = o->x38;
-            ((Win_DbCharProc_DrawInfo *)db_char_proc_draw_info_bss_004A13A0)->x30 = o->x3C;
-            ((Win_DbCharProc_DrawInfo *)db_char_proc_draw_info_bss_004A13A0)->x14 = 1.25f;
-            ((Win_DbCharProc_DrawInfo *)db_char_proc_draw_info_bss_004A13A0)->x3C = 0x80FFFFFF;
-            ((Win_DbCharProc_DrawInfo *)db_char_proc_draw_info_bss_004A13A0)->x18 = 1.25f;
-            Ui_DrawWindow((Win_DbCharProc_DrawInfo *)db_char_proc_draw_info_bss_004A13A0);
+            ((UiElem *)db_char_proc_draw_info_bss_004A13A0)->x = o->x38;
+            ((UiElem *)db_char_proc_draw_info_bss_004A13A0)->y = o->x3C;
+            ((UiElem *)db_char_proc_draw_info_bss_004A13A0)->scale_x = 1.25f;
+            ((UiElem *)db_char_proc_draw_info_bss_004A13A0)->color.w = 0x80FFFFFF;
+            ((UiElem *)db_char_proc_draw_info_bss_004A13A0)->scale_y = 1.25f;
+            Ui_DrawWindow((UiElem *)db_char_proc_draw_info_bss_004A13A0);
             break;
         }
         break;

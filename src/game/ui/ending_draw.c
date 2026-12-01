@@ -4,41 +4,9 @@
 
 typedef struct {
     s32 x0;
-    u8 pad[0x3B];
-    u8 b3F;
-} E;
-
-typedef struct {
-    u32 n;
-    E *e;
-} L;
-
-typedef struct {
-    u8 pad[0x38];
-    L *l;
-} R;
-
-typedef struct {
-    s32 x0;
     s32 x4;
     s8 x8;
 } T;
-
-typedef struct {
-    s32 idx;
-    u8 pad[0x3B];
-    u8 a;
-} Elem;
-
-typedef struct {
-    u32 n;
-    Elem *e;
-} List;
-
-typedef struct {
-    u8 pad[0x3C];
-    List *list;
-} Ctx;
 
 typedef struct {
     s32 x0;
@@ -53,8 +21,6 @@ extern s32 menu_data_001F27C0[];
 extern const s32 ending_draw_rodata_00201A70[0x44];
 
 void Text_Draw(s32, s32, u32, f32, f32, f32);
-void *MenuLayout_GetSub(s32);
-E_MenuLayout_Get *MenuLayout_Get(s32);
 void *Msg_GetText(int);
 void Ui_DrawSpriteRotated(f32, s32, s32 *, s32 *, UiColor *, s32);
 s32 Strm_PlayFile(const s32 *, s32, s32);
@@ -69,16 +35,16 @@ f32 ending_draw_sbss_00202408;
 void Ending_DrawText(void) {
     Rec4c col;
     u32 i;
-    L *l;
-    s8 *base;
+    UiList *l;
+    UiSpriteGroup *base;
 
     col.w = 0x80808080;
     col.b[3] = (s32)ending_draw_sbss_00202408;
-    l = ((R *)MenuLayout_Get(0))->l;
+    l = MenuLayout_Get(0)->lists[14];
     base = MenuLayout_GetSub(0);
-    for (i = 0; i < l->n; i++) {
-        l->e[i].b3F = 1.95f * (f32)(s32)ending_draw_sbss_00202408;
-        Ui_DrawElemWrap(&l->e[i], (base + l->e[i].x0 * 8));
+    for (i = 0; i < l->count; i++) {
+        l->elems[i].color.b[3] = 1.95f * (f32)(s32)ending_draw_sbss_00202408;
+        Ui_DrawElemWrap(&l->elems[i], &base[l->elems[i].group]);
     }
     Text_Draw((s32)Msg_GetText(0x190), 1, col.w, 320.0f, 120.0f, 1.0f);
     Menu_DrawBackground(0);
@@ -128,21 +94,21 @@ void Ending_Draw(void) {
     UiColor c2;
     UiColor c1;
     u32 i;
-    List *list;
-    s32 base;
+    UiList *list;
+    UiSpriteGroup *base;
 
-    c2.x0 = 0;
-    c2.x3 = ending_draw_sbss_00202414;
+    c2.w = 0;
+    c2.b[3] = ending_draw_sbss_00202414;
     Ui_DrawSpriteRotated(0.0f, 0, menu_data_001F27B0, menu_data_001F27C0, &c2, 0);
     Ui_BeginSprites();
-    list = ((Ctx *)MenuLayout_Get(0))->list;
-    base = (s32)MenuLayout_GetSub(0);
-    for (i = 0; i < list->n; i++) {
-        list->e[i].a = 1.95f * ending_draw_sbss_00202418;
-        Ui_DrawElemWrap(&list->e[i], (void *)(base + list->e[i].idx * 8));
+    list = MenuLayout_Get(0)->lists[15];
+    base = MenuLayout_GetSub(0);
+    for (i = 0; i < list->count; i++) {
+        list->elems[i].color.b[3] = 1.95f * ending_draw_sbss_00202418;
+        Ui_DrawElemWrap(&list->elems[i], &base[list->elems[i].group]);
     }
-    c1.x0 = 0x80808080;
-    c1.x3 = ending_draw_sbss_00202418;
+    c1.w = 0x80808080;
+    c1.b[3] = ending_draw_sbss_00202418;
     Text_Draw((s32)Msg_GetText(0x191), 1, *(u32 *)&c1, 320.0f, 200.0f, 1.1f);
 }
 

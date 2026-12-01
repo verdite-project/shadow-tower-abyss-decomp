@@ -49,11 +49,11 @@ void Menu_DrawBackground(s32 mode) {
             b.w = e->h[3];
             col = e->col;
             if (mode == 1) {
-                col.x3 = e->col.x3 / (9 - (s32)((u32)col.x3 >> 4));
+                col.b[3] = e->col.b[3] / (9 - (s32)((u32)col.b[3] >> 4));
             } else if (mode == 2) {
-                col.x3 = e->col.x3 / (9 - (s32)((u32)col.x3 >> 4));
+                col.b[3] = e->col.b[3] / (9 - (s32)((u32)col.b[3] >> 4));
             } else {
-                col.x3 >>= 1;
+                col.b[3] >>= 1;
             }
             Ui_DrawSpriteRotated(e->n, 0.0f, &a, &b, &col, 0);
         }
@@ -65,7 +65,7 @@ void Menu_DrawBackground(s32 mode) {
     GsPkt_Flush();
     for (i = 0; i < menu_draw_sbss_002020C0; i++) {
         e = &menu_draw_bss_0048DB60[i];
-        n = (e->col.x3 > 0x80) ? 1 : 9 - (s32)((u32)e->col.x3 >> 4);
+        n = (e->col.b[3] > 0x80) ? 1 : 9 - (s32)((u32)e->col.b[3] >> 4);
         for (k = 0; k < n; k++) {
             p = &((Vec *)menu_draw_rodata_001FCBA0)[k];
             q = &((Vec *)menu_draw_rodata_001FCC30)[k];
@@ -91,11 +91,11 @@ void Menu_DrawBackground(s32 mode) {
             b.w = e->h[3];
             col = e->col;
             if (mode == 1) {
-                col.x3 = e->col.x3 / ((9 - (s32)((u32)col.x3 >> 4)) * 2);
+                col.b[3] = e->col.b[3] / ((9 - (s32)((u32)col.b[3] >> 4)) * 2);
             } else if (mode == 2) {
-                col.x3 = e->col.x3 / ((9 - (s32)((u32)col.x3 >> 4)) * 2);
+                col.b[3] = e->col.b[3] / ((9 - (s32)((u32)col.b[3] >> 4)) * 2);
             } else {
-                col.x3 >>= 1;
+                col.b[3] >>= 1;
             }
             Ui_DrawSpriteRotated(e->n, 0.0f, &a, &b, &col, 0);
             if (mode == 0) {

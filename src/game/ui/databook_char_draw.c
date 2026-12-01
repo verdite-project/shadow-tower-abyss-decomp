@@ -10,11 +10,6 @@ typedef struct {
     u16 x4;
 } R;
 
-typedef struct {
-    u8 pad[0x24];
-    UiList *l;
-} O;
-
 extern f32 databook_char_draw_sdata_00201D34;
 extern s32 db_char_proc_draw_info_sbss_00202188;
 
@@ -23,10 +18,7 @@ void DbChar_DrawRing(s32 arg, f32 ang);
 void Text_Draw(s32, s32, ColorWord, f32, f32, f32);
 void Menu_DrawFrame(f32, s32, s32, s32);
 void Menu_DrawStatRing(f32, Float4 *, Float4 *, Float4 *, Float4 *);
-O *MenuLayout_Get(s32);
-void *MenuLayout_GetSub(s32);
 void DbCharProc_DrawInfo(void);
-void Ui_DrawList(UiElem *, s8 *, void (*)(void), s32);
 
 void DbChar_Draw(u8 *arg0) {
     ColorWord c;
@@ -81,46 +73,46 @@ void DbChar_DrawStats(f32 f) {
 void DbChar_DrawRing(s32 arg, f32 ang) {
     u32 i;
     UiList *l;
-    s8 *base;
+    UiSpriteGroup *base;
     UiElem e;
     Vec2 q;
     f32 d, a, t, dx, dy;
 
-    l = MenuLayout_Get(2)->l;
+    l = MenuLayout_Get(2)->lists[9];
     base = MenuLayout_GetSub(2);
     Menu_DrawBackground(0);
-    for (i = 0; i < l->n; i++) {
-        e = l->items[i];
+    for (i = 0; i < l->count; i++) {
+        e = l->elems[i];
         {
             Vec2 p = { 0 };
 
-            if (e.x4 == 100) {
+            if (e.id == 100) {
                 p.x = -70.0f;
                 p.y = 276.0f;
-                q.x = e.x2C;
-                q.y = e.x30;
-                dx = e.x2C - -70.0f;
-                dy = e.x30 - 276.0f;
+                q.x = e.x;
+                q.y = e.y;
+                dx = e.x - -70.0f;
+                dy = e.y - 276.0f;
                 d = sqrtf(dx * dx + dy * dy);
                 t = Vec2_Angle((f32 *)(&q), (f32 *)(&p));
                 a = t + ang;
-                e.x2C = -70.0f + d * sinf(a);
-                e.x30 = 276.0f + d * cosf(a);
+                e.x = -70.0f + d * sinf(a);
+                e.y = 276.0f + d * cosf(a);
             } else {
                 p.x = 735.0f;
                 p.y = 129.0f;
-                q.x = e.x2C;
-                q.y = e.x30;
-                dx = e.x2C - 735.0f;
-                dy = e.x30 - 129.0f;
+                q.x = e.x;
+                q.y = e.y;
+                dx = e.x - 735.0f;
+                dy = e.y - 129.0f;
                 d = sqrtf(dx * dx + dy * dy);
                 t = Vec2_Angle((f32 *)(&q), (f32 *)(&p));
                 a = t + ang;
-                e.x2C = 735.0f + d * sinf(a);
-                e.x30 = 129.0f + d * cosf(a);
+                e.x = 735.0f + d * sinf(a);
+                e.y = 129.0f + d * cosf(a);
             }
         }
-        Ui_DrawList(&e, base + l->items[i].x0 * 8, DbCharProc_DrawInfo, arg);
+        Ui_DrawList(&e, &base[l->elems[i].group], DbCharProc_DrawInfo, arg);
     }
 }
 

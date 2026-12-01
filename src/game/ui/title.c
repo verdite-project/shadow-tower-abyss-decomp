@@ -13,22 +13,6 @@ typedef struct {
 } BF_14_3_1;
 
 typedef struct {
-    s32 idx;
-    u8 pad4[0x38];
-    u8 c0, c1, c2, c3;
-} Item;
-
-typedef struct {
-    u32 n;
-    Item *items;
-} List;
-
-typedef struct {
-    u8 pad[0x8];
-    List *list;
-} Res;
-
-typedef struct {
     s32 st;
     s32 fl;
     s8 x8;
@@ -90,10 +74,7 @@ const s8 title_rodata_001FD890[0x20] = { 0x5c, 0x54, 0x41, 0x52, 0x47, 0x45, 0x5
 s32 Title_CheckSaveData(void);
 void Menu_SaveOptions(void);
 void Snd_PlaySe(s32 a, u8 b);
-Res *MenuLayout_Get(s32);
-void *MenuLayout_GetSub(s32);
 void Ui_DrawSpriteRotated(s32, f32, Vec *, Vec *, UiColor *, s32);
-void Ui_DrawElem(u8 *, UiElementList *);
 s32 UiAnim_SetTarget(f32, s32, s32);
 s32 Strm_PlayFile(s32, s32, s32);
 s8 *Save_GetSlotInfo(s32);
@@ -316,34 +297,34 @@ void Title_ResetOnEvent(void *arg0) {
 
 void Title_DrawLogo(void) {
     u32 i;
-    List *l;
-    s32 base;
+    UiList *l;
+    UiSpriteGroup *base;
     f32 t;
 
-    l = MenuLayout_Get(3)->list;
-    base = (s32)MenuLayout_GetSub((s32)(3));
+    l = MenuLayout_Get(3)->lists[2];
+    base = MenuLayout_GetSub(3);
     {
         Vec a = title_data_001F3310;
         Vec b = { 0 };
         UiColor col;
 
-        col.x0b_ = col.x1 = col.x2 = 2;
-        col.x3 = 0xFF;
+        col.b[0] = col.b[1] = col.b[2] = 2;
+        col.b[3] = 0xFF;
         Ui_DrawSpriteRotated(0, 0.0f, &a, &b, &col, 0);
     }
-    for (i = 0; i < l->n; i++) {
-        l->items[i].c2 = 0xFF;
-        l->items[i].c1 = 0xFF;
-        l->items[i].c0 = 0xFF;
+    for (i = 0; i < l->count; i++) {
+        l->elems[i].color.b[2] = 0xFF;
+        l->elems[i].color.b[1] = 0xFF;
+        l->elems[i].color.b[0] = 0xFF;
         t = 30.0f;
         if (title_sbss_00202264 < t) {
-            l->items[i].c3 = (s32)(127.0f - 127.0f * (t - title_sbss_00202264) / t);
+            l->elems[i].color.b[3] = (s32)(127.0f - 127.0f * (t - title_sbss_00202264) / t);
         } else if (!(title_sbss_00202264 <= 150.0f)) {
-            l->items[i].c3 = 0;
+            l->elems[i].color.b[3] = 0;
         } else if (!(title_sbss_00202264 < 120.0f)) {
-            l->items[i].c3 = (s32)(127.0f - 127.0f * (title_sbss_00202264 - 120.0f) / t);
+            l->elems[i].color.b[3] = (s32)(127.0f - 127.0f * (title_sbss_00202264 - 120.0f) / t);
         }
-        Ui_DrawElem((u8 *)(&l->items[i]), (UiElementList *)(base + l->items[i].idx * 8));
+        Ui_DrawElem(&l->elems[i], &base[l->elems[i].group]);
     }
 }
 

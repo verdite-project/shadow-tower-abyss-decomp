@@ -1,73 +1,53 @@
-#include "common.h"
-
-typedef struct {
-    s32 idx;
-    char p4[0x20];
-    f32 t;
-    char rest[0x18];
-} E;
-
-typedef struct {
-    u32 n;
-    E *e;
-} L;
-
-typedef struct {
-    L *l[4];
-} G;
-
-G *MenuLayout_Get(s32 i);
-void *MenuLayout_GetSub(s32);
-void Ui_DrawElem(void *, void *);
+#include "game/ui.h"
 
 void Menu_FadeListA(f32 t) {
     u32 i;
-    L *l;
-    u8 *b;
+    UiList *l;
+    UiSpriteGroup *b;
 
-    l = MenuLayout_Get(0)->l[3];
+    l = MenuLayout_Get(0)->lists[3];
     b = MenuLayout_GetSub(0);
-    for (i = 0; i < l->n; i++) {
-        l->e[i].t = t;
-        Ui_DrawElem((void *)(&l->e[i]), (void *)(b + l->e[i].idx * 8));
+    for (i = 0; i < l->count; i++) {
+        l->elems[i].angle = t;
+        Ui_DrawElem(&l->elems[i], &b[l->elems[i].group]);
     }
 }
 
 void Menu_FadeListB(f32 t) {
     u32 i;
-    L *l;
-    u8 *b;
+    UiList *l;
+    UiSpriteGroup *b;
 
-    l = MenuLayout_Get(0)->l[2];
+    l = MenuLayout_Get(0)->lists[2];
     b = MenuLayout_GetSub(0);
-    for (i = 0; i < l->n; i++) {
-        l->e[i].t = t;
-        Ui_DrawElem((void *)(&l->e[i]), (void *)(b + l->e[i].idx * 8));
+    for (i = 0; i < l->count; i++) {
+        l->elems[i].angle = t;
+        Ui_DrawElem(&l->elems[i], &b[l->elems[i].group]);
     }
 }
 
 void Menu_FadeListC(f32 t) {
     u32 i;
-    L *l;
-    u8 *b;
+    UiList *l;
+    UiSpriteGroup *b;
 
-    l = MenuLayout_Get(0)->l[1];
+    l = MenuLayout_Get(0)->lists[1];
     b = MenuLayout_GetSub(0);
-    for (i = 0; i < l->n; i++) {
-        l->e[i].t = t;
-        Ui_DrawElem((void *)(&l->e[i]), (void *)(b + l->e[i].idx * 8));
+    for (i = 0; i < l->count; i++) {
+        l->elems[i].angle = t;
+        Ui_DrawElem(&l->elems[i], &b[l->elems[i].group]);
     }
 }
 
 void Menu_FadeListD(f32 t) {
     u32 i;
-    L *l;
-    u8 *b;
+    UiList *l;
+    UiSpriteGroup *b;
 
-    l = MenuLayout_Get(0)->l[0];
+    l = MenuLayout_Get(0)->lists[0];
     b = MenuLayout_GetSub(0);
-    for (i = 0; i < l->n; i++) {
-        l->e[i].t = t;
-        Ui_DrawElem((void *)(&l->e[i]), (void *)(b + l->e[i].idx * 8));
+    for (i = 0; i < l->count; i++) {
+        l->elems[i].angle = t;
+        Ui_DrawElem(&l->elems[i], &b[l->elems[i].group]);
     }
 }

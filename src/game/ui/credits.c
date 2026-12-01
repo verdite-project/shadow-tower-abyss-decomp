@@ -5,11 +5,6 @@
 #include "game/gfx.h"
 
 typedef struct {
-    u32 n;
-    Rec40f *items;
-} List_Credits_DrawFrame;
-
-typedef struct {
     s32 x0;
     s32 x4;
     u8 x8;
@@ -18,11 +13,6 @@ typedef struct {
     u8 padF[5];
     Flags8 f14;
 } O;
-
-typedef struct {
-    u32 n;
-    Rec40g *items;
-} List_Credits_DrawBg;
 
 typedef struct {
     f32 v0[4];
@@ -43,9 +33,6 @@ extern const s32 credits_rodata_001FE730[0x6] __attribute__((aligned(4)));
 void CreditsProc_DrawText(A *o, s32 idx, u32 kind);
 void TitleProc_DrawPushStart(s8 *a0, s32 a1, s32 a2);
 void Credits_HandleEvent(s32 *arg0);
-List_Credits_DrawFrame **MenuLayout_Get(s32);
-void *MenuLayout_GetSub(s32);
-void Ui_DrawList(void *, s32, void (*)(), s32);
 void Snd_PlaySe(s32, u8);
 void *Msg_GetText(int);
 void Text_DrawScaledH(f32 x, s16 h, s8 *str, u32 a, Word1b col, f32 y, f32 sc);
@@ -63,11 +50,11 @@ f32 credits_sbss_00202334;
 
 void Credits_DrawFrame(void) {
     u32 i;
-    List_Credits_DrawFrame *l;
-    s32 base;
+    UiList *l;
+    UiSpriteGroup *base;
 
-    l = *MenuLayout_Get(3);
-    base = (s32)MenuLayout_GetSub((s32)(3));
+    l = MenuLayout_Get(3)->lists[0];
+    base = MenuLayout_GetSub(3);
     if (credits_sbss_00202334 > 45.0f && credits_sbss_00202334 < 75.0f) {
         credits_sbss_00202350 = 127.0f * (credits_sbss_00202334 - 45.0f) / 30.0f;
     }
@@ -111,8 +98,8 @@ void Credits_DrawFrame(void) {
             credits_sbss_0020233C = 0x7F;
         }
     }
-    for (i = 0; i < l->n; i++) {
-        Ui_DrawList(&l->items[i], base + l->items[i].idx * 8, TitleProc_DrawPushStart, 0);
+    for (i = 0; i < l->count; i++) {
+        Ui_DrawList(&l->elems[i], &base[l->elems[i].group], TitleProc_DrawPushStart, 0);
     }
 }
 
@@ -175,12 +162,12 @@ void Credits_Update(O *o) {
 
 void Credits_DrawBg(void) {
     u32 i;
-    List_Credits_DrawBg *l;
-    s32 base;
-    Rec40g *it;
+    UiList *l;
+    UiSpriteGroup *base;
+    UiElem *it;
 
-    l = MenuLayout_Get(3)[1];
-    base = (s32)MenuLayout_GetSub((s32)(3));
+    l = MenuLayout_Get(3)->lists[1];
+    base = MenuLayout_GetSub(3);
     credits_sdata_00201E48 += 4.0f;
     if (!(credits_sdata_00201E48 <= 128.0f)) {
         credits_sdata_00201E48 = 128.0f;
@@ -189,9 +176,9 @@ void Credits_DrawBg(void) {
     if (!(credits_sdata_00201E44 <= 128.0f)) {
         credits_sdata_00201E44 = 128.0f;
     }
-    for (i = 0; i < l->n; i++) {
-        it = &l->items[i];
-        Ui_DrawList(it, base + it->idx * 8, CreditsProc_DrawText, 0);
+    for (i = 0; i < l->count; i++) {
+        it = &l->elems[i];
+        Ui_DrawList(it, &base[it->group], CreditsProc_DrawText, 0);
     }
     Menu_DrawBackground(0);
 }
@@ -272,11 +259,11 @@ void TitleProc_DrawPushStart(s8 *a0, s32 a1, s32 a2) {
     t = credits_data_001F39F0[0];
     t.x10 = *(f32 *)(a0 + 0x30);
     t.x14 = *(f32 *)(a0 + 0x34);
-    col.x0 = 0x80808080;
+    col.w = 0x80808080;
     switch (a2) {
     case 0xC8:
-        col.x0 = *(u32 *)(a0 + 0x2C);
-        col.x0b[3] = col.x0b[3] * D_00202356 / 127;
+        col.w = *(u32 *)(a0 + 0x2C);
+        col.b[3] = col.b[3] * D_00202356 / 127;
         v.x = *(f32 *)(a0 + 0x0);
         v.z = *(f32 *)(a0 + 0x8);
         v.y = *(f32 *)(a0 + 0x4);
@@ -285,9 +272,8 @@ void TitleProc_DrawPushStart(s8 *a0, s32 a1, s32 a2) {
         Ui_DrawSprite(*(s32 *)(a0 + 0x28), &v, a0 + 0x10, &col, &t, a2);
         break;
     case 0xC9:
-        col.x0b[3] = D_00202356;
-        Text_Draw(
-                credits_sdata_00201E4C, 0, *(f32 *)(a0 + 0x38), col.x0, *(f32 *)(a0 + 0x3C), 1.0f);
+        col.b[3] = D_00202356;
+        Text_Draw(credits_sdata_00201E4C, 0, *(f32 *)(a0 + 0x38), col.w, *(f32 *)(a0 + 0x3C), 1.0f);
         break;
     }
 }

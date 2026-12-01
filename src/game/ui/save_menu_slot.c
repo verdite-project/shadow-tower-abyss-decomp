@@ -10,21 +10,6 @@ typedef union {
     u8 c[4];
 } Col_MenuProc_DrawItemList;
 
-/* a view of UiElem, not merged */
-typedef struct {
-    s32 idx;
-    u8 pad4[0x28];
-    f32 f2C;
-    f32 f30;
-    u8 pad34[8];
-    Col_MenuProc_DrawItemList c;
-} Item_MenuProc_DrawItemList;
-
-typedef struct {
-    u8 pad[4];
-    UiList *list;
-} Res_MenuProc_DrawItemList;
-
 typedef struct {
     s32 v[8];
 } Tbl;
@@ -33,20 +18,6 @@ typedef struct {
     u8 pad0[0x50];
     Rec10d e[10];
 } Slot;
-
-typedef struct {
-    s32 idx;
-    u8 pad4[0x28];
-    f32 f2C;
-    f32 f30;
-    u8 pad34[8];
-    u8 c[4];
-} Item_Menu_LerpLayout;
-
-typedef struct {
-    u32 n;
-    Item_Menu_LerpLayout *items;
-} List_Menu_LerpLayout;
 
 typedef struct {
     u8 pad0[0x10];
@@ -100,9 +71,6 @@ void Menu_LerpLayout(f32 *a0, f32 *a1, u8 *a2, f32 f);
 void SaveMenu_SelectSlot(Rec10e *o);
 void SaveMenu_ConfirmOverwrite(Rec10j *o);
 void SaveMenu_Save(O_SaveMenu_HandleEvent *o);
-Res_MenuProc_DrawItemList *MenuLayout_Get(s32);
-void *MenuLayout_GetSub(s32);
-void Ui_DrawList(UiElem *, s8 *, void (*)(), s32);
 s8 *Save_GetSlotInfo(s32);
 void Text_Draw(f32, f32, f32, char *, s32, u32);
 void *Msg_GetText(int);
@@ -121,11 +89,11 @@ f32 save_menu_slot_sbss_0020211C;
 void MenuProc_DrawItemList(Recca *o) {
     f32 x;
     f32 y;
-    Col_MenuProc_DrawItemList c;
+    UiColor c;
     Tbl tbl;
-    Item_MenuProc_DrawItemList it;
+    UiElem it;
     UiList *l;
-    s8 *base;
+    UiSpriteGroup *base;
     s32 off;
     u32 j;
     s32 i;
@@ -135,7 +103,7 @@ void MenuProc_DrawItemList(Recca *o) {
     u32 k;
 
     tbl = save_menu_slot_data_001F2A30;
-    l = MenuLayout_Get(4)->list;
+    l = MenuLayout_Get(4)->lists[1];
     base = MenuLayout_GetSub(4);
     Menu_SetFlags(8);
     Ui_BeginSprites();
@@ -195,21 +163,21 @@ void MenuProc_DrawItemList(Recca *o) {
         p++;
     }
     j = 0;
-    if (j < l->n) {
+    if (j < l->count) {
         off = 0;
         do {
-            it = *(Item_MenuProc_DrawItemList *)((s8 *)l->items + off);
-            Menu_LerpLayout(&x, &y, &c, save_menu_slot_sbss_0020211C + (f32)(s32)j);
-            it.f2C = x;
-            it.f30 = y;
-            it.c = c;
-            t = tbl.v[((s32)save_menu_slot_sbss_0020211C + j) % l->n];
+            it = *(UiElem *)((s8 *)l->elems + off);
+            Menu_LerpLayout(&x, &y, c.b, save_menu_slot_sbss_0020211C + (f32)(s32)j);
+            it.x = x;
+            it.y = y;
+            it.color = c;
+            t = tbl.v[((s32)save_menu_slot_sbss_0020211C + j) % l->count];
             if (t != -1) {
-                Ui_DrawList(&it, base + it.idx * 8, SaveMenu_DrawSlotInfo, t);
+                Ui_DrawList(&it, &base[it.group], SaveMenu_DrawSlotInfo, t);
             }
             off += 0x40;
             j++;
-        } while (j < l->n);
+        } while (j < l->count);
     }
     Ui_DrawItemIconEx(o->x8 == 0xB, save_menu_slot_bss_004A1010[0].f.b1, 1, 7,
             save_menu_slot_bss_004A0FF0[0]);
@@ -296,24 +264,24 @@ void SaveMenu_DrawSlotInfo(O_MenuProc_DrawItemList *o, s32 unused, u32 id, s32 n
 
 void Menu_LerpLayout(f32 *a0, f32 *a1, u8 *a2, f32 f) {
     s32 i;
-    List_Menu_LerpLayout *l;
-    Item_Menu_LerpLayout A;
-    Item_Menu_LerpLayout B;
+    UiList *l;
+    UiElem A;
+    UiElem B;
     f32 t;
     f32 u;
 
     i = f;
-    l = MenuLayout_Get(4)->list;
-    A = l->items[i % l->n];
-    B = l->items[(i + 1) % l->n];
+    l = MenuLayout_Get(4)->lists[1];
+    A = l->elems[i % l->count];
+    B = l->elems[(i + 1) % l->count];
     t = f - i;
     u = 1.0f - t;
-    *a0 = A.f2C * t + B.f2C * u;
-    *a1 = A.f30 * t + B.f30 * u;
-    a2[0] = (s32)((f32)(u32)A.c[0] * t + (f32)(u32)B.c[0] * u);
-    a2[1] = (s32)((f32)(u32)A.c[1] * t + (f32)(u32)B.c[1] * u);
-    a2[2] = (s32)((f32)(u32)A.c[2] * t + (f32)(u32)B.c[2] * u);
-    a2[3] = (s32)((f32)(u32)A.c[3] * t + (f32)(u32)B.c[3] * u);
+    *a0 = A.x * t + B.x * u;
+    *a1 = A.y * t + B.y * u;
+    a2[0] = (s32)((f32)(u32)A.color.b[0] * t + (f32)(u32)B.color.b[0] * u);
+    a2[1] = (s32)((f32)(u32)A.color.b[1] * t + (f32)(u32)B.color.b[1] * u);
+    a2[2] = (s32)((f32)(u32)A.color.b[2] * t + (f32)(u32)B.color.b[2] * u);
+    a2[3] = (s32)((f32)(u32)A.color.b[3] * t + (f32)(u32)B.color.b[3] * u);
     if (a2[0] == 0x7F) {
         a2[0] = 0x80;
     }

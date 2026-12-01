@@ -4,11 +4,6 @@
 #include "sdk/stdio.h"
 
 typedef struct {
-    u32 n;
-    s32 *list;
-} Lst;
-
-typedef struct {
     f32 v[9];
 } M;
 
@@ -29,9 +24,6 @@ extern void (*D_004A0F9C[])(s8 *);
 extern u8 menu_proc_bss_004A0F98[];
 
 void MenuProc_DrawConfirm(s8 *a0, s32 a1, u32 a2, P *a3);
-void Ui_DrawList(s32 *, s32, void (*)(), s32 *);
-E_MenuLayout_Get *MenuLayout_Get(s32);
-void *MenuLayout_GetSub(s32);
 void Text_Draw(f32, f32, f32, s8 *, s32, UiColor);
 void *Msg_GetText(int);
 
@@ -50,14 +42,14 @@ void MenuProc_Set(void *arg0, s32 arg1, s32 arg2, void *arg3_in, s32 arg4, f32 f
 
 void MenuProc_DrawList(s8 *arg0) {
     u32 i;
-    Lst *l;
-    s32 base;
+    UiList *l;
+    UiSpriteGroup *base;
     s32 off;
     s32 *d;
-    s32 *e;
+    UiElem *e;
 
-    l = *(Lst **)((s8 *)MenuLayout_Get((s32)(0)) + 0x28);
-    base = (s32)MenuLayout_GetSub((s32)(0));
+    l = MenuLayout_Get(0)->lists[10];
+    base = MenuLayout_GetSub(0);
     if (*(u8 *)(arg0 + 0xA) == 2) {
         D_004A0FAC[0] -= 0xC;
         if (D_004A0FAC[0] < 0) {
@@ -74,15 +66,15 @@ void MenuProc_DrawList(s8 *arg0) {
         D_004A0FAC[0] = 0x7F;
     }
     i = 0;
-    if (i < l->n) {
+    if (i < l->count) {
         d = menu_proc_bss_004A0F90;
         off = 0;
         do {
-            e = (s32 *)((s8 *)l->list + off);
-            Ui_DrawList(e, base + *e * 8, MenuProc_DrawConfirm, d);
+            e = (UiElem *)((s8 *)l->elems + off);
+            Ui_DrawList(e, &base[e->group], MenuProc_DrawConfirm, (s32)d);
             i++;
             off += 0x40;
-        } while (i < l->n);
+        } while (i < l->count);
     }
     if (D_004A0F9C[0] != NULL) {
         D_004A0F9C[0](arg0);
@@ -117,14 +109,14 @@ void MenuProc_DrawConfirm(s8 *a0, s32 a1, u32 a2, P *a3) {
     UiColor col;
     s8 *s;
 
-    col.x0 = 0x80808080;
-    col.x3 = col.x3 * a3->x1C / 127;
+    col.w = 0x80808080;
+    col.b[3] = col.b[3] * a3->x1C / 127;
     if (a2 < 500) {
         t = D_001F29F0;
         t.x10 = *(f32 *)(a0 + 0x30);
         t.x14 = *(f32 *)(a0 + 0x34);
         col = *(UiColor *)(a0 + 0x2C);
-        col.x3 = col.x3 * a3->x1C / 127;
+        col.b[3] = col.b[3] * a3->x1C / 127;
         Ui_DrawSprite(*(s32 *)(a0 + 0x28), a0, a0 + 0x10, &col, &t, a2);
         return;
     }

@@ -35,8 +35,8 @@ void Notify_DrawBackground(u8 *arg0) {
 
     a = pause_menu_open_data_001F3200[0];
     b = pause_menu_open_data_001F3210[0];
-    col.x0 = 0x80808080;
-    col.x0b[3] = notify_bss_004A3324[0];
+    col.w = 0x80808080;
+    col.b[3] = notify_bss_004A3324[0];
     if (shop_bss_004A332C[0].v) {
         notify_bss_004A3324[0] = 0;
         shop_bss_004A3328[0] = 0x41200000;
@@ -62,8 +62,8 @@ void Notify_DrawItemGet(void) {
     u8 *q;
     s16 r;
 
-    c.x0 = 0x80808080;
-    c.x0b[3] = (s32)Msg_GetAlpha();
+    c.w = 0x80808080;
+    c.b[3] = (s32)Msg_GetAlpha();
     Notify_DrawText(320.0f, 150.0f, 1.1f, ((void *)Msg_GetText(0x92)), 1, (Rec4d *)&c);
     Notify_DrawText(320.0f, 180.0f, 1.1f, (DbItem_Find(shop_bss_004A3310[0])), 1, (Rec4d *)&c);
     sprintf(buf, (void *)Msg_GetText(0x9E));
@@ -166,8 +166,8 @@ void Notify_DrawGold(void) {
     ItemDefinition *base;
     s16 v;
 
-    col.x0 = 0x80808080;
-    col.x0b[3] = (s32)Msg_GetAlpha();
+    col.w = 0x80808080;
+    col.b[3] = (s32)Msg_GetAlpha();
     Notify_DrawText(320.0f, 160.0f, 1.1f, (DbItem_Find(shop_bss_004A3310[0])), 1, (Rec4d *)&col);
     id = shop_bss_004A3310[0];
     base = Item_GetTable();
@@ -191,8 +191,8 @@ void Notify_DrawItemGold(void) {
     ItemDefinition *e;
     s16 v;
 
-    c.x0 = 0x80808080;
-    c.x0b[3] = (s32)Msg_GetAlpha();
+    c.w = 0x80808080;
+    c.b[3] = (s32)Msg_GetAlpha();
     Notify_DrawText(330.0f, 140.0f, 1.1f, (DbItem_Find(shop_bss_004A3310[0])), 1, (Rec4d *)&c);
     sprintf(buf, (void *)Msg_GetText(0x96));
     Notify_DrawText(250.0f, 170.0f, 1.0f, buf, 0, (Rec4d *)&c);

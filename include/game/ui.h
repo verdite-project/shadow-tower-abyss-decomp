@@ -38,16 +38,16 @@ void Hud_DrawQuad(s32 x0, s32 y0, s32 x1, s32 y1, u32 color, s32 textured, void 
 #include "game/gfx_types.h"
 #include "game/ui_types.h"
 
+MenuLayout *MenuLayout_Get(s32 i);
+UiSpriteGroup *MenuLayout_GetSub(s32 i);
+void Ui_DrawElem(UiElem *e, UiSpriteGroup *g);
+void Ui_DrawList(UiElem *e, UiSpriteGroup *g, void (*fn)(), s32 arg);
+
 typedef struct {
     u8 pad[0x418];
     s16 max;
     s16 hp;
 } Stats_MenuProc_DrawWeight;
-
-typedef struct {
-    u32 count;
-    u8 *entries;
-} UiElementList;
 
 typedef struct {
     s32 x0;
@@ -172,10 +172,6 @@ typedef struct {
 } A191110_Option_DrawSliderValue;
 
 typedef struct {
-    char pad[0x250];
-} E_MenuLayout_Get;
-
-typedef struct {
     Vec v0;
     Vec v10;
     u8 pad20[8];
@@ -245,16 +241,6 @@ typedef struct {
 } Word1;
 
 typedef struct {
-    s32 idx;
-    u8 pad4[0x3C];
-} Rec40f;
-
-typedef struct {
-    s32 idx;
-    u8 pad[0x3C];
-} Rec40g;
-
-typedef struct {
     s32 x0;
     s32 x4;
     u8 x8;
@@ -277,27 +263,8 @@ typedef struct {
 } Rec40h;
 
 typedef struct {
-    u8 pad0[4];
-    s32 x4;
-    u8 pad8[8];
-    u8 x10[0x10];
-    u8 x20[0x10];
-} Rec30d;
-
-typedef struct {
     u8 x0;
 } Byte1;
-
-typedef struct {
-    u8 pad[0x14];
-    f32 x14;
-    f32 x18;
-    u8 pad1C[0x10];
-    f32 x2C;
-    f32 x30;
-    u8 pad34[8];
-    u32 x3C;
-} Rec40i;
 
 typedef union {
     u32 w;
@@ -313,15 +280,6 @@ typedef struct {
     u64 a, b;
     f32 x, y;
 } Rec18a;
-
-typedef struct {
-    u32 idx;
-    s32 f4;
-    u8 pad8[0x24];
-    f32 x;
-    f32 y;
-    u8 pad34[0xC];
-} Rec40j;
 
 typedef struct {
     s16 x0, x2, x4, x6;
@@ -377,14 +335,6 @@ typedef struct {
     f32 x;
     f32 y;
 } Float6;
-
-typedef struct {
-    s32 x0;
-    s32 x4;
-    u8 pad8[8];
-    f32 v10[4];
-    f32 v20[4];
-} Rec30f;
 
 typedef struct {
     s32 x0;
@@ -465,19 +415,6 @@ typedef struct {
     f32 x38;
     f32 x3C;
 } Rec40k;
-
-typedef struct {
-    s32 idx;
-    u8 pad4[0x28];
-    f32 f2C;
-    f32 f30;
-    u8 pad34[0xC];
-} Rec40l;
-
-typedef struct {
-    u8 pad[0x6C];
-    s8 *p;
-} Byte108;
 
 extern u8 D_004A0950[];
 extern s32 D_004A0FAC[];
@@ -657,7 +594,7 @@ void Ui_SetOffsetB(s32 *arg0_in, s32 arg1);
 void Ui_SetOffset(s32 arg0, s32 arg1);
 void Ui_DrawSprite(s32 id, void *r_in, void *uv_in, void *col_in, void *m_in, s32 mode);
 void Ui_SetGlobalFlag(s32 *arg0_in);
-void Ui_DrawElemWrap(void *arg0, void *arg1);
+void Ui_DrawElemWrap(UiElem *e, UiSpriteGroup *g);
 void Ui_DrawWindow(void *arg0_in);
 void Menu_DrawRingB(s8 *a0_in, f32 ang);
 u32 Menu_CalcStatBar(s32 a0, u16 *a1, u16 *a2, u16 *a3, u16 *t0);

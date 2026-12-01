@@ -28,11 +28,6 @@ typedef struct {
 } Tbl;
 
 typedef struct {
-    u8 pad[0x1C];
-    UiList *l;
-} O;
-
-typedef struct {
     Vec v0;
     Vec v10;
     u8 pad20[8];
@@ -40,19 +35,6 @@ typedef struct {
     UiColor x2C;
     f32 x30, x34, x38, x3C;
 } A;
-
-typedef struct {
-    s32 x0;
-    s32 x4;
-    u8 pad8[8];
-    Vec x10;
-    Vec x20;
-} B;
-
-typedef struct {
-    u8 pad[0x54];
-    u8 *x54;
-} P_DbMapProc_DrawInfo;
 
 typedef struct {
     s32 x0;
@@ -83,9 +65,6 @@ void DbMapProc_Pos(s32 arg0, void *arg1, void *arg2);
 s32 UiAnim_SetTarget(f32, s32, s32);
 void Text_Draw(f32, void *, f32, f32, s32, u32);
 void Menu_DrawFrame(f32, s32, s32, s32);
-O *MenuLayout_Get(s32);
-void *MenuLayout_GetSub(s32);
-void Ui_DrawList(UiElem *, s8 *, void (*)(void), s32);
 void Snd_PlaySe(s32, s32);
 
 /* .rodata */
@@ -223,46 +202,46 @@ void DbMap_Draw(u8 *arg0) {
 void DbMap_DrawRing(s32 arg, f32 ang) {
     u32 i;
     UiList *l;
-    s8 *base;
+    UiSpriteGroup *base;
     UiElem e;
     Vec2 q;
     f32 d, a, t, dx, dy;
 
-    l = MenuLayout_Get(2)->l;
+    l = MenuLayout_Get(2)->lists[7];
     base = MenuLayout_GetSub(2);
     Menu_DrawBackground(0);
-    for (i = 0; i < l->n; i++) {
-        e = l->items[i];
+    for (i = 0; i < l->count; i++) {
+        e = l->elems[i];
         {
             Vec2 p = { 0 };
 
-            if (e.x4 == 100 || e.x4 == 200) {
+            if (e.id == 100 || e.id == 200) {
                 p.x = -70.0f;
                 p.y = 276.0f;
-                q.x = e.x2C;
-                q.y = e.x30;
-                dx = e.x2C - -70.0f;
-                dy = e.x30 - 276.0f;
+                q.x = e.x;
+                q.y = e.y;
+                dx = e.x - -70.0f;
+                dy = e.y - 276.0f;
                 d = sqrtf(dx * dx + dy * dy);
                 t = Vec2_Angle(&q, &p);
                 a = t + ang;
-                e.x2C = -70.0f + d * sinf(a);
-                e.x30 = 276.0f + d * cosf(a);
+                e.x = -70.0f + d * sinf(a);
+                e.y = 276.0f + d * cosf(a);
             } else {
                 p.x = 735.0f;
                 p.y = 129.0f;
-                q.x = e.x2C;
-                q.y = e.x30;
-                dx = e.x2C - 735.0f;
-                dy = e.x30 - 129.0f;
+                q.x = e.x;
+                q.y = e.y;
+                dx = e.x - 735.0f;
+                dy = e.y - 129.0f;
                 d = sqrtf(dx * dx + dy * dy);
                 t = Vec2_Angle(&q, &p);
                 a = t + ang;
-                e.x2C = 735.0f + d * sinf(a);
-                e.x30 = 129.0f + d * cosf(a);
+                e.x = 735.0f + d * sinf(a);
+                e.y = 129.0f + d * cosf(a);
             }
         }
-        Ui_DrawList(&e, base + l->items[i].x0 * 8, DbMapProc_DrawInfo, arg);
+        Ui_DrawList(&e, &base[l->elems[i].group], DbMapProc_DrawInfo, arg);
     }
 }
 
@@ -284,7 +263,7 @@ void DbMapProc_DrawInfo(A *o, s32 mode, u32 kind) {
     s32 k;
     f32 f;
     u32 c;
-    B *b;
+    UiSprite *b;
 
     s = databook_item_reset_data_001F2FE0;
     n = databook_item_reset_bss_004A1450[databook_item_reset_bss_004A18B0[0]] * 10;
@@ -298,33 +277,33 @@ void DbMapProc_DrawInfo(A *o, s32 mode, u32 kind) {
             s.x10 = o->x30;
             s.x14 = o->x34;
             if (kind == 0) {
-                o->x2C.x0b_ = 0x40;
-                o->x2C.x1 = 0x40;
-                o->x2C.x2 = 0x40;
+                o->x2C.b[0] = 0x40;
+                o->x2C.b[1] = 0x40;
+                o->x2C.b[2] = 0x40;
             }
             Ui_DrawSprite(o->x28, &o->v0, &o->v10, &o->x2C, &s, kind);
             return;
         }
         if (kind == 500) {
-            b = (B *)(((P_DbMapProc_DrawInfo *)MenuLayout_GetSub(0))->x54 + 0x390);
-            col.x0 = 0x30808080;
+            b = &MenuLayout_GetSub(0)[10].sprites[19];
+            col.w = 0x30808080;
             s.x10 = o->x38;
             s.x14 = o->x3C;
-            Ui_DrawSprite(b->x4, &b->x10, &b->x20, &col, &s, kind);
+            Ui_DrawSprite(b->tex, &b->rect, &b->uv.v, &col, &s, kind);
         }
         if (kind == 501) {
-            col.x0 = 0x80808080;
+            col.w = 0x80808080;
             sprintf(buf, "%d \201\223", databook_item_reset_sbss_002021A4); /* %d ％ */
-            Text_Draw(o->x38, buf, o->x3C, 0.9f, 2, col.x0);
+            Text_Draw(o->x38, buf, o->x3C, 0.9f, 2, col.w);
         }
         if (mode == 100) {
             if (kind == 400) {
-                col.x0 = 0x80808080;
+                col.w = 0x80808080;
                 strcpy(buf, "\201@\201@\223G\237r\226\305\227\246"); /* 敵殲滅率 */
-                Text_Draw(o->x38, buf, o->x3C, 0.9f, 0, col.x0);
+                Text_Draw(o->x38, buf, o->x3C, 0.9f, 0, col.w);
             }
             if (kind == 401) {
-                col.x0 = 0x80808080;
+                col.w = 0x80808080;
                 if (n < 0) {
                     strcpy(databook_item_reset_bss_004A1770,
                             "  \201H\201H\201H\201H"); /* ？？？？ */
@@ -343,17 +322,17 @@ void DbMapProc_DrawInfo(A *o, s32 mode, u32 kind) {
                         strcpy(buf, "  \201H\201H\201H\201H"); /* ？？？？ */
                     }
                 }
-                Text_Draw(o->x38, buf, o->x3C, 0.9f, 0, col.x0);
+                Text_Draw(o->x38, buf, o->x3C, 0.9f, 0, col.w);
             }
         }
         if (PlayerData_Get()->unk_E != 0 && mode == 200) {
             if (kind == 400) {
-                col.x0 = 0x80808080;
+                col.w = 0x80808080;
                 strcpy(buf, "\201@\215\305\215\202\237r\226\305\227\246"); /* 最高殲滅率 */
-                Text_Draw(o->x38, buf, o->x3C, 0.9f, 0, col.x0);
+                Text_Draw(o->x38, buf, o->x3C, 0.9f, 0, col.w);
             }
             if (kind == 401) {
-                col.x0 = 0x80808080;
+                col.w = 0x80808080;
                 if (n < 0) {
                     strcpy(databook_item_reset_bss_004A1770,
                             "  \201H\201H\201H\201H"); /* ？？？？ */
@@ -372,7 +351,7 @@ void DbMapProc_DrawInfo(A *o, s32 mode, u32 kind) {
                         strcpy(buf, "  \201H\201H\201H\201H"); /* ？？？？ */
                     }
                 }
-                Text_Draw(o->x38, buf, o->x3C, 0.9f, 0, col.x0);
+                Text_Draw(o->x38, buf, o->x3C, 0.9f, 0, col.w);
             }
         }
         if (kind == 10001) {

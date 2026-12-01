@@ -10,80 +10,10 @@
 #include "sdk/math.h"
 
 typedef struct {
-    s32 n;
-    u8 *p;
-} Word1c;
-
-typedef struct {
-    char pad[0x40];
-    char sub[0x210];
-} E_MenuLayout_GetSub;
-
-typedef struct {
-    s32 pad0;
-    s32 a0;
-    u8 pad8[0x28];
-} Item;
-
-typedef struct {
-    u32 n;
-    Item *items;
-} Grp;
-
-typedef struct {
-    u32 n;
-    Rec40f *e;
-} List;
-
-typedef struct {
-    Word1c *x[16];
-    Word1c e[64];
-    u8 **a;
-    s32 pad;
-    u32 n;
-} Tbl;
-
-typedef struct {
-    s32 f0;
-    s32 f4;
-    u64 f8;
-    u8 pad[0x28];
-} E_MenuLayout_BindTextures;
-
-typedef struct {
-    u32 n;
-    E_MenuLayout_BindTextures *e;
-} T;
-
-typedef struct {
-    u32 idx;
-    u8 pad[0x3C];
-} I;
-
-typedef struct {
-    u32 n;
-    I *i;
-} A;
-
-typedef struct {
     u8 pad[0x14];
     Rec1e x14;
 } Arg;
 
-extern u32 D_004A01D8[];
-extern s32 D_004A01DC[];
-extern u32 D_0049FF88[];
-extern u32 D_0049FD38[];
-extern s32 D_004A08C4[];
-extern s32 D_0049FD3C[];
-extern s32 D_0049FF8C[];
-extern s32 D_004A08CC[];
-extern u32 D_0049FAE8[];
-extern s32 D_0049FAEC[];
-extern u32 D_004A0428[];
-extern s32 D_004A042C[];
-extern u32 D_004A0678[];
-extern s32 D_004A067C[];
 extern s32 menu_data_001F27B0[];
 extern s32 menu_data_001F27C0[];
 extern Rec1d D_004A0B34[];
@@ -112,7 +42,7 @@ extern f32 menu_data_001F29EC[];
 extern u16 menu_bss_00317230[];
 extern u16 D_0031723A[];
 
-s32 MenuLayout_BindTextures(A *a, T *t, s32 k);
+s32 MenuLayout_BindTextures(UiList *l, UiSpriteGroup *groups, s32 k);
 void Menu_Update(void);
 void Menu_SetParam(s32 arg0);
 void Menu_HandleEvent(s32 *a0);
@@ -138,25 +68,8 @@ s16 D_004A0AF0[0x10];
 s32 D_004A0AE0[0x4]; /* also D_004A0AE8, D_004A0AEC */
 u8 D_004A0950[0x190];
 u8 D_004A0900[0x50];
-u8 D_004A06C0[0x240];
-s32 D_004A0680[0x10];
-s32 D_004A0470[0x84];
-s32 D_004A0430[0x10];
-s32 D_004A0220[0x84];
-s32 D_004A01E0[0x10];
-u8 D_0049FFD0[0x210];
-s32 D_0049FF90[0x10];
-u8 D_0049FD80[0x210];
-s32 D_0049FD40[0x10];
-u8 D_0049FB30[0x210];
-s32 D_0049FAF0[0x10];
-s32 D_0049F8E0[0x84];
-/* 0x0049F8E0..0x004A06C0 is six 0x250-byte records, likely one
-   struct { u8 buf[0x204]; s32 a; u32 b; s32 c; s32 d[0x10]; } [6]
-   (buf at +0, a/b/c at +0x204, d at +0x210); the code still names each
-   field of each record, so the objects stay separate until it is
-   rewritten to index the records. */
-u8 D_0049F8A0[0x40];
+u8 menu_bss_004A08D0[0x30]; /* unreferenced */
+MenuLayout menu_layouts[7];
 s32 D_00497C80[0x1f08];
 s32 D_00497B80[0x40];
 /* .bss */
@@ -164,14 +77,6 @@ s32 menu_bss_00497B60[0x8];
 s32 menu_sbss_002020DC;
 f32 menu_sbss_002020D8;
 f32 hud_draw_sbss_002020D4;
-
-extern u32 D_004A08C8[];
-extern s32 D_004A0674[];
-extern s32 D_004A0424[];
-extern s32 D_004A01D4[];
-extern s32 D_0049FF84[];
-extern s32 D_0049FD34[];
-extern s32 D_0049FAE4[];
 
 void Menu_ResetTimers(void) {
     menu_bss_004A0B0C[0] = 60;
@@ -192,164 +97,164 @@ s32 *Menu_GetStateBuf(s32 arg0) {
     return D_00497C80;
 }
 
-void *MenuLayout_GetSub(s32 i) {
-    return ((E_MenuLayout_GetSub *)D_0049F8A0)[i].sub;
+UiSpriteGroup *MenuLayout_GetSub(s32 i) {
+    return menu_layouts[i].groups;
 }
 
-E_MenuLayout_Get *MenuLayout_Get(s32 i) {
-    return &((E_MenuLayout_Get *)D_0049F8A0)[i];
+MenuLayout *MenuLayout_Get(s32 i) {
+    return &menu_layouts[i];
 }
 
 void Menu_FreeSystemRes(void) {
-    List **pl;
-    Grp *grps;
+    UiList **pl;
+    UiSpriteGroup *grps;
     u32 i;
-    List *l;
+    UiList *l;
     u32 j;
     u32 k;
-    Grp *g;
+    UiSpriteGroup *g;
 
     i = 0;
-    if (i < D_004A01D8[0]) {
-        pl = D_0049F8A0;
-        grps = D_0049FFD0;
+    if (i < menu_layouts[3].list_count) {
+        pl = menu_layouts->lists;
+        grps = menu_layouts[3].groups;
         do {
-            l = pl[0x1BC];
+            l = ((MenuLayout *)pl)[3].lists[0];
             if (l != NULL) {
-                for (j = 0; j < l->n; j++) {
-                    g = &grps[l->e[j].idx];
-                    for (k = 0; k < g->n; k++) {
-                        if (g->items[k].a0 != 0) {
-                            Tex_Release((void *)(g->items[k].a0));
+                for (j = 0; j < l->count; j++) {
+                    g = &grps[l->elems[j].group];
+                    for (k = 0; k < g->count; k++) {
+                        if (g->sprites[k].tex != 0) {
+                            Tex_Release((void *)g->sprites[k].tex);
                         }
                     }
                 }
             }
             i++;
             pl++;
-        } while (i < D_004A01D8[0]);
+        } while (i < menu_layouts[3].list_count);
     }
-    Pool_Free((void *)(menu_sbss_002020DC), (void *)(D_004A01D4[0]));
+    Pool_Free((void *)menu_sbss_002020DC, (void *)menu_layouts[3].tex_file);
 }
 
 void Menu_LoadSystemRes(void) {
     u32 i;
-    s32 *pl;
-    s32 *g;
+    UiList **pl;
+    UiSpriteGroup *g;
     s32 a;
     s32 b;
 
     a = 0;
     b = 0;
-    Arc_LoadFile((s32)(0x45E87010), (s8 *)(menu_sbss_002020DC), (s8 ***)(&a), (u32 *)(&b));
+    Arc_LoadFile((s32)0x45E87010, (s8 *)menu_sbss_002020DC, (s8 ***)&a, (u32 *)&b);
     i = 0;
-    if (i < D_004A01D8[0]) {
-        pl = D_0049F8A0;
-        g = D_0049FFD0;
+    if (i < menu_layouts[3].list_count) {
+        pl = menu_layouts->lists;
+        g = menu_layouts[3].groups;
         do {
-            MenuLayout_BindTextures((void *)pl[0x1BC], g, a);
+            MenuLayout_BindTextures(((MenuLayout *)pl)[3].lists[0], g, a);
             i++;
             pl++;
-        } while (i < D_004A01D8[0]);
+        } while (i < menu_layouts[3].list_count);
     }
-    D_004A01D4[0] = a;
-    D_004A01DC[0] = b;
+    menu_layouts[3].tex_file = a;
+    menu_layouts[3].tex_size = b;
 }
 
 void Menu_FreeRes(void) {
     {
-        List **pl;
-        Grp *grps;
+        UiList **pl;
+        UiSpriteGroup *grps;
         u32 i;
-        List *l;
+        UiList *l;
         u32 j;
         u32 k;
-        Grp *g;
+        UiSpriteGroup *g;
 
         i = 0;
-        if (i < D_0049FF88[0]) {
-            pl = D_0049F8A0;
-            grps = D_0049FD80;
+        if (i < menu_layouts[2].list_count) {
+            pl = menu_layouts->lists;
+            grps = menu_layouts[2].groups;
             do {
-                l = pl[0x128];
+                l = ((MenuLayout *)pl)[2].lists[0];
                 if (l != NULL) {
-                    for (j = 0; j < l->n; j++) {
-                        g = &grps[l->e[j].idx];
-                        for (k = 0; k < g->n; k++) {
-                            if (g->items[k].a0 != 0) {
-                                Tex_Release((void *)(g->items[k].a0));
+                    for (j = 0; j < l->count; j++) {
+                        g = &grps[l->elems[j].group];
+                        for (k = 0; k < g->count; k++) {
+                            if (g->sprites[k].tex != 0) {
+                                Tex_Release((void *)g->sprites[k].tex);
                             }
                         }
                     }
                 }
                 i++;
                 pl++;
-            } while (i < D_0049FF88[0]);
+            } while (i < menu_layouts[2].list_count);
         }
+        Pool_Free((void *)menu_sbss_002020DC, (void *)menu_layouts[2].tex_file);
     }
-    Pool_Free((void *)(menu_sbss_002020DC), (void *)(D_0049FF84[0]));
     {
-        List **pl;
-        Grp *grps;
+        UiList **pl;
+        UiSpriteGroup *grps;
         u32 i;
-        List *l;
+        UiList *l;
         u32 j;
         u32 k;
-        Grp *g;
+        UiSpriteGroup *g;
 
         i = 0;
-        if (i < D_0049FD38[0]) {
-            pl = D_0049F8A0;
-            grps = D_0049FB30;
+        if (i < menu_layouts[1].list_count) {
+            pl = menu_layouts->lists;
+            grps = menu_layouts[1].groups;
             do {
-                l = pl[0x94];
+                l = ((MenuLayout *)pl)[1].lists[0];
                 if (l != NULL) {
-                    for (j = 0; j < l->n; j++) {
-                        g = &grps[l->e[j].idx];
-                        for (k = 0; k < g->n; k++) {
-                            if (g->items[k].a0 != 0) {
-                                Tex_Release((void *)(g->items[k].a0));
+                    for (j = 0; j < l->count; j++) {
+                        g = &grps[l->elems[j].group];
+                        for (k = 0; k < g->count; k++) {
+                            if (g->sprites[k].tex != 0) {
+                                Tex_Release((void *)g->sprites[k].tex);
                             }
                         }
                     }
                 }
                 i++;
                 pl++;
-            } while (i < D_0049FD38[0]);
+            } while (i < menu_layouts[1].list_count);
         }
+        Pool_Free((void *)menu_sbss_002020DC, (void *)menu_layouts[1].tex_file);
     }
-    Pool_Free((void *)(menu_sbss_002020DC), (void *)(D_0049FD34[0]));
     {
-        List **pl;
-        Grp *grps;
+        UiList **pl;
+        UiSpriteGroup *grps;
         u32 i;
-        List *l;
+        UiList *l;
         u32 j;
         u32 k;
-        Grp *g;
+        UiSpriteGroup *g;
 
         i = 0;
-        if (i < D_004A08C8[0]) {
-            pl = D_0049F8A0;
-            grps = D_004A06C0;
+        if (i < menu_layouts[6].list_count) {
+            pl = menu_layouts->lists;
+            grps = menu_layouts[6].groups;
             do {
-                l = pl[0x378];
+                l = ((MenuLayout *)pl)[6].lists[0];
                 if (l != NULL) {
-                    for (j = 0; j < l->n; j++) {
-                        g = &grps[l->e[j].idx];
-                        for (k = 0; k < g->n; k++) {
-                            if (g->items[k].a0 != 0) {
-                                Tex_Release((void *)(g->items[k].a0));
+                    for (j = 0; j < l->count; j++) {
+                        g = &grps[l->elems[j].group];
+                        for (k = 0; k < g->count; k++) {
+                            if (g->sprites[k].tex != 0) {
+                                Tex_Release((void *)g->sprites[k].tex);
                             }
                         }
                     }
                 }
                 i++;
                 pl++;
-            } while (i < D_004A08C8[0]);
+            } while (i < menu_layouts[6].list_count);
         }
+        Pool_Free((void *)menu_sbss_002020DC, (void *)menu_layouts[6].tex_file);
     }
-    Pool_Free((void *)(menu_sbss_002020DC), (void *)(D_004A08C4[0]));
 }
 
 void Menu_LoadTitleRes(void) {
@@ -360,67 +265,66 @@ void Menu_LoadTitleRes(void) {
     s32 e;
     s32 f;
     u32 i;
-    s32 *p;
-    s32 *q;
+    UiList **pl;
+    UiSpriteGroup *g;
 
     a = 0;
     b = 0;
-    Arc_LoadFile(
-            (s32)(0x0EBC6141), (s8 *)((s32)((s32 *)menu_sbss_002020DC)), (s8 ***)(&a), (u32 *)(&b));
+    Arc_LoadFile((s32)0x0EBC6141, (s8 *)menu_sbss_002020DC, (s8 ***)&a, (u32 *)&b);
     i = 0;
-    if (i < D_0049FF88[0]) {
-        p = D_0049F8A0;
-        q = D_0049FD80;
+    if (i < menu_layouts[2].list_count) {
+        pl = menu_layouts->lists;
+        g = menu_layouts[2].groups;
         do {
-            MenuLayout_BindTextures((void *)p[0x128], q, a);
+            MenuLayout_BindTextures(((MenuLayout *)pl)[2].lists[0], g, a);
             i++;
-            p++;
-        } while (i < D_0049FF88[0]);
+            pl++;
+        } while (i < menu_layouts[2].list_count);
     }
+    menu_layouts[2].tex_file = a;
+    menu_layouts[2].tex_size = b;
     c = 0;
     d = 0;
-    D_0049FF84[0] = a;
-    D_0049FF8C[0] = b;
-    Arc_LoadFile(0xF732041D, (s8 *)((s32)((s32 *)menu_sbss_002020DC)), (s8 ***)(&c), (u32 *)(&d));
+    Arc_LoadFile((s32)0xF732041D, (s8 *)menu_sbss_002020DC, (s8 ***)&c, (u32 *)&d);
     i = 0;
-    if (i < D_0049FD38[0]) {
-        p = D_0049F8A0;
-        q = D_0049FB30;
+    if (i < menu_layouts[1].list_count) {
+        pl = menu_layouts->lists;
+        g = menu_layouts[1].groups;
         do {
-            MenuLayout_BindTextures((void *)p[0x94], q, c);
+            MenuLayout_BindTextures(((MenuLayout *)pl)[1].lists[0], g, c);
             i++;
-            p++;
-        } while (i < D_0049FD38[0]);
+            pl++;
+        } while (i < menu_layouts[1].list_count);
     }
+    menu_layouts[1].tex_file = c;
+    menu_layouts[1].tex_size = d;
     e = 0;
     f = 0;
-    D_0049FD34[0] = c;
-    D_0049FD3C[0] = d;
-    Arc_LoadFile(0x90BC19D0, (s8 *)((s32)((s32 *)menu_sbss_002020DC)), (s8 ***)(&e), (u32 *)(&f));
+    Arc_LoadFile((s32)0x90BC19D0, (s8 *)menu_sbss_002020DC, (s8 ***)&e, (u32 *)&f);
     i = 0;
-    if (i < D_004A08C8[0]) {
-        p = D_0049F8A0;
-        q = D_004A06C0;
+    if (i < menu_layouts[6].list_count) {
+        pl = menu_layouts->lists;
+        g = menu_layouts[6].groups;
         do {
-            MenuLayout_BindTextures((void *)p[0x378], q, e);
+            MenuLayout_BindTextures(((MenuLayout *)pl)[6].lists[0], g, e);
             i++;
-            p++;
-        } while (i < D_004A08C8[0]);
+            pl++;
+        } while (i < menu_layouts[6].list_count);
     }
-    D_004A08C4[0] = e;
-    D_004A08CC[0] = f;
+    menu_layouts[6].tex_file = e;
+    menu_layouts[6].tex_size = f;
 }
 
-static inline u8 *hdr2(Tbl *t, u32 j, u8 *p) {
+static inline u8 *link_list(MenuLayout *t, u32 j, u8 *p) {
     u8 *q;
 
-    t->x[j] = (Word1c *)p;
+    t->lists[j] = (UiList *)p;
     q = p + 0x10;
-    t->x[j]->p = q;
-    return q + t->x[j]->n * 0x40;
+    t->lists[j]->elems = (UiElem *)q;
+    return q + t->lists[j]->count * sizeof(UiElem);
 }
 
-void Menu_LoadLayout(Tbl *t, u64 key) {
+void Menu_LoadLayout(MenuLayout *t, u64 key) {
     s32 b;
     u8 **a;
     u32 i;
@@ -431,22 +335,22 @@ void Menu_LoadLayout(Tbl *t, u64 key) {
 
     b = 0;
     a = 0;
-    Arc_LoadFile((s32)key, (s8 *)((s32)((s32 *)menu_sbss_002020DC)), (s8 ***)(&a), (u32 *)(&b));
+    Arc_LoadFile((s32)key, (s8 *)menu_sbss_002020DC, (s8 ***)&a, (u32 *)&b);
     p = *a;
     n = *(u32 *)p;
     p += 0x10;
     for (i = 0; i < n; i++) {
-        t->e[i].n = *(s32 *)p;
-        t->e[i].p = p + 0x10;
-        p += t->e[i].n * 0x30 + 0x10;
+        t->groups[i].count = *(u32 *)p;
+        t->groups[i].sprites = (UiSprite *)(p + 0x10);
+        p += t->groups[i].count * sizeof(UiSprite) + 0x10;
     }
     m = *(u32 *)p;
     p += 0x10;
     for (j = 0; j < m; j++) {
-        p = hdr2(t, j, p);
+        p = link_list(t, j, p);
     }
-    t->n = m;
-    t->a = a;
+    t->list_count = m;
+    t->file = a;
 }
 
 void Menu_LoadGameRes(s32 *arg0) {
@@ -457,65 +361,63 @@ void Menu_LoadGameRes(s32 *arg0) {
     s32 e;
     s32 f;
     u32 i;
-    s32 *p;
-    s32 *r;
-    s32 *q;
+    UiList **pl;
+    UiList **pl2;
+    UiSpriteGroup *g;
     u32 j;
 
     (*(s32 **)&menu_sbss_002020DC) = arg0;
-    Menu_LoadLayout(D_0049F8A0, 0x13BCC6E4);
+    Menu_LoadLayout(&menu_layouts[0], 0x13BCC6E4);
     a = 0;
     b = 0;
-    Arc_LoadFile(
-            (s32)(0x13BD5472), (s8 *)((s32)((s32 *)menu_sbss_002020DC)), (s8 ***)(&a), (u32 *)(&b));
+    Arc_LoadFile((s32)0x13BD5472, (s8 *)menu_sbss_002020DC, (s8 ***)&a, (u32 *)&b);
     i = 0;
-    if (i < D_0049FAE8[0]) {
-        p = D_0049F8A0;
+    if (i < menu_layouts[0].list_count) {
+        pl = menu_layouts->lists;
         do {
-            MenuLayout_BindTextures((void *)p[0], D_0049F8E0, a);
+            MenuLayout_BindTextures(((MenuLayout *)pl)[0].lists[0], menu_layouts[0].groups, a);
             i++;
-            p++;
-        } while (i < D_0049FAE8[0]);
+            pl++;
+        } while (i < menu_layouts[0].list_count);
     }
-    D_0049FAE4[0] = a;
-    D_0049FAEC[0] = b;
-    Menu_LoadLayout(D_004A0430, 0x9D2D9756);
+    menu_layouts[0].tex_file = a;
+    menu_layouts[0].tex_size = b;
+    Menu_LoadLayout(&menu_layouts[5], 0x9D2D9756);
     c = 0;
     d = 0;
-    Arc_LoadFile(0x9D2C05C0, (s8 *)((s32)((s32 *)menu_sbss_002020DC)), (s8 ***)(&c), (u32 *)(&d));
+    Arc_LoadFile((s32)0x9D2C05C0, (s8 *)menu_sbss_002020DC, (s8 ***)&c, (u32 *)&d);
     j = 0;
-    if (j < D_004A0678[0]) {
-        r = D_0049F8A0;
-        q = D_004A0470;
+    if (j < menu_layouts[5].list_count) {
+        pl2 = menu_layouts->lists;
+        g = menu_layouts[5].groups;
         do {
-            MenuLayout_BindTextures((void *)r[0x2E4], q, c);
+            MenuLayout_BindTextures(((MenuLayout *)pl2)[5].lists[0], g, c);
             j++;
-            r++;
-        } while (j < D_004A0678[0]);
+            pl2++;
+        } while (j < menu_layouts[5].list_count);
     }
-    D_004A0674[0] = c;
-    D_004A067C[0] = d;
-    Menu_LoadLayout(D_004A01E0, 0x0178F67D);
+    menu_layouts[5].tex_file = c;
+    menu_layouts[5].tex_size = d;
+    Menu_LoadLayout(&menu_layouts[4], 0x0178F67D);
     e = 0;
     f = 0;
-    Arc_LoadFile(
-            (s32)(0x017964EB), (s8 *)((s32)((s32 *)menu_sbss_002020DC)), (s8 ***)(&e), (u32 *)(&f));
+    Arc_LoadFile((s32)0x017964EB, (s8 *)menu_sbss_002020DC, (s8 ***)&e, (u32 *)&f);
     j = 0;
-    if (j < D_004A0428[0]) {
-        r = D_0049F8A0;
-        q = D_004A0220;
+    if (j < menu_layouts[4].list_count) {
+        pl2 = menu_layouts->lists;
+        g = menu_layouts[4].groups;
         do {
-            MenuLayout_BindTextures((void *)r[0x250], q, e);
+            MenuLayout_BindTextures(((MenuLayout *)pl2)[4].lists[0], g, e);
             j++;
-            r++;
-        } while (j < D_004A0428[0]);
+            pl2++;
+        } while (j < menu_layouts[4].list_count);
     }
-    D_004A0424[0] = e;
-    D_004A042C[0] = f;
-    Menu_LoadLayout(D_0049FD40, 0x0EBDF3D7);
-    Menu_LoadLayout(D_0049FAF0, 0xF733968B);
-    Menu_LoadLayout(D_004A0680, 0x90BD8B46);
-    Menu_LoadLayout(D_0049FF90, 0x45E9E286);
+    menu_layouts[4].tex_file = e;
+    menu_layouts[4].tex_size = f;
+    Menu_LoadLayout(&menu_layouts[2], 0x0EBDF3D7);
+    Menu_LoadLayout(&menu_layouts[1], 0xF733968B);
+    Menu_LoadLayout(&menu_layouts[6], 0x90BD8B46);
+    Menu_LoadLayout(&menu_layouts[3], 0x45E9E286);
     Ui_SetGlobalFlag(((s32 *)menu_sbss_002020DC));
     Menu_SetParam((s32)((s32 *)menu_sbss_002020DC));
     Msg_SetParam(((s32 *)menu_sbss_002020DC));
@@ -523,24 +425,24 @@ void Menu_LoadGameRes(s32 *arg0) {
     ImageLoader_SetFlag(((s32 *)menu_sbss_002020DC));
 }
 
-s32 MenuLayout_BindTextures(A *a, T *t, s32 k) {
+s32 MenuLayout_BindTextures(UiList *l, UiSpriteGroup *groups, s32 k) {
     u32 i, j;
 
-    if (a == 0) {
+    if (l == 0) {
         return 1;
     }
-    for (i = 0; i < a->n; i++) {
-        T *tt = &t[a->i[i].idx];
+    for (i = 0; i < l->count; i++) {
+        UiSpriteGroup *g = &groups[l->elems[i].group];
 
-        for (j = 0; j < tt->n; j++) {
-            E_MenuLayout_BindTextures *e = (E_MenuLayout_BindTextures *)((u8 *)tt->e + j * 0x30);
+        for (j = 0; j < g->count; j++) {
+            UiSprite *e = &g->sprites[j];
 
-            e->f4 = 0;
-            if (e->f8 != -1 && e->f8 != 0) {
+            e->tex = 0;
+            if (e->hash != -1 && e->hash != 0) {
                 if (k) {
-                    e->f4 = (s32)Tex_Find(e->f8, (s32 **)(k));
+                    e->tex = (s32)Tex_Find(e->hash, (s32 **)k);
                 } else {
-                    e->f4 = (s32)Tex_FindByHash(e->f8);
+                    e->tex = (s32)Tex_FindByHash(e->hash);
                 }
             }
         }

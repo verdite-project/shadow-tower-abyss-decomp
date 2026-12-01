@@ -23,88 +23,6 @@ typedef struct {
 } T_Menu_DrawHelpText;
 
 typedef struct {
-    u32 n;
-    Rec40j *p;
-} L_ShopMenu_DrawRingA;
-
-typedef struct {
-    u8 pad[0x28];
-    L_ShopMenu_DrawRingA *l;
-} O_ShopMenu_DrawRingA;
-
-typedef struct {
-    s32 x0;
-    s32 x4;
-    u8 pad8[8];
-    u8 a[0x10];
-    u8 b[0x10];
-} Q;
-
-typedef struct {
-    u8 pad[0x54];
-    Q *q54;
-    u8 pad58[4];
-    Q *q5C;
-} R_ShopProc_DrawItemInfo;
-
-typedef struct {
-    u8 pad[0x4];
-    L_ShopMenu_DrawRingA *l;
-} O_ShopMenu_DrawRingB;
-
-typedef struct {
-    s32 x0;
-    s32 x4;
-    u8 p8[8];
-    u8 x10[0x10];
-    u8 x20[0x10];
-} R_ShopProc_DrawItemStats;
-
-typedef struct {
-    u8 p0[0x300];
-    R_ShopProc_DrawItemStats r[2];
-} Rs;
-
-typedef struct {
-    u8 p0[0x54];
-    Rs *x54;
-    u8 p58[4];
-    Rs *x5C;
-} G_ShopProc_DrawItemStats;
-
-typedef struct {
-    u32 idx;
-    s32 f4;
-    u8 pad8[0x24];
-    f32 x;
-    f32 y;
-    u8 pad34[0xB];
-    s8 b3F;
-} Ent_ShopMenu_DrawRingC;
-
-typedef struct {
-    u32 n;
-    Ent_ShopMenu_DrawRingC *p;
-} L_ShopMenu_DrawRingC;
-
-typedef struct {
-    L_ShopMenu_DrawRingC *l;
-} O_ShopMenu_DrawRingC;
-
-typedef struct {
-    s32 x0;
-    s32 x4;
-    u8 pad[8];
-    s8 x10[0x10];
-    s8 x20[0x10];
-} E_ShopProc_DrawCommand;
-
-typedef struct {
-    u8 p0[0x34];
-    E_ShopProc_DrawCommand *x34;
-} G_ShopProc_DrawCommand;
-
-typedef struct {
     f32 x0;
     f32 x4;
     Rec1g x8;
@@ -117,16 +35,6 @@ typedef struct {
     f32 x24;
     u8 p28[0x14];
 } T_Menu_DrawItemDesc;
-
-typedef struct {
-    u32 n;
-    Rec40l *items;
-} List;
-
-typedef struct {
-    u8 pad[0x24];
-    List *list;
-} Res;
 
 typedef union {
     f32 raw[0x8];
@@ -185,9 +93,6 @@ void MenuProc_DrawLabel(Rec40k *o, s32 a1, u32 mode, Rec4c a3);
 void TextParam_Init(void *, void *, u64);
 s32 Text_Render(void *, Word1b);
 void *Msg_GetText(int);
-E_MenuLayout_Get *MenuLayout_Get(s32);
-void *MenuLayout_GetSub(s32);
-void Ui_DrawList(void *, void *, void *, s32);
 void Text_Draw(f32, f32, f32, void *, s32, ColorWord);
 void *Inventory_GetSlot(s32);
 void *Inventory_GetEntry(s32);
@@ -235,13 +140,13 @@ void Menu_DrawHelpText(s32 a0, s32 a1) {
 
 void ShopMenu_DrawRingA(s32 arg, s32 arg1, f32 ang) {
     u32 i;
-    L_ShopMenu_DrawRingA *l;
-    s8 *base;
-    Rec40j e;
+    UiList *l;
+    UiSpriteGroup *base;
+    UiElem e;
     Vec2 q;
     f32 d, a, t, dx, dy;
 
-    l = ((O_ShopMenu_DrawRingA *)MenuLayout_Get(2))->l;
+    l = MenuLayout_Get(2)->lists[10];
     base = MenuLayout_GetSub(2);
     Menu_DrawBackground(0);
     if (arg1 == -1) {
@@ -249,8 +154,8 @@ void ShopMenu_DrawRingA(s32 arg, s32 arg1, f32 ang) {
     } else {
         shop_menu_sbss_00202378 = arg1;
     }
-    for (i = 0; i < l->n; i++) {
-        e = l->p[i];
+    for (i = 0; i < l->count; i++) {
+        e = l->elems[i];
         {
             Vec2 p = { 0 };
 
@@ -266,8 +171,7 @@ void ShopMenu_DrawRingA(s32 arg, s32 arg1, f32 ang) {
             e.x = 735.0f + d * sinf(a);
             e.y = 129.0f + d * cosf(a);
         }
-        Ui_DrawList((void *)(&e), (void *)((base + l->p[i].idx * 8)),
-                (void *)(ShopProc_DrawItemInfo), arg);
+        Ui_DrawList(&e, &base[l->elems[i].group], ShopProc_DrawItemInfo, arg);
     }
 }
 
@@ -279,7 +183,7 @@ void ShopProc_DrawItemInfo(O_ShopProc_DrawItemInfo *o, s32 kind, u32 id, s32 a3)
     SpriteRect t;
     ColorWord col;
     s32 n = (s16)a3;
-    Q *q;
+    UiSprite *q;
     s32 flag;
     ItemDefinition *e;
     s32 v;
@@ -301,21 +205,21 @@ void ShopProc_DrawItemInfo(O_ShopProc_DrawItemInfo *o, s32 kind, u32 id, s32 a3)
         SpriteRect t2;
 
         t2 = shop_menu_data_001F3AB0[0];
-        q = &((R_ShopProc_DrawItemInfo *)MenuLayout_GetSub(0))->q54[kind + 15];
+        q = &MenuLayout_GetSub(0)[10].sprites[kind + 15];
         col.w = 0x30808080;
         t2.x10 = o->x38;
         t2.x14 = o->x3C;
-        Ui_DrawSprite(q->x4, q->a, q->b, &col, &t2, id);
+        Ui_DrawSprite(q->tex, q->rect, q->uv.v, &col, &t2, id);
         break;
     }
     case 301:
-        q = &((R_ShopProc_DrawItemInfo *)MenuLayout_GetSub(0))->q5C[kind + 15];
+        q = &MenuLayout_GetSub(0)[11].sprites[kind + 15];
         col.w = 0x30808080U;
         t.x0[0] = 1.1f;
         t.x0[3] = 1.0f;
         t.x10 = o->x38 - 5.0f;
         t.x14 = o->x3C - 4.0f;
-        Ui_DrawSprite(q->x4, q->a, q->b, &col, &t, id);
+        Ui_DrawSprite(q->tex, q->rect, q->uv.v, &col, &t, id);
         break;
     }
     switch (kind) {
@@ -437,17 +341,17 @@ void ShopProc_DrawItemInfo(O_ShopProc_DrawItemInfo *o, s32 kind, u32 id, s32 a3)
 
 void ShopMenu_DrawRingB(s32 arg, f32 ang) {
     u32 i;
-    L_ShopMenu_DrawRingA *l;
-    s8 *base;
-    Rec40j e;
+    UiList *l;
+    UiSpriteGroup *base;
+    UiElem e;
     Vec2 q;
     f32 d, a, t, dx, dy;
 
-    l = ((O_ShopMenu_DrawRingB *)MenuLayout_Get(6))->l;
+    l = MenuLayout_Get(6)->lists[1];
     base = MenuLayout_GetSub(6);
     Menu_DrawBackground(0);
-    for (i = 0; i < l->n; i++) {
-        e = l->p[i];
+    for (i = 0; i < l->count; i++) {
+        e = l->elems[i];
         {
             Vec2 p = { 0 };
 
@@ -463,8 +367,7 @@ void ShopMenu_DrawRingB(s32 arg, f32 ang) {
             e.x = 735.0f + d * sinf(a);
             e.y = 129.0f + d * cosf(a);
         }
-        Ui_DrawList((void *)(&e), (void *)((base + l->p[i].idx * 8)),
-                (void *)(ShopProc_DrawItemStats), arg);
+        Ui_DrawList(&e, &base[l->elems[i].group], ShopProc_DrawItemStats, arg);
     }
 }
 
@@ -517,23 +420,23 @@ void ShopProc_DrawItemStats(Rec40k *o, s32 a1, u32 mode, s32 id) {
     case 0x25A:
         break;
     case 0x25B: {
-        R_ShopProc_DrawItemStats *r;
-        Rs *q = ((G_ShopProc_DrawItemStats *)MenuLayout_GetSub(0))->x54;
+        UiSprite *r;
+        UiSprite *q = MenuLayout_GetSub(0)[10].sprites;
 
         buf.x10 = o->x38;
         buf.x14 = o->x3C;
-        r = &q->r[0];
-        Ui_DrawSprite(r->x4, r->x10, r->x20, o->x2C, &buf, 0);
+        r = &q[16];
+        Ui_DrawSprite(r->tex, r->rect, r->uv.v, o->x2C, &buf, 0);
         return;
     }
     case 0x25C: {
-        R_ShopProc_DrawItemStats *r;
-        Rs *q = ((G_ShopProc_DrawItemStats *)MenuLayout_GetSub(0))->x5C;
+        UiSprite *r;
+        UiSprite *q = MenuLayout_GetSub(0)[11].sprites;
 
         buf.x10 = o->x38;
         buf.x14 = o->x3C;
-        r = &q->r[0];
-        Ui_DrawSprite(r->x4, r->x10, r->x20, o->x2C, &buf, 0);
+        r = &q[16];
+        Ui_DrawSprite(r->tex, r->rect, r->uv.v, o->x2C, &buf, 0);
         return;
     }
     case 0x25D:
@@ -614,23 +517,23 @@ void ShopProc_DrawItemStats(Rec40k *o, s32 a1, u32 mode, s32 id) {
         }
         break;
     case 0x25F: {
-        R_ShopProc_DrawItemStats *r;
-        Rs *q = ((G_ShopProc_DrawItemStats *)MenuLayout_GetSub(0))->x54;
+        UiSprite *r;
+        UiSprite *q = MenuLayout_GetSub(0)[10].sprites;
 
         buf.x10 = o->x38;
         buf.x14 = o->x3C;
-        r = &q->r[1];
-        Ui_DrawSprite(r->x4, r->x10, r->x20, o->x2C, &buf, 0);
+        r = &q[17];
+        Ui_DrawSprite(r->tex, r->rect, r->uv.v, o->x2C, &buf, 0);
         return;
     }
     case 0x260: {
-        R_ShopProc_DrawItemStats *r;
-        Rs *q = ((G_ShopProc_DrawItemStats *)MenuLayout_GetSub(0))->x5C;
+        UiSprite *r;
+        UiSprite *q = MenuLayout_GetSub(0)[11].sprites;
 
         buf.x10 = o->x38;
         buf.x14 = o->x3C;
-        r = &q->r[1];
-        Ui_DrawSprite(r->x4, r->x10, r->x20, o->x2C, &buf, 0);
+        r = &q[17];
+        Ui_DrawSprite(r->tex, r->rect, r->uv.v, o->x2C, &buf, 0);
         return;
     }
     case 0x261:
@@ -688,20 +591,20 @@ void ShopProc_DrawItemStats(Rec40k *o, s32 a1, u32 mode, s32 id) {
 
 void ShopMenu_DrawRingC(s32 arg, s32 arg1, f32 ang) {
     u32 i;
-    L_ShopMenu_DrawRingC *l;
-    s8 *base;
-    Ent_ShopMenu_DrawRingC e;
+    UiList *l;
+    UiSpriteGroup *base;
+    UiElem e;
     Vec2 q;
     f32 d, a, t, dx, dy;
     s32 c;
 
-    l = ((O_ShopMenu_DrawRingC *)MenuLayout_Get(6))->l;
+    l = MenuLayout_Get(6)->lists[0];
     base = MenuLayout_GetSub(6);
     Menu_DrawBackground(0);
     shop_menu_sbss_00202378 = arg1;
     shop_menu_sbss_0020237C = arg;
-    for (i = 0; i < l->n; i++) {
-        e = l->p[i];
+    for (i = 0; i < l->count; i++) {
+        e = l->elems[i];
         {
             Vec2 p = { 0 };
 
@@ -721,12 +624,11 @@ void ShopMenu_DrawRingC(s32 arg, s32 arg1, f32 ang) {
             if (c > 0x80) {
                 c = 0x80;
             }
-            e.b3F = c;
+            e.color.b[3] = c;
             e.x = 108.0f + d * sinf(a);
             e.y = 72.0f + d * cosf(a);
         }
-        Ui_DrawList((void *)(&e), (void *)((base + l->p[i].idx * 8)),
-                (void *)(ShopProc_DrawCommand), arg);
+        Ui_DrawList(&e, &base[l->elems[i].group], ShopProc_DrawCommand, arg);
     }
 }
 
@@ -746,7 +648,7 @@ void ShopProc_DrawCommand(O_ShopProc_DrawCommand *o, s32 sel, u32 id, u32 n) {
     ColorWord c1;
     ColorWord c2;
     SpriteRect t;
-    E_ShopProc_DrawCommand *e;
+    UiSprite *e;
     s32 k;
 
     t = shop_menu_data_001F3A50.v[0];
@@ -806,13 +708,13 @@ void ShopProc_DrawCommand(O_ShopProc_DrawCommand *o, s32 sel, u32 id, u32 n) {
     if (n == id - 1500) {
         shop_menu_sbss_00202368 = 32.0f + o->x38 + 75.0f * sinf(0.1f * shop_menu_sbss_0020235C);
         shop_menu_sbss_00202364 = 32.0f + o->x3C + 75.0f * cosf(0.1f * shop_menu_sbss_0020235C);
-        e = ((G_ShopProc_DrawCommand *)MenuLayout_GetSub(6))->x34;
+        e = MenuLayout_GetSub(6)[6].sprites;
         t.x10 = o->x38;
         t.x14 = o->x3C;
         t.x0[3] = 1.0f;
         t.x0[0] = 1.0f;
         Color_Pulse(hud_draw_sbss_002020D4, &o->c);
-        Ui_DrawSprite(e->x4, e->x10, e->x20, &o->c, &t, id);
+        Ui_DrawSprite(e->tex, e->rect, e->uv.v, &o->c, &t, id);
     }
     if (n == id - 500) {
         shop_menu_sbss_00202370 =
@@ -840,13 +742,13 @@ void ShopProc_DrawCommand(O_ShopProc_DrawCommand *o, s32 sel, u32 id, u32 n) {
             k = 1;
             break;
         }
-        e = &((G_ShopProc_DrawCommand *)MenuLayout_GetSub(6))->x34[k];
+        e = &MenuLayout_GetSub(6)[6].sprites[k];
         t.x10 = o->x38;
         t.x14 = o->x3C;
         t.x0[3] = 1.0f;
         t.x0[0] = 1.0f;
         Color_Pulse(hud_draw_sbss_002020D4, &o->c);
-        Ui_DrawSprite(e->x4, e->x10, e->x20, &o->c, &t, id);
+        Ui_DrawSprite(e->tex, e->rect, e->uv.v, &o->c, &t, id);
     }
     if (id == 5000) {
         c1.w = 0x80808080;
@@ -922,18 +824,17 @@ void Menu_ResetDescScroll(void) {
 }
 
 void Menu_DrawItemFrame(f32 f, s32 a0) {
-    Rec40l it;
+    UiElem it;
     u32 i;
-    List *l;
-    s32 base;
+    UiList *l;
+    UiSpriteGroup *base;
 
-    l = ((Res *)MenuLayout_Get(0))->list;
-    base = (s32)MenuLayout_GetSub(0);
-    for (i = 0; i < l->n; i++) {
-        it = l->items[i];
-        it.f2C -= 80.0f * f;
-        Ui_DrawList((void *)(&it), (void *)((void *)(base + l->items[i].idx * 8)),
-                (void *)(MenuProc_DrawLabel), a0);
+    l = MenuLayout_Get(0)->lists[9];
+    base = MenuLayout_GetSub(0);
+    for (i = 0; i < l->count; i++) {
+        it = l->elems[i];
+        it.x -= 80.0f * f;
+        Ui_DrawList(&it, &base[l->elems[i].group], MenuProc_DrawLabel, a0);
     }
 }
 
