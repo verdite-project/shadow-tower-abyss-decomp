@@ -290,7 +290,6 @@ extern UiAnimDraw pause_menu_open_data_001F31C0;
 extern int play_time_sbss_00202390;
 extern f32 player_bss_00317244[];
 extern f32 player_bss_00317248[];
-extern u32 player_data_001F3880[][8];
 extern s32 player_sbss_00201EB0;
 extern s32 player_sbss_002022D8;
 extern f32 player_sbss_002022DC;

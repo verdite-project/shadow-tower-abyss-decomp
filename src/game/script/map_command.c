@@ -92,7 +92,6 @@ f32 sceVu0InnerProduct(Vec *, Vec *);
 void ScreenFx_SetFadeTarget(f32, Vec *);
 u8 EnemyScr_Event2015(Actor *, u32, u32, u32);
 void *Script_GetArgPtr(void *, s32);
-u32 MapState_GetWord(u8 a, s16 b);
 s32 Map_GetGlowIndex(s32, s32);
 void Glow_GetParams(u16, Vec *, Vec *, f32 *, f32 *);
 void Glow_SetParams(u16, Vec *, Vec *, f32, f32);
@@ -105,7 +104,6 @@ void sceVu0CopyMatrix(Mtx *, void *);
 void MapObj_GetNodeMatrix(s32, s32, f32 (*)[4]);
 void MapObj_SetNodeMatrixB(s32, s32, f32 (*)[4]);
 void sceVu0MulMatrix(void *, void *, void *);
-u8 Save_GetByte2E(void);
 void MapObj_SetAnimFrame(MapObjArea *, u32, s32, s32, f32, f32);
 void MapObj_PlayAnim(s64 arg0, s64 arg1);
 void MapObj_StopAnim(u32 arg0, u64 arg1);
@@ -396,7 +394,7 @@ void MapCmd_GetFlagWord(ScriptCmd *o) {
     if (a <= 200) {
         b = o->args[1].v.uc;
         if (b <= 32) {
-            *p = MapState_GetWord(a, (u32)b >> 2) >> ((b % 4) * 8);
+            *p = (u32)MapState_GetWord(a, (u32)b >> 2) >> ((b % 4) * 8);
         }
     }
 }
@@ -425,8 +423,8 @@ void MapCmd_SetFlagBits(ScriptCmd *p) {
             m = 0x00FFFFFF;
             break;
         }
-        MapState_SetWord(
-                p->args[0].v.uc, q, (m & MapState_GetWord(a, q)) | (p->args[2].v.uc << (r * 8)));
+        MapState_SetWord(p->args[0].v.uc, q,
+                (m & MapState_GetWord((u8)a, q)) | (p->args[2].v.uc << (r * 8)));
     }
 }
 
@@ -1254,19 +1252,19 @@ void MapCmd_GetEnemyPosition(ScriptCmd *o) {
     f32 *x = Script_GetArgPtr(o, 2);
     f32 *y = Script_GetArgPtr(o, 3);
     f32 *z = Script_GetArgPtr(o, 4);
-    void *p;
-    f32 v[4];
+    Actor *p;
+    Vec v;
 
-    if (!(p = (void *)Event_FindEnemyByMotion(o->args[0].v.uc, o->args[1].v.uc))) {
+    if (!(p = (Actor *)Event_FindEnemyByMotion(o->args[0].v.uc, o->args[1].v.uc))) {
         *x = 0.0f;
         *y = 0.0f;
         *z = 0.0f;
         return;
     }
-    Enemy_CopyPosition(p, v);
-    *x = v[0];
-    *y = v[1];
-    *z = v[2];
+    Enemy_CopyPosition(p, &v);
+    *x = v.x;
+    *y = v.y;
+    *z = v.z;
 }
 
 #undef C
@@ -1647,7 +1645,7 @@ void MapCmd_GetEquip(ScriptCmd *o) {
     *p = (s16)Equip_GetSlotItem(o->args[0].v.s);
 }
 
-void MapCmd_GetEffectState(ScriptCmd *o) {
+void MapCmd_GetItemCount(ScriptCmd *o) {
     u8 *p = Script_GetArgPtr(o, 1);
     InventoryEntry *t = Inventory_GetEntry(o->args[0].v.s);
 
@@ -2509,15 +2507,14 @@ Fn script_op_data_001F2400[0x64] = { (Fn)MapCmd_GetObjectName, (Fn)MapCmd_GetIte
     (Fn)MapCmd_GetNodePos, (Fn)MapCmd_TranslateNodeRel, (Fn)MapCmd_GetGlobal,
     (Fn)MapCmd_TranslateNode, (Fn)MapCmd_RotateNodeRel, (Fn)MapCmd_RotateNode,
     (Fn)MapCmd_SetObjectsAlpha, (Fn)MapCmd_SetObjectAlpha, (Fn)MapCmd_GetPlayerPosB,
-    (Fn)MapCmd_GetPlayerVarB, (Fn)MapCmd_GetPlayerRot, (Fn)MapCmd_CopyVar,
-    (Fn)MapCmd_GetEffectState, (Fn)MapCmd_GetEquip, (Fn)MapCmd_GetPlayerFlag,
-    (Fn)MapCmd_GetDistToObject, (Fn)MapCmd_SetPlayerPosVec, (Fn)MapCmd_SetPlayerPos,
-    (Fn)MapCmd_NopC, (Fn)MapCmd_GetPlayerPos, (Fn)MapCmd_AddItem, (Fn)MapCmd_RemoveItem,
-    (Fn)MapCmd_WarpPlayer, (Fn)MapCmd_SetPlayerFlags, (Fn)MapCmd_GetPlayerStat2,
-    (Fn)MapCmd_SetPlayerVar3, (Fn)MapCmd_SetPlayerVar4, (Fn)MapCmd_GetPlayerVar,
-    (Fn)MapCmd_SetItemFlag, (Fn)MapCmd_GetWeather, (Fn)MapCmd_Random, (Fn)MapCmd_SetEffectPos,
-    (Fn)MapCmd_SetTexScroll, (Fn)MapCmd_SetFloat, (Fn)MapCmd_IsBusy, (Fn)MapCmd_ResetObjects,
-    (Fn)MapCmd_RequestEvent, (Fn)MapCmd_FadeLight, (Fn)MapCmd_SetObjParam,
+    (Fn)MapCmd_GetPlayerVarB, (Fn)MapCmd_GetPlayerRot, (Fn)MapCmd_CopyVar, (Fn)MapCmd_GetItemCount,
+    (Fn)MapCmd_GetEquip, (Fn)MapCmd_GetPlayerFlag, (Fn)MapCmd_GetDistToObject,
+    (Fn)MapCmd_SetPlayerPosVec, (Fn)MapCmd_SetPlayerPos, (Fn)MapCmd_NopC, (Fn)MapCmd_GetPlayerPos,
+    (Fn)MapCmd_AddItem, (Fn)MapCmd_RemoveItem, (Fn)MapCmd_WarpPlayer, (Fn)MapCmd_SetPlayerFlags,
+    (Fn)MapCmd_GetPlayerStat2, (Fn)MapCmd_SetPlayerVar3, (Fn)MapCmd_SetPlayerVar4,
+    (Fn)MapCmd_GetPlayerVar, (Fn)MapCmd_SetItemFlag, (Fn)MapCmd_GetWeather, (Fn)MapCmd_Random,
+    (Fn)MapCmd_SetEffectPos, (Fn)MapCmd_SetTexScroll, (Fn)MapCmd_SetFloat, (Fn)MapCmd_IsBusy,
+    (Fn)MapCmd_ResetObjects, (Fn)MapCmd_RequestEvent, (Fn)MapCmd_FadeLight, (Fn)MapCmd_SetObjParam,
     (Fn)MapCmd_GetEnemyPosition, (Fn)MapCmd_GetEnemyRotation, (Fn)MapCmd_GetCameraState,
     (Fn)MapCmd_SetCameraPath, (Fn)MapCmd_WaitEvent, (Fn)MapCmd_GetTimer, (Fn)MapCmd_SetObjectAnim,
     (Fn)MapCmd_SpawnSfxOnObjectB, (Fn)MapCmd_SpawnSfxOnObject, (Fn)MapCmd_PlaySeOnObjectB,

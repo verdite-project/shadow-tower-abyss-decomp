@@ -191,7 +191,6 @@ typedef union {
 } U_gMapSbss_00201E80;
 
 extern U_gMapSbss_00201E80 map_sbss_00201E80;
-extern u32 player_data_001F3860[][8];
 extern s32 hud_marker_bss_004B4BE0[];
 extern Vec player_bss_004B4C50[0x1];
 extern Vec player_bss_004B4C60[0x1];
@@ -331,15 +330,15 @@ void Player_DrawWeapon(Actor *o) {
         if (k == 0xFF) {
             continue;
         }
-        if (e->sfx == 0) {
+        if (e->sfx == NULL) {
             continue;
         }
         if (e->unk_160.f.b2) {
             continue;
         }
         Seg_Init(&m, p, &p->unk_10, p->unk_0.w);
-        Sfx_SetLine((FxInstance *)e->sfx, &m);
-        Sfx_SetTransform((s8 *)(e->sfx), (s8 *)(((s1 + (i + 1) * 0x140) + 0xC0)));
+        Sfx_SetLine(e->sfx, &m);
+        Sfx_SetTransform(e->sfx, (s8 *)(((s1 + (i + 1) * 0x140) + 0xC0)));
     }
     D_00222A50[0].f.b4 = 0;
     GsPkt_CloseChain();
@@ -1743,7 +1742,7 @@ void Player_HandleAttackInput(Actor *a0, K *a1) {
                     if (c != 0) {
                         memset(&x, 0, 0x40);
                         Player_CalcAttack(&x, x.hit.inflict, c->unk_3CD);
-                        x.kind = Equip_CheckAmmo(Equip_GetSlotItem(c->status->flags.b & 1));
+                        x.kind = Equip_GetMainDamageType(Equip_GetSlotItem(c->status->flags.b & 1));
                     }
                     if (s3->unk_39C == 11) {
                         x.hit.damage[0] >>= 2;
@@ -3553,7 +3552,7 @@ void Player_OnHitEnemy(Actor *a0, u32 a1, u8 a2, s32 a3) {
             k = 8;
         }
         t = (ActorPartDef **)((u8 *)a0 + 0x4B4) + a2;
-        Equip_DamageOnHit(k, (*t)->k3);
+        Equip_WearWeaponOnHit(k, (*t)->k3);
         Player_PlayHitEnemySe(s->unk_3CD, (*t)->k3);
     }
     s = get_Player_OnHitEnemy();
@@ -3594,7 +3593,7 @@ void Player_OnHitObject(A_Player_OnHitObject *a, Attack *b) {
                 m = 8;
             }
             r = MapObj_IsSame(a->x30, a->x34);
-            Equip_DamageOnHit(m, r);
+            Equip_WearWeaponOnHit(m, r);
         } else {
             r = 2;
         }
@@ -3654,7 +3653,7 @@ void Player_InitAttack(Attack *x) {
     if (c != 0) {
         memset(x, 0, 0x40);
         Player_CalcAttack(x, x->hit.inflict, c->unk_3CD);
-        x->kind = Equip_CheckAmmo(Equip_GetSlotItem(c->status->flags.b & 1));
+        x->kind = Equip_GetMainDamageType(Equip_GetSlotItem(c->status->flags.b & 1));
     }
 }
 
@@ -3817,7 +3816,7 @@ s32 Player_TakeMagicHit(Attack *a0) {
     } else {
         v = 9999;
     }
-    Equip_DamageArmor(v, a0->hit.damage[4], 0, a0->part);
+    Equip_WearArmor(v, a0->hit.damage[4], 0, a0->part);
     Player_RollStatusEffect(a0->hit.inflict);
     Player_ApplyDamage(v, 1, 1, 1);
     return v;
@@ -3890,7 +3889,7 @@ s32 Player_TakePhysicalHit(Attack *a0, Actor *a1) {
             n = 0;
         }
     }
-    Equip_DamageArmor(n, a0->hit.damage[4], a1->def->unk_C_lo, a0->part);
+    Equip_WearArmor(n, a0->hit.damage[4], a1->def->unk_C_0, a0->part);
     Player_RollStatusEffect(a0->hit.inflict);
     Player_ApplyDamage(n, 1, 1, 1);
     return 1;
@@ -4015,7 +4014,7 @@ void Player_AddStatus(s32 a, u32 b, s32 c) {
         if (!D_00222A53[0].f.b7 && !Player_GetEquipEffect(7, 0, 0, 1) && !Equip_IsStatusImmune(a)) {
             v = g->status[a] >> 24;
             if (v < 2 && v < b) {
-                v = player_data_001F3860[b][a];
+                v = player_data_001F3880[b - 1][a];
                 g->status[a] = v | (b << 24);
                 g->immunity[a] = 0;
             }
@@ -4472,7 +4471,7 @@ PlayerData *PlayerData_Get(void) {
 }
 
 void PlayerData_Load(PlayerData *arg0) {
-    memcpy(player_sdata_00201E20, arg0, 0x10A0);
+    memcpy(player_sdata_00201E20, arg0, sizeof(PlayerData));
     Player_RecalcStats(3);
     Player_RefreshEquipModel(0);
 }
@@ -4550,7 +4549,7 @@ void Player_Respawn(void) {
 void PlayerData_InitNew(void) {
     s32 i;
 
-    memset(player_sdata_00201E20, 0, 0x10A0);
+    memset(player_sdata_00201E20, 0, sizeof(PlayerData));
     player_sdata_00201E20->stats[0] = 15;
     player_sdata_00201E20->stats[1] = 12;
     player_sdata_00201E20->stats[2] = 12;

@@ -6,6 +6,7 @@
 
 #include "common.h"
 #include "game/mdl.h"
+#include "game/combat.h"
 #include "game/ui.h"
 #include "game/script.h"
 #include "game/map_object_records.h"
@@ -266,7 +267,7 @@ typedef struct ActorBody {
         };
     };
     u8 pad_122[0x2];
-    s32 unk_124[8];
+    struct FxInstance *effects[8]; /* 0x124 ActorDef.effects spawned (Enemy_LoadSfx) */
     u8 unk_144[0x28];
     s32 unk_16C; /* the def's unk_0 at the start */
     f32 height; /* 0x170 between bones unk_B5 and unk_B4 */
@@ -303,7 +304,7 @@ typedef struct ActorPart {
     u8 unk_15E[0x2];
     Flags8 unk_160;
     u8 unk_161[0x3];
-    s32 sfx;
+    struct FxInstance *sfx; /* 0x164 the part definition's effect (Enemy_LoadSfx) */
     u8 unk_168[0x8];
 } ActorPart;
 
@@ -326,6 +327,59 @@ typedef struct EnemyType {
     AttackDamage hit; /* 0x010 */
 } EnemyType;
 
+/* An actor's or a part's eight stats (GAME.md, Stats) as a defender: Enemy_ScaleStats scales
+ * them and Combat_SumResist / Combat_RandomizeDamage take them as the resistance. */
+typedef struct ActorStats {
+    u16 stats[8]; /* 0-3 times the script's physical factor, 4-7 times the magic one */
+    u16 bonus[8]; /* added to them while Actor.unk_5B3 bit 7 is set (Enemy_ScaleStats) */
+    u8 unk_20[4];
+    u8 status_resist[4]; /* percent against inflict[0], [2], [3], [5]; 100 or more is immune */
+    u8 unk_28[8];
+} ActorStats;
+
+/* When the actor notices the player (Combat_* through Enemy_GetSenses). */
+typedef struct ActorSenses {
+    u16 sight_range; /* with sight_angle, sight_height and a clear ray to the player */
+    u16 sight_angle; /* degrees either side of the forward vector */
+    u16 sight_height;
+    u16 unk_6;
+    u16 active_range; /* while the player crouches or moves */
+    u8 unk_A[6];
+    u16 unk_10; /* Enemy_GetParamAngles' first value */
+    u16 unk_12; /* degrees: Enemy_GetParamAngles returns its cosine */
+    u16 near_range; /* always noticed within it */
+    u8 unk_16[0xA];
+} ActorSenses;
+
+/* How the actor moves (Enemy_GetMoveParams). */
+typedef struct ActorMoveParams {
+    f32 unk_0; /* Enemy_CalcSpeedScale */
+    f32 fade_time; /* seconds to fade out (Enemy_UpdateFade); 0 vanishes at once */
+    f32 unk_8; /* Enemy_GetParam298 */
+    u8 unk_C[4];
+    f32 turn_rate; /* degrees (Enemy_GetTurnRateRad) */
+    u8 unk_14[4];
+    f32 unk_18; /* added to the attachment height (actor_attachments.c) */
+    u8 unk_1C_0 : 2;
+    u8 unk_1C_2 : 2;
+    u8 unk_1C_4 : 1;
+    u8 unk_1C_5 : 1;
+    u8 unk_1C_6 : 2;
+    Bits8 unk_1D;
+    u8 pad_1E[2];
+} ActorMoveParams;
+
+/* An effect the actor carries on one of its parts (Enemy_LoadSfx spawns it into
+ * ActorBody.effects, Enemy_UpdateSfxTransform places it every frame). */
+typedef struct ActorEffectDef {
+    Vec pos; /* Mtx_Compose's translate, rotate and scale, from the part's bone */
+    Vec rot;
+    Vec scale;
+    u16 sfx_id; /* 0 for none */
+    u8 part;
+    u8 pad_33[0xD];
+} ActorEffectDef;
+
 /* What killing the actor gives: stats added to the base stats, and up to four drops. */
 typedef struct {
     u16 stats[8];
@@ -338,33 +392,23 @@ typedef struct ActorDef {
     u16 unk_0;
     u8 unk_2[8];
     u16 radius; /* 0x00A */
-    union {
-        u16 unk_C;
-        struct {
-            u8 unk_C_lo : 3;
-            u8 unk_C_hi : 5;
-        };
-        Bits8 unk_C_bits;
-    };
+    u8 unk_C_0 : 3; /* Equip_WearArmor's wear factor: 0 doubles it, 1 keeps it, others x4 */
+    u8 unk_C_3 : 3;
+    u8 has_effects : 1; /* effects[] are spawned, placed and released */
+    u8 unk_C_7 : 1;
+    u8 unk_D;
     u16 height; /* 0x00E */
     Attack attacks[8]; /* 0x010 */
-    u8 unk_210[0x30];
+    ActorStats stats; /* 0x210 */
     ActorColor unk_240;
     u16 unk_244;
     u16 unk_246;
     u16 unk_248;
     u8 unk_24A[6];
     ActorReward reward; /* 0x250 */
-    u8 unk_270[0x20];
-    f32 unk_290;
-    f32 unk_294;
-    u8 unk_298[0x14];
-    Flags8 unk_2AC;
-    Bits8 unk_2AD;
-    u8 unk_2AE[0x32];
-    u16 id;
-    u8 unk_2E2;
-    u8 pad_2E3[0x3D];
+    ActorSenses senses; /* 0x270 */
+    ActorMoveParams move; /* 0x290 */
+    ActorEffectDef effects[8]; /* 0x2B0, used while has_effects */
 } ActorDef;
 
 typedef struct {
@@ -406,7 +450,7 @@ typedef struct {
             u32 y24 : 8;
         };
     };
-    u8 unk_30[0x30];
+    ActorStats stats; /* 0x030 */
     ActorColor unk_60;
     u8 unk_64[0x3C];
     Vec unk_A0;

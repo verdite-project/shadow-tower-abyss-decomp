@@ -4,52 +4,120 @@
 
 #include "common.h"
 
-/* Header of a save-data record (Save_ParseGame). */
-typedef struct {
-    u32 tag;
-    u32 x4;
-    u32 a : 8;
-    u32 b : 24;
-    u16 xC;
-    u16 xE;
-    u32 x10;
-    u32 x14;
-    u32 x18;
-    u32 x1C;
-} SaveRec;
+/* One inventory entry (PlayerData.inventory[item id]; GAME.md, Equipment and items). */
+typedef struct InventoryEntry {
+    u8 durability;
+    u8 wear; /* the wear remainder */
+    u8 count;
+    u8 rounds; /* rounds loaded */
+} InventoryEntry;
 
-/* One inventory slot of SaveData (flag bytes; b5 = in use). */
-typedef struct {
-    u8 b0, b1, b2, b3, b4, b5, b6, b7;
-} InvSlot;
+/* The player's runtime data (PlayerData_Get, 0x10A0 bytes): what the save keeps of the
+ * player. GAME.md: Stats, Status effects, Equipment and items. */
+typedef struct PlayerData {
+    s16 hp_max;
+    s16 mp_max;
+    s16 hp;
+    s16 mp;
+    u16 unk_8;
+    u8 unk_A;
+    u8 unk_B;
+    u16 cunes; /* 0x00C a copy of inventory[1].count, the Cunes held */
+    u8 unk_E;
+    u8 unk_F;
+    s16 pos[3]; /* 0x010 the position Player_UpdateFrame keeps, from the area origin */
+    s16 rot[2]; /* 0x016 4096 * the body's rot.x and rot.y */
+    u8 pad_1A[0x6];
+    u16 stats[8]; /* 0x020 the base stats */
+    u32 status[8]; /* 0x030 level << 24 | frames: Poison, Paralyze, Dark, Gravity, Curse, Seal */
+    s32 immunity[8]; /* 0x050 frames of immunity after a cure or expiry */
+    u16 buffs[8]; /* 0x070 counted down by PlayerData_TickBuffs */
+    s16 equip[10]; /* 0x080 weapon R, weapon L, head, body, arms, legs, ring, ... */
+    Flags8 flags; /* 0x094 bit 0: the active hand */
+    u8 pad_95[0x3];
+    u8 unk_98;
+    u8 unk_99;
+    u8 unk_9A;
+    u8 unk_9B;
+    u8 pad_9C[0x4];
+    InventoryEntry inventory[0x400]; /* 0x0A0 indexed by item id */
+} PlayerData;
 
-/* SaveData's per-map-area record. */
-typedef struct {
-    u8 pad0[0x60];
-    s16 ids[16];
-    u8 pad80[0x140];
-} AreaRec;
+/* The header of one chunk of a save image: Save_BuildGame and Save_ParseGame write them,
+ * Save_ParseOptions walks them until the "END_" chunk. */
+typedef struct SaveChunk {
+    u32 tag; /* four characters: "PCSa", "MAPa", "ENEa", "ITMa", "SCHa", "OPTa", "SYSa", "END_" */
+    u32 size; /* this header and the data; the parser steps to the next chunk by it */
+    u32 unk_8 : 8;
+    u32 unk_8_8 : 24;
+    u16 unk_C;
+    u16 unk_E;
+    u32 copy_size; /* what the parser copies into the image: the data and 0x10 more */
+    u32 data_size;
+    u32 unk_18;
+    u32 unk_1C; /* the data starts this far (rounded up to 16) after the header */
+} SaveChunk;
 
-/* *player_data_00201DC0, the player's save data (0x7C1C bytes): game header fields, one
- * 0x1C0-byte record per map area at 0x10E0, inventory slots at 0x5C00.
- * Fields are named by offset until known. */
-typedef struct {
-    u8 pad0[0x20];
-    u8 x20[0xE];
-    u8 x2E;
-    u8 x2F;
-    s16 x30;
-    s16 x32;
-    s16 x34;
-    s16 x36;
-    s16 x38;
-    u8 pad3A[0x10E0 - 0x3A];
-    AreaRec grp[0x2A]; /* 0x10E0 */
-    u8 pad5A60[0x1A0];
-    InvSlot slot[0x400]; /* 0x5C00 */
-    u8 pad7C00[0x1C];
+/* The merchant's record of one item id (GAME.md: stock, deposit, withdraw). */
+typedef struct StockEntry {
+    u8 durability; /* the item's max_durability when it is stocked */
+    u8 wear;
+    u8 stock; /* what the shop sells, at most 99 (Inventory_AddItem) */
+    u8 rounds; /* a ranged weapon's magazine_size when it is stocked */
+    u8 deposit; /* what the player stored: the most Shop_WithdrawQuantity offers */
+    u8 state; /* 0 not listed, 3 just stocked, 1 once the shop list has shown it */
+    u8 pad_6[2];
+} StockEntry;
+
+/* One of the 42 map files' saved state (MapState_*; the slot comes from the map id). */
+typedef struct MapState {
+    u32 flags[8]; /* the game flags (GameFlag_*, through MapState_GetWord / MapState_SetWord) */
+    u32 kills[8]; /* 4-bit kill counters, one per spawn (MapState_IncCounter when an enemy dies) */
+    u32 bits[2]; /* MapState_SetBit / MapState_TestBit */
+    u8 pad_48[0x8];
+    Flags8 visited; /* bit 0, set when the player enters the map (MapState_SetVisited) */
+    u8 pad_51[0xF];
+    struct {
+        s16 ids[16]; /* items lying in the map, -1 for none (Inventory_FindItem counts them) */
+        Vec pos[16]; /* where they lie; w is the y rotation (MapState_SetObjectPos) */
+    } items;
+    u32 fields[16]; /* 2-bit fields (MapState_GetField / MapState_SetField) */
+} MapState;
+
+/* The data of the save image's "MAPa" chunk. */
+typedef struct SaveMapData {
+    MapState states[42];
+    u16 area_kills[16]; /* 0x4980 enemies killed per area (map id / 10 - 1) */
+    u16 area_best_kills[16]; /* 0x49A0 the most area_kills reached (MapState_IncVisits) */
+} SaveMapData;
+
+/* One creature id's databook flags (Bestiary_*). */
+typedef struct BestiaryEntry {
+    u8 killed : 1;
+    u8 seen : 1;
+    u8 unk_0_2 : 6;
+} BestiaryEntry;
+
+/* The game save image (0x7C20 bytes, what the memory card holds): a chain of chunks, each a
+ * SaveChunk header and its data. */
+typedef struct SaveData {
+    SaveChunk player_chunk; /* "PCSa" */
+    PlayerData player; /* 0x0020 a copy of the player data (Save_ParseGame, Save_ApplyLoaded) */
+    SaveChunk map_chunk; /* 0x10C0 "MAPa" */
+    SaveMapData map; /* 0x10E0 */
+    SaveChunk enemy_chunk; /* 0x5AA0 "ENEa" */
+    BestiaryEntry bestiary[0x80]; /* 0x5AC0 indexed by creature id */
+    SaveChunk item_chunk; /* 0x5B40 "ITMa" */
+    u32 item_bits[0x20]; /* 0x5B60 one bit per item id (Save_SetItemBit) */
+    SaveChunk stock_chunk; /* 0x5BE0 "SCHa" */
+    StockEntry stock[0x400]; /* 0x5C00 indexed by item id */
+    SaveChunk end_chunk; /* 0x7C00 "END_" */
 } SaveData;
 
+extern SaveData save_image_004A4980;
+extern SaveData *save_data_00201DC0;
+extern SaveMapData *save_map_00201DC4;
+extern BestiaryEntry *save_bestiary_00201DC8;
 /* Below: generated by tools/headers.py from the units' own declarations. */
 
 extern const s8 save_parse_rodata_001FD988[];
@@ -80,7 +148,11 @@ void SaveSys_StepLoad(s32 arg0);
 void SaveSys_StepSave(s32 arg0);
 s32 SaveSys_Update(void);
 void Save_ApplyLoaded(void);
+s32 Save_GetByte2E(void);
 u8 Save_GetByte2F(void);
+void Save_BuildGame(SaveData *b);
+void Save_InitNewGame(void);
+s32 MapState_GetWord(s32 arg0, s16 arg1);
 void Save_InitOptions();
 void Save_ParseGame(void);
 void Save_WriteOptions(void);
@@ -100,7 +172,7 @@ void SaveSys_StepCheckSpace(s32 unused0);
 void SaveSys_StepScan(s32 unused0);
 void SaveSys_StepUnformat(s32 unused0);
 void Save_BuildOptions(s8 *b_in);
-s32 Save_GetData(void);
+SaveData *Save_GetData(void);
 void Save_ParseOptionsB(s32 p_in);
 void Save_ParseOptions(s32 p_in);
 void Save_StartNewGame(s32 unused0);
@@ -116,7 +188,6 @@ void MapState_SetWord(s32 id, s16 k, u32 v);
 s32 Inventory_GetSlotFlag(s16 i);
 s32 Inventory_GetSlotCount(s16 i);
 
-extern s32 D_004A4980[0x438];
 extern u8 save_system_step_bss_004BCBC0[0x380];
 extern u8 save_system_step_bss_004BCF40[0x3d0];
 #endif

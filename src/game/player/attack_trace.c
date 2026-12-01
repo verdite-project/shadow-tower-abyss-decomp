@@ -240,11 +240,11 @@ s32 Attack_TestActor(FxParticle *o, Actor *a, Ray *ray, AttackHit *out) {
 }
 
 u64 Attack_GetFlagB2(Actor *arg0) {
-    return arg0->def->unk_2AD.b2;
+    return arg0->def->move.unk_1D.b2;
 }
 
 s32 Attack_IsActive(Actor *o) {
-    return o->id != 0 && !o->def->unk_2AD.b2;
+    return o->id != 0 && !o->def->move.unk_1D.b2;
 }
 
 s32 Attack_IsNull(u16 *arg0) {

@@ -128,7 +128,7 @@ void MapCmd_FadeTo(ScriptCmd *);
 void MapCmd_GetCameraState(ScriptCmd *);
 void MapCmd_GetDistToObject(ScriptCmd *);
 void MapCmd_GetDoorState(ScriptCmd *);
-void MapCmd_GetEffectState(ScriptCmd *);
+void MapCmd_GetItemCount(ScriptCmd *);
 void MapCmd_GetEnemyPosition(ScriptCmd *);
 void MapCmd_GetEnemyRotation(ScriptCmd *);
 void MapCmd_GetEquip(ScriptCmd *);

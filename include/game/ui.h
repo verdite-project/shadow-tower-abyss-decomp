@@ -534,7 +534,7 @@ void PauseMenu_Update(Word1 *m_in);
 void GameOver_Reset(s32 *unused0);
 void Notify_DrawBackground(u8 *arg0);
 void Shop_ConfirmRepair(s32 arg0_in);
-void Shop_Confirm(s32 a0_in);
+void Shop_ConfirmHeal(s32 a0_in);
 void Shop_WithdrawQuantity(s32 a0_in);
 void Shop_DepositQuantity(s32 a0_in);
 void Shop_ConfirmSell(s32 a0_in);

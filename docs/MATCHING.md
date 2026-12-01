@@ -220,7 +220,7 @@ the allocation or a pointer passed between their users has to say so.
 
 Globals accessed at many offsets across unmatched code, worth a shared header in `include/` (like `actor.h`):
 
-- Done: `player_data_00201DC0` is `PlayerData *` (include/game/save.h); `mc_state_004B63B8` is `McState`, `gs_text_00201E5C` `GsTextState *`, `gs_text_style_00201E60` `GsTextStyle *` (include/game/ee.h); `zero_vec_003139A0` is `Vec`. Units still on their own view: `tools/struct_views.py show GLOBAL`; move them with `tools/struct_views.py migrate GLOBAL TYPE`.
+- Done: `save_data_00201DC0` is `SaveData *` (include/game/save.h); `mc_state_004B63B8` is `McState`, `gs_text_00201E5C` `GsTextState *`, `gs_text_style_00201E60` `GsTextStyle *` (include/game/ee.h); `zero_vec_003139A0` is `Vec`. Units still on their own view: `tools/struct_views.py show GLOBAL`; move them with `tools/struct_views.py migrate GLOBAL TYPE`.
 - Done: `item_object_spawn_bss_004AC630`, `item_object_bss_004AC970`, `item_object_bss_004AE370` (0xD0-byte objects) are `Obj3D` in `include/obj3d.h`. Several matched files still carry local partial copies; migrate them when touched.
 - `sound_bank_load_bss_0022CBC0`: 63 elements of 0x80 bytes.
 - `sfx_system_bss_003407E0`: elements of 0xED0 bytes.

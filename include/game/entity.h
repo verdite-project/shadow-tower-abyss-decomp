@@ -78,5 +78,9 @@ void Actor_GetDirNormalized(Actor *a, f32 *v);
 void Actor_GetDir(void *a, f32 *v);
 void Proj_SpawnFromSource(void *o_in, Quad4 *a1_in, s32 id_in);
 s32 Proj_FindTarget(void *a0_in, Vec *a1_in, void *a2_in, s32 *a3, Vec *t0_in, f32 unused5);
+Actor *Proj_FindBestTarget(Vec *a0, Vec *a1, f32 best_, f32 ang, f32 k_, s32 unused5);
+Actor *Proj_FindNearestEnemy(Vec *pos, f32 d);
+Actor *Proj_FindEnemyInCone(
+        Vec *pos, Vec *dir, s32 checkLineOfSight, f32 maxDistance, f32 pitchSpan, f32 yawSpan);
 void Proj_AttachToBoneB(s8 *o);
 #endif

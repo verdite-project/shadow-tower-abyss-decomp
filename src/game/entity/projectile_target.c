@@ -44,7 +44,7 @@ static inline Vec *pos(Actor *o) {
     return o ? &o->body->m.m[3] : &matrix_from_data_001F2160;
 }
 
-Actor *Proj_FindBestTarget(Vec *a0, Vec *a1, f32 best_, f32 ang, f32 k_) {
+Actor *Proj_FindBestTarget(Vec *a0, Vec *a1, f32 best_, f32 ang, f32 k_, s32 unused5) {
     s32 it;
     Vec d;
     Actor *cur;

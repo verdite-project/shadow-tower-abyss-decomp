@@ -1,6 +1,6 @@
 #include "game/item.h"
 
-s32 Equip_CheckAmmo(s32 arg0) {
+s32 Equip_GetMainDamageType(s32 arg0) {
     ItemDefinition *base;
     u16 m;
     s32 r;

@@ -272,7 +272,6 @@ void Fx_FreeSpriteBuffer(void);
 s32 Map_StreamGetResult(Out *);
 void Map_SetupLights(void *, s32);
 void Map_SetupPointLights(MapObjArea *, s32);
-u8 Save_GetByte2E(void);
 void ScreenFx_SetFadeTarget(f32, void *);
 void Sfx_InitSystem(s32, s32, s32);
 s32 sceCdSync(s32);
@@ -904,7 +903,7 @@ void Loading_Loop(s32 arg0) {
                 Map_SetupLights((void *)(*ARR[i]), i);
                 Map_SetupPointLights((MapObjArea *)(*ARR[IDX]), IDX);
                 if (game_main_sbss_00201EA4 == 1) {
-                    if (Save_GetByte2E() == 1) {
+                    if ((u8)Save_GetByte2E() == 1) {
                         Player_LoadStartPos(*ARR[IDX]);
                         Player_SetStatByte(2);
                     }

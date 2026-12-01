@@ -31,7 +31,6 @@ extern F7 D_00222A51[];
 void Mdl_AnimateWrap(MdlInst *, u16, f32);
 void Mdl_AnimateCur(MdlInst *, u16, u8, u8, f32);
 void Mdl_BlendMotion(MdlInst *, u16, u8, u8, f32, f32);
-s32 Enemy_GetParamPtr290(void *);
 s32 Enemy_IsDead(Actor *);
 u16 Enemy_GetMaxHp(Actor *);
 void Enemy_Kill(Actor *, s32);
@@ -139,22 +138,22 @@ void Actor_UpdatePhysics(Actor *a, f32 g) {
         switch (t) {
         case 0:
             b += FF(a, 0x644);
-            b += FF(Enemy_GetParamPtr290(a), 0x18);
+            b += Enemy_GetMoveParams(a)->unk_18;
             break;
         case 1:
             b += FF(a, 0x684);
-            b += FF(Enemy_GetParamPtr290(a), 0x18);
+            b += Enemy_GetMoveParams(a)->unk_18;
             break;
         case 2:
             b += FF(a, 0x664);
-            b += FF(Enemy_GetParamPtr290(a), 0x18);
+            b += Enemy_GetMoveParams(a)->unk_18;
             break;
         case 3:
             p = (f32 *)Enemy_GetModelData((Actor *)(a));
             if (p) {
                 b += p[1];
             }
-            b += FF(Enemy_GetParamPtr290(a), 0x18);
+            b += Enemy_GetMoveParams(a)->unk_18;
             break;
         case 4:
             p = (f32 *)Enemy_GetModelData((Actor *)(a));

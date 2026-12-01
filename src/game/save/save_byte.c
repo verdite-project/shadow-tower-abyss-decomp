@@ -3,69 +3,29 @@
 #include "game/save.h"
 #include "sdk/string.h"
 
-typedef InvSlot Slot;
-
 typedef struct {
-    u8 x0[0x20];
-    u8 x20[0x20];
-    u8 x40[0x20];
-    u8 x60[0x120];
-    u8 x180[0x40];
-} Rec_Save_InitNewGame;
-
-typedef SaveRec Rec_Save_BuildGame;
-
-typedef struct {
-    u8 pad0[0x60];
-    s16 x60[16];
-    u8 pad80[0x1C0 - 0x80];
-} Grp;
-
-typedef struct {
-    Rec_Save_BuildGame r0;
-    u8 pad20[0xF];
-    u8 x2F;
-    u8 pad30[0x10C0 - 0x30];
-    Rec_Save_BuildGame r1;
-    Grp g[0x2A];
-    u8 pad5A60[0x5AA0 - 0x5A60];
-    Rec_Save_BuildGame r2;
-    u8 pad5AC0[0x5B40 - 0x5AC0];
-    Rec_Save_BuildGame r3;
-    u8 pad5B60[0x5BE0 - 0x5B60];
-    Rec_Save_BuildGame r4;
-    u8 pad5C00[0x7C00 - 0x5C00];
-    Rec_Save_BuildGame r5;
-} Big_Save_BuildGame;
-
-typedef SaveRec Rec_Save_BuildOptions;
-
-typedef struct {
-    Rec_Save_BuildOptions r0;
+    SaveChunk r0;
     u8 x20[0x10];
-    Rec_Save_BuildOptions r1;
+    SaveChunk r1;
     u8 pad[0x80];
-    Rec_Save_BuildOptions r2;
+    SaveChunk r2;
 } Big_Save_BuildOptions;
 
-extern SaveData *player_data_00201DC0;
-extern Rec_Save_InitNewGame *save_byte_sdata_00201DC4;
-
-u8 Save_GetByte2E(void) {
-    return player_data_00201DC0->x2E;
+s32 Save_GetByte2E(void) {
+    return save_data_00201DC0->player.unk_E;
 }
 
 u8 Save_GetByte2F(void) {
-    return player_data_00201DC0->x2F;
+    return save_data_00201DC0->player.unk_F;
 }
 
-static inline Slot *slot(s16 id) {
-    Slot *s;
+static inline StockEntry *slot(s16 id) {
+    StockEntry *s;
 
     if (0 > id || id >= 0x400) {
         s = NULL;
     } else {
-        s = &player_data_00201DC0->slot[id];
+        s = &save_data_00201DC0->stock[id];
     }
     return s;
 }
@@ -76,18 +36,18 @@ void Save_InitNewGame(void) {
 
     sv = PlayerData_Get();
     for (i = 0; i < 0x2A; i++) {
-        memset(save_byte_sdata_00201DC4[i].x0, 0, 0x20);
-        memset(save_byte_sdata_00201DC4[i].x20, 0, 0x20);
-        memset(save_byte_sdata_00201DC4[i].x40, 0, 8);
-        memset(save_byte_sdata_00201DC4[i].x60, 0, 0x120);
-        memset(save_byte_sdata_00201DC4[i].x180, 0, 0x40);
+        memset(save_map_00201DC4->states[i].flags, 0, sizeof(save_map_00201DC4->states[i].flags));
+        memset(save_map_00201DC4->states[i].kills, 0, sizeof(save_map_00201DC4->states[i].kills));
+        memset(save_map_00201DC4->states[i].bits, 0, sizeof(save_map_00201DC4->states[i].bits));
+        memset(&save_map_00201DC4->states[i].items, 0, sizeof(save_map_00201DC4->states[i].items));
+        memset(save_map_00201DC4->states[i].fields, 0, sizeof(save_map_00201DC4->states[i].fields));
     }
-    memset(&save_byte_sdata_00201DC4[0x2A], 0, 0x20);
-    player_data_00201DC0->x2E = 1;
-    player_data_00201DC0->x2F = 10;
+    memset(save_map_00201DC4->area_kills, 0, sizeof(save_map_00201DC4->area_kills));
+    save_data_00201DC0->player.unk_E = 1;
+    save_data_00201DC0->player.unk_F = 10;
     for (i = 0x1F; i <= 0x31; i++) {
         memset(&sv->inventory[i], 0, 4);
-        memset(slot(i), 0, 8);
+        memset(slot(i), 0, sizeof(StockEntry));
     }
     for (i = 3; i <= 0xB; i++) {
         if ((u32)(i - 4) > 1) {
@@ -140,31 +100,30 @@ void Save_InitNewGame(void) {
 
 #define FCC(s) ((s)[0] | ((s)[1] << 8) | ((s)[2] << 16) | ((s)[3] << 24))
 
-static inline void init_Save_BuildGame(
-        Rec_Save_BuildGame *p, const s8 *s, u32 x4, u32 x10, u32 x14) {
+static inline void init_Save_BuildGame(SaveChunk *p, const s8 *s, u32 x4, u32 x10, u32 x14) {
     p->tag = FCC(s);
-    p->x4 = x4;
-    p->a = 0x43;
-    p->b = 0;
-    p->xC = 1;
-    p->xE = 0;
-    p->x10 = x10;
-    p->x14 = x14;
-    p->x18 = 0;
-    p->x1C = 0;
+    p->size = x4;
+    p->unk_8 = 0x43;
+    p->unk_8_8 = 0;
+    p->unk_C = 1;
+    p->unk_E = 0;
+    p->copy_size = x10;
+    p->data_size = x14;
+    p->unk_18 = 0;
+    p->unk_1C = 0;
 }
 
-void Save_BuildGame(Big_Save_BuildGame *b) {
+void Save_BuildGame(SaveData *b) {
     s32 i;
     s32 j;
 
-    memset(b, 0, 0x7C20);
+    memset(b, 0, sizeof(SaveData));
     for (i = 0; i < 0x2A; i++) {
         for (j = 0; j < 16; j++) {
-            b->g[i].x60[j] = -1;
+            b->map.states[i].items.ids[j] = -1;
         }
     }
-    b->x2F = 0xFF;
+    b->player.unk_F = 0xFF;
     Inventory_AddItem(0x3, 1);
     Inventory_AddItem(0x4, 7);
     Inventory_AddItem(0x5, 5);
@@ -212,28 +171,27 @@ void Save_BuildGame(Big_Save_BuildGame *b) {
     Inventory_AddItem(0x3B7, 1);
     Inventory_AddItem(0x3C7, 1);
     Inventory_AddItem(0x3C9, 1);
-    init_Save_BuildGame(&b->r0, save_parse_rodata_001FD9A0, 0x10C0, 0x10B0, 0x10A0);
-    init_Save_BuildGame(&b->r1, save_parse_rodata_001FD9A8, 0x49E0, 0x49D0, 0x49C0);
-    init_Save_BuildGame(&b->r2, save_parse_rodata_001FD9B0, 0xA0, 0x90, 0x80);
-    init_Save_BuildGame(&b->r3, save_parse_rodata_001FD9B8, 0xA0, 0x90, 0x80);
-    init_Save_BuildGame(&b->r4, save_parse_rodata_001FD9C0, 0x2020, 0x2010, 0x2000);
-    init_Save_BuildGame(&b->r5, save_parse_rodata_001FD988, 0x20, 0x10, 0);
+    init_Save_BuildGame(&b->player_chunk, save_parse_rodata_001FD9A0, 0x10C0, 0x10B0, 0x10A0);
+    init_Save_BuildGame(&b->map_chunk, save_parse_rodata_001FD9A8, 0x49E0, 0x49D0, 0x49C0);
+    init_Save_BuildGame(&b->enemy_chunk, save_parse_rodata_001FD9B0, 0xA0, 0x90, 0x80);
+    init_Save_BuildGame(&b->item_chunk, save_parse_rodata_001FD9B8, 0xA0, 0x90, 0x80);
+    init_Save_BuildGame(&b->stock_chunk, save_parse_rodata_001FD9C0, 0x2020, 0x2010, 0x2000);
+    init_Save_BuildGame(&b->end_chunk, save_parse_rodata_001FD988, 0x20, 0x10, 0);
 }
 
 #define FCC(s) ((s)[0] | ((s)[1] << 8) | ((s)[2] << 16) | ((s)[3] << 24))
 
-static inline void init_Save_BuildOptions(
-        Rec_Save_BuildOptions *p, const s8 *s, u32 x4, u32 x10, u32 x14) {
+static inline void init_Save_BuildOptions(SaveChunk *p, const s8 *s, u32 x4, u32 x10, u32 x14) {
     p->tag = FCC(s);
-    p->x4 = x4;
-    p->a = 0x43;
-    p->b = 0;
-    p->xC = 1;
-    p->xE = 0;
-    p->x10 = x10;
-    p->x14 = x14;
-    p->x18 = 0;
-    p->x1C = 0;
+    p->size = x4;
+    p->unk_8 = 0x43;
+    p->unk_8_8 = 0;
+    p->unk_C = 1;
+    p->unk_E = 0;
+    p->copy_size = x10;
+    p->data_size = x14;
+    p->unk_18 = 0;
+    p->unk_1C = 0;
 }
 
 void Save_BuildOptions(s8 *b_in) {

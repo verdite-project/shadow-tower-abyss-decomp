@@ -701,15 +701,15 @@ void Enemy_Draw(Actor *o) {
         if (k == 0xFF) {
             continue;
         }
-        if (ee->sfx == 0) {
+        if (ee->sfx == NULL) {
             continue;
         }
         if (ee->unk_160.f.b2) {
             continue;
         }
         Seg_Init(&m, p, &p->unk_10, p->unk_0.w);
-        Sfx_SetLine((FxInstance *)ee->sfx, &m);
-        Sfx_SetTransform((s8 *)(ee->sfx), (s8 *)((r + (i + 1) * 0x140) + 0xC0));
+        Sfx_SetLine(ee->sfx, &m);
+        Sfx_SetTransform(ee->sfx, (s8 *)((r + (i + 1) * 0x140) + 0xC0));
     }
     GsPkt_CloseChain();
     if (!D_00222A50[0].f.b6 && !(f <= 0.5f) && x[0xF] != 0) {
@@ -815,8 +815,8 @@ void Enemy_Destroy(s32 a0_in) {
     }
     if (p->body_handle != 0) {
         for (i = 0; i < p->part_count; i++) {
-            if (p->parts[i].sfx != 0) {
-                Sfx_Release((FxInstance *)p->parts[i].sfx);
+            if (p->parts[i].sfx != NULL) {
+                Sfx_Release(p->parts[i].sfx);
             }
         }
         if ((*q)->x3C.b4) {
@@ -833,10 +833,10 @@ void Enemy_Destroy(s32 a0_in) {
         }
         Pool_Free((void *)(enemy_list_sbss_00202278), (void *)p->body_handle);
     }
-    if (p->def != NULL && (s = p->body) != NULL && p->def->unk_C_bits.b6) {
+    if (p->def != NULL && (s = p->body) != NULL && p->def->has_effects) {
         for (i = 0; i < 8; i++) {
-            if (s->unk_124[i] != 0) {
-                Sfx_Release((FxInstance *)s->unk_124[i]);
+            if (s->effects[i] != NULL) {
+                Sfx_Release(s->effects[i]);
             }
         }
     }
@@ -939,49 +939,49 @@ void Enemy_SetPartModel(Actor *o, MapObjArea **b_in, u16 i) {
 }
 
 void Enemy_SetVisible(Actor *arg0, s32 arg1, s32 arg2) {
-    s8 *u;
+    ActorBody *u;
     ActorDef *t;
     ActorPart *s;
     s32 i;
 
-    u = (s8 *)arg0->body;
+    u = arg0->body;
     t = arg0->def;
     if (arg0->parts != NULL) {
         for (i = 0; i < arg0->part_count; i++) {
             s = &arg0->parts[i];
-            if (s != NULL && (FxInstance *)s->sfx != NULL) {
+            if (s != NULL && s->sfx != NULL) {
                 if (s->unk_160.f.b2 && arg2 == 0) {
-                    Sfx_SetFlag((FxInstance *)s->sfx, 0);
+                    Sfx_SetFlag(s->sfx, 0);
                 } else {
-                    Sfx_SetFlag((FxInstance *)s->sfx, arg1);
+                    Sfx_SetFlag(s->sfx, arg1);
                 }
             }
         }
     }
     if (u != NULL && t != NULL) {
-        for (i = 0; i < 8; i++, t = (ActorDef *)((s8 *)t + 0x40), u += 4) {
-            s = &arg0->parts[arg0->unk_9A[0][t->unk_2E2]];
-            if (M2C_FIELD(u, void **, 0x124) != NULL) {
+        for (i = 0; i < 8; i++) {
+            s = &arg0->parts[arg0->unk_9A[0][t->effects[i].part]];
+            if (u->effects[i] != NULL) {
                 if (s != NULL && s->unk_160.f.b2 && arg2 == 0) {
-                    Sfx_SetFlag(M2C_FIELD(u, void **, 0x124), 0);
+                    Sfx_SetFlag(u->effects[i], 0);
                 } else {
-                    Sfx_SetFlag(M2C_FIELD(u, void **, 0x124), arg1);
+                    Sfx_SetFlag(u->effects[i], arg1);
                 }
             }
         }
     }
 }
 
-static inline s32 load(Actor *o, u16 id, volatile s32 *flag) {
-    s32 r;
+static inline FxInstance *load(Actor *o, u16 id, volatile s32 *flag) {
+    FxInstance *r;
 
-    r = 0;
+    r = NULL;
     if (id) {
         if (Sfx_IsLoaded(id)) {
-            r = (s32)Sfx_Spawn(id, 1, 0, 0);
+            r = Sfx_Spawn(id, 1, 0, 0);
             *flag = 1;
         } else {
-            r = (s32)Sfx_SpawnFromStam(id, (*o->model)->base, o->unk_580, 1, 0, 0);
+            r = Sfx_SpawnFromStam(id, (*o->model)->base, o->unk_580, 1, 0, 0);
             *flag = 0;
         }
     }
@@ -1006,24 +1006,24 @@ void Enemy_LoadSfx(Actor *o) {
             e->unk_160.f.b1 = flag;
         }
     }
-    if (((ActorDef *)o->def)->unk_C_bits.b6) {
+    if (o->def->has_effects) {
         q = o->body;
         q->unk_120_mid = 0;
         for (i = 0; i < 8; i++) {
-            id = ((ActorDef *)((s8 *)o->def + i * 0x40))->id;
+            id = o->def->effects[i].sfx_id;
             if (id) {
-                s32 r = 0;
+                FxInstance *r = NULL;
 
                 if (id) {
                     if (Sfx_IsLoaded(id)) {
-                        r = (s32)Sfx_Spawn(id, 1, 0, 0);
+                        r = Sfx_Spawn(id, 1, 0, 0);
                         flag = 1;
                     } else {
-                        r = (s32)Sfx_SpawnFromStam(id, (*o->model)->base, o->unk_580, 1, 0, 0);
+                        r = Sfx_SpawnFromStam(id, (*o->model)->base, o->unk_580, 1, 0, 0);
                         flag = 0;
                     }
                 }
-                q->unk_124[i] = r;
+                q->effects[i] = r;
                 q->unk_120_mid |= (u16)(flag << i);
             }
         }

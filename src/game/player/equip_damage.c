@@ -5,7 +5,7 @@
 
 s32 Snd_PlaySe(s32, s8);
 
-static inline InventoryEntry *getT_Equip_WearRing(s32 i) {
+static inline InventoryEntry *equipped_entry(s32 i) {
     PlayerData *x = PlayerData_Get();
 
     if (i >= 0 && i < 10 && x->equip[i] != -1) {
@@ -27,7 +27,7 @@ void Equip_WearRing(u32 a0) {
             Snd_PlaySe(0x141, 0x7F);
         }
         for (i = 0; i <= 6; i++) {
-            t = getT_Equip_WearRing(i);
+            t = equipped_entry(i);
             if (t && t->durability <= 0) {
                 Equip_Assign(PlayerData_Get()->equip, i, -1);
                 Player_RecalcStats(3);
@@ -36,7 +36,7 @@ void Equip_WearRing(u32 a0) {
     }
 }
 
-static inline s16 slot(s32 i) {
+static inline s16 equip_slot(s32 i) {
     PlayerData *x = PlayerData_Get();
 
     if (i >= 0 && i < 10) {
@@ -45,24 +45,15 @@ static inline s16 slot(s32 i) {
     return -1;
 }
 
-static inline InventoryEntry *getT_Equip_WearActiveWeapon(s32 i) {
-    PlayerData *x = PlayerData_Get();
-
-    if (i >= 0 && i < 10 && x->equip[i] != -1) {
-        return &x->inventory[x->equip[i]];
-    }
-    return 0;
-}
-
 void Equip_WearActiveWeapon(void) {
     s32 i;
     InventoryEntry *t;
 
-    if (Equip_AddWear(slot(PlayerData_Get()->flags.b & 1), 1)) {
+    if (Equip_AddWear(equip_slot(PlayerData_Get()->flags.b & 1), 1)) {
         Snd_PlaySe(0x141, 0x7F);
     }
     for (i = 0; i <= 6; i++) {
-        t = getT_Equip_WearActiveWeapon(i);
+        t = equipped_entry(i);
         if (t && t->durability <= 0) {
             Equip_Assign(PlayerData_Get()->equip, i, -1);
             Player_RecalcStats(3);
@@ -70,25 +61,7 @@ void Equip_WearActiveWeapon(void) {
     }
 }
 
-static inline InventoryEntry *getT_Equip_DamageOnHit(s32 i) {
-    PlayerData *x = PlayerData_Get();
-
-    if (i >= 0 && i < 10 && x->equip[i] != -1) {
-        return &x->inventory[x->equip[i]];
-    }
-    return 0;
-}
-
-static inline s16 getH(s32 i) {
-    PlayerData *x = PlayerData_Get();
-
-    if (i >= 0 && i < 10) {
-        return x->equip[i];
-    }
-    return -1;
-}
-
-void Equip_DamageOnHit(s32 a0, s32 a1) {
+void Equip_WearWeaponOnHit(s32 a0, s32 a1) {
     PlayerData *x;
     s32 k;
     s32 i;
@@ -103,11 +76,11 @@ void Equip_DamageOnHit(s32 a0, s32 a1) {
         k = 4;
     }
     a0 *= k;
-    if (Equip_AddWear(getH(x->flags.b & 1), a0)) {
+    if (Equip_AddWear(equip_slot(x->flags.b & 1), a0)) {
         Snd_PlaySe(0x141, 0x7F);
     }
     for (i = 0; i <= 6; i++) {
-        t = getT_Equip_DamageOnHit(i);
+        t = equipped_entry(i);
         if (t && t->durability <= 0) {
             Equip_Assign(PlayerData_Get()->equip, i, -1);
             Player_RecalcStats(3);
@@ -115,16 +88,7 @@ void Equip_DamageOnHit(s32 a0, s32 a1) {
     }
 }
 
-static inline InventoryEntry *getT_Equip_DamageArmor(s32 i) {
-    PlayerData *x = PlayerData_Get();
-
-    if (i >= 0 && i < 10 && x->equip[i] != -1) {
-        return &x->inventory[x->equip[i]];
-    }
-    return 0;
-}
-
-void Equip_DamageArmor(s32 a0, u32 a1, s32 a2, s32 a3) {
+void Equip_WearArmor(s32 a0, u32 a1, s32 a2, s32 a3) {
     PlayerData *x;
     s32 hit;
     s32 m;
@@ -183,7 +147,7 @@ void Equip_DamageArmor(s32 a0, u32 a1, s32 a2, s32 a3) {
         hit = 1;
     }
     for (i = 0; i <= 6; i++) {
-        t = getT_Equip_DamageArmor(i);
+        t = equipped_entry(i);
         if (t && t->durability <= 0) {
             Equip_Assign(PlayerData_Get()->equip, i, -1);
             Player_RecalcStats(3);

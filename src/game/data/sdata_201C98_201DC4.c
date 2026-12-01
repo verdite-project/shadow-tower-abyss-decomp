@@ -37,14 +37,11 @@ extern u8 equip_draw_bss_00495B60[0x1000];
 extern u8 equip_draw_bss_00496B60[0x1000];
 extern u8 D_004A4880[];
 extern u8 option_mode_bss_004A48A0[0xe0];
-extern u8 save_byte_bss_004A5A60[0x49e0];
-extern u8 map_state_bss_004AA440[0x2160];
 
-s32 save_byte_sdata_00201DC4[0x1] = { (s32)save_byte_bss_004A5A60 };
-
-s32 map_state_sdata_00201DC8[0xe] __attribute__((aligned(8))) = { (s32)map_state_bss_004AA440, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
-
+SaveMapData *save_map_00201DC4 = &save_image_004A4980.map;
+BestiaryEntry *save_bestiary_00201DC8 = save_image_004A4980.bestiary;
+s32 map_state_sdata_00201DCC = 0;
+s32 map_state_sdata_00201DD0[0xc] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 s32 save_parse_sdata_00201E00[0x4] = { (s32)D_004A4880, 0, 0, 0 };
 s32 option_mode_sdata_00201E10[0x4] = { (s32)option_mode_bss_004A48A0, 0, 0, 0 };
 PlayerData *player_sdata_00201E20 = &player_bss_004B4D10;

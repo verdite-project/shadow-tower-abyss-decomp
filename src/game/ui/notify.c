@@ -7,11 +7,6 @@
 #include "game/item.h"
 #include "game/player.h"
 
-typedef struct {
-    u8 pad[4];
-    u8 x4;
-} Ent4;
-
 extern s32 shop_bss_004A3328[];
 extern Rec1f shop_bss_004A332C[];
 extern Qword pause_menu_open_data_001F3200[0x1];
@@ -25,7 +20,6 @@ static inline void Notify_DrawText(f32 x, f32 y, f32 z, void *s, s32 k, Rec4d *c
 }
 
 void *Msg_GetText(int);
-void *Inventory_GetSlot(s16);
 
 void Notify_DrawBackground(u8 *arg0) {
     UiColor col;
@@ -121,7 +115,7 @@ void Notify_DrawItemCount(void) {
     sprintf((s8 *)&buf, (void *)Msg_GetText(0x9A));
     Text_Draw((s8 *)&buf, 0, col.w, 250.0f, 180.0f, 1.0f);
     sprintf((s8 *)&buf, "\201~ %d",
-            ((Ent4 *)Inventory_GetSlot(((s16 *)shop_bss_004A3310)[0]))->x4); /* × %d */
+            Inventory_GetSlot(((s16 *)shop_bss_004A3310)[0])->deposit); /* × %d */
     Text_Draw((s8 *)&buf, 0, col.w, 330.0f, 180.0f, 1.0f);
     sprintf((s8 *)&buf, (void *)Msg_GetText(0x98));
     Text_Draw((s8 *)&buf, 0, col.w, 250.0f, 210.0f, 1.0f);
@@ -170,7 +164,7 @@ void Notify_DrawGold(void) {
     Notify_DrawText(320.0f, 160.0f, 1.1f, (DbItem_Find(shop_bss_004A3310[0])), 1, (Rec4d *)&col);
     id = shop_bss_004A3310[0];
     base = Item_GetTable();
-    if (((u8 *)Inventory_GetSlot((s16)id))[5] == 2) {
+    if (Inventory_GetSlot((s16)id)->state == 2) {
         v = 5;
     } else if ((s32)Inventory_GetEntry(id)->durability <= 0) {
         v = 1;
@@ -195,8 +189,7 @@ void Notify_DrawItemGold(void) {
     Notify_DrawText(330.0f, 140.0f, 1.1f, (DbItem_Find(shop_bss_004A3310[0])), 1, (Rec4d *)&c);
     sprintf(buf, (void *)Msg_GetText(0x96));
     Notify_DrawText(250.0f, 170.0f, 1.0f, buf, 0, (Rec4d *)&c);
-    sprintf(buf, "\201~ %d",
-            (s16)((Byte6 *)Inventory_GetSlot((s16)shop_bss_004A3310[0]))->x2); /* × %d */
+    sprintf(buf, "\201~ %d", (s16)Inventory_GetSlot((s16)shop_bss_004A3310[0])->stock); /* × %d */
     Notify_DrawText(330.0f, 170.0f, 1.0f, buf, 0, (Rec4d *)&c);
     sprintf(buf, (void *)Msg_GetText(0x98));
     Notify_DrawText(250.0f, 200.0f, 1.0f, buf, 0, (Rec4d *)&c);
@@ -208,7 +201,7 @@ void Notify_DrawItemGold(void) {
     Notify_DrawText(300.0f, 230.0f, 1.0f, buf, 0, (Rec4d *)&c);
     id = shop_bss_004A3310[0];
     e = Item_GetTable();
-    if (((Byte6 *)Inventory_GetSlot((s16)id))->x5 == 2) {
+    if (Inventory_GetSlot((s16)id)->state == 2) {
         v = 5;
     } else {
         v = e[id].unk_06;

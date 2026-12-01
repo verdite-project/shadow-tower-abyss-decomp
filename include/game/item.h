@@ -107,7 +107,7 @@ typedef struct {
 
 void Inventory_Consume(s16 idx, u8 n);
 void Inventory_Give(s32 id);
-void Inventory_Sort(void);
+void Shop_ApplyTransaction(void);
 s32 Inventory_HasItem(s16 i);
 void Inventory_Recount(void);
 void Inventory_RemoveOne(s16 x);

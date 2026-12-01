@@ -45,7 +45,6 @@ void Menu_DrawFrame(f32, s32, s32, s32);
 void Ui_LoadItemImage(s32 *);
 void Ui_LoadItemImageSmall(s32, s32);
 void Snd_PlaySe(s32, u8);
-void *Inventory_GetSlot(s16);
 
 FW equip_draw_bss_004A28D0[0x10 / sizeof(FW)];
 s32 equip_draw_bss_004A28C0[0x4];
@@ -481,7 +480,7 @@ void Player_CalcStats(u16 *a0, u16 *a1, s32 *a2, s32 *a3, s32 *t0, s32 t1, s32 t
         if (ids.v[i] != -1) {
             col[i] = base->inventory[ids.v[i]];
             if (i == t1 && t3 != 0) {
-                col[i].durability = *(u8 *)Inventory_GetSlot(ids.v[i]);
+                col[i].durability = Inventory_GetSlot(ids.v[i])->durability;
             }
         }
     }

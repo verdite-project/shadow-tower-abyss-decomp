@@ -86,16 +86,10 @@ typedef struct {
     Vec x130[3];
 } S;
 
-typedef struct {
-    u8 pad[0x1C];
-    u8 x1C : 2;
-} R;
-
 s32 Enemy_IsDead(Actor *);
 s32 Enemy_SelectAttack(Actor *, f32 *, f32 *, f32 *);
 void EnemyScr_Event200F(Actor *, u8, f32, f32, f32, f32);
 void Enemy_UpdateModelMatrix(Actor *);
-R *Enemy_GetParamPtr290(Actor *);
 u16 Enemy_GetMaxHp(Actor *);
 
 #define B613(a) ((a)->unk_613)
@@ -181,7 +175,7 @@ void Enemy_InitState(Actor *a0) {
     p->u.f.c.b2 = 0;
     p->u.f.c.b3 = 0;
     p->u.f.c.b4 = 0;
-    p->u.f.c.b6 = (Enemy_GetParamPtr290(a0)->x1C == 2) ? 3 : 0;
+    p->u.f.c.b6 = (Enemy_GetMoveParams(a0)->unk_1C_0 == 2) ? 3 : 0;
     p->u.f.d.b0 = 0;
     p->u.f.d.b2 = 0;
     p->u.f.d.b3 = 0;
@@ -260,7 +254,7 @@ void Enemy_InitState(Actor *a0) {
     p->xF4 = 0;
     p->xF8 = 0;
     p->xFC = 0;
-    r = Enemy_GetParamPtr10(a0);
+    r = Enemy_GetAttacks(a0);
     p->x100 = r[7].unk_34;
     p->x102 = r[7].unk_36;
     p->x104 = 0;

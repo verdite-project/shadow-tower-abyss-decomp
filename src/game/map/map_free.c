@@ -47,7 +47,6 @@ s32 Map_StreamGetResult(Out *o);
 void *ItemObj_SpawnThrown(s32, s16, void *, void *, void *);
 void *ItemObj_SpawnFromSource(s32, void *, u16, void *);
 s32 Inventory_CountItem(s16, s32);
-s32 Save_GetByte2E(void);
 
 MapObjArea **player_sbss_002022BC;
 u32 sound_sbss_002022B8;

@@ -1,11 +1,15 @@
 #include "m2c.h"
 #include "game/data.h"
 #include "game/item.h"
+#include "game/save.h"
 #include "game/ui.h"
 #include "sdk/string.h"
 #include "sdk/stdio.h"
 #include "sdk/math.h"
 #include "game/math.h"
+
+InventoryEntry *Inventory_GetEntry(s32);
+StockEntry *Inventory_GetSlot(s32);
 
 typedef struct {
     f32 x0;
@@ -94,8 +98,6 @@ void TextParam_Init(void *, void *, u64);
 s32 Text_Render(void *, Word1b);
 void *Msg_GetText(int);
 void Text_Draw(f32, f32, f32, void *, s32, ColorWord);
-void *Inventory_GetSlot(s32);
-InventoryEntry *Inventory_GetEntry(s32);
 f64 fptodp(f32);
 void Color_Pulse(f32, void *);
 
@@ -252,7 +254,7 @@ void ShopProc_DrawItemInfo(UiSpriteDraw *o, s32 kind, u32 id, s32 a3) {
                     break;
                 case 1:
                 case 4:
-                    v = *(u8 *)Inventory_GetSlot(n);
+                    v = Inventory_GetSlot(n)->durability;
                     flag = 1;
                     break;
                 case -1:
@@ -448,7 +450,7 @@ void ShopProc_DrawItemStats(UiSpriteDraw *o, s32 a1, u32 mode, s32 id) {
             switch (shop_menu_sbss_00202378) {
             case 1:
             case 4:
-                f = u2f(*(u8 *)Inventory_GetSlot((s16)id));
+                f = u2f(Inventory_GetSlot((s16)id)->durability);
                 m = 1;
                 break;
             case 2:
@@ -569,10 +571,10 @@ void ShopProc_DrawItemStats(UiSpriteDraw *o, s32 a1, u32 mode, s32 id) {
     case 0x3EA:
         if (id > 0) {
             ItemDefinition *e = &Item_GetTable()[id];
-            u8 *r = Inventory_GetSlot((s16)id);
+            StockEntry *r = Inventory_GetSlot((s16)id);
 
             cA.w = 0x80808080;
-            if (r[5] == 2) {
+            if (r->state == 2) {
                 sprintf(shop_menu_bss_004BAA70, (void *)D_001FE7A0, 5);
             } else {
                 sprintf(shop_menu_bss_004BAA70, (void *)D_001FE7A0, e->unk_06);

@@ -14,13 +14,6 @@ typedef struct {
     u8 pad2[2];
 } T;
 
-typedef struct {
-    u8 pad[0xC];
-    u8 a : 6;
-    u8 en : 1;
-    u8 b : 1;
-} Fl;
-
 extern Mtx matrix_from_data_001F2170;
 extern T enemy_list_bss_004A4570;
 
@@ -113,7 +106,7 @@ void Enemy_UpdateSfxTransform(Actor *arg0) {
     f32 tmp[16];
     s8 *v;
     s32 i;
-    s8 *e;
+    ActorEffectDef *e;
     s32 off;
     s32 off4;
     ActorBody *base;
@@ -123,26 +116,23 @@ void Enemy_UpdateSfxTransform(Actor *arg0) {
     if (arg0 != NULL) {
         base = arg0->body;
         o = &base->ctl;
-        if (((Fl *)base->ctl.def)->en) {
+        if (base->ctl.def->has_effects) {
             h = *base->inst;
             i = 0;
             off = 0;
             off4 = 0;
             v = (s8 *)((s32)h->data + sfx_all_sbss_00201F2C * (h->bone_count * 0x140 + 0x200));
             do {
-                s8 *t = ((s8 *)o->def) + off;
-
-                e = t + 0x2B0;
-                if (M2C_FIELD(t, u16 *, 0x2E0) != 0) {
-                    sceVu0CopyMatrix(mtx, v + (M2C_FIELD(e, u8 *, 0x32) + 1) * 0x140 + 0xC0);
-                    Mtx_Compose(tmp, e, e + 0x10, e + 0x20);
+                e = ((ActorDef *)((s8 *)o->def + off))->effects;
+                if (e->sfx_id != 0) {
+                    sceVu0CopyMatrix(mtx, v + (e->part + 1) * 0x140 + 0xC0);
+                    Mtx_Compose(tmp, &e->pos, &e->rot, &e->scale);
                     sceVu0MulMatrix(mtx, mtx, tmp);
-                    Sfx_SetTransform(
-                            (s8 *)(M2C_FIELD((s8 *)o->body + off4, s32 *, 0x124)), (s8 *)(mtx));
+                    Sfx_SetTransform(((ActorBody *)((s8 *)o->body + off4))->effects[0], mtx);
                 }
                 i++;
-                off += 0x40;
-                off4 += 4;
+                off += sizeof(ActorEffectDef);
+                off4 += sizeof(FxInstance *);
             } while (i < 8);
         }
     }

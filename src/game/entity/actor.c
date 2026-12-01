@@ -221,7 +221,7 @@ void Actor_UpdateBones(Actor *a) {
                     sceVu0CopyVector(Enemy_Ptr6F0(a), &b->m.m[3]);
                 }
                 if (r->kind == 5) {
-                    if (s7->def->unk_2AD.b3) {
+                    if (s7->def->move.unk_1D.b3) {
                         Actor_BuildLookMatrix(a, b);
                     }
                     sceVu0CopyVector(Enemy_Ptr6E0(a), &b->m.m[3]);
@@ -1337,7 +1337,7 @@ void Actor_ResolveWallCollision(Actor *a, f32 unused1) {
     Vec A = { 0 };
 
     sceVu0CopyVector(&a->unk_6A0, &A);
-    if (((ActorDef *)a->def)->unk_2AC.f.b5 && !Enemy_Get5B2b1(a)) {
+    if (a->def->move.unk_1C_5 && !Enemy_Get5B2b1(a)) {
         if (!Enemy_Get5B1b7(a)) {
             m1 |= 2;
         }
@@ -1410,7 +1410,7 @@ void Actor_ResolveGround(Actor *a, f32 unused1) {
 
     fl = 1;
     p = &a->body->ctl;
-    if (!(&a->def->unk_2AC)->f.b4) {
+    if (!a->def->move.unk_1C_4) {
         return;
     }
     if (!Enemy_Get5B1b7(a)) {

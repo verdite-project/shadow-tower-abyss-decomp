@@ -1,8 +1,6 @@
 #include "common.h"
 #include "game/save.h"
 
-s32 MapState_GetWord(s32, s16);
-
 void GameFlag_GetWordWrap(u8 a, u8 b, u16 unused2) {
     MapState_GetWord(a, (u8)b >> 5);
 }

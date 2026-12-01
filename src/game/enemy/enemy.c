@@ -112,67 +112,62 @@ s32 Enemy_GetModelParam174(Actor *arg0) {
 }
 
 f32 Enemy_GetParam298(Actor *arg0) {
-    return M2C_FIELD(arg0->def, f32 *, 0x298);
+    return arg0->def->move.unk_8;
 }
 
 void Enemy_GetParamAngles(Actor *a0, f32 *a1, f32 *a2) {
-    s8 *p = ((s8 *)a0->def) + 0x270;
+    ActorSenses *p = &a0->def->senses;
 
     if (a1) {
-        *a1 = u2f(*(u16 *)(p + 0x10));
+        *a1 = u2f(p->unk_10);
     }
     if (a2) {
-        *a2 = cosf(PI * (u2f(*(u16 *)(p + 0x12)) / 180.0f));
+        *a2 = cosf(PI * (u2f(p->unk_12) / 180.0f));
     }
 }
 
 f32 Enemy_GetTurnRateRad(Actor *arg0) {
-    return PI * (M2C_FIELD(arg0->def, f32 *, 0x2A0) / 180.0f);
+    return PI * (arg0->def->move.turn_rate / 180.0f);
 }
 
-s32 Enemy_GetParamPtr290(void *arg0) {
-    return M2C_FIELD(arg0, s32 *, 0x4B0) + 0x290;
+ActorMoveParams *Enemy_GetMoveParams(Actor *arg0) {
+    return &arg0->def->move;
 }
 
-s32 Enemy_GetParamPtr270(void *arg0) {
-    return M2C_FIELD(arg0, s32 *, 0x4B0) + 0x270;
+ActorSenses *Enemy_GetSenses(Actor *arg0) {
+    return &arg0->def->senses;
 }
 
-void Enemy_ScaleStats(Actor *obj, u16 *in, u16 *out) {
+void Enemy_ScaleStats(Actor *obj, ActorStats *in, u16 *out) {
     f32 sx;
     f32 sy;
     u8 flag;
     u8 i;
     f32 one = 1.0f;
-    u16 *p, *q;
 
     flag = obj->unk_5B3.f.b7;
     sx = 1.0f;
     sy = 1.0f;
     EnemyScr_Event200DGetStats(obj, NULL, NULL, &sx, &sy);
     for (i = 0; i < 4; i++) {
-        u16 *p = &in[i];
-
-        out[i] = (u32)(one * (sx * (f32)(u32)p[0]));
+        out[i] = (u32)(one * (sx * (f32)(u32)in->stats[i]));
         if (flag) {
-            out[i] += p[8];
+            out[i] += in->bonus[i];
         }
     }
     for (i = 4; i < 8; i++) {
-        u16 *p = &in[i];
-
-        out[i] = (u32)(one * (sy * (f32)(u32)p[0]));
+        out[i] = (u32)(one * (sy * (f32)(u32)in->stats[i]));
         if (flag) {
-            out[i] += p[8];
+            out[i] += in->bonus[i];
         }
     }
 }
 
-s32 Enemy_GetParamPtr210(void *arg0) {
-    return M2C_FIELD(arg0, s32 *, 0x4B0) + 0x210;
+ActorStats *Enemy_GetStats(Actor *arg0) {
+    return &arg0->def->stats;
 }
 
-Attack *Enemy_GetParamPtr10(Actor *arg0) {
+Attack *Enemy_GetAttacks(Actor *arg0) {
     return arg0->def->attacks;
 }
 
@@ -280,7 +275,7 @@ s32 Enemy_CanAct(Actor *arg0) {
         return 0;
     }
     if ((((u64)((s64)(*D_00222A53) << 0x3C) >> 0x3F) != 0) && (arg0->unk_5B8[7] == 0.0f) &&
-            (arg0->def->unk_290 == 0.0f)) {
+            (arg0->def->move.unk_0 == 0.0f)) {
         return 0;
     }
     return 1;

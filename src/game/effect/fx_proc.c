@@ -72,13 +72,10 @@ f32 dptofp(double);
 void GlowFx_Stop(f32, s32);
 void GlowFx_SetParams(f32, f32, s32, Vec *, Vec *);
 void *Player_GetPosition(void);
-Actor *Proj_FindNearestEnemy(f32, void *);
 void sceVu0CopyMatrix(void *, void *);
-Actor *Proj_FindEnemyInCone(f32, s8 *, f32, Vec *, f32, s32);
 void EnemyScr_Event2015(s8 *, u8, s32, s32);
 void sceVu0Normalize(void *, void *);
 void sceVu0RotMatrixZ(Mtx *, Mtx *, f32);
-Actor *Proj_FindBestTarget(FxParticle *, f32, f32, s8 *, f32, s32);
 
 /* FxProc_InitChase____ */
 /* FxProc_InitChase____ */
@@ -577,7 +574,7 @@ void FxProc_SeekNearestEnemy(FxParticle *o) {
         } else {
             sceVu0CopyVector(pos, &o->pos);
         }
-        a = Proj_FindNearestEnemy(1000.0f, pos);
+        a = Proj_FindNearestEnemy(pos, 1000.0f);
     } else {
         a = player_sbss_002022E4;
     }
@@ -711,7 +708,7 @@ void FxProc_HomingProjectile(FxParticle *o, f32 kk) {
     s8 *pos;
 
     Actor_GetDir(player_sbss_002022E4, &v80);
-    r = Proj_FindEnemyInCone(fx_proc_rodata_001FB738[0], base(), 1.5707964f, &v80, 1.5707964f, 1);
+    r = Proj_FindEnemyInCone(base(), &v80, 1, fx_proc_rodata_001FB738[0], 1.5707964f, 1.5707964f);
     if (r) {
         Actor_GetDir(player_sbss_002022E4, &v70);
         Vec_GetYawPitchBetween(
@@ -1147,7 +1144,7 @@ void FxProc_AimAtEnemyCone(FxParticle *a) {
         ok = 1;
     }
     base = ok ? &player_sbss_002022E4->body->ctl.pos : matrix_from_data_001F2160;
-    r = Proj_FindEnemyInCone(x, base, PI, &f, deg, 0);
+    r = Proj_FindEnemyInCone(base, &f, 0, x, PI, deg);
     if (r) {
         sceVu0CopyVector(&p, r ? &r->body->m.m[3] : matrix_from_data_001F2160);
     } else {
@@ -1254,7 +1251,7 @@ void FxProc_AimAtBestTarget(FxParticle *a) {
     deg = (a->unk_60[1] != deg) ? 0.01745f * a->unk_60[1] : deg;
     dy = a->unk_60[2];
     base = player_sbss_002022E4 ? &player_sbss_002022E4->body->rot : matrix_from_data_001F2150;
-    r = Proj_FindBestTarget(a, x, deg, base, 0.0f, 0);
+    r = Proj_FindBestTarget(&a->pos, base, x, deg, 0.0f, 0);
     if (r) {
         sceVu0CopyVector(&p, r ? &r->body->m.m[3] : matrix_from_data_001F2160);
     } else {
@@ -1369,7 +1366,7 @@ void FxProc_SeekEnemyInCone(FxParticle *o) {
     if (p == NULL || (p != NULL && Enemy_IsBusy(p) != 0)) {
         Fx_GetWorldMatrix(o, &m);
         p = Proj_FindEnemyInCone(
-                fx_proc_rodata_001FB738[0], &m.m[3], 1.5707964f, &m.m[2], 1.5707964f, 1);
+                &m.m[3], &m.m[2], 1, fx_proc_rodata_001FB738[0], 1.5707964f, 1.5707964f);
         if (p != NULL) {
             s = o->unk_B0.w;
             id = Enemy_GetCurrentParamIdx(p);
@@ -1420,7 +1417,7 @@ void FxProc_InitSeekCone(FxParticle *o) {
     sceVu0CopyVector(&b0, &o->inst->m.m[3]);
     b0.w = 1.0f;
     sceVu0CopyVector(&a0, &o->inst->m.m[2]);
-    p = Proj_FindEnemyInCone(fx_proc_rodata_001FB738[0], &b0, 1.5707964f, &a0, 1.5707964f, 1);
+    p = Proj_FindEnemyInCone(&b0, &a0, 1, fx_proc_rodata_001FB738[0], 1.5707964f, 1.5707964f);
     if (p != NULL) {
         sceVu0CopyVector(&v80, Enemy_Ptr6F0(p));
         sceVu0SubVector(&v90, &v80, &o->pos);

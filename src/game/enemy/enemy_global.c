@@ -33,7 +33,7 @@ f32 Enemy_CalcSpeedScale(Actor *a) {
     f32 r;
 
     if (D_00222A53[0].b3) {
-        r = (1.0f - (1.0f - a->def->unk_290) * (1.0f - a->unk_5B8[7])) *
+        r = (1.0f - (1.0f - a->def->move.unk_0) * (1.0f - a->unk_5B8[7])) *
             (a->unk_5B8[1] * a->unk_5B8[2]);
     } else {
         r = a->unk_5B8[1] * a->unk_5B8[2];
@@ -68,7 +68,7 @@ void Enemy_UpdateFade(Actor *o, f32 dt) {
             v = 1.0f;
         }
     } else {
-        d = o->def->unk_294;
+        d = o->def->move.fade_time;
         if (d == 0.0f) {
             v = 0.0f;
         } else {

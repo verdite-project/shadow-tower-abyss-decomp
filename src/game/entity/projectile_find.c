@@ -27,7 +27,7 @@ s32 Proj_FindTarget(void *a0_in, Vec *a1_in, void *a2_in, s32 *a3, Vec *t0_in, f
     u8 *e;
     u8 buf0[0x20];
     Hit best;
-    u8 buf1[0x10];
+    Vec buf1;
     Hit cur;
     f32 d;
 
@@ -37,8 +37,8 @@ s32 Proj_FindTarget(void *a0_in, Vec *a1_in, void *a2_in, s32 *a3, Vec *t0_in, f
     if (Enemy_IsBusy(a2) != 0) {
         return 0;
     }
-    Enemy_CopyPosition(a2, buf1);
-    if (Coll_CylinderVsSegment(buf0, buf1, u2f(a2->def->radius), u2f(a2->def->height)) == 0) {
+    Enemy_CopyPosition(a2, &buf1);
+    if (Coll_CylinderVsSegment(buf0, &buf1, u2f(a2->def->radius), u2f(a2->def->height)) == 0) {
         *a3 = 0;
         return 0;
     }

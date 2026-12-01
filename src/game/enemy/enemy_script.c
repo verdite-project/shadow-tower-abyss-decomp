@@ -81,7 +81,6 @@ s32 Enemy_IsDead(Actor *);
 s32 Rand_Next(void);
 void sceVu0Normalize(Vec *, Vec *);
 void *Script_GetArgPtr(void *, s32);
-u8 Save_GetByte2E(void);
 void sceVu0AddVector(Vec *, Vec *, void *);
 u64 Player_GetFlag521b5(void);
 void sceVu0ScaleVector(f32, Vec *, Vec *);
@@ -1529,7 +1528,7 @@ void EnemyCmd_Set5B1b4(void) {
     Enemy_Set5B1b4IfUnlocked(enemy_script_sbss_00201FA8->owner, 1);
 }
 
-void EnemyCmd_FindSpawnPoint(ScriptCmd *m) {
+void EnemyCmd_ChooseAttack(ScriptCmd *m) {
     u8 list[8];
     Buf buf;
     Vec B;
@@ -1555,7 +1554,7 @@ void EnemyCmd_FindSpawnPoint(ScriptCmd *m) {
     id = m->args[1].v.us;
     o = enemy_script_sbss_00201FA8->owner;
     res = Script_GetArgPtr(m, 4);
-    e = Enemy_GetParamPtr10(o);
+    e = Enemy_GetAttacks(o);
     best = 0xFFFF;
     n = 0;
     *res = 0xFF;
@@ -1952,7 +1951,7 @@ void EnemyCmd_Set609(ScriptCmd *arg0) {
     ((Actor *)enemy_script_sbss_00201FA8->owner)->unk_609 = (s8)arg0->args[0].v.c;
 }
 
-void EnemyCmd_SetMapObjFlag(ScriptCmd *o) {
+void EnemyCmd_RestoreHpMp(ScriptCmd *o) {
     u8 m = o->args[0].v.uc;
     PlayerData *p = PlayerData_Get();
     u8 fl = 0;
@@ -2047,7 +2046,7 @@ void EnemyCmd_ResetVectors(ScriptCmd *arg0) {
 /* .rodata */
 s32 script_op_data_001F1CD0[0x64] = { (s32)EnemyCmd_ResetVectors, (s32)EnemyCmd_Nop,
     (s32)EnemyCmd_Nop, (s32)EnemyCmd_Nop, (s32)EnemyCmd_ShakeCamera, (s32)EnemyCmd_SpawnItem,
-    (s32)EnemyCmd_GetModelPos, (s32)EnemyCmd_PlaySe, (s32)EnemyCmd_SetMapObjFlag,
+    (s32)EnemyCmd_GetModelPos, (s32)EnemyCmd_PlaySe, (s32)EnemyCmd_RestoreHpMp,
     (s32)EnemyCmd_Set609, (s32)EnemyCmd_SelectMotionB, (s32)EnemyCmd_SetMode,
     (s32)EnemyCmd_GetHpPercent, (s32)EnemyCmd_AddPartValue, (s32)EnemyCmd_Get5B0b0,
     (s32)EnemyCmd_AddHp, (s32)EnemyCmd_Set5B0b1, (s32)EnemyCmd_GetType, (s32)EnemyCmd_Random,
@@ -2060,7 +2059,7 @@ s32 script_op_data_001F1CD0[0x64] = { (s32)EnemyCmd_ResetVectors, (s32)EnemyCmd_
     (s32)EnemyCmd_BroadcastFrame, (s32)EnemyCmd_Set5B2b0, (s32)EnemyCmd_Set5B3b3,
     (s32)EnemyCmd_ResetState, (s32)EnemyCmd_SpawnEffectB, (s32)EnemyCmd_StopEffect,
     (s32)EnemyCmd_SpawnEffect, (s32)EnemyCmd_GetPosition, (s32)EnemyCmd_Set5B2b4,
-    (s32)EnemyCmd_FindSpawnPoint, (s32)EnemyCmd_Set5B1b4, (s32)EnemyCmd_StoreHpToFlag,
+    (s32)EnemyCmd_ChooseAttack, (s32)EnemyCmd_Set5B1b4, (s32)EnemyCmd_StoreHpToFlag,
     (s32)EnemyCmd_ClampHpFromFlag, (s32)EnemyCmd_Set5B0b2, (s32)EnemyCmd_Set5B2b1,
     (s32)EnemyCmd_Set5B2b2, (s32)EnemyCmd_Set5B2b6w2, (s32)EnemyCmd_ReturnToTitle,
     (s32)EnemyCmd_SetHiddenFlags, (s32)EnemyCmd_Kill, (s32)EnemyCmd_BroadcastMotion,

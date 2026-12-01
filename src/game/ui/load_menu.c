@@ -414,7 +414,7 @@ void LoadMenu_Load(O_LoadMenu_Load *o) {
     case 4:
         Save_WriteOptions();
         Save_ParseGame();
-        if (SaveSys_StartLoad(load_menu_bss_004A1120[0], (void *)Save_GetData(), 0x7C20) == 0) {
+        if (SaveSys_StartLoad(load_menu_bss_004A1120[0], Save_GetData(), sizeof(SaveData)) == 0) {
             load_menu_bss_004A1128[0]++;
             break;
         }

@@ -37,8 +37,6 @@ extern u8 equip_draw_bss_00495B60[0x1000];
 extern u8 equip_draw_bss_00496B60[0x1000];
 extern u8 D_004A4880[];
 extern u8 option_mode_bss_004A48A0[0xe0];
-extern u8 save_byte_bss_004A5A60[0x49e0];
-extern u8 map_state_bss_004AA440[0x2160];
 
 s32 gs_text_alloc_sdata_00201E58 = 0;
 s32 gs_text_00201E5C[0x1] = { 0 };

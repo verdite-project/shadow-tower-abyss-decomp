@@ -11,10 +11,14 @@ How sure the name is accurate and representative:
 
 | certainty | meaning | functions |
 | ---: | --- | ---: |
-| 3 | clear evidence in the function itself (file-path strings, SDK calls, an unambiguous body) | 96 |
-| 2 | well supported by its callees and callers, or by the game data its body reads | 184 |
-| 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 722 |
-| 0 | best guess from shape and callees | 1221 |
+| 3 | clear evidence in the function itself (file-path strings, SDK calls, an unambiguous body) | 101 |
+| 2 | well supported by its callees and callers, or by the game data its body reads | 200 |
+| 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 716 |
+| 0 | best guess from shape and callees | 1206 |
+| 3 | clear evidence in the function itself (file-path strings, SDK calls, an unambiguous body) | 101 |
+| 2 | well supported by its callees and callers, or by the game data its body reads | 197 |
+| 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 717 |
+| 0 | best guess from shape and callees | 1208 |
 
 Evidence is what this repository's code and the retail disc show. A name
 shared with another game's decompilation (King's Field IV) is not evidence on
@@ -102,6 +106,18 @@ A certainty change without a rename is logged the same way.
 | 2026-12-01 | `001311E0` | `SndCh_SetPosition` 2 -> `SndCh_SetDir` 2 | copies the vector into SndCh.dir, not the position |
 | 2026-12-01 | `00131250` | `SndCh_SetRange` 0 -> `SndCh_SetDirPower` 2 | stores the float, clamped at 0, in SndCh.dir_power, the exponent of the direction term |
 | 2026-12-01 | `001DA7D0` | `Se_RegisterBank` 0 -> `Se_FreeSfx` 2 | marks SeState.sfx[i] free (id = -1) for i in 0..4, -1 if it was free already; Snd_LoadBank calls it on the previous slot before Se_RegisterSfx |
+| 2026-12-01 | `0013DE50` | `Enemy_GetParamPtr290` -> `Enemy_GetMoveParams`, 1 -> 2 | returns &def->move (ActorDef + 0x290): the turn rate Enemy_GetTurnRateRad reads, the fade time Enemy_UpdateFade reads, the attachment height offset actor_attachments.c adds |
+| 2026-12-01 | `0013DE60` | `Enemy_GetParamPtr270` -> `Enemy_GetSenses`, 1 -> 2 | returns &def->senses (ActorDef + 0x270): the sight range, angle and height and the near and active ranges the player-detection check in combat.c compares against |
+| 2026-12-01 | `0013E060` | `Enemy_GetParamPtr210` -> `Enemy_GetStats`, 1 -> 2 | returns &def->stats (ActorDef + 0x210): the eight defender stats Enemy_ScaleStats scales into the resistance Combat_SumResist takes, and the status resist bytes Combat_RollStatusEffects reads |
+| 2026-12-01 | `0013E070` | `Enemy_GetParamPtr10` -> `Enemy_GetAttacks`, 1 -> 3 | returns def->attacks (ActorDef + 0x10), the eight Attack records Enemy_InitState and the attack-choosing script command read |
+| 2026-12-01 | `0019FD00` | `Inventory_Sort` -> `Shop_ApplyTransaction`, 0 -> 2 | applies the shop action pending in shop_bss_004A3318 and clears it: 1 buy (pays Cunes, moves stock to held), 2 sell, 3 deposit, 4 withdraw, 5 the heal point (takes the item, refills HP and MP), 6 repair (pays HP, restores durability) |
+| 2026-12-01 | `001452E0` | `EnemyCmd_SetMapObjFlag` -> `EnemyCmd_RestoreHpMp`, 0 -> 3 | bit 0 of its argument sets the player's HP to the maximum, bit 1 the MP, then plays the level-up sound and spawns effects 0x1EA + bit |
+| 2026-12-01 | `0017D170` | `MapCmd_GetEffectState` -> `MapCmd_GetItemCount`, 0 -> 3 | writes Inventory_GetEntry(argument 0)->count, the held count of that item, to the result argument (0 for a bad id) |
+| 2026-12-01 | `001444F0` | `EnemyCmd_FindSpawnPoint` -> `EnemyCmd_ChooseAttack`, 0 -> 2 | picks one of the actor's attacks (Enemy_GetAttacks) whose [unk_34, unk_36) holds the argument, inside the attack's angle cone, off cooldown and passing its chance, lowest priority first, a random one of ties, and returns 0xFF when the map blocks the line to the player |
+| 2026-12-01 | `001CC250` | `Equip_CheckAmmo` -> `Equip_GetMainDamageType`, 0 -> 3 | returns the index (Slash, Break, Pierce, Element, Solvent, Spirit) of the largest of the weapon's six attack values, 0 for an item that is not a weapon |
+| 2026-12-01 | `001A06B0` | `Shop_Confirm` -> `Shop_ConfirmHeal`, 0 -> 2 | the heal point's confirm: refuses with sound 0x6B while HP and MP are both full, otherwise queues the pending shop action (Shop_ApplyTransaction case 5 refills them) |
+| 2026-12-01 | `001CC6F0` | `Equip_DamageOnHit` -> `Equip_WearWeaponOnHit`, 0 -> 2 | adds the hit's wear (times 1, 2 or 4 by its second argument) to the weapon in the active hand with Equip_AddWear and unequips broken items; Player_OnHitEnemy and Player_OnHitObject call it |
+| 2026-12-01 | `001CC830` | `Equip_DamageArmor` -> `Equip_WearArmor`, 0 -> 2 | adds wear to the head, body, arms and legs pieces with Equip_AddWear, three times as much to the part the attack hit (Attack.part, 4 = random), and unequips broken items |
 
 ## Functions
 
@@ -310,11 +326,11 @@ A certainty change without a rename is logged the same way.
 | `0013DD40` | Enemy_GetParam298 | 1 |  |
 | `0013DD50` | Enemy_GetParamAngles | 0 |  |
 | `0013DE20` | Enemy_GetTurnRateRad | 1 |  |
-| `0013DE50` | Enemy_GetParamPtr290 | 1 |  |
-| `0013DE60` | Enemy_GetParamPtr270 | 1 |  |
+| `0013DE50` | Enemy_GetMoveParams | 2 | returns &def->move (ActorDef + 0x290): the turn rate Enemy_GetTurnRateRad reads, the fade time Enemy_UpdateFade reads, the attachment height offset actor_attachments.c adds |
+| `0013DE60` | Enemy_GetSenses | 2 | returns &def->senses (ActorDef + 0x270): the sight range, angle and height and the near and active ranges the player-detection check in combat.c compares against |
 | `0013DE70` | Enemy_ScaleStats | 0 |  |
-| `0013E060` | Enemy_GetParamPtr210 | 1 |  |
-| `0013E070` | Enemy_GetParamPtr10 | 1 |  |
+| `0013E060` | Enemy_GetStats | 2 | returns &def->stats (ActorDef + 0x210): the eight defender stats Enemy_ScaleStats scales into the resistance Combat_SumResist takes, and the status resist bytes Combat_RollStatusEffects reads |
+| `0013E070` | Enemy_GetAttacks | 3 | returns def->attacks (ActorDef + 0x10), the eight Attack records Enemy_InitState and the attack-choosing script command read |
 | `0013E080` | Enemy_GetParamByte6 | 1 |  |
 | `0013E090` | Enemy_PlayModelAnim | 0 |  |
 | `0013E0B0` | Enemy_GetModelField8 | 0 |  |
@@ -535,7 +551,7 @@ A certainty change without a rename is logged the same way.
 | `00144420` | EnemyCmd_ClampHpFromFlag | 1 |  |
 | `00144490` | EnemyCmd_StoreHpToFlag | 1 |  |
 | `001444E0` | EnemyCmd_Set5B1b4 | 1 |  |
-| `001444F0` | EnemyCmd_FindSpawnPoint | 0 |  |
+| `001444F0` | EnemyCmd_ChooseAttack | 2 | picks one of the actor's attacks (Enemy_GetAttacks) whose [unk_34, unk_36) holds the argument, inside the attack's angle cone, off cooldown and passing its chance, lowest priority first, a random one of ties, and returns 0xFF when the map blocks the line to the player |
 | `00144960` | EnemyCmd_Set5B2b4 | 1 |  |
 | `00144970` | EnemyCmd_GetPosition | 2 |  |
 | `00144A00` | EnemyCmd_SpawnEffect | 0 |  |
@@ -574,7 +590,7 @@ A certainty change without a rename is logged the same way.
 | `00145290` | EnemyCmd_SetMode | 1 |  |
 | `001452A0` | EnemyCmd_SelectMotionB | 1 |  |
 | `001452C0` | EnemyCmd_Set609 | 1 |  |
-| `001452E0` | EnemyCmd_SetMapObjFlag | 0 |  |
+| `001452E0` | EnemyCmd_RestoreHpMp | 3 | bit 0 of its argument sets the player's HP to the maximum, bit 1 the MP, then plays the level-up sound and spawns effects 0x1EA + bit |
 | `001453A0` | EnemyCmd_PlaySe | 1 |  |
 | `00145410` | EnemyCmd_GetModelPos | 0 |  |
 | `001454E0` | EnemyCmd_SpawnItem | 0 |  |
@@ -1137,7 +1153,7 @@ A certainty change without a rename is logged the same way.
 | `0017D000` | MapCmd_GetDistToObject | 0 |  |
 | `0017D0E0` | MapCmd_GetPlayerFlag | 0 |  |
 | `0017D130` | MapCmd_GetEquip | 0 |  |
-| `0017D170` | MapCmd_GetEffectState | 0 |  |
+| `0017D170` | MapCmd_GetItemCount | 3 | writes Inventory_GetEntry(argument 0)->count, the held count of that item, to the result argument (0 for a bad id) |
 | `0017D1C0` | MapCmd_CopyVar | 0 |  |
 | `0017D240` | MapCmd_GetPlayerRot | 1 |  |
 | `0017D300` | MapCmd_GetPlayerVarB | 0 |  |
@@ -1477,9 +1493,9 @@ A certainty change without a rename is logged the same way.
 | `0019F690` | Notify_DrawItemCountB | 0 |  |
 | `0019F890` | Notify_DrawGold | 0 |  |
 | `0019FA00` | Notify_DrawItemGold | 0 |  |
-| `0019FD00` | Inventory_Sort | 0 |  |
+| `0019FD00` | Shop_ApplyTransaction | 2 | applies the shop action pending in shop_bss_004A3318 and clears it: 1 buy (pays Cunes, moves stock to held), 2 sell, 3 deposit, 4 withdraw, 5 the heal point (takes the item, refills HP and MP), 6 repair (pays HP, restores durability) |
 | `001A03C0` | Shop_ConfirmRepair | 2 | prices the repair from the durability lost (doubled for a broken item) and checks it against the player's HP; message 164 (not enough HP) |
-| `001A06B0` | Shop_Confirm | 0 |  |
+| `001A06B0` | Shop_ConfirmHeal | 2 | the heal point's confirm: refuses with sound 0x6B while HP and MP are both full, otherwise queues the pending shop action (Shop_ApplyTransaction case 5 refills them) |
 | `001A0850` | Shop_WithdrawQuantity | 2 | quantity up to the stored count; refuses with message 162 (cannot receive more) past 99 held |
 | `001A0B00` | Shop_DepositQuantity | 2 | quantity up to the held count; refuses with message 161 (cannot deposit more) past 99 stored |
 | `001A0DB0` | Shop_ConfirmSell | 2 | prices the sale (ItemDefinition + 7 per unit, 5 or 1 in special cases) and refuses with message 165 (too many Cunes) past 99 |
@@ -1888,13 +1904,13 @@ A certainty change without a rename is logged the same way.
 | `001CBED0` | Inventory_ChangeCount | 1 |  |
 | `001CC060` | Inventory_GetFlag | 0 |  |
 | `001CC0C0` | Inventory_CountItem | 0 |  |
-| `001CC250` | Equip_CheckAmmo | 0 |  |
+| `001CC250` | Equip_GetMainDamageType | 3 | returns the index (Slash, Break, Pierce, Element, Solvent, Spirit) of the largest of the weapon's six attack values, 0 for an item that is not a weapon |
 | `001CC390` | Item_GetMotionId | 0 |  |
 | `001CC3F0` | Inventory_GetEntry | 1 |  |
 | `001CC450` | Equip_WearRing | 2 | wears the item in slot 6 (the ring) by + 0x3F * (1 - 0.0007 * Concentration) and unequips broken items |
 | `001CC5E0` | Equip_WearActiveWeapon | 2 | wears the weapon in the active hand (slot by bit 0 of PlayerData + 0x94) by 1 and unequips broken items |
-| `001CC6F0` | Equip_DamageOnHit | 0 |  |
-| `001CC830` | Equip_DamageArmor | 0 |  |
+| `001CC6F0` | Equip_WearWeaponOnHit | 2 | adds the hit's wear (times 1, 2 or 4 by its second argument) to the weapon in the active hand with Equip_AddWear and unequips broken items; Player_OnHitEnemy and Player_OnHitObject call it |
+| `001CC830` | Equip_WearArmor | 2 | adds wear to the head, body, arms and legs pieces with Equip_AddWear, three times as much to the part the attack hit (Attack.part, 4 = random), and unequips broken items |
 | `001CCC10` | Equip_AddWear | 3 | adds wear to an item, takes one durability point per ItemDefinition + 0x3E of it, keeps the remainder, returns whether the item broke |
 | `001CCD30` | Equip_GetSlotEntry | 0 |  |
 | `001CCD90` | Equip_GetSlotItem | 1 |  |

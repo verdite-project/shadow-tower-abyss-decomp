@@ -10,18 +10,6 @@ typedef struct {
     u8 b4 : 1;
 } B;
 
-typedef struct {
-    u8 pad[4];
-    u8 max;
-} K_Shop_WithdrawQuantity;
-
-typedef struct {
-    u8 pad[2];
-    u8 n;
-    u8 p3[2];
-    u8 kind;
-} K_Shop_BuyQuantity;
-
 extern s32 shop_bss_004A32E0[0x4];
 extern s32 shop_bss_004A32E4[];
 extern s32 shop_bss_004A32E8[];
@@ -39,7 +27,6 @@ void ShopProc_BackA(Rec10g *o);
 void ShopProc_BackB(Rec10g *o);
 void MenuProc_Set(void *, s32, s32, void *, s32, f32);
 void Snd_PlaySe(s32, u8);
-void *Inventory_GetSlot(s16);
 
 void Shop_ConfirmRepair(s32 arg0_in) {
     Rec10i *arg0 = (Rec10i *)arg0_in;
@@ -98,7 +85,7 @@ void Shop_ConfirmRepair(s32 arg0_in) {
     }
 }
 
-void Shop_Confirm(s32 a0_in) {
+void Shop_ConfirmHeal(s32 a0_in) {
     s8 *a0 = (s8 *)a0_in;
 
     if (((Rec1d *)shop_bss_004A332C)[0].b4) {
@@ -160,9 +147,8 @@ void Shop_WithdrawQuantity(s32 a0_in) {
     if (*(s32 *)(a0 + 4) & 0x20) {
         D_004A3312[0]++;
         m = D_004A3312[0];
-        if (((K_Shop_WithdrawQuantity *)Inventory_GetSlot(shop_bss_004A3310[0]))->max < m) {
-            D_004A3312[0] =
-                    ((K_Shop_WithdrawQuantity *)Inventory_GetSlot(shop_bss_004A3310[0]))->max;
+        if (Inventory_GetSlot(shop_bss_004A3310[0])->deposit < m) {
+            D_004A3312[0] = Inventory_GetSlot(shop_bss_004A3310[0])->deposit;
             return;
         }
         Snd_PlaySe(0x6A, *(u8 *)(a0 + 0xE));
@@ -233,7 +219,7 @@ void Shop_DepositQuantity(s32 a0_in) {
     }
     if (*(s32 *)(a0 + 4) & 0x2000) {
         n = D_004A3312[0];
-        c = ((K_Shop_WithdrawQuantity *)Inventory_GetSlot(shop_bss_004A3310[0]))->max;
+        c = Inventory_GetSlot(shop_bss_004A3310[0])->deposit;
         if ((s16)n + c > 99) {
             MenuProc_Set(shop_bss_004A32E0, 0xA1, 2, ShopProc_BackB, 0, 1.0f);
             MenuProc_Run(shop_bss_004A32E0);
@@ -279,7 +265,7 @@ void Shop_ConfirmSell(s32 a0_in) {
     if (*(s32 *)(a0 + 4) & 0x2000) {
         id = shop_bss_004A3310[0];
         t = Item_GetTable();
-        if (((Byte6a *)Inventory_GetSlot(id))->kind == 2) {
+        if (Inventory_GetSlot(id)->state == 2) {
             m = 5;
         } else if (Inventory_GetEntry(id)->durability <= 0) {
             m = 1;
@@ -338,8 +324,8 @@ void Shop_BuyQuantity(s32 a0_in) {
     if (*(s32 *)(a0 + 4) & 0x20) {
         D_004A3312[0]++;
         m = D_004A3312[0];
-        if (((K_Shop_BuyQuantity *)Inventory_GetSlot(shop_bss_004A3310[0]))->n < m) {
-            D_004A3312[0] = ((K_Shop_BuyQuantity *)Inventory_GetSlot(shop_bss_004A3310[0]))->n;
+        if (Inventory_GetSlot(shop_bss_004A3310[0])->stock < m) {
+            D_004A3312[0] = Inventory_GetSlot(shop_bss_004A3310[0])->stock;
         } else {
             Snd_PlaySe(0x6A, *(u8 *)(a0 + 0xE));
         }
@@ -357,7 +343,7 @@ void Shop_BuyQuantity(s32 a0_in) {
         }
         id = (u16)shop_bss_004A3310[0];
         t = Item_GetTable();
-        if (((K_Shop_BuyQuantity *)Inventory_GetSlot(id))->kind == 2) {
+        if (Inventory_GetSlot(id)->state == 2) {
             k = 5;
         } else {
             k = t[id].unk_06;
