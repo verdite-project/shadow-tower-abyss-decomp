@@ -1,6 +1,7 @@
 #include "game/data.h"
 #include "sdk/math.h"
 #include "game/ui.h"
+#include "game/sound.h"
 
 typedef struct {
     s32 x0;
@@ -12,8 +13,6 @@ typedef struct {
 } O;
 
 extern Flags8 option_bss_004A10DC[];
-
-void Snd_PlaySe(s32, s32);
 
 s32 option_lerp_sbss_00202138;
 s32 option_lerp_sbss_00202134;

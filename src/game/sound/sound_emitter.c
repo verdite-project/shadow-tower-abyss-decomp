@@ -19,14 +19,6 @@ typedef struct {
     s16 vol;
 } St_Strm_Update;
 
-typedef struct {
-    s8 a;
-    s8 b;
-    s8 c;
-    s8 lo : 2;
-    s8 hi : 6;
-} E;
-
 extern u32 sound_bank_load_bss_0022F088[];
 extern u32 sound_bank_load_bss_0022F08C[];
 extern u8 sound_sbss_00201ED4[4];
@@ -44,13 +36,10 @@ extern St_Strm_Update sound_emitter_sbss_00201EE0;
 extern Vec matrix_from_data_001F2150;
 extern s8 D_0022EC22[];
 extern u8 D_0022EC21[];
-extern s32 sound_bank_load_bss_00222BC0[0x2800];
 
 void SndEmit_Update3D(SndEmitter *o);
 void SndEmit_UpdateAmbientRandom(SndEmitter *o);
 void SndEmit_UpdateLooping(SndEmitter *o);
-s32 Snd_PlaySeAttached(s32 arg0, s8 arg1, f32 *arg2);
-s32 Snd_PlaySe(s32 arg0, s8 arg1);
 s32 Snd_StartRequest(void);
 s32 Rand_Next(void);
 
@@ -869,40 +858,40 @@ s32 SndCh_StopNow(s32 arg0) {
     return 0;
 }
 
-void Snd_PlaySeVolPan(s32 arg0, s32 arg1, s32 *arg2, s32 arg3) {
-    snd_request_00201ED0->sound_id = arg0;
+s32 Snd_PlaySeAtHandle(u32 id, s32 volume, void *handle, s32 offset) {
+    snd_request_00201ED0->sound_id = id;
     snd_request_00201ED0->attach_pos = NULL;
-    snd_request_00201ED0->pos_base = arg2;
-    snd_request_00201ED0->pos_offset = arg3;
+    snd_request_00201ED0->pos_base = handle;
+    snd_request_00201ED0->pos_offset = offset;
     snd_request_00201ED0->state = 4;
-    snd_request_00201ED0->base_volume = (s16)(arg1 & 0xFF);
-    Snd_StartRequest();
-}
-
-s32 Snd_PlaySeAttached(s32 arg0, s8 arg1, f32 *arg2) {
-    snd_request_00201ED0->sound_id = arg0;
-    snd_request_00201ED0->attach_pos = arg2;
-    snd_request_00201ED0->pos_base = NULL;
-    snd_request_00201ED0->pos_offset = 0;
-    snd_request_00201ED0->state = 4;
-    snd_request_00201ED0->base_volume = (u8)arg1;
+    snd_request_00201ED0->base_volume = (u8)volume;
     return Snd_StartRequest();
 }
 
-void Snd_PlaySeAt(s32 a, u8 b, f32 *v) {
-    snd_request_00201ED0->sound_id = a;
+s32 Snd_PlaySeAttached(u32 id, s32 volume, f32 *pos) {
+    snd_request_00201ED0->sound_id = id;
+    snd_request_00201ED0->attach_pos = pos;
+    snd_request_00201ED0->pos_base = NULL;
+    snd_request_00201ED0->pos_offset = 0;
     snd_request_00201ED0->state = 4;
-    snd_request_00201ED0->base_volume = b;
-    snd_request_00201ED0->attach_pos = 0;
-    snd_request_00201ED0->pos_base = 0;
-    sceVu0CopyVector(&snd_request_00201ED0->pos, v);
-    Snd_StartRequest();
+    snd_request_00201ED0->base_volume = (u8)volume;
+    return Snd_StartRequest();
 }
 
-s32 Snd_PlaySe(s32 arg0, s8 arg1) {
-    snd_request_00201ED0->sound_id = arg0;
+s32 Snd_PlaySeAt(u32 id, s32 volume, f32 *pos) {
+    snd_request_00201ED0->sound_id = id;
+    snd_request_00201ED0->state = 4;
+    snd_request_00201ED0->base_volume = (u8)volume;
+    snd_request_00201ED0->attach_pos = NULL;
+    snd_request_00201ED0->pos_base = NULL;
+    sceVu0CopyVector(&snd_request_00201ED0->pos, pos);
+    return Snd_StartRequest();
+}
+
+s32 Snd_PlaySe(u32 id, s32 volume) {
+    snd_request_00201ED0->sound_id = id;
     snd_request_00201ED0->state = 0;
-    snd_request_00201ED0->base_volume = (u8)arg1;
+    snd_request_00201ED0->base_volume = (u8)volume;
     snd_request_00201ED0->volume = snd_request_00201ED0->base_volume;
     snd_request_00201ED0->attach_pos = NULL;
     snd_request_00201ED0->pos_base = NULL;
@@ -910,7 +899,7 @@ s32 Snd_PlaySe(s32 arg0, s8 arg1) {
 }
 
 s32 Snd_StartRequest(void) {
-    E *e;
+    SndSeDef *e;
     SndCh *s;
     s32 i;
     s32 id;
@@ -924,7 +913,7 @@ s32 Snd_StartRequest(void) {
         return -1;
     }
     e = &sound_bank_load_bss_00222BC0[id];
-    if (!Snd_GetStreamFlag(e->c)) {
+    if (!Snd_GetStreamFlag(e->group)) {
         return -1;
     }
     st = sound_emitter_sbss_00201EE8;
@@ -961,10 +950,10 @@ s32 Snd_StartRequest(void) {
     s->pan = -0x100;
     s->inner_radius = D_00201EC4;
     s->falloff = sound_bank_load_sbss_00201EC0;
-    s->unk_04 = e->a;
-    s->unk_06 = e->b;
-    s->group = e->c;
-    s->looped = e->lo;
+    s->unk_04 = e->unk_00;
+    s->unk_06 = e->unk_01;
+    s->group = e->group;
+    s->looped = e->loop;
     s->restart = 0;
     s->pitch = 0x100;
     s->base_pitch = 0x100;
@@ -974,7 +963,7 @@ s32 Snd_StartRequest(void) {
     s->box_z = 0;
     s->box_y = 0;
     s->box_x = 0;
-    s->base_pitch += e->hi;
+    s->base_pitch += e->pitch;
     s->pitch = s->base_pitch;
     if (s->pos_base == 0 && s->attach_pos == 0) {
         sceVu0CopyVector(&a, &s->pos);

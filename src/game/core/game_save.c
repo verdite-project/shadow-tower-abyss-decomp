@@ -8,7 +8,6 @@ typedef struct {
     s32 c;
 } V3;
 
-void Arc_LoadFileTo(s32, s8 *, s32);
 void SaveSys_Init(s32, s32, void *, s8 *, s32);
 
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
@@ -27,8 +26,8 @@ void Game_InitSaveIcon(void) {
     s32 b;
 
     h = Arc_FindByHash(0x943CDF5F);
-    a = File_GetSectorOrSize(h);
-    b = File_GetOffset(h);
+    a = File_GetBufSize(h);
+    b = File_GetSize(h);
     File_Close(h);
     Arc_LoadFileTo(0x943CDF5F, D_00209700, a);
     v = D_001F1BA0;

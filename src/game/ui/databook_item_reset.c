@@ -8,6 +8,7 @@
 #include "sdk/string.h"
 #include "sdk/stdio.h"
 #include "sdk/math.h"
+#include "game/sound.h"
 
 typedef struct {
     u32 id;
@@ -50,7 +51,6 @@ s8 *DbMap_GetListName(s32 a);
 void DbMap_BuildList(void);
 void DbMapProc_Pos(s32 arg0, UiAnimDraw *arg1, UiAnimList *arg2);
 void Menu_DrawFrame(f32, s32, s32, s32);
-void Snd_PlaySe(s32, s32);
 
 /* .rodata */
 
@@ -294,7 +294,7 @@ void DbMapProc_DrawInfo(UiSpriteDraw *o, s32 mode, u32 kind) {
                 } else {
                     k = n / 10;
                     if (any(n / 10)) {
-                        c = MapState_GetBestKillRate(k * 10);
+                        c = MapState_GetKills(k * 10);
                         f = 100.0f * (u2f(c) / (f32)DbMap_GetKillRate(k));
                         if (DbMap_GetKillRate(k) == 0) {
                             sprintf(buf, "--- \201\223", (s32)f); /* --- ％ */
@@ -323,7 +323,7 @@ void DbMapProc_DrawInfo(UiSpriteDraw *o, s32 mode, u32 kind) {
                 } else {
                     k = n / 10;
                     if (any(n / 10)) {
-                        c = MapState_GetKillCount(k * 10);
+                        c = MapState_GetBestKills(k * 10);
                         f = 100.0f * (u2f(c) / (f32)DbMap_GetKillRate(k));
                         if (DbMap_GetKillRate(k) == 0) {
                             sprintf(buf, " --- \201\223", (s32)f); /* --- ％ */

@@ -74,7 +74,6 @@ void ItemObj_ClearTables(void);
 s32 ItemObj_FindGround(s32 *, Vec_ItemObj_Drop *, f32 *);
 void Mdl_DestroyInstance(s32, s32 **);
 void Task_Register(void (*)());
-void Arc_LoadFile(s32, s8 *, s8 ***, u32 *);
 Obj3D *ItemObj_SpawnAt(s16 id, f32 *a, f32 *b) {
     Obj3D *s = 0;
     ItemDefinition *t = item_object_sbss_002022B0;
@@ -663,7 +662,7 @@ static inline ItemDefinition *lookup(s16 id) {
     return NULL;
 }
 
-void Item_LoadTables(s8 *arg0) {
+void Item_LoadTables(MemPool *pool) {
     u32 sz;
     Hdr **hdr;
     Hdr *t0;
@@ -673,7 +672,7 @@ void Item_LoadTables(s8 *arg0) {
     s16 id;
 
     sz = 0;
-    Arc_LoadFile(0x0DBC359C, arg0, &hdr, &sz);
+    Arc_LoadFile(0x0DBC359C, pool, &hdr, &sz);
     t0 = *hdr;
     e = (ItemOverlay *)(t0 + 1);
     for (i = 0; i < t0->count; i++, e++) {
@@ -759,13 +758,13 @@ void Item_LoadTables(s8 *arg0) {
     }
 }
 
-s32 Item_LoadTableB(s8 *a) {
-    s32 sz;
+s32 Item_LoadTableB(MemPool *pool) {
+    u32 sz;
     u32 **h;
     u32 *p;
     s32 q;
 
-    Arc_LoadFile(0x48F91304, a, &h, &sz);
+    Arc_LoadFile(0x48F91304, pool, &h, &sz);
     p = *h;
     switch (p[0]) {
     case 0x4D505449:

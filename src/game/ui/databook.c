@@ -3,6 +3,7 @@
 #include "game/math.h"
 #include "game/data.h"
 #include "game/core.h"
+#include "game/sound.h"
 
 extern u8 equip_draw_bss_00496B60[0x1000];
 
@@ -74,8 +75,6 @@ extern E_DbMap_GetKillRate **databook_sbss_0020216C;
 void Databook_Update(Rec10c *arg0);
 void DbCharProc_Layout(s32 i, UiAnimDraw *a1, UiAnimList *a2);
 void Menu_DrawFrame(f32, s32, s32, s32);
-void Snd_PlaySe(s32, u8);
-void Arc_LoadFile(s8 *, s8 *, void *, void *);
 
 /* .data */
 /* .rodata */
@@ -479,36 +478,36 @@ void Databook_LoadRes(s8 *arg0) {
 
     databook_sbss_00202158 = arg0;
     if (databook_sbss_0020215C == NULL) {
-        Arc_LoadFile((s8 *)File_HashName((s8 *)("menu/dbmap.txm")), databook_sbss_00202158,
+        Arc_LoadFile(File_HashName("menu/dbmap.txm"), databook_sbss_00202158,
                 &databook_sbss_0020215C, &sp1C);
     }
     if (databook_sbss_00202164 == NULL) {
-        Arc_LoadFile((s8 *)File_HashName((s8 *)("menu/dbchar.txm")), databook_sbss_00202158,
+        Arc_LoadFile(File_HashName("menu/dbchar.txm"), databook_sbss_00202158,
                 &databook_sbss_00202164, &sp1C);
     }
     if (databook_sbss_00202160 == NULL) {
-        Arc_LoadFile((s8 *)File_HashName((s8 *)("menu/dbitem.txm")), databook_sbss_00202158,
+        Arc_LoadFile(File_HashName("menu/dbitem.txm"), databook_sbss_00202158,
                 &databook_sbss_00202160, &sp1C);
     }
     if (databook_sbss_00202180 == NULL) {
-        Arc_LoadFile((s8 *)File_HashName((s8 *)("menu/help.txm")), databook_sbss_00202158,
+        Arc_LoadFile(File_HashName("menu/help.txm"), databook_sbss_00202158,
                 &databook_sbss_00202180, &sp1C);
     }
     if (databook_sbss_00202168 == NULL) {
-        Arc_LoadFile((s8 *)File_HashName((s8 *)("menu/dbchar.sta")), databook_sbss_00202158,
+        Arc_LoadFile(File_HashName("menu/dbchar.sta"), databook_sbss_00202158,
                 &databook_sbss_00202168, &sp1C);
     }
     if (databook_sbss_0020216C == NULL) {
-        Arc_LoadFile((s8 *)File_HashName((s8 *)("menu/dbmap.sta")), databook_sbss_00202158,
+        Arc_LoadFile(File_HashName("menu/dbmap.sta"), databook_sbss_00202158,
                 &databook_sbss_0020216C, &sp1C);
     }
     if (databook_sbss_00202170 == NULL) {
-        Arc_LoadFile((s8 *)File_HashName((s8 *)("menu/itemsort.tbl")), databook_sbss_00202158,
+        Arc_LoadFile(File_HashName("menu/itemsort.tbl"), databook_sbss_00202158,
                 &databook_sbss_00202170, &sp1C);
         (*(s32 *)&databook_sbss_00202174) = *databook_sbss_00202170;
     }
     if (databook_sbss_00202178 == NULL) {
-        Arc_LoadFile((s8 *)File_HashName((s8 *)("menu/itemmenu.tbl")), databook_sbss_00202158,
+        Arc_LoadFile(File_HashName("menu/itemmenu.tbl"), databook_sbss_00202158,
                 &databook_sbss_00202178, &sp1C);
         (*(s32 *)&databook_sbss_0020217C) = *databook_sbss_00202178;
     }

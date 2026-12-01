@@ -18,7 +18,6 @@ typedef struct {
 extern u8 _end[];
 
 s32 *memalign(s32, s32);
-void Arc_LoadFileTo(s32, s32 *, s32);
 s8 *sceSifAllocIopHeap(s32);
 void sceSifSetDma(Req *, s32);
 void sceSifLoadModuleBuffer(s8 *, s32, s32);
@@ -45,7 +44,7 @@ void Iop_LoadModulesFromArc(s32 a0) {
     Req r;
 
     h = Arc_FindByHash(a0);
-    sz = File_GetSectorOrSize(h);
+    sz = File_GetBufSize(h);
     buf = memalign(0x40, sz);
     File_Close(h);
     Arc_LoadFileTo(a0, buf, sz);

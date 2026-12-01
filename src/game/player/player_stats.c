@@ -4,12 +4,12 @@
 #include "sdk/string.h"
 #include "game/core.h"
 #include "game/ui.h"
+#include "game/sound.h"
 
 extern u32 game_main_sbss_00201E94;
 extern u8 D_00222A54[];
 
 s32 Rand_Next(void);
-s32 Snd_PlaySe(s32, s8);
 
 s32 Player_GetEquipEffect(s32 a0, u8 *out, s32 a2, s32 a3) {
     PlayerData *p = PlayerData_Get();

@@ -1,6 +1,7 @@
 #include "game/data.h"
 #include "game/ui.h"
 #include "game/ee.h"
+#include "game/core.h"
 
 typedef struct {
     u8 pad[0x14];
@@ -32,7 +33,6 @@ extern s32 font_load_bss_0048D354[];
 extern s32 font_load_bss_0048D358[];
 extern Hdr **font_load_sbss_002020CC;
 
-void Arc_LoadFile(s32, s8 *, s8 ***, u32 *);
 s32 Tex_HashName(const void *);
 s32 Tex_Find(s32, s32);
 R *Font_FindGlyph(s32, u16);
@@ -224,11 +224,11 @@ next:
 
 void Font_Load(void *a0_in) {
     s32 a0 = (s32)a0_in;
-    s32 x;
+    u32 x;
 
     font_load_sbss_002020C4 = a0;
-    Arc_LoadFile(0x84A34CE9, (s8 *)(a0), (s8 ***)(&font_load_sbss_002020D0), (u32 *)(&x));
-    Arc_LoadFile(0x84A23D27, (s8 *)(a0), (s8 ***)(&font_load_sbss_002020CC), (u32 *)(&x));
+    Arc_LoadFile(0x84A34CE9, (MemPool *)a0, &font_load_sbss_002020D0, &x);
+    Arc_LoadFile(0x84A23D27, (MemPool *)a0, &font_load_sbss_002020CC, &x);
     font_load_bss_0048D350[0] = Tex_Find(Tex_HashName("sta_font_00"), font_load_sbss_002020D0);
     font_load_bss_0048D354[0] = Tex_Find(Tex_HashName("sta_font_01"), font_load_sbss_002020D0);
     font_load_bss_0048D358[0] = Tex_Find(Tex_HashName("sta_font_02"), font_load_sbss_002020D0);

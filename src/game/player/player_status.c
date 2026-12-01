@@ -1,7 +1,6 @@
 #include "game/input.h"
 #include "game/player.h"
-
-void Snd_PlaySe(s32, s32);
+#include "game/sound.h"
 
 extern u32 game_main_sbss_00201E94;
 

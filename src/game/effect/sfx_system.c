@@ -17,7 +17,6 @@ extern s32 *sfx_system_sbss_00201FE8;
 extern s32 sfx_system_bss_003406E0[];
 
 void Sfx_LoadSystemStam(void);
-void Arc_LoadFile(s32, s8 *, s8 ***, u32 *);
 s32 Sfx_LoadStam(s32 *, MdlRes ***, u32);
 
 s8 Sfx_BuildNodeTree(s8 *base, StamChunk *n, s8 idx, FxNode *tbl) {
@@ -78,7 +77,7 @@ void Sfx_ClearAll(void) {
 }
 
 s32 Sfx_InitSystem(s32 a0, u32 a1, s32 a2) {
-    s32 t;
+    u32 t;
 
     Pool_Init(&sfx_system_bss_0042D850, (void *)sound_bank_load_bss_00222B64[0],
             sound_bank_load_bss_00222B84[0], 0x200);

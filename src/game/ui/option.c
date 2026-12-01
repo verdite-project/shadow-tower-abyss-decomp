@@ -97,7 +97,6 @@ void *Msg_GetText(int);
 void Menu_DrawFrame(s32, s32, s32, f32);
 void Ui_DrawSpriteRotated(s32, f32, Qword *, Qword *, void *, s32);
 s32 MenuStack_Pop(void);
-void Snd_PlaySe(s32, u8);
 void MenuProc_Set(f32, s32 *, s32, s32, void (*)(), s32);
 void OptionProc_Back(void);
 

@@ -2,6 +2,7 @@
 #include "game/save.h"
 #include "game/ui.h"
 #include "sdk/string.h"
+#include "game/sound.h"
 
 typedef struct {
     u8 b[0xF0];
@@ -25,7 +26,6 @@ extern Ent D_004A0900[];
 void LoadMenu_CheckCardB(Reccb *o);
 void MenuProc_Set(f32, s32 *, s32, s32, void (*)(s8 *), s32);
 s8 *Save_GetSlotInfo(s32);
-void Snd_PlaySe(s32 a, u8 b);
 s8 MenuStack_Pop(s32);
 
 void LoadMenu_LoadB(s8 *arg0) {

@@ -125,7 +125,7 @@ s32 ItemType_IsTwoHanded(s32 x);
 void Item_ClearNewFlag(s16);
 s32 Item_GetCategory(s32);
 s32 Item_GetStatValue(s32, s32);
-void Item_LoadTables(s8 *);
+void Item_LoadTables(struct MemPool *pool);
 /* Declared here by their owner, for the units that call them (the definition's spelling). */
 s32 Inventory_CountItem(s32 arg0, s32 arg1);
 s32 Inventory_GetFlag(s16 i);
@@ -142,7 +142,7 @@ void ItemObj_UpdateTransforms(f32 *arg0);
 void Item_GetStatBlock(ItemDefinition *d, s16 idx, u8 k);
 ItemDefinition *Item_GetTable(void);
 ItemDefinition *Item_GetData(s16 i);
-s32 Item_LoadTableB(s8 *a);
+s32 Item_LoadTableB(struct MemPool *pool);
 
 extern ItemDefinition *item_object_sbss_002022B0;
 extern s32 item_object_bss_004B4B74[];

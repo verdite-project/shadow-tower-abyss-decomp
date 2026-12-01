@@ -3,8 +3,8 @@
 #include "game/ui.h"
 #include "game/player.h"
 #include "game/effect.h"
+#include "game/sound.h"
 
-s32 Snd_PlaySe(s32, s8);
 void Inventory_ChangeCount(s16 id, s32 n, s32 durability);
 
 static inline s32 isTwoHanded(ItemDefinition *e) {

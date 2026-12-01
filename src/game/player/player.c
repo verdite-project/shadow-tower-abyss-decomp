@@ -256,7 +256,6 @@ u16 Enemy_GetMaxHp(Actor *);
 u16 Rand_Next(u32);
 s32 ActorList_FromHandle(u16 *);
 void Enemy_UpdateModelMatrix(Actor *);
-void Arc_LoadFile(s32, s8 *, s8 ***, u32 *);
 u64 Tex_HashName(u8 *);
 
 /* Player_DrawWeapon____ */
@@ -4517,7 +4516,7 @@ void Player_LoadModel(Actor *a) {
     o->body->ctl.unk_3B8 = -1;
     o->body->ctl.unk_3BA = -1;
     o->unk_39C = 0;
-    Arc_LoadFile(0x374169A, (s8 *)enemy_list_sbss_00202278, &o->unk_3A8, (u32 *)&tmp);
+    Arc_LoadFile(0x374169A, enemy_list_sbss_00202278, &o->unk_3A8, (u32 *)&tmp);
     o->unk_3B0 = Tex_Find(Tex_HashName("RIFLE01"), o->unk_3A8);
     o->unk_3B4 = Tex_Find(Tex_HashName("JYO"), o->unk_3A8);
     o->tex[0] = Tex_Find(Tex_HashName("DM_09"), o->unk_3A8);

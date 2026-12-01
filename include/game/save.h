@@ -88,7 +88,7 @@ typedef struct MapState {
 typedef struct SaveMapData {
     MapState states[42];
     u16 area_kills[16]; /* 0x4980 enemies killed per area (map id / 10 - 1) */
-    u16 area_best_kills[16]; /* 0x49A0 the most area_kills reached (MapState_IncVisits) */
+    u16 area_best_kills[16]; /* 0x49A0 the most area_kills reached (MapState_AddKill) */
 } SaveMapData;
 
 /* One creature id's databook flags (Bestiary_*). */
@@ -128,10 +128,10 @@ void Bestiary_SetKilled(s16 i);
 void Bestiary_SetSeen(s16 i);
 void Inventory_AddItem(s16, u8);
 s32 Inventory_FindItem(s16);
-u16 MapState_GetBestKillRate(s32 a);
-u16 MapState_GetKillCount(s32 id);
+u16 MapState_GetKills(s32 a);
+u16 MapState_GetBestKills(s32 id);
 void MapState_IncCounter(s32, s16);
-void MapState_IncVisits(s32);
+void MapState_AddKill(s32);
 s32 MapState_IsVisited(s32);
 void MapState_OffsetObjects(s32);
 void MapState_SetBit(s32, s16);

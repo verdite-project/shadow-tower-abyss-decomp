@@ -1,19 +1,19 @@
 #include "game/core.h"
 #include "sdk/sifdev.h"
 
-void Arc_LoadFile(s32 arg0, s8 *arg1, s8 ***arg2, u32 *arg3) {
+void Arc_LoadFile(s32 hash, MemPool *pool, void *handle_out, u32 *size_out) {
     FileHandle *h;
     u32 total;
     u32 skip;
     u32 count;
     u32 done;
-    s8 **res;
-    s8 *dst;
-    s8 *src;
+    u8 **res;
+    u8 *dst;
+    u8 *src;
     u32 n;
     u32 adv;
 
-    h = Arc_FindByHash(arg0);
+    h = Arc_FindByHash(hash);
     switch (h->flags & 1) {
     case 0:
         total = h->entry->buf_size;
@@ -48,7 +48,7 @@ void Arc_LoadFile(s32 arg0, s8 *arg1, s8 ***arg2, u32 *arg3) {
         break;
     }
     done = 0;
-    res = Pool_Alloc(arg1, total);
+    res = Pool_Alloc(pool, total);
     dst = *res;
     src = dst;
     if (h->compression != 0) {
@@ -63,20 +63,20 @@ void Arc_LoadFile(s32 arg0, s8 *arg1, s8 ***arg2, u32 *arg3) {
             adv = 0x4000;
             break;
         case 1:
-            n = M2C_FIELD(src, u16 *, 0);
-            adv = M2C_FIELD(src, u16 *, 2);
+            n = *(u16 *)src;
+            adv = *(u16 *)(src + 2);
             if (count - done < n) {
                 n = count - done;
             }
-            Lz_DecompressB((u8 *)(dst), (u8 *)(src), adv, n);
+            Lz_DecompressB(dst, src, adv, n);
             break;
         case 2:
-            n = M2C_FIELD(src, u16 *, 0);
-            adv = M2C_FIELD(src, u16 *, 2);
+            n = *(u16 *)src;
+            adv = *(u16 *)(src + 2);
             if (count - done < n) {
                 n = count - done;
             }
-            Lz_Decompress((u8 *)(dst), (u8 *)(src), adv, n);
+            Lz_Decompress(dst, src, adv, n);
             break;
         default:
             n = 0;
@@ -93,10 +93,10 @@ void Arc_LoadFile(s32 arg0, s8 *arg1, s8 ***arg2, u32 *arg3) {
     }
     h->size = 0;
     h->start = 0;
-    if (arg3 != NULL) {
-        *arg3 = count;
+    if (size_out != NULL) {
+        *size_out = count;
     }
-    if (arg2 != NULL) {
-        *arg2 = res;
+    if (handle_out != NULL) {
+        *(u8 ***)handle_out = res;
     }
 }

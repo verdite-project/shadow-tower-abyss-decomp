@@ -6,6 +6,7 @@
 #include "sdk/string.h"
 #include "sdk/stdio.h"
 #include "sdk/math.h"
+#include "game/sound.h"
 
 typedef struct {
     Flags8 f;
@@ -76,7 +77,6 @@ void *Save_GetSlotInfo(s32);
 void *Msg_GetText(int);
 s32 MenuStack_Pop(void);
 void MenuProc_Set(void *, s32, s32, void *, s32, f32);
-void Snd_PlaySe(s32, u8);
 void LoadMenu_BackB(void);
 
 /* MATCH only with MWCC=mwcps2-3.0b38-030307 (b52 emits addiu at the switch range check) */

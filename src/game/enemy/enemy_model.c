@@ -18,8 +18,6 @@ typedef struct {
 extern Mtx matrix_from_data_001F2170;
 extern T enemy_list_bss_004A4570;
 
-void Arc_LoadFile(s32, s8 *, s8 ***, u32 *);
-
 #define WRAPV(x, y)                                            \
     ((((PI + (x)) - TWO_PI * (s32)(INV_TWO_PI * (PI + (x)))) + \
              ((PI + (y)) < 0.0f ? TWO_PI : 0.0f)) -            \
@@ -92,11 +90,11 @@ EnemyType *EnemyType_Get(s32 i) {
     return (u8 *)(i * 64) + (s32)enemy_model_sbss_00202284 + 16;
 }
 
-s32 EnemyType_LoadTable(s8 *p) {
-    s32 b;
+s32 EnemyType_LoadTable(MemPool *pool) {
+    u32 b;
     s32 *a;
 
-    Arc_LoadFile(0x3F114AF, p, &a, &b);
+    Arc_LoadFile(0x3F114AF, pool, &a, &b);
     (*(s32 *)&enemy_model_sbss_00202284) = *a;
     return 0;
 }

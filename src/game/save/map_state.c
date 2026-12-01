@@ -228,7 +228,7 @@ void Bestiary_SetKilled(s16 i) {
     save_bestiary_00201DC8[i].killed = 1;
 }
 
-u16 MapState_GetKillCount(s32 id) {
+u16 MapState_GetBestKills(s32 id) {
     u32 i = MapState_FindSlot(id);
 
     if (i == -1) {
@@ -237,14 +237,14 @@ u16 MapState_GetKillCount(s32 id) {
     return save_map_00201DC4->area_best_kills[id / 10 - 1];
 }
 
-u16 MapState_GetBestKillRate(s32 a) {
+u16 MapState_GetKills(s32 a) {
     if (MapState_FindSlot(a) == -1) {
         return 0;
     }
     return save_map_00201DC4->area_kills[a / 10 - 1];
 }
 
-void MapState_IncVisits(s32 id) {
+void MapState_AddKill(s32 id) {
     u32 i = MapState_FindSlot(id);
 
     if (i != -1) {

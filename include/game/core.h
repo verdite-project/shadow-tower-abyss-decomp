@@ -412,12 +412,14 @@ void Timer_Update(void);
 void func_00100000(void);
 /* Declared here by their owner, for the units that call them (the definition's spelling). */
 void Dma_ClearBuffer(void);
-s32 File_GetOffset(FileHandle *f);
-void File_GetSize(FileHandle *f, ArcEntry **out);
+s32 File_GetSize(FileHandle *f);
+void File_GetEntry(FileHandle *f, ArcEntry **out);
 s32 File_Read(FileHandle *f, void *buf, u32 n, s32 mode);
 s32 File_WaitRead(FileHandle *f, s32 wait);
 void File_Close(FileHandle *f);
 FileHandle *Arc_FindByHash(s32 hash);
+void Arc_LoadFile(s32 hash, MemPool *pool, void *handle_out, u32 *size_out);
+void Arc_LoadFileTo(s32 hash, void *dst, s32 size);
 u16 GameFlag_GetHalf(s32 a, u8 b);
 void GameFlag_GetWordWrap(u8 a, u8 b, u16 unused2);
 void GameFlag_SetBit(u8 a, u8 b);
@@ -465,7 +467,7 @@ s32 Obj_SetTimer(s32 arg0, s32 arg1);
 void Task_FlushWrap(s32 unused0, s32 unused1);
 u32 File_HashName(s8 *s);
 StamChunk *Stam_FindChunk(StamChunk *n, s32 tag);
-s32 File_GetSectorOrSize(FileHandle *f);
+s32 File_GetBufSize(FileHandle *f);
 void Task_SetCallback(s32 *arg0_in, s32 arg1);
 
 extern s8 D_00222790[0x40];

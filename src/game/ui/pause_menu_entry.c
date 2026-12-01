@@ -59,8 +59,6 @@ typedef struct {
     u8 bE;
 } Obj;
 
-void Snd_PlaySe(s32, u8);
-
 void PauseMenu_Update(Word1 *m_in) {
     Menu *m = (Menu *)m_in;
     UiAnim *info;

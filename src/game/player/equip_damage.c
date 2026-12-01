@@ -2,8 +2,7 @@
 #include "game/item.h"
 #include "game/player.h"
 #include "sdk/stdlib.h"
-
-s32 Snd_PlaySe(s32, s8);
+#include "game/sound.h"
 
 static inline InventoryEntry *equipped_entry(s32 i) {
     PlayerData *x = PlayerData_Get();

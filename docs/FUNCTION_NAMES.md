@@ -11,14 +11,10 @@ How sure the name is accurate and representative:
 
 | certainty | meaning | functions |
 | ---: | --- | ---: |
-| 3 | clear evidence in the function itself (file-path strings, SDK calls, an unambiguous body) | 105 |
-| 2 | well supported by its callees and callers, or by the game data its body reads | 204 |
-| 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 713 |
-| 0 | best guess from shape and callees | 1201 |
-| 3 | clear evidence in the function itself (file-path strings, SDK calls, an unambiguous body) | 101 |
-| 2 | well supported by its callees and callers, or by the game data its body reads | 197 |
-| 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 717 |
-| 0 | best guess from shape and callees | 1208 |
+| 3 | clear evidence in the function itself (file-path strings, SDK calls, an unambiguous body) | 118 |
+| 2 | well supported by its callees and callers, or by the game data its body reads | 219 |
+| 1 | subsystem clear, exact role guessed; or a purely mechanical name (`Enemy_Get5B4b5`) | 710 |
+| 0 | best guess from shape and callees | 1176 |
 
 Evidence is what this repository's code and the retail disc show. A name
 shared with another game's decompilation (King's Field IV) is not evidence on
@@ -143,6 +139,17 @@ A certainty change without a rename is logged the same way.
 | 2026-12-01 | `001E2A18` | `GsText_SetSpacing` -> `GsText_SetLineSpacing`, 0 -> 3 | sets the gap GsText_DrawString and GsText_Measure add to the font height for each new line |
 | 2026-12-01 | `001E2610` | `GsText_PrintId` -> `GsText_Print`, 0 -> 3 | converts its argument as a Shift-JIS string (Sjis_ToWide) and draws it at the pen |
 | 2026-12-01 | `001E26F8` | `GsText_PrintIdAt` -> `GsText_PrintAt`, 0 -> 3 | converts its second argument as a Shift-JIS string (Sjis_ToWide) and draws it at the position given first |
+| 2026-12-01 | `00131520` | `Snd_PlaySeVolPan` -> `Snd_PlaySeAtHandle`, 1 -> 2 | plays a sound whose position Snd_StartRequest and the channel update read as *handle + offset, a point inside a pool block that can move (map_command passes a map area's handle and a model frame's offset in it); it sets no pan |
+| 2026-12-01 | `0015A2F0` | `File_GetSize` -> `File_GetEntry`, 1 -> 2 | stores the handle's directory entry (FileHandle.entry) in *out; ResTask keeps it as its entry |
+| 2026-12-01 | `0015A350` | `File_GetOffset` -> `File_GetSize`, 0 -> 2 | returns the file's unpacked size, ArcEntry.size, or FileHandle.size when flags bit 0 is set; ResTask stores it as its size |
+| 2026-12-01 | `0015A300` | `File_GetSectorOrSize` -> `File_GetBufSize`, 0 -> 2 | returns the buffer the file needs, ArcEntry.buf_size (Arc_LoadFileTo unpacks in place inside it), or FileHandle.size when flags bit 0 is set; Iop_LoadModulesFromArc memaligns that much before Arc_LoadFileTo |
+| 2026-12-01 | `001E1760` | `ImageLoader_SetFlag` -> `ImageLoader_SetPool`, 0 -> 2 | stores the MemPool the image loader allocates its files from (Pool_Alloc in its task, Pool_Free in ImageLoader_Request); menu.c passes the menu pool |
+| 2026-12-01 | `001E1250` | `MapSe_StreamUpdate` -> `ImageLoader_Update`, 0 -> 2 | the task ImageLoader_Init registers: reads the file each ImageLoader_Request slot names into the loader's pool, 0x80000 bytes at a time; nothing in it is a sound |
+| 2026-12-01 | `001D9EA0` | `Se_SetMode` -> `Se_SetSpuBase`, 0 -> 2 | stores its argument as both the start and the next free address of the sound RAM allocation (SeSpuHeap); Snd_Init passes 0xD010 after Se_Init has set 0x5010 |
+| 2026-12-01 | `001AA130` | `MapState_IncVisits` -> `MapState_AddKill`, 0 -> 2 | increments the area's area_kills and raises area_best_kills to it (Enemy_UpdateParamFlags calls it for the actor's area when its second argument is set) |
+| 2026-12-01 | `001A9FF0` | `MapState_GetKillCount` -> `MapState_GetBestKills`, 0 -> 2 | returns the area's area_best_kills entry (0 for an area with no slot) |
+| 2026-12-01 | `001AA090` | `MapState_GetBestKillRate` -> `MapState_GetKills`, 0 -> 2 | returns the area's area_kills entry, the current count MapState_AddKill increments (0 for an area with no slot) |
+| 2026-12-01 | `001B77A0` | `MapObj_GetNode` -> `MapObj_FindEntry`, 0 -> 2 | returns the MapObjEntry of area a whose id % 100 is k (NULL when there is none); it searches MapObjArea.entries, not the nodes |
 
 ## Functions
 
@@ -253,7 +260,7 @@ A certainty change without a rename is logged the same way.
 | `001313C0` | Snd_SetMasterVolume | 1 |  |
 | `00131440` | SndCh_Stop | 2 |  |
 | `001314A0` | SndCh_StopNow | 1 |  |
-| `00131520` | Snd_PlaySeVolPan | 1 |  |
+| `00131520` | Snd_PlaySeAtHandle | 2 | plays a sound whose position Snd_StartRequest and the channel update read as *handle + offset, a point inside a pool block that can move (map_command passes a map area's handle and a model frame's offset in it); it sets no pan |
 | `00131560` | Snd_PlaySeAttached | 1 |  |
 | `001315A0` | Snd_PlaySeAt | 2 |  |
 | `00131600` | Snd_PlaySe | 3 |  |
@@ -827,9 +834,9 @@ A certainty change without a rename is logged the same way.
 | `00159D10` | File_HashName | 3 |  |
 | `00159DD0` | Arc_LoadFile | 2 |  |
 | `0015A080` | Arc_LoadFileTo | 1 |  |
-| `0015A2F0` | File_GetSize | 1 |  |
-| `0015A300` | File_GetSectorOrSize | 0 |  |
-| `0015A350` | File_GetOffset | 0 |  |
+| `0015A2F0` | File_GetEntry | 2 | stores the handle's directory entry (FileHandle.entry) in *out; ResTask keeps it as its entry |
+| `0015A300` | File_GetBufSize | 2 | returns the buffer the file needs, ArcEntry.buf_size (Arc_LoadFileTo unpacks in place inside it), or FileHandle.size when flags bit 0 is set; Iop_LoadModulesFromArc memaligns that much before Arc_LoadFileTo |
+| `0015A350` | File_GetSize | 2 | returns the file's unpacked size, ArcEntry.size, or FileHandle.size when flags bit 0 is set; ResTask stores it as its size |
 | `0015A3A0` | File_WaitRead | 1 |  |
 | `0015A470` | File_Read | 2 |  |
 | `0015AB80` | File_Close | 2 |  |
@@ -1634,9 +1641,9 @@ A certainty change without a rename is logged the same way.
 | `001A9F10` | Bestiary_SetSeen | 1 |  |
 | `001A9F60` | Bestiary_IsKilled | 1 |  |
 | `001A9FA0` | Bestiary_SetKilled | 1 |  |
-| `001A9FF0` | MapState_GetKillCount | 0 |  |
-| `001AA090` | MapState_GetBestKillRate | 0 |  |
-| `001AA130` | MapState_IncVisits | 0 |  |
+| `001A9FF0` | MapState_GetBestKills | 2 | returns the area's area_best_kills entry (0 for an area with no slot) |
+| `001AA090` | MapState_GetKills | 2 | returns the area's area_kills entry, the current count MapState_AddKill increments (0 for an area with no slot) |
+| `001AA130` | MapState_AddKill | 2 | increments the area's area_kills and raises area_best_kills to it (Enemy_UpdateParamFlags calls it for the actor's area when its second argument is set) |
 | `001AA1E0` | MapState_GetCounter | 0 |  |
 | `001AA2A0` | MapState_IncCounter | 0 |  |
 | `001AA440` | MapState_IsVisited | 1 |  |
@@ -1775,7 +1782,7 @@ A certainty change without a rename is logged the same way.
 | `001B7480` | MapObj_GetAnimFrame | 1 |  |
 | `001B7610` | MapObj_GetAnimFrameB | 1 |  |
 | `001B76C0` | MapObj_GetNodeFlags | 0 |  |
-| `001B77A0` | MapObj_GetNode | 0 |  |
+| `001B77A0` | MapObj_FindEntry | 2 | returns the MapObjEntry of area a whose id % 100 is k (NULL when there is none); it searches MapObjArea.entries, not the nodes |
 | `001B7840` | MapObj_GetNodeIndex | 0 |  |
 | `001B78D0` | MapObj_SetNodeMatrix | 0 |  |
 | `001B7A30` | MapObj_SetNodeMatrixB | 0 |  |
@@ -2095,7 +2102,7 @@ A certainty change without a rename is logged the same way.
 | `001D9BC0` | Bgm_DmaChunk | 0 |  |
 | `001D9DC0` | Bgm_RpcCallback | 0 |  |
 | `001D9E30` | Se_FlushQueue | 0 |  |
-| `001D9EA0` | Se_SetMode | 0 |  |
+| `001D9EA0` | Se_SetSpuBase | 2 | stores its argument as both the start and the next free address of the sound RAM allocation (SeSpuHeap); Snd_Init passes 0xD010 after Se_Init has set 0x5010 |
 | `001D9EC0` | Se_SetMasterVolume | 0 |  |
 | `001D9EE0` | Se_StopGroup | 0 |  |
 | `001D9F00` | Se_GetFlag | 0 |  |
@@ -2207,9 +2214,9 @@ A certainty change without a rename is logged the same way.
 | `001E0F30` | GlowFx_SetParams | 0 |  |
 | `001E1050` | GlowFx_Start | 0 |  |
 | `001E1200` | GlowFx_Init | 0 |  |
-| `001E1250` | MapSe_StreamUpdate | 0 |  |
+| `001E1250` | ImageLoader_Update | 2 | the task ImageLoader_Init registers: reads the file each ImageLoader_Request slot names into the loader's pool, 0x80000 bytes at a time; nothing in it is a sound |
 | `001E1570` | ImageLoader_Request | 1 |  |
-| `001E1760` | ImageLoader_SetFlag | 0 |  |
+| `001E1760` | ImageLoader_SetPool | 2 | stores the MemPool the image loader allocates its files from (Pool_Alloc in its task, Pool_Free in ImageLoader_Request); menu.c passes the menu pool |
 | `001E1770` | ImageLoader_Init | 0 |  |
 | `001E1810` | MapSe_BindBank | 0 |  |
 | `001E19A0` | MapSe_LoadTask | 1 |  |

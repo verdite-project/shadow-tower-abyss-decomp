@@ -5,6 +5,7 @@
 #include "game/ui.h"
 #include "game/math.h"
 #include "sdk/string.h"
+#include "game/sound.h"
 
 extern u8 equip_draw_bss_00496B60[0x1000];
 extern u8 equip_draw_bss_00495B60[0x1000];
@@ -44,7 +45,6 @@ void Menu_DrawRingE(f32, s8 *);
 void Menu_DrawFrame(f32, s32, s32, s32);
 void Ui_LoadItemImage(s32 *);
 void Ui_LoadItemImageSmall(s32, s32);
-void Snd_PlaySe(s32, u8);
 
 FW equip_draw_bss_004A28D0[0x10 / sizeof(FW)];
 s32 equip_draw_bss_004A28C0[0x4];

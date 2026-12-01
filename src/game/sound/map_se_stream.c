@@ -46,7 +46,7 @@ s32 Task_KillWrap(s32);
 s32 Task_SetPriorityWrap(char *, s32, s32 *);
 void Task_Register(void (*f)(void));
 
-void MapSe_StreamUpdate(void) {
+void ImageLoader_Update(void) {
     S *s;
     E *e;
     s32 i;
@@ -71,7 +71,7 @@ void MapSe_StreamUpdate(void) {
         if (e->x10 == NULL) {
             if (&e->x8 != NULL) {
                 h = Arc_FindByHash((s32)File_HashName((s8 *)(e->name)));
-                e->x8 = File_GetSectorOrSize(h);
+                e->x8 = File_GetBufSize(h);
                 File_Close(h);
             }
             e->h = Task_SetPriorityWrap(e->name, 0xFE, load_buf_00270F40);
@@ -147,7 +147,7 @@ S *ImageLoader_Request(const char *name, s32 idx) {
     return s;
 }
 
-void ImageLoader_SetFlag(MemPool *pool) {
+void ImageLoader_SetPool(MemPool *pool) {
     map_se_stream_sbss_002023B0 = pool;
 }
 
@@ -157,7 +157,7 @@ void ImageLoader_Init(void) {
 
     memset((E_ImageLoader_Init *)map_se_stream_bss_004BB110, 0, 0x11C0);
     memset(map_se_stream_bss_004BB050, 0, 0xC0);
-    Task_Register(MapSe_StreamUpdate);
+    Task_Register(ImageLoader_Update);
     e = ((E_ImageLoader_Init *)map_se_stream_bss_004BB110);
     for (i = 0; i < 16; i++, e++) {
         if (e->h) {

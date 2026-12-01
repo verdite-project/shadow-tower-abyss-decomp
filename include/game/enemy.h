@@ -201,7 +201,7 @@ void ActorList_Init(struct MemPool *pool, s32 arg1);
 void ActorList_TranslateAll(Vec *arg0);
 Actor **EnemyData_Alloc(u16 id);
 void EnemyMgr_FreeSlot(Actor **arg0);
-s32 EnemyType_LoadTable(s8 *p);
+s32 EnemyType_LoadTable(struct MemPool *pool);
 EnemyType *EnemyType_Get(s32 id);
 s32 Enemy_CanAct(Actor *arg0);
 void Enemy_Destroy(s32 a0_in);

@@ -23,9 +23,9 @@ s32 Res_Open(ResTask *o, s8 *name) {
     FileHandle *h = Arc_FindByHash(File_HashName(name));
 
     o->file = h;
-    o->size = File_GetOffset(h);
+    o->size = File_GetSize(h);
     o->unk_08 = o->size;
     o->unk_34 = game_main_sbss_00201E94;
-    File_GetSize(o->file, &o->entry);
+    File_GetEntry(o->file, &o->entry);
     return 1;
 }

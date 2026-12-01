@@ -5,6 +5,7 @@
 #include "sdk/libvu0.h"
 #include "obj3d.h"
 #include "game/math.h"
+#include "game/sound.h"
 
 extern s32 game_main_sbss_00201E94;
 
@@ -15,7 +16,6 @@ s32 player_se_sbss_002022F8;
 s32 player_se_sbss_002022F4;
 struct Obj3D *player_se_sbss_002022F0;
 
-s32 Snd_PlaySe(s32, s32);
 s32 Rand_Next();
 void Inventory_ChangeCount(s32 id, s32 n, s32 durability);
 void Mtx_Lerp(f32, void *, void *, void *);

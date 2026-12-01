@@ -5,6 +5,7 @@
 #include "sdk/stdio.h"
 #include "game/item.h"
 #include "game/player.h"
+#include "game/sound.h"
 
 typedef struct {
     s32 x0;
@@ -17,7 +18,6 @@ typedef struct {
 extern UiAnimDraw databook_char_update_wrap_data_001F2EC0;
 
 void DbChar_Update(Rec10c *arg0);
-void Snd_PlaySe(s32, u8);
 
 extern u8 db_char_proc_draw_info_bss_004A13A0[0x40];
 extern s32 db_char_proc_draw_info_sbss_00202188;

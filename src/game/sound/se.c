@@ -5,16 +5,8 @@
 #include "sdk/sifdev.h"
 #include "sdk/sifrpc.h"
 
-typedef struct {
-    s32 data;
-    s32 addr;
-    u32 size;
-    s32 mode;
-} Dma;
-
+extern sceSifDmaData se_dma_bss_004BAA60;
 extern s32 D_004BA4F8[];
-extern s32 se_bss_004BAA28[];
-extern Dma se_dma_bss_004BAA60;
 extern s32 se_bss_004BA2F8[];
 extern u32 se_bss_004BA2E4[];
 extern u32 se_bss_004BA2E8[];
@@ -115,7 +107,7 @@ s32 Se_IsVoiceActive(s32 arg0) {
 s32 Se_StopVoice(s32 i) {
     SeVoice *c;
 
-    if (D_004BAA36[0] == 0) {
+    if (se_dma_bss_004BAA30.enabled == 0) {
         return -1;
     }
     if (i < 0 || i >= 64) {
@@ -134,7 +126,7 @@ s32 Se_SetVoiceParams(s32 i, s32 j, u8 x, u8 y, u8 z) {
     SeVoice *c;
     SePort *b;
 
-    if (D_004BAA36[0] == 0) {
+    if (se_dma_bss_004BAA30.enabled == 0) {
         return -1;
     }
     if (!(0 > i) && i < 0x40 && !(0 > j) && j < 8) {
@@ -362,8 +354,8 @@ s32 Se_UnloadBank(s32 arg0) {
     e = &se_state_004BA500.banks[arg0];
     SndDrv_Call1(4, 1, 0x10300, e->unk_14);
     SndDrv_CallArgs(4, 0, 0x10A00, e->unk_14, 0);
-    if (*se_bss_004BAA28 == e->spu_addr + e->spu_size) {
-        *se_bss_004BAA28 = e->spu_addr;
+    if (se_dma_bss_004BAA20.next == e->spu_addr + e->spu_size) {
+        se_dma_bss_004BAA20.next = e->spu_addr;
     }
     e->spu_addr = 0;
     e->spu_size = 0;
@@ -379,13 +371,13 @@ s32 Se_UnloadBank(s32 arg0) {
         }
         e->iop_addr = 0;
     }
-    *se_bss_004BAA28 = 0x5010;
+    se_dma_bss_004BAA20.next = 0x5010;
     e = se_state_004BA500.banks;
     i = 0;
     do {
         t = e->spu_addr;
-        if (*se_bss_004BAA28 <= t) {
-            *se_bss_004BAA28 = t + e->spu_size;
+        if (se_dma_bss_004BAA20.next <= t) {
+            se_dma_bss_004BAA20.next = t + e->spu_size;
         }
         i++;
         e++;
@@ -422,8 +414,6 @@ s32 Se_WaitDma(void) {
     return 0;
 }
 
-/* MATCH: extern s32 se_bss_004BAA28[] (read into u32 y) + `y <= x` compare: sltu $at, x in v0 */
-
 s32 Se_TransferBank(s32 arg0, s32 arg1, s32 arg2) {
     u32 n;
     SeBank *p;
@@ -446,20 +436,20 @@ s32 Se_TransferBank(s32 arg0, s32 arg1, s32 arg2) {
         se_bss_004BA2E4[0] = arg2;
         p->spu_size += arg2;
         if (p->spu_addr == 0) {
-            p->spu_addr = ((s32 *)se_bss_004BAA28)[0];
+            p->spu_addr = se_dma_bss_004BAA20.next;
         }
         x = p->spu_addr;
-        y = *((s32 *)se_bss_004BAA28);
+        y = se_dma_bss_004BAA20.next;
         if ((u32)y <= x) {
-            *((s32 *)se_bss_004BAA28) = x;
-            *((s32 *)se_bss_004BAA28) += arg2;
+            se_dma_bss_004BAA20.next = x;
+            se_dma_bss_004BAA20.next += arg2;
         } else if (y < x + arg2) {
-            *((s32 *)se_bss_004BAA28) = x + arg2;
+            se_dma_bss_004BAA20.next = x + arg2;
         }
         se_bss_004BA2E8[0] = p->spu_addr;
         if (0x1F8800 - p->spu_addr >= (u32)arg2) {
-            se_dma_bss_004BAA60.data = arg1;
-            se_dma_bss_004BAA60.mode = 0;
+            se_dma_bss_004BAA60.src = arg1;
+            se_dma_bss_004BAA60.u.attr = 0;
             se_bss_004BA2E0[0] = 1;
             ret = 0;
         }
@@ -467,7 +457,7 @@ s32 Se_TransferBank(s32 arg0, s32 arg1, s32 arg2) {
     case 1:
         se_dma_bss_004BAA60.size =
                 (se_bss_004BA2E4[0] > se_bss_004BA2F4[0]) ? se_bss_004BA2F4[0] : se_bss_004BA2E4[0];
-        se_dma_bss_004BAA60.addr = se_bss_004BA2EC[p->unk_16];
+        se_dma_bss_004BAA60.dest = se_bss_004BA2EC[p->unk_16];
         se_bss_004BA2E0[0] = 2;
     case 2:
         switch (SndDrv_CallArgs(4, 1, 0x800, p->unk_16, 0)) {
@@ -498,7 +488,7 @@ s32 Se_TransferBank(s32 arg0, s32 arg1, s32 arg2) {
             se_bss_004BA2E0[0] = 0;
             break;
         }
-        se_dma_bss_004BAA60.data = se_dma_bss_004BAA60.data + se_dma_bss_004BAA60.size;
+        se_dma_bss_004BAA60.src = (s32)se_dma_bss_004BAA60.src + se_dma_bss_004BAA60.size;
         se_bss_004BA2E8[0] += se_dma_bss_004BAA60.size;
         se_bss_004BA2E4[0] -= se_dma_bss_004BAA60.size;
         if ((s32)se_bss_004BA2E4[0] > 0) {

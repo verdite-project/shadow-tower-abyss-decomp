@@ -17,7 +17,6 @@ typedef struct {
     BF0 x14;
 } Arg;
 
-void Snd_PlaySe(s32, s32);
 s32 Strm_PlayFile(s32, s32, s32);
 
 const s8 D_001FD680[0x13] = "\\TARGET\\STA_GO.ADX\000";

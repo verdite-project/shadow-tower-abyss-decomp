@@ -2,6 +2,7 @@
 #include "game/ui.h"
 #include "game/item.h"
 #include "game/player.h"
+#include "game/sound.h"
 
 typedef struct {
     u8 p : 2;
@@ -26,7 +27,6 @@ extern B shop_bss_004A332C[];
 void ShopProc_BackA(Rec10g *o);
 void ShopProc_BackB(Rec10g *o);
 void MenuProc_Set(void *, s32, s32, void *, s32, f32);
-void Snd_PlaySe(s32, u8);
 
 void Shop_ConfirmRepair(s32 arg0_in) {
     Rec10i *arg0 = (Rec10i *)arg0_in;

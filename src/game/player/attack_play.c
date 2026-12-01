@@ -5,6 +5,7 @@
 #include "sdk/libvu0.h"
 #include "sdk/string.h"
 #include "game/math.h"
+#include "game/sound.h"
 
 typedef struct {
     u8 pad[6];
@@ -41,8 +42,6 @@ typedef union {
     u16 h;
     Rec1e f;
 } FU;
-
-void Snd_PlaySeAt(s32 a, s32 b, Vec *v);
 
 void Attack_PlaySe(Mdl *m, u8 id, S *s, f32 *tbl, s32 unused) {
     Vec v;

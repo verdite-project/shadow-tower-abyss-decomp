@@ -1,7 +1,6 @@
 #include "game/data.h"
 #include "game/sound.h"
 
-extern s32 se_bss_004BAA28[];
 extern s32 D_004BA044[];
 
 /* .bss, from the top down (CodeWarrior writes it in reverse) */
@@ -21,9 +20,9 @@ void Se_FlushQueue(void) {
     se_flush_sdata_00201E3C = 1;
 }
 
-void Se_SetMode(s32 arg0) {
-    (*se_bss_004BAA28) = arg0;
-    (*se_dma_bss_004BAA24) = arg0;
+void Se_SetSpuBase(s32 arg0) {
+    se_dma_bss_004BAA20.next = arg0;
+    se_dma_bss_004BAA20.start = arg0;
 }
 
 void Se_SetMasterVolume(s32 arg0) {

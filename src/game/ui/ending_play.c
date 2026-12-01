@@ -53,7 +53,6 @@ typedef struct {
 } DBuff;
 
 void Ending_StaffRoll(void);
-void Arc_LoadFile(s32, s8 *, s8 ***, u32 *);
 s32 Strm_PlayFile(const s8 *, s32, s32);
 
 s32 *ending_play_sbss_00202150;
@@ -85,7 +84,7 @@ void Ending_OpenLoadMenu(void *arg0) {
 
 void Ending_StaffRoll(void) {
     DBuff db;
-    s32 x;
+    u32 x;
     s32 fr;
     s32 i;
 

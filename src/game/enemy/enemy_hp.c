@@ -98,7 +98,7 @@ void Enemy_UpdateParamFlags(Actor *arg0, u8 a1) {
     MapState_IncCounter(hi, lo);
     MapState_GetCounter(hi, lo);
     if (a1) {
-        MapState_IncVisits(hi);
+        MapState_AddKill(hi);
     }
 }
 

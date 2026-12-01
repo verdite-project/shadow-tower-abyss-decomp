@@ -95,8 +95,6 @@ void *Script_GetArgPtr(void *, s32);
 s32 Map_GetGlowIndex(s32, s32);
 void Glow_GetParams(u16, Vec *, Vec *, f32 *, f32 *);
 void Glow_SetParams(u16, Vec *, Vec *, f32, f32);
-s32 Snd_PlaySeAt(s32, s32, Vec *);
-s32 Snd_PlaySeVolPan(s32, s32, void *, s32);
 void MapObj_SpawnItem(s32, Vec *, Vec *, Vec *, u16, u16, s32);
 s32 Rand_Next(void);
 void sceVu0CopyVector(Vec *, void *);
@@ -107,7 +105,6 @@ void sceVu0MulMatrix(void *, void *, void *);
 void MapObj_SetAnimFrame(MapObjArea *, u32, s32, s32, f32, f32);
 void MapObj_PlayAnim(s64 arg0, s64 arg1);
 void MapObj_StopAnim(u32 arg0, u64 arg1);
-void Snd_PlaySe(s32, s32);
 void sceVu0RotMatrixZ(f32, Mtx *, Mtx *);
 void sceVu0RotMatrixX(f32, Mtx *, Mtx *);
 void sceVu0RotMatrixY(f32, Mtx *, Mtx *);
@@ -203,7 +200,7 @@ static inline s32 lt(f32 a, u32 b) {
 static inline s32 chk(s32 b, s32 a, s32 bit, s32 off) {
     s32 r = -1;
 
-    if ((MapObj_GetNode(b, a)->id / 100) & bit) {
+    if ((MapObj_FindEntry(b, a)->id / 100) & bit) {
         r = Script_SendEvent(*((MapObjArea *)MapObj_Find(b))->script, a + off, 0);
     }
     return r;
@@ -905,7 +902,7 @@ void MapCmd_PlaySeOnObject(ScriptCmd *o) {
                 t = (s8 *)Mdl_GetFrameData((void *)(*(s32 *)(((s8 *)c->states) + r * 0x80 + 0x40)));
                 if (t) {
                     w = Script_GetArgPtr(o, 2);
-                    *w = Snd_PlaySeVolPan(o->args[0].v.i, o->args[1].v.i, s, t + 0x230 - (s8 *)c);
+                    *w = Snd_PlaySeAtHandle(o->args[0].v.i, o->args[1].v.i, s, t + 0x230 - (s8 *)c);
                     k = *w;
                     v.x = o->args[5].v.f;
                     v.z = o->args[6].v.f;
@@ -972,7 +969,7 @@ void MapCmd_PlaySeOnObjectB(ScriptCmd *a) {
     if (r == 0) {
         return;
     }
-    q = Snd_PlaySeVolPan(a->args[0].v.i, a->args[1].v.i, h, r + 0x230 - o);
+    q = Snd_PlaySeAtHandle(a->args[0].v.i, a->args[1].v.i, h, r + 0x230 - o);
     p.a = a->args[4].v.f;
     p.b = a->args[5].v.f;
     if (a->args[4].v.f != -1.0f) {

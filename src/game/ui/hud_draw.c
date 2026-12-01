@@ -60,7 +60,6 @@ void Hud_UpdateGauges(void);
 void Hud_DrawShortcuts(Buf *src, s32 a1, s32 key);
 void Hud_UpdateShortcuts(void);
 void Hud_UpdateWeaponSlots(void);
-void Snd_PlaySe(s32, u8);
 void Color_Pulse(f32, UiColor *);
 void Color_Double(f32, UiColor *);
 

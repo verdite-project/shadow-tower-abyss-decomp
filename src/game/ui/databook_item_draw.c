@@ -8,6 +8,7 @@
 #include "game/item.h"
 #include "game/player.h"
 #include "game/save.h"
+#include "game/sound.h"
 
 typedef struct {
     s32 state;
@@ -27,7 +28,6 @@ void Menu_DrawFrame(f32, s32, s32, s32);
 void Menu_DrawStatRing(f32, f32 *, f32 *, f32 *, f32 *);
 void DbItemProc_DrawInfo(UiSpriteDraw *o, s32 sel, u32 id, s32 n);
 void Ui_LoadItemImage(s32);
-void Snd_PlaySe(s32, u8);
 
 void DbItem_DrawStats(f32 arg0) {
     u16 a[8];

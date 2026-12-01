@@ -4,6 +4,7 @@
 #include "game/ui.h"
 #include "game/math.h"
 #include "sdk/stdio.h"
+#include "game/sound.h"
 
 typedef union {
     u32 w;
@@ -69,7 +70,6 @@ s8 *Save_GetSlotInfo(s32);
 void *Msg_GetText(int);
 s32 MenuStack_Pop(void);
 void MenuProc_Set(s32 *, s32, s32, void (*)(), s32, f32);
-void Snd_PlaySe(s32, u8);
 
 /* .bss */
 Flags8 save_menu_slot_bss_004A1010[0x10 / sizeof(Flags8)];

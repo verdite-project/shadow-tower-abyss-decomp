@@ -47,7 +47,6 @@ void Menu_DrawFrame(f32, s32, s32, s32);
 void Ui_DrawSpriteRotated(s32, f32, Qword *, Qword *, UiColor *, s32);
 void ItemMenuProc_DrawInfo(UiSpriteDraw *a0, s32 a1, u32 a2, s32 a3);
 void Ui_LoadItemImage(s32);
-void Snd_PlaySe(s32, u8);
 s16 Player_UseItem(s16);
 
 s8 item_menu_proc_draw_info_bss_004A3150[0x100];

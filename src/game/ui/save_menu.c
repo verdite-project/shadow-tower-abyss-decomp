@@ -30,7 +30,6 @@ extern UiXform save_menu_data_001F2A50;
 void SaveMenu_DrawSlot(UiSpriteDraw *o, s32 sel, u32 id);
 void SaveMenu_SelectDevice(s8 *arg0);
 void MenuProc_Set(s32 *, s32, s32, void (*)(), s32, f32);
-void Snd_PlaySe(s32, s32);
 s32 MenuStack_Pop(void);
 
 void SaveMenu_ConfirmLoad(Rec10j *o) {

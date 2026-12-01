@@ -20,7 +20,8 @@ s32 file_sbss_00201F88;
 s32 cd_sbss_00201F84;
 FileHandle *file_sbss_00201F80;
 
-void Arc_LoadFileTo(s32 arg0, u8 *arg1) {
+void Arc_LoadFileTo(s32 hash, void *dst, s32 size) {
+    u8 *out = dst;
     FileHandle *f;
     u32 a;
     u32 b;
@@ -30,7 +31,7 @@ void Arc_LoadFileTo(s32 arg0, u8 *arg1) {
     u32 n;
     u32 step;
 
-    f = Arc_FindByHash(arg0);
+    f = Arc_FindByHash(hash);
     switch (f->flags & 1) {
     case 0:
         a = f->entry->buf_size;
@@ -65,9 +66,9 @@ void Arc_LoadFileTo(s32 arg0, u8 *arg1) {
         break;
     }
     done = 0;
-    src = arg1;
+    src = out;
     if (f->compression != 0) {
-        src = arg1 + ((a - (b + 1)) & ~0xF);
+        src = out + ((a - (b + 1)) & ~0xF);
     }
     File_Read(f, src, b, 1);
     Timer_GetTicks();
@@ -83,7 +84,7 @@ void Arc_LoadFileTo(s32 arg0, u8 *arg1) {
             if (total - done < n) {
                 n = total - done;
             }
-            Lz_DecompressB((u8 *)(arg1), (u8 *)(src), step, n);
+            Lz_DecompressB(out, src, step, n);
             break;
         case 2:
             n = *(u16 *)src;
@@ -91,7 +92,7 @@ void Arc_LoadFileTo(s32 arg0, u8 *arg1) {
             if (total - done < n) {
                 n = total - done;
             }
-            Lz_Decompress((u8 *)(arg1), (u8 *)(src), step, n);
+            Lz_Decompress(out, src, step, n);
             break;
         default:
             n = 0;
@@ -100,7 +101,7 @@ void Arc_LoadFileTo(s32 arg0, u8 *arg1) {
         }
         done += n;
         src += step;
-        arg1 += n;
+        out += n;
     }
     if (f->fd >= 0) {
         sceClose(f->fd);
@@ -110,11 +111,11 @@ void Arc_LoadFileTo(s32 arg0, u8 *arg1) {
     f->start = 0;
 }
 
-void File_GetSize(FileHandle *f, ArcEntry **out) {
+void File_GetEntry(FileHandle *f, ArcEntry **out) {
     *out = f->entry;
 }
 
-s32 File_GetSectorOrSize(FileHandle *f) {
+s32 File_GetBufSize(FileHandle *f) {
     s32 temp_3;
 
     temp_3 = f->flags & 1;
@@ -128,7 +129,7 @@ s32 File_GetSectorOrSize(FileHandle *f) {
     }
 }
 
-s32 File_GetOffset(FileHandle *f) {
+s32 File_GetSize(FileHandle *f) {
     s32 temp_3;
 
     temp_3 = f->flags & 1;

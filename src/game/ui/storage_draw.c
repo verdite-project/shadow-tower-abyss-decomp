@@ -4,6 +4,7 @@
 #include "game/ui.h"
 #include "game/math.h"
 #include "common.h"
+#include "game/sound.h"
 
 typedef struct {
     s32 state;
@@ -27,7 +28,6 @@ void Menu_DrawStatRing(f32, s8 *, s8 *, s8 *, s8 *);
 void Menu_DrawRingD(f32, s8 *);
 void Menu_DrawRingE(f32, s8 *);
 void Menu_DrawFrame(f32, s32, s32, s32);
-void Snd_PlaySe(s32, s32);
 
 void Storage_Draw(u8 *arg0) {
     UiColor c;

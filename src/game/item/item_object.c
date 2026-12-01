@@ -185,7 +185,7 @@ void ItemMdl_Update(void) {
         strcpy(buf2, buf1);
         if (item_object_bss_004B4B78) {
             s = Arc_FindByHash((s32)File_HashName((s8 *)(buf1)));
-            item_object_bss_004B4B78[0] = File_GetSectorOrSize(s);
+            item_object_bss_004B4B78[0] = File_GetBufSize(s);
             File_Close(s);
         }
         item_object_bss_004B4B80[0] =

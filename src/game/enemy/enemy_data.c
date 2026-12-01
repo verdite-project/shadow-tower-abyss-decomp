@@ -14,7 +14,7 @@ void EnemyData_GetFile(s32 n, char *name, s32 *size) {
     }
     if (size) {
         h = Arc_FindByHash((s32)File_HashName((s8 *)(buf)));
-        *size = File_GetSectorOrSize(h);
+        *size = File_GetBufSize(h);
         File_Close(h);
     }
 }

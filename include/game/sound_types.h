@@ -25,7 +25,7 @@ typedef struct {
     f32 falloff;
     f32 prev_dist;
     s32 sound_id;
-    s32 *pos_base;
+    u8 **pos_base;
     s32 pos_offset;
     s16 pitch;
     s16 base_pitch;
@@ -41,6 +41,21 @@ typedef struct {
     s8 fade;
     u8 pad_6F[0x11];
 } SndCh;
+
+/* An entry of the sound table (sound_bank_load_bss_00222BC0, indexed by sound id, -1 when no
+ * bank defines it), copied from a bank's header by SndBank_ParseHeader. Snd_StartRequest gives a
+ * channel unk_00 and unk_01 (Se_SetVoiceParams' bank indices), the group (its port and the
+ * stream flag), loop and the pitch offset. */
+typedef union {
+    s32 word;
+    struct {
+        s8 unk_00;
+        s8 unk_01;
+        s8 group;
+        s8 loop : 2;
+        s8 pitch : 6;
+    };
+} SndSeDef;
 
 /* A sound source in a map area's se chunk (MapObjArea.se, se_count of them). */
 typedef struct {
@@ -130,6 +145,38 @@ typedef struct {
     s32 unk_08;
     s32 pitch;
 } SeVoiceParam;
+
+/* Sound RAM allocation (se_dma_bss_004BAA20): Se_TransferBank places a bank at next and moves it
+ * on; Se_Init and Se_SetSpuBase set start and next. iop_buf is the IOP buffer driver command 0xA00
+ * returns, the destination of every upload. */
+typedef struct {
+    s32 unk_00;
+    s32 start;
+    s32 next;
+    s32 iop_buf;
+} SeSpuHeap;
+
+/* The sound-effect output (se_dma_bss_004BAA30): Se_Init sends volume to the driver (0x400);
+ * Se_Start sets enabled once (0x500), Se_Stop checks it. */
+typedef struct {
+    s32 volume;
+    s16 unk_04;
+    u16 enabled;
+    u8 pad_08[8];
+} SeOutput;
+
+/* An upload to IOP memory in 0x4000-byte pieces (se_dma_bss_004BAA40): Se_DmaBegin starts it,
+ * Se_DmaStep sends each piece through the IOP buffer until remaining runs out. */
+typedef struct {
+    s32 iop_addr;
+    s32 src;
+    s32 remaining;
+    s32 size_aligned;
+    s32 size;
+    s32 dma_id;
+    s32 busy;
+    s32 pad_1C;
+} SeUpload;
 
 /* The sound-effect system (se_state_004BA500). sfx[4] is the record sent to the driver. */
 typedef struct {

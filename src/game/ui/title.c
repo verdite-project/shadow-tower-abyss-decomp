@@ -5,6 +5,7 @@
 #include "game/ui.h"
 #include "game/ui_types.h"
 #include "game/data.h"
+#include "game/sound.h"
 
 typedef struct {
     char pad[0x14];
@@ -71,11 +72,9 @@ const s8 title_rodata_001FD890[0x20] = { 0x5c, 0x54, 0x41, 0x52, 0x47, 0x45, 0x5
 
 s32 Title_CheckSaveData(void);
 void Menu_SaveOptions(void);
-void Snd_PlaySe(s32 a, u8 b);
 void Ui_DrawSpriteRotated(s32, f32, Vec *, Vec *, UiColor *, s32);
 s32 Strm_PlayFile(s32, s32, s32);
 s8 *Save_GetSlotInfo(s32);
-s64 Strm_GetParam(s32);
 
 /* Title_LoadGame__ */
 
@@ -620,8 +619,7 @@ void Title_PlayPrologue(void *arg0) {
     s32 temp_4;
 
     temp_4 = M2C_FIELD(arg0, s32 *, 0);
-    if ((temp_4 == 0x16) && (title_sbss_00202270 != 0) &&
-            (((s64)(Strm_GetParam(temp_4) << 0x30) >> 0x30) <= 0) &&
+    if ((temp_4 == 0x16) && (title_sbss_00202270 != 0) && (Strm_GetParam() <= 0) &&
             (Snd_CountActiveVoices() == 0)) {
         GsPkt_EndLayer();
         Movie_Play((s32)title_rodata_001FD8D0);

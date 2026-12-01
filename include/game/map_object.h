@@ -12,7 +12,7 @@ s32 Door_CheckOpen(s16 arg0);
 s32 Door_UpdateLocked(void);
 u16 MapObj_GetAnimState(s32 arg0, s32 arg1);
 s32 MapObj_GetCountB(s32 *out);
-MapObjEntry *MapObj_GetNode(s32 a, s32 k);
+MapObjEntry *MapObj_FindEntry(s32 a, s32 k);
 s32 MapObj_GetNodeIndex(s32 a, s32 k);
 void MapObj_GetSfxMatrix(s32, s32, Mtx *);
 void MapObj_PlayAnimWrap(s32, s32);

@@ -23,7 +23,6 @@ UiXform credits_data_001F3A10 = { { 1.0f, 0.0f, 0.0f, 1.0f }, 0.0f, 0.0f };
 extern const s32 credits_rodata_001FE730[0x6] __attribute__((aligned(4)));
 void TitleProc_DrawPushStart(UiSpriteDraw *a0, s32 a1, s32 a2);
 void Credits_HandleEvent(s32 *arg0);
-void Snd_PlaySe(s32, u8);
 void *Msg_GetText(int);
 void Color_Pulse(f32, UiColor *);
 void Strm_PlayFile(const s32 *, s32, s32);
