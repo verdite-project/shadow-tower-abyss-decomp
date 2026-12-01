@@ -630,14 +630,14 @@ void ItemObj_DrawAll(Obj3D *o, s32 (*cb)(MdlInst **, P), s32 chk) {
             }
             if (o->unk_A8.f.b2) {
                 if (o->area != NULL && *o->area != NULL && o->unk_A6 != -1) {
-                    v = (*o->area)->x188 + o->unk_A6 * 0xA0;
+                    v = ((s8 *)(*o->area)->lights) + o->unk_A6 * 0xA0;
                 } else {
                     v = Player_GetCameraData();
                 }
             } else if (o->unk_A6 == -1 || o->area == NULL) {
                 v = (s8 *)&glow_init_bss_0030D0E0;
             } else {
-                v = (*o->area)->x188 + o->unk_A6 * 0xA0;
+                v = ((s8 *)(*o->area)->lights) + o->unk_A6 * 0xA0;
             }
             if (o->alpha < 1.0f) {
                 memcpy((void *)((s32)buf2), v, 0xA0);
@@ -670,23 +670,23 @@ s32 ItemObj_TestVisible(MapObjArea **a0, s16 bit) {
 
     m = 0;
     n = 0;
-    if (a0 == 0 || (o = *a0) == 0 || !o->x1D8.b0) {
+    if (a0 == 0 || (o = *a0) == 0 || !o->flags.f.b0) {
         return 0;
     }
     if (bit == -1) {
         return 1;
     }
-    tbl = o->x154;
-    a = o->x8Es;
-    idx = o->x8Cs;
+    tbl = o->grp;
+    a = o->unk_8E;
+    idx = o->unk_8C;
     if (a != -2) {
         idx = a;
     }
     if (idx != -1) {
         m = tbl[idx];
     }
-    if (player_sbss_002022BC && (p = *player_sbss_002022BC) && p != o && p->x8Cs != -1) {
-        n = p->x154[p->x8Cs + 0x20];
+    if (player_sbss_002022BC && (p = *player_sbss_002022BC) && p != o && p->unk_8C != -1) {
+        n = p->grp[p->unk_8C + 0x20];
     }
     if (idx == -1) {
         if (!(n & (1 << bit))) {

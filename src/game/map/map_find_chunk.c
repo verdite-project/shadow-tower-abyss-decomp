@@ -41,68 +41,68 @@ MapChunk *Map_FindChunk(MapObjArea *index, s32 root_in, s32 base) {
 
                 switch (chunk->id) {
                 case CHUNK_ID('P', 'A', 'R', 'a'):
-                    index->x28i = payloadOffset(data, base);
-                    index->x6Cs = data->count;
+                    index->par_offset = payloadOffset(data, base);
+                    index->part_count = data->count;
                     break;
                 case CHUNK_ID('O', 'B', 'J', 'a'):
-                    index->x2C = payloadOffset(data, base);
-                    index->x6Es = data->count;
+                    index->obj_offset = payloadOffset(data, base);
+                    index->entry_count = data->count;
                     break;
                 case CHUNK_ID('C', 'H', 'R', 'a'):
-                    index->x30 = payloadOffset(data, base);
-                    index->x70s = data->count;
+                    index->chr_offset = payloadOffset(data, base);
+                    index->spawn_count = data->count;
                     break;
                 case CHUNK_ID('I', 'T', 'E', 'a'):
-                    index->x34 = payloadOffset(data, base);
-                    index->x72s = data->count;
+                    index->ite_offset = payloadOffset(data, base);
+                    index->ite_count = data->count;
                     break;
                 case CHUNK_ID('L', 'T', 'D', 'a'):
-                    index->x38 = payloadOffset(data, base);
-                    index->x74s = data->count;
+                    index->ltd_offset = payloadOffset(data, base);
+                    index->ltd_count = data->count;
                     break;
                 case CHUNK_ID('F', 'O', 'G', 'a'):
-                    index->x54 = payloadOffset(data, base);
-                    index->x7Cs = data->count;
+                    index->fog_offset = payloadOffset(data, base);
+                    index->fog_count = data->count;
                     break;
                 case CHUNK_ID('E', 'F', 'F', 'a'):
-                    index->x58 = payloadOffset(data, base);
-                    index->x7Es = data->count;
+                    index->eff_offset = payloadOffset(data, base);
+                    index->eff_count = data->count;
                     break;
                 case CHUNK_ID('L', 'T', 'P', 'a'):
-                    index->x3C = payloadOffset(data, base);
-                    index->x76s = data->count;
+                    index->ltp_offset = payloadOffset(data, base);
+                    index->ltp_count = data->count;
                     break;
                 case CHUNK_ID('S', 'E', '_', 'a'):
-                    index->x40 = payloadOffset(data, base);
-                    index->x7As = data->count;
+                    index->se_offset = payloadOffset(data, base);
+                    index->se_count = data->count;
                     break;
                 case CHUNK_ID('S', 'F', 'X', 'b'):
-                    index->x48 = payloadOffset(data, base);
-                    index->x78s = data->count;
+                    index->sfx_offset = payloadOffset(data, base);
+                    index->sfx_count = data->count;
                     break;
                 case CHUNK_ID('G', 'R', 'P', 'a'):
-                    index->x4C = payloadOffset(data, base);
+                    index->grp_offset = payloadOffset(data, base);
                     break;
                 case CHUNK_ID('S', 'C', 'R', 'a'):
-                    index->x64 = payloadOffset(data, base);
+                    index->scr_offset = payloadOffset(data, base);
                     if (data->size == 0) {
-                        index->x64 = 0;
+                        index->scr_offset = 0;
                     }
                     break;
                 case CHUNK_ID('S', 'Y', 'S', 'a'): {
                     SystemChunk *system;
 
-                    index->x50 = payloadOffset(data, base);
-                    system = (SystemChunk *)(base + index->x50);
+                    index->sys_offset = payloadOffset(data, base);
+                    system = (SystemChunk *)(base + index->sys_offset);
                     if (system->fieldBA == 0) {
                         system->fieldBA = 3000;
                     }
                     break;
                 }
                 case CHUNK_ID('R', 'O', 'U', 'T'):
-                    index->x60 = payloadOffset(data, base);
+                    index->rout_offset = payloadOffset(data, base);
                     if (data->size == 0) {
-                        index->x60 = 0;
+                        index->rout_offset = 0;
                     }
                     break;
                 }
@@ -118,7 +118,7 @@ MapChunk *Map_FindChunk(MapObjArea *index, s32 root_in, s32 base) {
 
                 switch (chunk->id) {
                 case CHUNK_ID('M', 'S', 'G', 'a'):
-                    index->x68 = payloadOffset(data, base);
+                    index->msg_offset = payloadOffset(data, base);
                     break;
                 }
             }
@@ -134,8 +134,8 @@ MapChunk *Map_FindChunk(MapObjArea *index, s32 root_in, s32 base) {
 
                 switch (chunk->id) {
                 case CHUNK_ID('O', 'M', 'D', 'a'):
-                    index->x5C = payloadOffset(data, base);
-                    index->x80s = data->count;
+                    index->node_offset = payloadOffset(data, base);
+                    index->animation_count = data->count;
                     break;
                 case CHUNK_ID('S', 'T', 'A', 'M'):
                     break;

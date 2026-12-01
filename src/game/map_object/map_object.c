@@ -10,14 +10,6 @@
 #include "game/effect.h"
 
 typedef struct {
-    u8 pad[0x50];
-    u32 a : 11;
-    u32 f : 8;
-    u32 b : 13;
-    u8 pad2[0x2C];
-} Rec80;
-
-typedef struct {
     char p[0x38];
     u8 x38;
     s8 x39;
@@ -49,116 +41,6 @@ typedef struct {
 } BF3;
 
 typedef struct {
-    char pad[0x6E];
-    u16 n;
-    char p70[0xC8];
-    MapObjEntry *e;
-} T_MapObj_GetNode;
-
-typedef struct {
-    char pad[0x6E];
-    u16 n;
-    char p70[0xC8];
-    MapObjEntry *e;
-} T_MapObj_GetNodeIndex;
-
-typedef struct {
-    u8 pad[0x1A];
-    u16 id;
-    u8 pad2[0x14];
-} E30;
-
-typedef struct {
-    u8 pad[0x40];
-    void ***m;
-    u8 pad2[0x3C];
-} E80_MapObj_SetNodeMatrix;
-
-typedef struct {
-    u8 pad[0x6E];
-    u16 count;
-    u8 pad2[0x138 - 0x70];
-    E30 *arr;
-    u8 pad3[0x180 - 0x13C];
-    E80_MapObj_SetNodeMatrix *ent;
-} Obj_MapObj_SetNodeMatrix;
-
-typedef struct {
-    u8 pad[0x51];
-    u8 b0 : 1;
-    u8 b1 : 2;
-    u8 b3 : 5;
-    u8 pad2[0x2E];
-} E80_MapObj_SetNodeMatrixB;
-
-typedef struct {
-    u8 pad[0x6E];
-    u16 count;
-    u8 pad2[0x138 - 0x70];
-    E30 *arr;
-    u8 pad3[0x180 - 0x13C];
-    E80_MapObj_SetNodeMatrixB *ent;
-} Obj_MapObj_SetNodeMatrixB;
-
-typedef struct {
-    s8 pad[0x1A];
-    u16 x1A;
-    s8 pad2[0x14];
-} Ent;
-
-typedef struct {
-    s8 pad[0x6E];
-    u16 n;
-    s8 pad70[0xC8];
-    Ent *ents;
-    s8 pad13C[0x44];
-    s8 *x180;
-} Chr;
-
-typedef struct {
-    u8 pad[0x1A];
-    u16 x1A;
-    u8 p[0x14];
-} It;
-
-typedef struct {
-    u8 pad[0x6E];
-    u16 n;
-    u8 p[0xC8];
-    It *items;
-} Obj_MapObj_StopAnim;
-
-typedef struct {
-    u8 pad[0x6E];
-    u16 n;
-    u8 pad2[0xC8];
-    MapObjEntry *e;
-} P;
-
-typedef struct {
-    u8 pad[0x6E];
-    u16 count;
-    u8 pad2[0x138 - 0x70];
-    E30 *arr;
-    u8 pad3[0x180 - 0x13C];
-    Rec80 *ent;
-} Obj_MapObj_GetAnimState;
-
-typedef struct {
-    u8 pad[0x6E];
-    u16 count;
-    u8 pad2[0x138 - 0x70];
-    E30 *arr;
-    u8 pad3[0x180 - 0x13C];
-    Rec80 *ent;
-} Obj_MapObj_SetAnimState;
-
-typedef struct {
-    u8 pad[0x170];
-    MapObjNode *e;
-} V;
-
-typedef struct {
     s32 x0;
     s32 x4;
     s32 x8;
@@ -167,22 +49,6 @@ typedef struct {
     f32 x1C;
     s32 pad2[4];
 } S_MapObj_GetAnimFrame;
-
-typedef struct {
-    u8 b0 : 2;
-} BF50;
-
-typedef struct {
-    u8 p : 1;
-    u8 v : 2;
-} BF51;
-
-typedef Bits8 BF8;
-
-typedef struct {
-    u8 p : 2;
-    u8 v : 2;
-} BF24;
 
 extern s32 D_002022C4;
 
@@ -206,8 +72,8 @@ s8 *Map_FindSfxEntry(MapObjArea *o, s32 id) {
     if (o == NULL || id < 0 || id > 127) {
         return NULL;
     }
-    n = o->x7C;
-    s = ((S_Map_GetDefaultLight *)o->x168);
+    n = o->fog_count;
+    s = ((S_Map_GetDefaultLight *)o->fog);
     for (i = 0; i < n; i++, s++) {
         if (s->x38 == 1 && s->x39 >= 0 && id == s->x39) {
             break;
@@ -361,29 +227,29 @@ s32 MapObj_GetNodeFlags(s32 a0, s32 a1) {
 }
 
 MapObjEntry *MapObj_GetNode(s32 a, s32 k) {
-    T_MapObj_GetNode *t = MapObj_Find(a);
+    MapObjArea *t = MapObj_Find(a);
     s32 i;
 
     if (!t) {
         return NULL;
     }
-    for (i = 0; i < t->n; i++) {
-        if (k == t->e[i].id % 100) {
-            return &t->e[i];
+    for (i = 0; i < t->entry_count; i++) {
+        if (k == t->entries[i].id % 100) {
+            return &t->entries[i];
         }
     }
     return NULL;
 }
 
 s32 MapObj_GetNodeIndex(s32 a, s32 k) {
-    T_MapObj_GetNodeIndex *t = MapObj_Find(a);
+    MapObjArea *t = MapObj_Find(a);
     s32 i;
 
     if (!t) {
         return -1;
     }
-    for (i = 0; i < t->n; i++) {
-        if (k == t->e[i].id % 100) {
+    for (i = 0; i < t->entry_count; i++) {
+        if (k == t->entries[i].id % 100) {
             return i;
         }
     }
@@ -391,14 +257,14 @@ s32 MapObj_GetNodeIndex(s32 a, s32 k) {
 }
 
 static inline s32 find_MapObj_SetNodeMatrix(s32 a0, s32 a1) {
-    Obj_MapObj_SetNodeMatrix *p = MapObj_Find(a0);
+    MapObjArea *p = MapObj_Find(a0);
     s32 i;
 
     if (p == NULL) {
         return -1;
     }
-    for (i = 0; i < p->count; i++) {
-        if (a1 == p->arr[i].id % 100) {
+    for (i = 0; i < p->entry_count; i++) {
+        if (a1 == p->entries[i].id % 100) {
             return i;
         }
     }
@@ -406,14 +272,14 @@ static inline s32 find_MapObj_SetNodeMatrix(s32 a0, s32 a1) {
 }
 
 void MapObj_SetNodeMatrix(s32 arg0, s32 arg1, u32 arg2, Mtx *arg3) {
-    Obj_MapObj_SetNodeMatrix *o = MapObj_Find(arg0);
+    MapObjArea *o = MapObj_Find(arg0);
     u32 i = find_MapObj_SetNodeMatrix(arg0, arg1);
     void ***m;
     MdlRes *c;
     s8 *v;
 
-    if (o != NULL && i < o->count) {
-        m = ((E80_MapObj_SetNodeMatrix *)((s8 *)o->ent + (i << 7)))->m;
+    if (o != NULL && i < o->entry_count) {
+        m = ((MapObjState *)((s8 *)o->states + (i << 7)))->model;
         if (m == NULL || *m == NULL) {
             return;
         }
@@ -428,14 +294,14 @@ void MapObj_SetNodeMatrix(s32 arg0, s32 arg1, u32 arg2, Mtx *arg3) {
 }
 
 static inline s32 find_MapObj_SetNodeMatrixB(s32 a0, s32 a1) {
-    Obj_MapObj_SetNodeMatrixB *p = MapObj_Find(a0);
+    MapObjArea *p = MapObj_Find(a0);
     s32 i;
 
     if (p == NULL) {
         return -1;
     }
-    for (i = 0; i < p->count; i++) {
-        if (a1 == p->arr[i].id % 100) {
+    for (i = 0; i < p->entry_count; i++) {
+        if (a1 == p->entries[i].id % 100) {
             return i;
         }
     }
@@ -443,25 +309,25 @@ static inline s32 find_MapObj_SetNodeMatrixB(s32 a0, s32 a1) {
 }
 
 void MapObj_SetNodeMatrixB(s32 arg0, s32 arg1, void *arg2) {
-    Obj_MapObj_SetNodeMatrixB *o = MapObj_Find(arg0);
+    MapObjArea *o = MapObj_Find(arg0);
     u32 i = find_MapObj_SetNodeMatrixB(arg0, arg1);
-    E80_MapObj_SetNodeMatrixB *e;
+    MapObjState *e;
 
-    if (o != NULL && i < o->count) {
-        e = (E80_MapObj_SetNodeMatrixB *)((s8 *)o->ent + (i << 7));
+    if (o != NULL && i < o->entry_count) {
+        e = &o->states[i];
         sceVu0CopyMatrix((void *)((s32)e), arg2);
-        e->b1 = 2;
+        e->unk_9 = 2;
     }
 }
 
-static inline s32 lookup(Chr *c, s32 key) {
+static inline s32 lookup(MapObjArea *c, s32 key) {
     s32 i;
 
     if (c == 0) {
         return -1;
     }
-    for (i = 0; i < c->n; i++) {
-        if (key == c->ents[i].x1A % 100) {
+    for (i = 0; i < c->entry_count; i++) {
+        if (key == c->entries[i].id % 100) {
             return i;
         }
     }
@@ -469,23 +335,23 @@ static inline s32 lookup(Chr *c, s32 key) {
 }
 
 void MapObj_GetNodeMatrix(s32 id, s32 key, void *out) {
-    Chr *t = MapObj_Find(id);
+    MapObjArea *t = MapObj_Find(id);
     u32 idx = lookup(MapObj_Find(id), key);
 
-    if (t != 0 && idx < t->n) {
-        sceVu0CopyMatrix((void *)((s32)out), t->x180 + idx * 0x80);
+    if (t != 0 && idx < t->entry_count) {
+        sceVu0CopyMatrix((void *)((s32)out), ((s8 *)t->states) + idx * 0x80);
     }
 }
 
 static inline s32 find_MapObj_StopAnim(s32 a, s32 k) {
-    Obj_MapObj_StopAnim *o = MapObj_Find(a);
+    MapObjArea *o = MapObj_Find(a);
     s32 i;
 
     if (o == 0) {
         return -1;
     }
-    for (i = 0; i < o->n; i++) {
-        if (k == o->items[i].x1A % 100) {
+    for (i = 0; i < o->entry_count; i++) {
+        if (k == o->entries[i].id % 100) {
             return i;
         }
     }
@@ -501,7 +367,7 @@ void MapObj_PlayAnimWrap(s32 arg0, s32 arg1) {
 }
 
 static inline s32 find_MapObj_PlayAnim(s32 a, s32 k) {
-    P *p;
+    MapObjArea *p;
     MapObjEntry *e;
     s32 n;
     s32 i;
@@ -510,10 +376,10 @@ static inline s32 find_MapObj_PlayAnim(s32 a, s32 k) {
     if (p == NULL) {
         return -1;
     }
-    n = p->n;
+    n = p->entry_count;
     i = 0;
     if (i < n) {
-        e = p->e;
+        e = p->entries;
         do {
             if (k == e->id % 100) {
                 return i;
@@ -530,14 +396,14 @@ void MapObj_PlayAnim(s32 a, s32 k) {
 }
 
 static inline s32 find_MapObj_GetAnimState(s32 a0, s32 a1) {
-    Obj_MapObj_GetAnimState *p = MapObj_Find(a0);
+    MapObjArea *p = MapObj_Find(a0);
     s32 i;
 
     if (p == NULL) {
         return -1;
     }
-    for (i = 0; i < p->count; i++) {
-        if (a1 == p->arr[i].id % 100) {
+    for (i = 0; i < p->entry_count; i++) {
+        if (a1 == p->entries[i].id % 100) {
             return i;
         }
     }
@@ -545,27 +411,27 @@ static inline s32 find_MapObj_GetAnimState(s32 a0, s32 a1) {
 }
 
 u16 MapObj_GetAnimState(s32 arg0, s32 arg1) {
-    Obj_MapObj_GetAnimState *o = MapObj_Find(arg0);
+    MapObjArea *o = MapObj_Find(arg0);
     s32 i = find_MapObj_GetAnimState(arg0, arg1);
 
     if (o == NULL) {
         return 0;
     }
-    if (i < 0 || i >= o->count) {
+    if (i < 0 || i >= o->entry_count) {
         return 0;
     }
-    return o->ent[i].f;
+    return o->states[i].light_index;
 }
 
 static inline s32 find_MapObj_SetAnimState(s32 a0, s32 a1) {
-    Obj_MapObj_SetAnimState *p = MapObj_Find(a0);
+    MapObjArea *p = MapObj_Find(a0);
     s32 i;
 
     if (p == NULL) {
         return -1;
     }
-    for (i = 0; i < p->count; i++) {
-        if (a1 == p->arr[i].id % 100) {
+    for (i = 0; i < p->entry_count; i++) {
+        if (a1 == p->entries[i].id % 100) {
             return i;
         }
     }
@@ -573,19 +439,19 @@ static inline s32 find_MapObj_SetAnimState(s32 a0, s32 a1) {
 }
 
 void MapObj_SetAnimState(s32 arg0, s32 arg1, s32 arg2) {
-    Obj_MapObj_SetAnimState *o = MapObj_Find(arg0);
+    MapObjArea *o = MapObj_Find(arg0);
     s32 i = find_MapObj_SetAnimState(arg0, arg1);
 
     if (o != NULL) {
-        if (i < 0 || i >= o->count) {
+        if (i < 0 || i >= o->entry_count) {
             return;
         }
-        o->ent[i].f = arg2;
+        o->states[i].light_index = arg2;
     }
 }
 
 void MapObj_CheckProximity(MapObjEntry *a0, s32 *a1, s32 a2, s32 a3) {
-    V *v;
+    MapObjArea *v;
     MapObjNode *e;
     s8 *r;
     S_MapObj_GetAnimFrame s;
@@ -598,7 +464,7 @@ void MapObj_CheckProximity(MapObjEntry *a0, s32 *a1, s32 a2, s32 a3) {
     if (a0->id % 100 == 0) {
         return;
     }
-    e = &v->e[a0->node_index];
+    e = &v->nodes[a0->node_index];
     r = Mdl_GetFrameData((void *)((void *)a1[0x10]));
     Player_GetPos(&d);
     sceVu0SubVector(&d, &d, (Vec *)(r + 0x230));
@@ -615,10 +481,10 @@ void MapObj_CheckProximity(MapObjEntry *a0, s32 *a1, s32 a2, s32 a3) {
 }
 
 void MapObj_StopAnimImpl(s32 a0, u32 a1) {
-    s8 *p;
-    s8 *t;
-    s8 *e;
-    s8 *s;
+    MapObjArea *p;
+    MapObjEntry *t;
+    MapObjState *e;
+    MapObjNode *s;
     s8 **q;
     s8 **m;
     s8 *r;
@@ -626,16 +492,16 @@ void MapObj_StopAnimImpl(s32 a0, u32 a1) {
 
     p = MapObj_Find(a0);
     if (p != NULL) {
-        t = *(s8 **)(p + 0x138) + a1 * 0x30;
-        e = *(s8 **)(p + 0x180) + (a1 << 7);
-        s = *(s8 **)(p + 0x170) + (*(u16 *)(t + 0x18) << 6);
-        if (*(u16 *)(s + 4) == 2 && (*(u8 *)(e + 0x50) & 3)) {
-            MapState_SetField(*(s32 *)p, a1, MapState_GetField(*(s32 *)p, a1) & ~1);
-            ((BF50 *)(e + 0x50))->b0 = 0;
-            ((BF8 *)(e + 0x52))->b3 = 1;
-            ((BF8 *)(e + 0x52))->b4 = 0;
-            *(f32 *)(e + 0x58) = 1.0f;
-            m = *(s8 ***)(e + 0x40);
+        t = &p->entries[a1];
+        e = &p->states[a1];
+        s = &p->nodes[t->node_index];
+        if (s->type == 2 && e->status) {
+            MapState_SetField(p->id, a1, MapState_GetField(p->id, a1) & ~1);
+            e->status = 0;
+            e->b19 = 1;
+            e->b20 = 0;
+            e->alpha = 1.0f;
+            m = (s8 **)e->model;
             if (m == NULL || *m == NULL) {
                 return;
             }
@@ -643,26 +509,26 @@ void MapObj_StopAnimImpl(s32 a0, u32 a1) {
             if (q == NULL || *q == NULL) {
                 return;
             }
-            if (((BF8 *)(s + 0x12))->b0 && *(u16 *)(*q + 0x16) != 0) {
-                mode = ((BF24 *)(t + 0x24))->v;
+            if (s->flags.f.b0 && *(u16 *)(*q + 0x16) != 0) {
+                mode = t->flags.mode;
                 if (mode == 1) {
                     MapObj_SetAnimFrame(p, a1, 0, 0x80, 0.0f, 1.0f);
                 } else if (mode == 2) {
                     MapObj_SetAnimFrame(p, a1, 0, 0, 0.0f, 1.0f);
-                    ((BF8 *)(e + 0x52))->b7 = 1;
+                    e->b23 = 1;
                 }
                 Mdl_AnimateWrap(*m, *(u16 *)(*m + 8), *(f32 *)(*m + 0xC));
             }
-            sceVu0CopyVector(*m + 0x30, p + 0x10);
+            sceVu0CopyVector(*m + 0x30, &p->offset);
             Mdl_UpdateBoneMatricesCur(*m, e);
-            ((BF51 *)(e + 0x51))->v = 2;
-            if (*(s8 **)(e + 0x54) != NULL) {
+            e->unk_9 = 2;
+            if (e->sfx != NULL) {
                 r = Mdl_GetFrameData((void *)(m));
-                if (*(u8 *)(s + 2) < *(u16 *)(*q + 0x14)) {
-                    Sfx_SetTransform(*(s8 **)(e + 0x54), r + (*(u8 *)(s + 2) + 1) * 0x140 + 0xC0);
+                if (s->unk_02 < *(u16 *)(*q + 0x14)) {
+                    Sfx_SetTransform((s8 *)e->sfx, r + (s->unk_02 + 1) * 0x140 + 0xC0);
                     return;
                 }
-                Sfx_SetTransform(*(s8 **)(e + 0x54), r + 0x200);
+                Sfx_SetTransform((s8 *)e->sfx, r + 0x200);
             }
         }
     }

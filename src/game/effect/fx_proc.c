@@ -50,24 +50,6 @@ typedef struct {
     u8 pad[0xC];
 } Dst;
 
-typedef struct {
-    u8 pad[0x30];
-    Vec p;
-    u8 pad40[0x10];
-    u8 x50;
-    u8 pad51[0x2F];
-} El;
-
-typedef struct {
-    s32 x0;
-    u8 pad4[0x6A];
-    u16 x6E;
-    u8 pad70[0x110];
-    El *x180;
-    u8 pad184[0x54];
-    u8 x1D8;
-} Ent;
-
 /* FxParticle, its vectors indexed as arrays */
 typedef struct {
     u8 pad[0x20];
@@ -246,10 +228,10 @@ void FxProc_AreaDamage(FxParticle *o, f32 dt) {
     u16 id;
     s32 first;
     s32 i;
-    El *el;
+    MapObjState *el;
     s32 j;
-    Ent *e;
-    Ent ***pp;
+    MapObjArea *e;
+    MapObjArea ***pp;
     s8 *a;
 
     it = 0;
@@ -272,13 +254,13 @@ void FxProc_AreaDamage(FxParticle *o, f32 dt) {
     }
     {
         if (o->x64 == 2.0f) {
-            for (i = 0, pp = (Ent ***)(&map_sbss_00201E80 + 2); i < 2; i++, pp++) {
-                if (*pp != 0 && ((e = **pp)->x1D8 & 1)) {
-                    for (j = 0; j < e->x6E; j++) {
-                        el = &e->x180[j];
-                        if (!(el->x50 & 3)) {
-                            if (Vec_Distance(&el->p, &pos) < o->x60) {
-                                MapObj_PlayAnimWrap(e->x0, j);
+            for (i = 0, pp = (MapObjArea ***)(&map_sbss_00201E80 + 2); i < 2; i++, pp++) {
+                if (*pp != 0 && ((e = **pp)->flags.b & 1)) {
+                    for (j = 0; j < e->entry_count; j++) {
+                        el = &e->states[j];
+                        if (!el->status) {
+                            if (Vec_Distance(&el->transform.m[3], &pos) < o->x60) {
+                                MapObj_PlayAnimWrap(e->id, j);
                             }
                         }
                     }
@@ -316,9 +298,9 @@ void FxProc_AreaDamage(FxParticle *o, f32 dt) {
                             a ? (void *)(*(s32 *)(a + 0x518) + 0x90) : matrix_from_data_001F2160,
                             &pos) < o->x60) {
                     if (o->inst->b17) {
-                        e = (Ent *)((s8 *)o->inst + 0xE80);
+                        e = (MapObjArea *)((s8 *)o->inst + 0xE80);
                     } else {
-                        e = (Ent *)EnemyType_Get((s32)o->x68);
+                        e = (MapObjArea *)EnemyType_Get((s32)o->x68);
                         memset(&d, 0, 0x40);
                         if (e) {
                             d.v = ((Src *)e)->v;
@@ -326,7 +308,7 @@ void FxProc_AreaDamage(FxParticle *o, f32 dt) {
                             d.w.w = ((Src *)e)->x4;
                             d.w.f.b1 = 1;
                         }
-                        e = (Ent *)&d;
+                        e = (MapObjArea *)&d;
                     }
                     Combat_ProcessHitWrap(Sfx_GetOwner(o->inst), e, a, 0);
                     id = Enemy_GetCurrentParamIdx(a);

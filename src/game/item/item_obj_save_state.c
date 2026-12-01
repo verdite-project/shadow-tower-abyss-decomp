@@ -19,7 +19,7 @@ void ItemObj_SaveState(void) {
 
     maps = map_sbss_00201E88;
     for (bank = 0; bank < 2; bank++) {
-        if (maps[bank] != NULL && (map = *maps[bank]) != NULL && (map->x1D8b & 1)) {
+        if (maps[bank] != NULL && (map = *maps[bank]) != NULL && (map->flags.b & 1)) {
             MapState_OffsetObjects(map->id);
             for (index = 0; index < item_object_spawn_bss_004AC5A0.counts[bank]; index++) {
                 Obj3D *item = item_object_spawn_bss_004AC5A0.objects[bank][index];

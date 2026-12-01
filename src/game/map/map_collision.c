@@ -12,22 +12,6 @@
 #include "game/math.h"
 
 typedef struct {
-    u8 pad[0x40];
-    s32 x40;
-    u8 pad2[0x3C];
-} E80_MapObj_CheckActivate;
-
-typedef struct {
-    s32 id;
-    u8 pad[0x6A];
-    u16 n;
-    u8 pad2[0xC8];
-    MapObjEntry *e30;
-    u8 pad3[0x44];
-    E80_MapObj_CheckActivate *e80;
-} Obj_MapObj_CheckActivate;
-
-typedef struct {
     s32 v;
     u8 pad[0x4C];
 } T;
@@ -43,13 +27,6 @@ typedef struct {
     T *tbl;
     s32 pad2[4];
 } L;
-
-typedef struct {
-    s32 pad;
-    MdlRes **f4;
-    u8 pad2[0x12C];
-    E *f134;
-} A0;
 
 typedef struct {
     u8 pad[0x20];
@@ -73,41 +50,10 @@ typedef struct {
 } Mdl;
 
 typedef struct {
-    u8 pad[0x40];
-    Mdl **x40;
-    u8 pad44[0xC];
-    u8 x50;
-    u8 pad51;
-    Flags8 x52;
-    u8 pad53[0x2D];
-} E80_MapObj_QueryColliders;
-
-typedef struct {
-    u8 pad[0x1E];
-    Flags8 x1E;
-    u8 pad1F[0x21];
-} E40;
-
-typedef struct {
-    u8 pad[0x6E];
-    u16 n;
-    u8 pad70[0xC8];
-    MapObjEntry *e30;
-    u8 pad13C[0x34];
-    E40 *e40;
-    u8 pad174[4];
-    Mdl ***x178;
-    u8 pad17C[4];
-    E80_MapObj_QueryColliders *e80;
-    u8 pad184[0x54];
-    Flags8 x1D8;
-} Obj_MapObj_QueryColliders;
-
-typedef struct {
     u8 pad[0x30];
-    Obj_MapObj_QueryColliders *o;
+    MapObjArea *o;
     MapObjEntry *c;
-    E80_MapObj_QueryColliders *e;
+    MapObjState *e;
     u8 pad3C[4];
 } Ent_MapObj_CheckActivate;
 
@@ -115,42 +61,11 @@ typedef struct {
     u8 pad[0x24];
     s32 x24;
     u8 pad28[8];
-    Obj_MapObj_QueryColliders *o;
+    MapObjArea *o;
     MapObjEntry *c;
-    E80_MapObj_QueryColliders *e;
+    MapObjState *e;
     u8 pad3C[0xC];
 } Tgt;
-
-typedef struct {
-    u8 pad0[0x40];
-    s32 **x40;
-    u8 pad44[0xC];
-    u8 x50;
-    u8 pad51;
-    Flags8 x52;
-    u8 pad53[0x2D];
-} E_MapColl_RayVsObjects;
-
-typedef struct {
-    u8 pad0[0x1E];
-    Flags8 x1E;
-    u8 pad1F[0x21];
-} T_MapColl_RayVsObjects;
-
-typedef struct {
-    u8 pad0[0x6E];
-    u16 x6E;
-    u8 pad70[0xC8];
-    MapObjEntry *x138;
-    u8 pad13C[0x34];
-    T_MapColl_RayVsObjects *x170;
-    u8 pad174[4];
-    s32 ***x178;
-    u8 pad17C[4];
-    E_MapColl_RayVsObjects *x180;
-    u8 pad184[0x54];
-    u8 x1D8;
-} O_MapColl_RayVsObjects;
 
 typedef Bits8 BF_MapColl_RayCast;
 typedef Bits8 BF_MapColl_CapsuleCast;
@@ -160,41 +75,15 @@ typedef struct {
 } H_MapColl_CapsuleCast;
 
 typedef struct {
-    u8 pad0[0x40];
-    MdlInst **x40;
-    u8 pad44[0xC];
-    u8 x50;
-    u8 pad51;
-    Flags8 x52;
-    u8 pad53[0xD];
-    f32 x60;
-    u8 pad64[0xC];
-    Vec x70;
-} E_MapColl_SphereCast;
-
-typedef struct {
-    u8 pad0[0x6E];
-    u16 x6E;
-    u8 pad70[0xC8];
-    MapObjEntry *x138;
-    u8 pad13C[0x34];
-    MapObjNode *x170;
-    u8 pad174[0xC];
-    E_MapColl_SphereCast *x180;
-    u8 pad184[0x54];
-    Flags8 x1D8;
-} O_MapColl_SphereCast;
-
-typedef struct {
     u8 b0 : 1;
     u8 b1 : 1;
     u8 b2 : 6;
 } BF_MapColl_RayCastAll;
 
 s32 Event_CheckTrigger(Q_Event_FindEnemyByMotion *);
-void Coll_QueryMapCells(Tgt *, Mdl *, s32, u8, s32, s32 *, s32, Ent_MapObj_CheckActivate *,
-        Obj_MapObj_QueryColliders *, s32);
-s32 Coll_RayVsModel(H_MapColl_RayVsObjects *, s32 *, Q2 *, void *, O_MapColl_RayVsObjects *, s32);
+void Coll_QueryMapCells(
+        Tgt *, Mdl *, s32, u8, s32, s32 *, s32, Ent_MapObj_CheckActivate *, MapObjArea *, s32);
+s32 Coll_RayVsModel(H_MapColl_RayVsObjects *, s32 *, Q2 *, void *, MapObjArea *, s32);
 s32 Coll_RayVsMesh(void *, void *, s32, void *, void *, u8, u8);
 
 static inline s32 send(
@@ -217,21 +106,21 @@ static inline s32 send(
     return Event_CheckTrigger(msg);
 }
 
-s32 MapObj_CheckActivate(Obj_MapObj_CheckActivate *o, s32 idx, s32 a2) {
+s32 MapObj_CheckActivate(MapObjArea *o, s32 idx, s32 a2) {
     Vec p;
     Vec m[4];
     Vec q;
     MapObjMsg msg;
     s32 k;
-    E80_MapObj_CheckActivate *e;
+    MapObjState *e;
     ActorCtl *s;
     f32 t, yaw, a, b;
     s32 fl;
     s32 r;
     s32 id;
-    MapObjEntry *c = &o->e30[idx];
+    MapObjEntry *c = &o->entries[idx];
 
-    e = &o->e80[idx];
+    e = &o->states[idx];
     k = c->id % 100;
     if (k != 0) {
         s = &player_sbss_002022E4->body->ctl;
@@ -239,7 +128,7 @@ s32 MapObj_CheckActivate(Obj_MapObj_CheckActivate *o, s32 idx, s32 a2) {
         t = PI + s->body->rot.y;
         yaw = 180.0f * ((t - TWO_PI * (s32)(INV_TWO_PI * t)) + (t < 0.0f ? TWO_PI : 0.0f) - PI) /
               PI;
-        sceVu0CopyMatrix(m, (s8 *)Mdl_GetFrameData((void *)(e->x40)) + 0x200);
+        sceVu0CopyMatrix(m, (s8 *)Mdl_GetFrameData((void *)(e->model)) + 0x200);
         sceVu0SubVector(&q, &m[3], &p);
         {
             f32 d = sqrtf(sceVu0InnerProduct(&q, &q));
@@ -273,7 +162,7 @@ s32 MapObj_GetSection(s32 arg0, void *arg1, s32 *arg2) {
 }
 
 E *MapObj_FindCollider(MapObjArea *arg0_in, void *arg1_in) {
-    A0 *arg0 = (A0 *)arg0_in;
+    MapObjArea *arg0 = (MapObjArea *)arg0_in;
     A1 *arg1 = (A1 *)arg1_in;
     L l;
     E *r = NULL;
@@ -286,7 +175,7 @@ E *MapObj_FindCollider(MapObjArea *arg0_in, void *arg1_in) {
     if (arg1->f24 == 0) {
         return NULL;
     }
-    o = *arg0->f4;
+    o = *arg0->res;
     if (arg1->f20 != o) {
         return NULL;
     }
@@ -294,7 +183,7 @@ E *MapObj_FindCollider(MapObjArea *arg0_in, void *arg1_in) {
     Mdl_GetSectionPtrs(o, &l);
     idx = arg1->f3C;
     if (idx != -1) {
-        e = (E *)((u8 *)(idx * sizeof(E)) + (s32)arg0->f134);
+        e = (E *)((u8 *)(idx * sizeof(E)) + (s32)((E *)arg0->parts));
         t = base + l.tbl[e->f1A].v;
         if (t == arg1->f24) {
             r = e;
@@ -303,22 +192,22 @@ E *MapObj_FindCollider(MapObjArea *arg0_in, void *arg1_in) {
     return r;
 }
 
-void MapObj_QueryColliders(Obj_MapObj_QueryColliders *o, Tgt *t, s32 a2, u8 a3, s32 t0, s32 *out,
-        s32 n, Ent_MapObj_CheckActivate *ents) {
+void MapObj_QueryColliders(MapObjArea *o, Tgt *t, s32 a2, u8 a3, s32 t0, s32 *out, s32 n,
+        Ent_MapObj_CheckActivate *ents) {
     s32 j;
     s32 cnt;
     s32 got;
     Tgt buf;
     s32 i;
-    E80_MapObj_QueryColliders *e;
+    MapObjState *e;
     MapObjEntry *c;
-    E40 *d;
+    MapObjNode *d;
     Mdl **pp;
     X *x;
 
     cnt = 0;
-    if (o->x1D8.f.b0) {
-        Coll_QueryMapCells(t, **o->x178, a2, a3, t0, &cnt, n, ents, o, 0);
+    if (o->flags.f.b0) {
+        Coll_QueryMapCells(t, **((Mdl ***)o->part_states), a2, a3, t0, &cnt, n, ents, o, 0);
         for (j = 0; j < n; j++) {
             ents[j].o = o;
         }
@@ -330,21 +219,21 @@ void MapObj_QueryColliders(Obj_MapObj_QueryColliders *o, Tgt *t, s32 a2, u8 a3, 
             return;
         }
         if (!D_00222A52[0].f.b4) {
-            for (i = 0; i < o->n; i++) {
-                e = &o->e80[i];
-                c = &o->e30[i];
-                d = &o->e40[c->node_index];
-                if (!(e->x50 & 3) && !e->x52.f.b4 && e->x52.f.b3) {
-                    pp = e->x40;
+            for (i = 0; i < o->entry_count; i++) {
+                e = &o->states[i];
+                c = &o->entries[i];
+                d = &o->nodes[c->node_index];
+                if (!(e->status) && !e->b20 && e->b19) {
+                    pp = e->model;
                     x = **(X ***)*pp;
                     got = 0;
                     if (x->x1C) {
                         if (t->x24) {
                             Coll_QueryMapCells(&buf, *pp, a2, a3, t0, &got, n - cnt, &ents[cnt], 0,
-                                    d->x1E.f.b3);
+                                    d->unk_1C.f.c.f.b3);
                         } else {
-                            Coll_QueryMapCells(
-                                    t, *pp, a2, a3, t0, &got, n - cnt, &ents[cnt], 0, d->x1E.f.b3);
+                            Coll_QueryMapCells(t, *pp, a2, a3, t0, &got, n - cnt, &ents[cnt], 0,
+                                    d->unk_1C.f.c.f.b3);
                             if (t->x24) {
                                 t->o = o;
                                 t->e = e;
@@ -374,13 +263,12 @@ void MapColl_ClampIndex(void *a, s32 *b, s32 *c, u8 d, s32 e) {
     MapObj_QueryColliders(a, (Tgt *)b, (s32)c, d, e, NULL, 0, NULL);
 }
 
-s32 MapColl_RayVsObjects(
-        O_MapColl_RayVsObjects *o, H_MapColl_RayVsObjects *h, Q2 *src, void *a3, s32 flags) {
+s32 MapColl_RayVsObjects(MapObjArea *o, H_MapColl_RayVsObjects *h, Q2 *src, void *a3, s32 flags) {
     Q2 buf;
     s32 i;
-    E_MapColl_RayVsObjects *e;
+    MapObjState *e;
     MapObjEntry *s;
-    T_MapColl_RayVsObjects *t;
+    MapObjNode *t;
     u8 f;
 
     if (o == NULL) {
@@ -398,13 +286,13 @@ s32 MapColl_RayVsObjects(
     if (flags == 0) {
         return 0;
     }
-    if (!(o->x1D8 & 1)) {
+    if (!(o->flags.b & 1)) {
         return 0;
     }
     buf = *src;
     f = flags;
     if (f & 1) {
-        if (Coll_RayVsModel(h, **o->x178, &buf, a3, o, 0)) {
+        if (Coll_RayVsModel(h, **((s32 ***)o->part_states), &buf, a3, o, 0)) {
             sceVu0CopyVector(&buf.v[1], h);
             h->x30 = o;
             if (f & 4) {
@@ -418,20 +306,20 @@ s32 MapColl_RayVsObjects(
     if (D_00222A52[0].f.b4) {
         return h->x24;
     }
-    for (i = 0; i < o->x6E; i++) {
-        e = &o->x180[i];
-        s = &o->x138[i];
-        t = &o->x170[s->node_index];
-        if (e->x50 & 3) {
+    for (i = 0; i < o->entry_count; i++) {
+        e = &o->states[i];
+        s = &o->entries[i];
+        t = &o->nodes[s->node_index];
+        if (e->status) {
             continue;
         }
-        if (e->x52.f.b4) {
+        if (e->b20) {
             continue;
         }
-        if (!e->x52.f.b3) {
+        if (!e->b19) {
             continue;
         }
-        if (Coll_RayVsModel(h, *e->x40, &buf, a3, 0, t->x1E.f.b3)) {
+        if (Coll_RayVsModel(h, *e->model, &buf, a3, 0, t->unk_1C.f.c.f.b3)) {
             sceVu0CopyVector(&buf.v[1], h);
             h->x30 = o;
             h->x38 = e;
@@ -616,9 +504,9 @@ s32 MapColl_CapsuleCast(s8 *o, CollMeshHit *out, Vec *ray, u16 idx, u8 f1, u8 f2
     return found;
 }
 
-s32 MapColl_SphereCast(O_MapColl_SphereCast *o, CollMeshHit *out, Vec *p, u16 idx, u8 f1, u8 f2) {
+s32 MapColl_SphereCast(MapObjArea *o, CollMeshHit *out, Vec *p, u16 idx, u8 f1, u8 f2) {
     s8 *v;
-    E_MapColl_SphereCast *e;
+    MapObjState *e;
     MdlRes *c;
     MapObjNode *t;
     s32 i;
@@ -638,26 +526,26 @@ s32 MapColl_SphereCast(O_MapColl_SphereCast *o, CollMeshHit *out, Vec *p, u16 id
     if (!f1 || o == NULL) {
         return 0;
     }
-    if (o->x1D8.f.b1 || !o->x1D8.f.b0) {
+    if (o->flags.f.b1 || !o->flags.f.b0) {
         return 0;
     }
-    if (!(idx < o->x6E)) {
+    if (!(idx < o->entry_count)) {
         return 0;
     }
-    s = &o->x138[idx];
-    e = &o->x180[idx];
-    t = &o->x170[s->node_index];
+    s = &o->entries[idx];
+    e = &o->states[idx];
+    t = &o->nodes[s->node_index];
     if (!t->flags.f.b6) {
         return 0;
     }
-    if ((e->x50 & 3) || e->x52.f.b4 || !e->x52.f.b3) {
+    if ((e->status) || e->b20 || !e->b19) {
         return 0;
     }
-    r = e->x70.w + p->w;
-    if (!(Vec_DistSq(p, &e->x70) <= r * r)) {
+    r = e->unk_70.w + p->w;
+    if (!(Vec_DistSq(p, &e->unk_70) <= r * r)) {
         return 0;
     }
-    if (e->x40 == NULL || (h = *e->x40) == NULL) {
+    if (e->model == NULL || (h = *e->model) == NULL) {
         return 0;
     }
     if (h->res == NULL || (c = (MdlRes *)*h->res) == NULL) {
@@ -666,7 +554,7 @@ s32 MapColl_SphereCast(O_MapColl_SphereCast *o, CollMeshHit *out, Vec *p, u16 id
     tbl = (CollMeshOffsets *)((u32)c + 0x40 + c->mesh_count * 16 + c->motion_count * 8 +
                               c->unk_18 * 4);
     data = (u8 *)*c->base_w;
-    v = Mdl_GetFrameData((void *)((s32)e->x40));
+    v = Mdl_GetFrameData((void *)((s32)e->model));
     if (v == NULL || c->unk_1C == 0) {
         return 0;
     }
@@ -676,7 +564,7 @@ s32 MapColl_SphereCast(O_MapColl_SphereCast *o, CollMeshHit *out, Vec *p, u16 id
             ent = tbl[k];
             if (ent[MESH_COUNTS] != 0 && ent[MESH_BOUNDS] != 0 &&
                     Coll_SphereVsMesh(out, ent, data, p, (Mtx *)(v + (i + 1) * 0x140 + 0xC0), f1,
-                            !(e->x60 > 1.0f)) != 0) {
+                            !(e->unk_60 > 1.0f)) != 0) {
                 out->model = c;
                 out->part = i;
                 out->object = o;

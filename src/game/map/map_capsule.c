@@ -20,7 +20,7 @@ s32 Map_RaycastCapsule(Vec *a0, Vec *a1, s32 a2, s32 a3, Rec40c *out) {
     for (i = 0; i < 2; i++) {
         MapObjArea **q = ((MapObjArea ***)((s8 *)&map_sbss_00201E80 + 8))[i];
 
-        if (q == 0 || !(((*q)->x1D8b) & 1)) {
+        if (q == 0 || !(((*q)->flags.b) & 1)) {
             res[i] = 0;
         } else {
             res[i] = MapColl_CapsuleCastAll(*q, &m[i], seg, a2, a3);

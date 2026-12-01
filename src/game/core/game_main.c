@@ -271,7 +271,7 @@ void Tex_UploadQueuedWrap(void);
 void Fx_FreeSpriteBuffer(void);
 s32 Map_StreamGetResult(Out *);
 void Map_SetupLights(void *, s32);
-void Map_SetupPointLights(O *, s32);
+void Map_SetupPointLights(MapObjArea *, s32);
 u8 Save_GetByte2E(void);
 void ScreenFx_SetFadeTarget(f32, void *);
 void Sfx_InitSystem(s32, s32, s32);
@@ -694,7 +694,7 @@ void Frame_RenderGame(void) {
 
 static inline s32 IS_Frame_UpdateGame(MapObjArea **p) {
     if (p != NULL) {
-        return ((*p)->x1D8b & 1) != 0;
+        return ((*p)->flags.b & 1) != 0;
     } else {
         return 0;
     }
@@ -902,7 +902,7 @@ void Loading_Loop(s32 arg0) {
                 i = IDX;
                 ARR[i] = info.x18;
                 Map_SetupLights((void *)(*ARR[i]), i);
-                Map_SetupPointLights((O *)(*ARR[IDX]), IDX);
+                Map_SetupPointLights((MapObjArea *)(*ARR[IDX]), IDX);
                 if (game_main_sbss_00201EA4 == 1) {
                     if (Save_GetByte2E() == 1) {
                         Player_LoadStartPos(*ARR[IDX]);
@@ -1027,7 +1027,7 @@ void Game_StartSession(s32 arg0) {
 
 static inline s32 IS_Game_MainLoop(MapObjArea **p) {
     if (p != NULL) {
-        return ((*p)->x1D8b & 1) != 0;
+        return ((*p)->flags.b & 1) != 0;
     } else {
         return 0;
     }

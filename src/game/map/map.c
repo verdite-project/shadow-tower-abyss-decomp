@@ -34,50 +34,15 @@ typedef struct {
     u8 p[0xA];
 } T_Map_StreamUpdate;
 
-/* a view of MapObjArea, not merged */
-typedef struct {
-    s32 id;
-    u8 pad[0x6E];
-    u16 x72;
-    u8 p74[0xCC];
-    T_Map_StreamUpdate *x140;
-    u8 p144[0x40];
-    Word2 *x184;
-} O_MapObj_DropItem;
-
-typedef struct {
-    s32 x0;
-    char p[0x8A];
-    s16 x8E;
-} U_Map_FindLoaded;
-
 typedef struct {
     s32 id;
 } O_Map_GetLightIndex;
-
-typedef struct {
-    char pad[0x1D8];
-    u8 b0 : 1;
-} O2;
 
 typedef struct {
     u8 pad[0x20];
     u16 x20;
     u8 pad2[0x30 - 0x22];
 } Ent;
-
-/* a view of MapObjArea, not merged */
-typedef struct {
-    s32 id;
-    u8 pad[0x72];
-    u16 x76;
-    u8 pad2[0x148 - 0x78];
-    Ent *x148;
-    u8 pad3[0x18C - 0x14C];
-    u32 *x18C;
-    u8 pad4[0x1D8 - 0x190];
-    u8 x1D8;
-} O_Map_GetGlowIndex;
 
 extern G2C4 *D_002022C4;
 extern BF D_00222A54[];
@@ -337,20 +302,20 @@ void Map_StreamInit(void) {
 #define D (map_sbss_00201E80[3])
 
 void MapObj_DropItem(u16 a0, u16 a1) {
-    O_MapObj_DropItem **h;
+    MapObjArea **h;
     s32 i;
-    O_MapObj_DropItem *o;
+    MapObjArea *o;
 
     h = 0;
     if (C) {
-        O_MapObj_DropItem *t = *C;
+        MapObjArea *t = *C;
 
         if (t && t->id == a0) {
             h = C;
         }
     }
     if (D) {
-        O_MapObj_DropItem *t = *D;
+        MapObjArea *t = *D;
 
         if (t && t->id == a0) {
             h = D;
@@ -360,18 +325,18 @@ void MapObj_DropItem(u16 a0, u16 a1) {
         return;
     }
     i = 0;
-    if (0 < (*h)->x72) {
+    if (0 < (*h)->ite_count) {
         do {
             Word2 *u;
             T_Map_StreamUpdate *t;
 
-            t = &(*h)->x140[i];
-            u = &(*h)->x184[i];
+            t = &((T_Map_StreamUpdate *)(*h)->items)[i];
+            u = &((Word2 *)(*h)->item_states)[i];
             if (t->x1C == a1) {
                 ItemObj_DropToGround(h, u->x0, *h);
             }
             i++;
-        } while (i < (*h)->x72);
+        } while (i < (*h)->ite_count);
     }
 }
 
@@ -425,23 +390,23 @@ s32 *Map_FindLoaded(s32 arg0) {
 }
 
 void Map_SetVar(s32 arg0, s16 arg1) {
-    U_Map_FindLoaded *r = 0;
+    MapObjArea *r = 0;
 
-    if ((map_sbss_00201E88 ? (*map_sbss_00201E88)->x1D8.b0 != 0 : 0) &&
-            ((U_Map_FindLoaded *)*map_sbss_00201E88)->x0 == arg0) {
-        r = (U_Map_FindLoaded *)*map_sbss_00201E88;
+    if ((map_sbss_00201E88 ? (*map_sbss_00201E88)->flags.f.b0 != 0 : 0) &&
+            ((MapObjArea *)*map_sbss_00201E88)->id == arg0) {
+        r = (MapObjArea *)*map_sbss_00201E88;
     }
-    if ((map_sbss_00201E8C ? (*map_sbss_00201E8C)->x1D8.b0 != 0 : 0) &&
-            ((U_Map_FindLoaded *)*map_sbss_00201E8C)->x0 == arg0) {
-        r = (U_Map_FindLoaded *)*map_sbss_00201E8C;
+    if ((map_sbss_00201E8C ? (*map_sbss_00201E8C)->flags.f.b0 != 0 : 0) &&
+            ((MapObjArea *)*map_sbss_00201E8C)->id == arg0) {
+        r = (MapObjArea *)*map_sbss_00201E8C;
     }
     if (r) {
-        r->x8E = arg1;
+        r->unk_8E = arg1;
     }
 }
 
 static inline s32 act(O_Map_GetLightIndex **p) {
-    return p ? (((O2 *)*p)->b0 != 0) : 0;
+    return p ? (((MapObjArea *)*p)->flags.f.b0 != 0) : 0;
 }
 
 s16 Map_GetLightIndex(s32 id, s32 base) {
@@ -461,18 +426,18 @@ s16 Map_GetLightIndex(s32 id, s32 base) {
     return base + r * 64;
 }
 
-#define TB ((O_Map_GetGlowIndex ***)&map_sbss_00201E80)
+#define TB ((MapObjArea ***)&map_sbss_00201E80)
 
-static inline O_Map_GetGlowIndex *get(s32 arg0) {
+static inline MapObjArea *get(s32 arg0) {
     s32 var_v1;
     s32 var_v1_2;
-    O_Map_GetGlowIndex *t;
-    O_Map_GetGlowIndex *t2;
-    O_Map_GetGlowIndex *r;
+    MapObjArea *t;
+    MapObjArea *t2;
+    MapObjArea *r;
 
     r = NULL;
     if (TB[2] != NULL) {
-        var_v1 = ((*TB[2])->x1D8 & 1) != 0;
+        var_v1 = ((*TB[2])->flags.b & 1) != 0;
     } else {
         var_v1 = 0;
     }
@@ -482,7 +447,7 @@ static inline O_Map_GetGlowIndex *get(s32 arg0) {
             r = t;
         }
     }
-    var_v1_2 = TB[3] != NULL ? ((*TB[3])->x1D8 & 1) != 0 : 0;
+    var_v1_2 = TB[3] != NULL ? ((*TB[3])->flags.b & 1) != 0 : 0;
     if (var_v1_2 != 0) {
         t2 = *TB[3];
         if (t2->id == arg0) {
@@ -493,15 +458,15 @@ static inline O_Map_GetGlowIndex *get(s32 arg0) {
 }
 
 u16 Map_GetGlowIndex(s32 arg0, s32 arg1) {
-    O_Map_GetGlowIndex *p;
+    MapObjArea *p;
     Ent *e;
     s32 i;
 
     p = get(arg0);
     if (p != NULL) {
-        for (i = 0; i < p->x76; i++) {
-            if (arg1 == p->x148[i].x20 % 100) {
-                return p->x18C[i];
+        for (i = 0; i < p->ltp_count; i++) {
+            if (arg1 == ((Ent *)p->ltp)[i].x20 % 100) {
+                return ((u32 *)p->unk_18C)[i];
             }
         }
     }

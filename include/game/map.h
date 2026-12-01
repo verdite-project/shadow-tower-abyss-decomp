@@ -60,7 +60,7 @@ s32 MapObj_GetSection(s32 arg0, void *arg1, s32 *arg2);
 void MapObj_SendEvent(void *arg0, s32 arg1);
 s32 **Map_AllocAreaBuf(s32 n);
 void Map_BuildNodeMatrix(void *o, E_Map_BuildNodeMatrix *e);
-void Map_CopyOrigin(MapObjArea *obj_in, void *v_in);
+void Map_CopyOrigin(MapObjArea *obj, void *v);
 void Map_DecodeTransform(s8 *arg0, s8 *arg1, s8 *arg2, s8 *arg3);
 void Map_Draw(s32 o_in);
 MapChunk *Map_FindChunk(MapObjArea *index, s32 root_in, s32 base);

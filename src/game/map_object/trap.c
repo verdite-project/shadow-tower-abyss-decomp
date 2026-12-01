@@ -2,26 +2,6 @@
 #include "game/map_object.h"
 
 typedef struct {
-    u8 st : 2;
-    u8 b2 : 1;
-} F50;
-
-typedef struct {
-    u8 p : 3;
-    u8 v : 1;
-} BF3;
-
-typedef struct {
-    u8 p : 7;
-    u8 v : 1;
-} BF7;
-
-typedef struct {
-    u8 p : 2;
-    u8 v : 2;
-} BF2_2;
-
-typedef struct {
     u8 pad[8];
     u16 h8;
 } Key;
@@ -33,73 +13,72 @@ s32 Rand_Next(void);
 void Attack_PlaySe(s32, s32, Key *, s32, s32);
 void Attack_SpawnSfx(s32, u8 *, s32, s32, Key *, s32, s32);
 
-static inline s8 *getT(s8 *p, s8 *e30, s8 *e) {
-    s8 *base = *(s8 **)(p + 0x170);
-    s8 *t = base + (*(u16 *)(e30 + 0x18) << 6);
+static inline MapObjNode *getT(MapObjArea *p, MapObjEntry *e30, MapObjState *e) {
+    MapObjNode *base = p->nodes;
+    MapObjNode *t = &base[e30->node_index];
 
-    if ((*(u8 *)(e + 0x50) & 3) && ((BF3 *)(t + 0x12))->v) {
-        return base + (*(u16 *)(t + 6) << 6);
+    if (e->status && t->flags.f.b3) {
+        return &base[t->alternate_node_index];
     }
     return t;
 }
 
-void Trap_UpdateIdle(MapObjArea *p_in, s32 i_in, f32 dt, f32 unused3) {
-    s8 *p = (s8 *)p_in;
+void Trap_UpdateIdle(MapObjArea *p, s32 i_in, f32 dt, f32 unused3) {
     u32 i = (u32)i_in;
-    s8 *e30;
-    s8 *e;
-    s8 *t;
+    MapObjEntry *e30;
+    MapObjState *e;
+    MapObjNode *t;
     s32 st;
 
-    e = *(s8 **)(p + 0x180) + (i << 7);
-    e30 = *(s8 **)(p + 0x138) + i * 0x30;
+    e = &p->states[i];
+    e30 = &p->entries[i];
     t = getT(p, e30, e);
-    st = *(u8 *)(e + 0x50) & 3;
+    st = e->status;
     switch ((u8)st) {
     case 0:
         Trap_SetState(p, i, dt);
         break;
     case 1:
-        if (((F50 *)(e + 0x50))->b2) {
+        if (e->b2) {
             break;
         }
-        if (((BF7 *)(t + 0x12))->v) {
-            ((F50 *)(e + 0x50))->st = 2;
-            *(f32 *)(e + 0x5C) = 1.0f;
+        if (t->flags.f.b7) {
+            e->status = 2;
+            e->timer = 1.0f;
             break;
         }
-        ((F50 *)(e + 0x50))->st = 3;
-        ((Rec1d *)(e + 0x52))->b4 = 1;
+        e->status = 3;
+        e->b20 = 1;
         break;
     case 2:
-        *(f32 *)(e + 0x5C) -= dt;
-        if (*(f32 *)(e + 0x5C) < 0.0f) {
-            ((F50 *)(e + 0x50))->st = 3;
-            ((Rec1d *)(e + 0x52))->b3 = 0;
-            ((Rec1d *)(e + 0x52))->b4 = 1;
+        e->timer -= dt;
+        if (e->timer < 0.0f) {
+            e->status = 3;
+            e->b19 = 0;
+            e->b20 = 1;
             break;
         }
-        *(f32 *)(e + 0x58) = *(f32 *)(e + 0x5C);
+        e->alpha = e->timer;
         break;
     case 3:
-        ((Rec1d *)(e + 0x52))->b4 = 1;
+        e->b20 = 1;
         break;
     }
 }
 
-void Trap_SetState(s8 *p, u32 i, f32 dt) {
-    s8 *e30;
-    s8 *e;
-    s8 *t;
+void Trap_SetState(MapObjArea *p, u32 i, f32 dt) {
+    MapObjEntry *e30;
+    MapObjState *e;
+    MapObjNode *t;
     s8 ****pp;
 
-    e30 = *(s8 **)(p + 0x138) + i * 0x30;
-    e = *(s8 **)(p + 0x180) + (i << 7);
-    t = *(s8 **)(p + 0x170) + (*(u16 *)(e30 + 0x18) << 6);
-    if ((*(u8 *)(e + 0x50) & 3) && ((BF3 *)(t + 0x12))->v) {
-        pp = *(s8 *****)(e + 0x44);
+    e30 = &p->entries[i];
+    e = &p->states[i];
+    t = &p->nodes[e30->node_index];
+    if (e->status && t->flags.f.b3) {
+        pp = (s8 ****)e->alternate_model;
     } else {
-        pp = *(s8 *****)(e + 0x40);
+        pp = (s8 ****)e->model;
     }
     if (pp == NULL || *pp == NULL) {
         return;
@@ -107,16 +86,16 @@ void Trap_SetState(s8 *p, u32 i, f32 dt) {
     if (**pp == NULL || ***pp == NULL || *(u16 *)(***pp + 0x16) <= 0) {
         return;
     }
-    if (!((BF7 *)(e + 0x52))->v || ((BF2_2 *)(e30 + 0x24))->v != 2) {
+    if (!e->b23 || e30->flags.mode != 2) {
         return;
     }
-    if (((Rec1f *)(e + 0x50))->v) {
+    if (e->b2) {
         return;
     }
-    *(f32 *)(e + 0x5C) -= dt;
-    if (*(f32 *)(e + 0x5C) <= 0.0f) {
+    e->timer -= dt;
+    if (e->timer <= 0.0f) {
         MapObj_SetAnimFrame(p, i, 0, 0, 0.0f, 1.0f);
-        *(f32 *)(e + 0x5C) = 1.0f + 2.0f * (0.000015259022f * (f32)((u32)Rand_Next() & 0xFFFF));
+        e->timer = 1.0f + 2.0f * (0.000015259022f * (f32)((u32)Rand_Next() & 0xFFFF));
     }
 }
 

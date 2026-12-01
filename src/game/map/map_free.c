@@ -15,47 +15,9 @@ typedef struct {
 } O_Map_FreeArea;
 
 typedef struct {
-    u8 pad[0x40];
-    s32 x40;
-    s32 x44;
-    u8 pad48[0xC];
-    s32 x54;
-    u8 pad58[0x28];
-} E_Map_FreeArea;
-
-typedef struct {
     s32 p;
     s32 pad;
 } P8_Map_FreeArea;
-
-/* a view of MapObjArea, not merged */
-typedef struct {
-    s32 pad0;
-    O_Map_FreeArea *o;
-    s32 x8;
-    s32 xC;
-    u8 pad10[0x14];
-    s32 x24;
-    u8 pad28[0x46];
-    u16 n6E;
-    u16 n70;
-    u8 pad72[4];
-    u16 n76;
-    u16 n78;
-    u8 pad7A[8];
-    u16 n82;
-    u8 pad84[0x30];
-    u8 xB4[0xC4];
-    s32 *x178;
-    P8_Map_FreeArea *x17C;
-    E_Map_FreeArea *x180;
-    u8 pad184[8];
-    s32 *x18C;
-    P8_Map_FreeArea *x190;
-    u8 pad194[4];
-    s32 x198[16];
-    u8 f1D8;
-} S_Map_FreeArea;
 
 typedef struct {
     f32 v[4];
@@ -97,16 +59,6 @@ typedef struct {
     s32 x;
 } E_Map_InitObjects;
 
-/* a view of MapObjArea, not merged */
-typedef struct {
-    char pad[0x70];
-    u16 n;
-    char p72[0x1E];
-    s32 a[7];
-    char pac[0xD0];
-    E_Map_InitObjects *e;
-} Obj;
-
 extern MapObjArea **player_sbss_002022BC;
 extern s32 D_002022C4;
 extern s32 map_sbss_00201E88;
@@ -127,66 +79,66 @@ s32 Save_GetByte2E(void);
 MapObjArea **player_sbss_002022BC;
 u32 sound_sbss_002022B8;
 
-void Map_FreeArea(S_Map_FreeArea **a0) {
-    S_Map_FreeArea *s;
+void Map_FreeArea(MapObjArea **a0) {
+    MapObjArea *s;
     O_Map_FreeArea *o;
     s32 i;
-    E_Map_FreeArea *e;
+    MapObjState *e;
 
     if (a0 == NULL || (s = *a0) == NULL) {
         return;
     }
-    o = s->o;
+    o = ((O_Map_FreeArea *)s->res);
     if (player_sbss_002022BC == a0) {
         player_sbss_002022BC = NULL;
     }
-    if (s->f1D8 & 1) {
+    if (s->flags.b & 1) {
         Map_ResetArea(*a0);
-        for (i = 0; i < s->n6E; i++) {
-            e = &s->x180[i];
-            if (e->x54) {
-                Sfx_Release(e->x54);
+        for (i = 0; i < s->entry_count; i++) {
+            e = &s->states[i];
+            if (e->sfx) {
+                Sfx_Release((s32)e->sfx);
             }
-            Mdl_DestroyInstance(map_area_load_sbss_002022D0, (s32 **)(e->x40));
-            if (e->x44) {
-                Mdl_DestroyInstance(map_area_load_sbss_002022D0, (s32 **)(e->x44));
+            Mdl_DestroyInstance(map_area_load_sbss_002022D0, e->model);
+            if (e->alternate_model) {
+                Mdl_DestroyInstance(map_area_load_sbss_002022D0, e->alternate_model);
             }
         }
-        for (i = 0; i < s->n82; i++) {
-            Enemy_Destroy(s->x198[i]);
+        for (i = 0; i < s->enemy_count; i++) {
+            Enemy_Destroy(s->enemies[i]);
         }
-        for (i = 0; i < s->n70; i++) {
-            if (s->x17C[i].p) {
-                Enemy_Destroy(s->x17C[i].p);
+        for (i = 0; i < s->spawn_count; i++) {
+            if (((P8_Map_FreeArea *)s->spawn_states)[i].p) {
+                Enemy_Destroy(((P8_Map_FreeArea *)s->spawn_states)[i].p);
             }
         }
         ItemObj_FreeOwned(a0);
-        for (i = 0; i < s->n78; i++) {
-            if (s->x190[i].p) {
-                Sfx_Release(s->x190[i].p);
+        for (i = 0; i < s->sfx_count; i++) {
+            if (((P8_Map_FreeArea *)s->sfx_slots)[i].p) {
+                Sfx_Release(((P8_Map_FreeArea *)s->sfx_slots)[i].p);
             }
         }
-        Sfx_RegisterList(s->xB4, 0x20);
-        for (i = 0; i < s->n76; i++) {
-            Glow_Enable(s->x18C[i]);
+        Sfx_RegisterList(s->sfx_list, 0x20);
+        for (i = 0; i < s->ltp_count; i++) {
+            Glow_Enable(s->unk_18C[i]);
         }
         Mdl_ReleaseTexAnims(o);
         if (o->m->b4) {
             Tex_ReleaseList(o->m->base_i);
         }
-        Mdl_DestroyInstance(map_area_load_sbss_002022D0, (s32 **)(*s->x178));
-        if (s->xC) {
-            Pool_Free((void *)(D_002022C4), (void *)((void *)s->xC));
+        Mdl_DestroyInstance(map_area_load_sbss_002022D0, (s32 **)(*((s32 *)s->part_states)));
+        if (s->script) {
+            Pool_Free((void *)(D_002022C4), (void *)((void *)s->script));
         }
-        Pool_Free((void *)(D_002022C4), (void *)((void *)s->x8));
+        Pool_Free((void *)(D_002022C4), (void *)((void *)s->work));
     } else if (o) {
         Mdl_ReleaseTexAnims(o);
         if (o->m->b4) {
             Tex_ReleaseList(o->m->base_i);
         }
         Mdl_Free((s32 *)(map_area_load_sbss_002022D0), (MdlRes **)(o));
-    } else if (s->x24) {
-        Pool_Free((void *)(D_002022C4), (void *)((void *)s->x24));
+    } else if (s->unk_24) {
+        Pool_Free((void *)(D_002022C4), (void *)((void *)s->unk_24));
     }
     Pool_Free((void *)(D_002022C4), (void *)(a0));
 }
@@ -260,15 +212,15 @@ void Map_SpawnSfx(MapObjArea *s) {
     P8_Map_SpawnSfx *p;
 
     sceVu0CopyVector(v, &s->offset);
-    for (i = 0; i < s->x78; i++) {
-        e = &((E_Map_SpawnSfx *)s->x150)[i];
-        p = &((P8_Map_SpawnSfx *)s->x190)[i];
+    for (i = 0; i < s->sfx_count; i++) {
+        e = &((E_Map_SpawnSfx *)s->sfx_entries)[i];
+        p = &((P8_Map_SpawnSfx *)s->sfx_slots)[i];
         if (Sfx_IsLoaded(e->id)) {
             p->obj = (s8 *)Sfx_Spawn(e->id, e->f.b0, e->f.b1, e->f.b2);
             p->f.b0 = 1;
         } else {
-            p->obj = Sfx_SpawnFromStam(
-                    e->id, ((O_Map_SpawnSfx *)s->res)->m->x10, s->xB4, e->f.b0, e->f.b1, e->f.b2);
+            p->obj = Sfx_SpawnFromStam(e->id, ((O_Map_SpawnSfx *)s->res)->m->x10, s->sfx_list,
+                    e->f.b0, e->f.b1, e->f.b2);
             p->f.b0 = 0;
         }
         if (e->f.b0) {
@@ -330,17 +282,17 @@ void Map_SpawnItems(s8 *arg0, s32 arg1) {
 }
 
 void Map_InitObjects(MapObjArea *o_in) {
-    Obj *o = (Obj *)o_in;
+    MapObjArea *o = (MapObjArea *)o_in;
     u32 i;
 
-    o->a[0] = 0;
-    o->a[1] = 0;
-    o->a[2] = 0;
-    o->a[3] = 0;
-    o->a[4] = 0;
-    o->a[5] = 0;
-    o->a[6] = 0;
-    for (i = 0; i < o->n; i++) {
-        o->e[i].v = 0;
+    o->unk_90[0] = 0;
+    o->unk_90[1] = 0;
+    o->unk_98[0] = 0;
+    o->unk_98[1] = 0;
+    o->unk_A0[0] = 0;
+    o->unk_A0[1] = 0;
+    o->unk_A8 = 0;
+    for (i = 0; i < o->spawn_count; i++) {
+        ((E_Map_InitObjects *)o->spawn_states)[i].v = 0;
     }
 }

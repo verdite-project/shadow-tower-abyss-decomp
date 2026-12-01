@@ -13,26 +13,11 @@ typedef struct {
     u8 pad[7];
 } EA;
 
-/* a view of MapObjArea, not merged */
-typedef struct {
-    s32 id;
-    u8 pad4[0xC];
-    Vec pos;
-    u8 pad20[0x5C];
-    u16 x7C;
-    u16 x7E;
-    u8 pad80[0xE8];
-    EA *x168;
-    Rec30 *x16C;
-    u8 pad170[0x68];
-    Flags8 x1D8;
-} S;
-
 typedef struct {
     u8 pad0[0x10];
     s32 x10;
     u8 pad14[4];
-    S **x18;
+    MapObjArea **x18;
     u8 pad1C[4];
 } Info;
 
@@ -45,7 +30,7 @@ typedef struct {
 
 extern s32 map_sbss_00201E80;
 
-#define PP(i) (((S ***)(&map_sbss_00201E80 + 2))[i])
+#define PP(i) (((MapObjArea ***)(&map_sbss_00201E80 + 2))[i])
 
 extern Vec gfx_build_view_matrices_bss_004B4BD0;
 
@@ -56,7 +41,7 @@ void Map_FreeArea(void *);
  * area through *PP(n) instead of reusing o. Reusing o there turns the
  * loader's o into a late temporary and rotates the saved registers.
  * cur is declared last. */
-void Map_LoadArea(S *a0, K *k, s32 a2) {
+void Map_LoadArea(MapObjArea *a0, K *k, s32 a2) {
     Info info;
     Vec v;
     Vec b0;
@@ -64,10 +49,10 @@ void Map_LoadArea(S *a0, K *k, s32 a2) {
     Vec b1;
     Vec t2;
     s16 side;
-    S *o2;
+    MapObjArea *o2;
     s32 j;
     Rec30 *e2;
-    S *o;
+    MapObjArea *o;
     s32 i;
     EA *e;
     s32 r;
@@ -79,26 +64,28 @@ void Map_LoadArea(S *a0, K *k, s32 a2) {
     if (a0->id == k->key) {
         return;
     }
-    if (((S **)(&map_sbss_00201E80)[2]) && *((S **)(&map_sbss_00201E80)[2]) == a0) {
+    if (((MapObjArea **)(&map_sbss_00201E80)[2]) &&
+            *((MapObjArea **)(&map_sbss_00201E80)[2]) == a0) {
         side = 0;
     }
-    if (((S **)(&map_sbss_00201E80)[3]) && *((S **)(&map_sbss_00201E80)[3]) == a0) {
+    if (((MapObjArea **)(&map_sbss_00201E80)[3]) &&
+            *((MapObjArea **)(&map_sbss_00201E80)[3]) == a0) {
         side = 1;
     }
     n = !side;
     if ((&map_sbss_00201E80)[1] != n && PP(side)) {
-        sceVu0CopyVector(&v, &(*PP(side))->pos);
+        sceVu0CopyVector(&v, &(*PP(side))->offset);
         if (v.x != 0.0f || v.y != 0.0f || v.z != 0.0f) {
             gfx_build_view_matrices_sbss_002022C0 = 1;
             v.w = 0.0f;
             sceVu0CopyVector(&gfx_build_view_matrices_bss_004B4BD0, &v);
         }
     }
-    if (((S **)(&map_sbss_00201E80)[2])) {
-        sceVu0CopyVector(&v, &(*((S **)(&map_sbss_00201E80)[2]))->pos);
+    if (((MapObjArea **)(&map_sbss_00201E80)[2])) {
+        sceVu0CopyVector(&v, &(*((MapObjArea **)(&map_sbss_00201E80)[2]))->offset);
     }
-    if (((S **)(&map_sbss_00201E80)[3])) {
-        sceVu0CopyVector(&v, &(*((S **)(&map_sbss_00201E80)[3]))->pos);
+    if (((MapObjArea **)(&map_sbss_00201E80)[3])) {
+        sceVu0CopyVector(&v, &(*((MapObjArea **)(&map_sbss_00201E80)[3]))->offset);
     }
     cur = n;
     (&map_sbss_00201E80)[1] = cur;
@@ -110,7 +97,7 @@ void Map_LoadArea(S *a0, K *k, s32 a2) {
         if (k->key == (*PP(n))->id) {
             return;
         }
-        f = &(*PP(n))->x1D8;
+        f = &(*PP(n))->flags;
         if (!f->f.b3) {
             f->f.b3 = 1;
             return;
@@ -128,10 +115,10 @@ void Map_LoadArea(S *a0, K *k, s32 a2) {
                 Map_StreamStart();
                 PP(n) = info.x18;
                 o = *PP(n);
-                sceVu0CopyVector(&b0, &o->pos);
+                sceVu0CopyVector(&b0, &o->offset);
                 LightGroup_Clear(cur);
-                for (i = 0; i < o->x7C; i++) {
-                    e = &o->x168[i];
+                for (i = 0; i < o->fog_count; i++) {
+                    e = &((EA *)o->fog)[i];
                     if (e->x38 == 0) {
                         sceVu0CopyVector(&t, &e->a);
                         sceVu0AddVector(&t, &t, &b0);
@@ -140,10 +127,10 @@ void Map_LoadArea(S *a0, K *k, s32 a2) {
                     }
                 }
                 o2 = *PP(n);
-                sceVu0CopyVector(&b1, &o2->pos);
+                sceVu0CopyVector(&b1, &o2->offset);
                 PointLightGroup_Clear(cur);
-                for (j = 0; j < o2->x7E; j++) {
-                    e2 = &o2->x16C[j];
+                for (j = 0; j < o2->eff_count; j++) {
+                    e2 = &((Rec30 *)o2->eff)[j];
                     sceVu0CopyVector(&t2, &e2->a);
                     sceVu0AddVector(&t2, &t2, &b1);
                     t2.w = e2->a.w;

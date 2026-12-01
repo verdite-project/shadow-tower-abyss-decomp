@@ -34,11 +34,6 @@ void Enemy_GetScreenSize(Actor *actor, f32 *outWidth, f32 *outHeight);
 #include "game/script.h"
 
 typedef struct {
-    u8 p[0x6E];
-    u16 n;
-} O;
-
-typedef struct {
     u8 p[0x24];
     s32 x24;
 } Out;
@@ -47,11 +42,6 @@ typedef struct {
     u8 pad[0x24];
     s32 hit;
 } Res_Enemy_RaycastMapB;
-
-typedef struct {
-    u8 pad[0x6E];
-    u16 n;
-} Obj_Enemy_RaycastMapB;
 
 typedef struct {
     u128 a;
@@ -230,9 +220,8 @@ u8 Enemy_TryStartTurnMotion(Actor *a);
 u8 Enemy_TryStartAttackMotion(Actor *a, u8 b, u8 c);
 u8 Enemy_TryStartReactMotion(Actor *a, u8 b);
 void Enemy_ResetVectors(void *o_in, u8 unused1);
-s32 Enemy_RaycastMapA(O *o, Out *out, Rec20B *v, u8 m2, u8 m1);
-s32 Enemy_RaycastMapB(
-        Obj_Enemy_RaycastMapB *o, Res_Enemy_RaycastMapB *res, Rec20B *ray, s32 a3, u8 f);
+s32 Enemy_RaycastMapA(MapObjArea *o, Out *out, Rec20B *v, u8 m2, u8 m1);
+s32 Enemy_RaycastMapB(MapObjArea *o, Res_Enemy_RaycastMapB *res, Rec20B *ray, s32 a3, u8 f);
 s32 Enemy_RaycastMapC(s8 *o, Word16 *res, Ray_Enemy_RaycastMapC *src, s32 mode, u8 fl);
 ActorPart *Enemy_GetPart(Actor *a, u8 i);
 ActorPartDef *Enemy_GetPartValue(Actor *a, u8 i);

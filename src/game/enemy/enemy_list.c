@@ -69,18 +69,6 @@ typedef struct {
     u8 xBC;
 } G2;
 
-/* a view of MapObjArea, not merged */
-typedef struct {
-    u8 pad0[0x8C];
-    s16 x8C;
-    s16 x8E;
-    u8 pad90[0x154 - 0x90];
-    s32 *x154;
-    G2 *x158;
-    u8 pad15C[0x188 - 0x15C];
-    MdlLights *x188;
-} G;
-
 typedef Bits8 B8;
 
 typedef struct {
@@ -551,12 +539,12 @@ void Enemy_Draw(Actor *o) {
     s8 *r;
     ActorPart *ee;
     ActorCtl *b;
-    G *g;
+    MapObjArea *g;
     ActorBody *e;
     A_Enemy_Draw *a3;
     A_Enemy_Draw *a2;
-    G **pp;
-    G *t;
+    MapObjArea **pp;
+    MapObjArea *t;
     s32 *tb;
     s32 m1;
     s32 m0;
@@ -602,16 +590,16 @@ void Enemy_Draw(Actor *o) {
                 *map_sbss_00201E80[3] == e->area) {
             g = e->area;
         }
-        tb = g->x154;
-        sel = g->x8C;
-        if (g->x8E != -2) {
-            sel = g->x8E;
+        tb = g->grp;
+        sel = g->unk_8C;
+        if (g->unk_8E != -2) {
+            sel = g->unk_8E;
         }
         if (sel != -1) {
             m1 = tb[sel];
         }
-        if ((pp = player_sbss_002022BC) != NULL && (t = *pp) != NULL && t != g && t->x8C != -1) {
-            m0 = t->x154[t->x8C + 0x20];
+        if ((pp = player_sbss_002022BC) != NULL && (t = *pp) != NULL && t != g && t->unk_8C != -1) {
+            m0 = t->grp[t->unk_8C + 0x20];
         }
         if (sel == -1) {
             if (a3 != NULL) {
@@ -646,13 +634,13 @@ void Enemy_Draw(Actor *o) {
             }
         }
         if (g != NULL) {
-            low = g->x158->xBC & 1;
+            low = ((G2 *)g->sys)->xBC & 1;
         }
     }
     if (idx == -1 || g == NULL) {
         *(MdlLights *)(r + 0x10) = glow_init_bss_0030D0E0;
     } else {
-        *(MdlLights *)(r + 0x10) = g->x188[idx];
+        *(MdlLights *)(r + 0x10) = g->lights[idx];
     }
     Enemy_SetVisible(o, 1, 0);
     o->unk_5A1.f.b6 = 1;
@@ -796,7 +784,7 @@ void Enemies_DrawAll(void) {
                     MapObjArea **rr = p->area;
                     MapObjArea *r;
 
-                    if (rr == NULL || (r = *rr) == NULL || !r->x1D8.b3) {
+                    if (rr == NULL || (r = *rr) == NULL || !r->flags.f.b3) {
                         u8 f = p->unk_5A0.b;
 
                         if ((f & 1) && ((u64)((s64)f << 0x3D) >> 0x3F) && Enemy_CanAct(p) != 0) {

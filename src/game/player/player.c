@@ -516,7 +516,7 @@ void Player_UpdateArea(Actor *a) {
         e = 0;
         h = (*(MapObjArea ***)&player_sbss_002022BC);
         if (n->x1E != -1) {
-            e = &((T158 *)(*h)->x158)->x36[n->x1E * 8];
+            e = &((T158 *)(*h)->sys)->x36[n->x1E * 8];
         }
         if (e != 0) {
             Map_LoadArea((void *)(*h), (void *)(e), n->b3);
@@ -526,7 +526,7 @@ void Player_UpdateArea(Actor *a) {
         e = 0;
         (*(MapObjArea ***)&player_sbss_002022BC) = (MapObjArea **)Map_FindLoaded((s32)mm);
         if (((C8 *)p->base->unk_C8)->x26 != -1) {
-            e = &((T158 *)mm->x158)->x36[((C8 *)p->base->unk_C8)->x26 * 8];
+            e = &((T158 *)mm->sys)->x36[((C8 *)p->base->unk_C8)->x26 * 8];
         }
         if (e != 0) {
             Map_LoadArea((void *)(mm), (void *)(e), (s32)(0));
@@ -552,10 +552,10 @@ void Player_UpdateArea(Actor *a) {
             f = 1.0f / (60.0f - player_sbss_002022DC);
         }
         col.w = gs_packet_sdata_00201C5C;
-        col.c.r = Lerpf(u2f(col.c.r), u2f(((T158 *)m->x158)->xB6), f);
-        col.c.g = Lerpf(u2f(col.c.g), u2f(((T158 *)m->x158)->xB7), f);
-        col.c.b = Lerpf(u2f(col.c.b), u2f(((T158 *)m->x158)->xB8), f);
-        col.c.a = Lerpf(u2f(col.c.a), u2f(((T158 *)m->x158)->xB9), f);
+        col.c.r = Lerpf(u2f(col.c.r), u2f(((T158 *)m->sys)->xB6), f);
+        col.c.g = Lerpf(u2f(col.c.g), u2f(((T158 *)m->sys)->xB7), f);
+        col.c.b = Lerpf(u2f(col.c.b), u2f(((T158 *)m->sys)->xB8), f);
+        col.c.a = Lerpf(u2f(col.c.a), u2f(((T158 *)m->sys)->xB9), f);
         gs_packet_sdata_00201C5C = col.w;
         k = (f32 *)Map_GetFogEntry(m, 0);
         player_data_001F2080[0] = Lerpf(player_data_001F2080[0], k[0], f);
@@ -578,18 +578,18 @@ void Player_UpdateArea(Actor *a) {
         v.z = 1.0f;
         v.w = 1.0f;
         sceVu0RotMatrixX(&mt, &matrix_from_data_001F2170,
-                WRAP(-(PI * (f32)(u32)((T158 *)m->x158)->xBE / 180.0f)));
-        sceVu0RotMatrixY(&mt, &mt, WRAP(PI * (f32)(u32)((T158 *)m->x158)->xC0 / 180.0f));
+                WRAP(-(PI * (f32)(u32)((T158 *)m->sys)->xBE / 180.0f)));
+        sceVu0RotMatrixY(&mt, &mt, WRAP(PI * (f32)(u32)((T158 *)m->sys)->xC0 / 180.0f));
         sceVu0ApplyMatrix(&v, &mt, &v);
         sceVu0InterVector((Vec *)player_bss_004B4CE0, &v, (Vec *)player_bss_004B4CE0, f);
         player_bss_004B4CEC[0] = 1.0f;
-        player_sdata_00201E24 = Lerpf(u2f(player_sdata_00201E24), u2f(((T158 *)m->x158)->xC2), f);
+        player_sdata_00201E24 = Lerpf(u2f(player_sdata_00201E24), u2f(((T158 *)m->sys)->xC2), f);
         player_sbss_002022DC += 1.0f;
         if (n != 0) {
             if (n->x22 != -1) {
-                e = m->x188 + n->x22 * 0xA0;
+                e = ((s8 *)m->lights) + n->x22 * 0xA0;
             } else if (n->x21 != -1) {
-                e = m->x188 + n->x21 * 0xA0;
+                e = ((s8 *)m->lights) + n->x21 * 0xA0;
             } else {
                 e = (u8 *)&glow_init_bss_0030D0E0;
             }

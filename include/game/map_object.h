@@ -35,8 +35,8 @@ void MapObj_PlayAnimImpl(s32 areaId, s32 index, s32 reverse);
 void MapObj_ResetBones(s8 *p);
 s32 *Map_GetDefaultLight(void);
 void Map_SetPools(void *arg0_in, s32 arg1);
-void Trap_SetState(s8 *p, u32 i, f32 dt);
-void Trap_UpdateIdle(MapObjArea *p_in, s32 i_in, f32 dt, f32 unused3);
+void Trap_SetState(MapObjArea *p, u32 i, f32 dt);
+void Trap_UpdateIdle(MapObjArea *p, s32 i_in, f32 dt, f32 unused3);
 void Trap_Update(MapObjArea *area, s32 index, f32 dt, f32 x);
 /* Functions the game's units call across files. */
 s32 MapObj_GetCamera(s32 id, f32 *a, f32 *b, f32 *c, f32 *d);

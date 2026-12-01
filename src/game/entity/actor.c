@@ -79,15 +79,6 @@ typedef struct {
     s32 x48;
 } Hit_Actor_ProcessHitEvents;
 
-/* a view of MapObjArea, not merged */
-typedef struct {
-    u8 pad[0x8C];
-    s16 x8C;
-    u8 pad8E[0x1E];
-    Hit_Actor_ProcessHitEvents *xAC;
-    Hit_Actor_ProcessHitEvents *xB0;
-} Obj;
-
 typedef struct {
     u8 pad[0xC];
     u8 lo : 4;
@@ -756,11 +747,11 @@ u8 Actor_CollideSegment(Actor *a, u8 i, s32 m2, s32 m1, Vec *out, u8 n) {
                 c[0].w = p[0]->w;
                 memset(&b, 0, 0x40);
                 if ((&map_sbss_00201E80)[2]) {
-                    Enemy_RaycastMapA((O *)(*(s32 *)(&map_sbss_00201E80)[2]), (Out *)(&b),
+                    Enemy_RaycastMapA((MapObjArea *)(*(s32 *)(&map_sbss_00201E80)[2]), (Out *)(&b),
                             (Rec20B *)(c), m2, m1);
                 }
                 if ((&map_sbss_00201E80)[3]) {
-                    Enemy_RaycastMapA((O *)(*(s32 *)(&map_sbss_00201E80)[3]), (Out *)(&b),
+                    Enemy_RaycastMapA((MapObjArea *)(*(s32 *)(&map_sbss_00201E80)[3]), (Out *)(&b),
                             (Rec20B *)(c), m2, m1);
                 }
                 if (b.x24) {
@@ -777,12 +768,12 @@ u8 Actor_CollideSegment(Actor *a, u8 i, s32 m2, s32 m1, Vec *out, u8 n) {
             sceVu0CopyVector(c, p[0]);
             memset(&b, 0, 0x40);
             if ((&map_sbss_00201E80)[2]) {
-                Enemy_RaycastMapA(
-                        (O *)(*(s32 *)(&map_sbss_00201E80)[2]), (Out *)(&b), (Rec20B *)(c), m2, m1);
+                Enemy_RaycastMapA((MapObjArea *)(*(s32 *)(&map_sbss_00201E80)[2]), (Out *)(&b),
+                        (Rec20B *)(c), m2, m1);
             }
             if ((&map_sbss_00201E80)[3]) {
-                Enemy_RaycastMapA(
-                        (O *)(*(s32 *)(&map_sbss_00201E80)[3]), (Out *)(&b), (Rec20B *)(c), m2, m1);
+                Enemy_RaycastMapA((MapObjArea *)(*(s32 *)(&map_sbss_00201E80)[3]), (Out *)(&b),
+                        (Rec20B *)(c), m2, m1);
             }
             if (b.x24) {
                 sceVu0ScaleVector(out, &b.b, c[0].w);
@@ -1215,7 +1206,7 @@ void Actor_ProcessHitEvents(Actor *a) {
     s8 *b;
     ActorBody *u;
     Ev *ev;
-    Obj *obj;
+    MapObjArea *obj;
     Hit_Actor_ProcessHitEvents *r1;
     Hit_Actor_ProcessHitEvents *r2;
     void *pos;
@@ -1266,28 +1257,28 @@ void Actor_ProcessHitEvents(Actor *a) {
     Actor_SpawnEffect(a, obj, r1, r2);
     if (Ent_IsNull0(a)) {
         if (DE[2]) {
-            Obj *o = *DE[2];
+            MapObjArea *o = *DE[2];
 
-            o->x8C = -1;
-            o->xAC = 0;
-            o->xB0 = 0;
+            o->unk_8C = -1;
+            ((Hit_Actor_ProcessHitEvents *)o->unk_AC) = 0;
+            ((Hit_Actor_ProcessHitEvents *)o->unk_B0) = 0;
         }
         if (DE[3]) {
-            Obj *o = *DE[3];
+            MapObjArea *o = *DE[3];
 
-            o->x8C = -1;
-            o->xAC = 0;
-            o->xB0 = 0;
+            o->unk_8C = -1;
+            ((Hit_Actor_ProcessHitEvents *)o->unk_AC) = 0;
+            ((Hit_Actor_ProcessHitEvents *)o->unk_B0) = 0;
         }
         if (obj) {
             if (r1) {
-                obj->x8C = r1->x20;
+                obj->unk_8C = r1->x20;
             }
             if (r2) {
-                obj->x8C = r2->x20;
+                obj->unk_8C = r2->x20;
             }
-            obj->xAC = r1;
-            obj->xB0 = r2;
+            ((Hit_Actor_ProcessHitEvents *)obj->unk_AC) = r1;
+            ((Hit_Actor_ProcessHitEvents *)obj->unk_B0) = r2;
         }
     }
     if (ev) {
@@ -1421,11 +1412,11 @@ void Actor_ResolveWallCollision(Actor *a, f32 unused1) {
                 *w = 100.0f;
                 memset(&B, 0, 0x40);
                 if ((&map_sbss_00201E80)[2]) {
-                    Enemy_RaycastMapA((O *)(*(s32 *)(&map_sbss_00201E80)[2]), (Out *)(&B),
+                    Enemy_RaycastMapA((MapObjArea *)(*(s32 *)(&map_sbss_00201E80)[2]), (Out *)(&B),
                             (Rec20B *)(C), m2, m1);
                 }
                 if ((&map_sbss_00201E80)[3]) {
-                    Enemy_RaycastMapA((O *)(*(s32 *)(&map_sbss_00201E80)[3]), (Out *)(&B),
+                    Enemy_RaycastMapA((MapObjArea *)(*(s32 *)(&map_sbss_00201E80)[3]), (Out *)(&B),
                             (Rec20B *)(C), m2, m1);
                 }
                 if (B.x24) {

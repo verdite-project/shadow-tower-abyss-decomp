@@ -147,7 +147,7 @@ s32 Enemy_CheckReachable(Actor *a) {
     if ((a->unk_5B3.b & 3) == 3) {
         r = 1000.0f;
         if (a->area && *a->area) {
-            r = 100.0f * u2f(((Stat *)(*a->area)->x158)->xC3);
+            r = 100.0f * u2f(((Stat *)(*a->area)->sys)->xC3);
         }
         Player_GetPos(&p);
         {
@@ -159,7 +159,7 @@ s32 Enemy_CheckReachable(Actor *a) {
         }
         r = 4000.0f;
         if (a->area && *a->area) {
-            r = 100.0f * u2f(((Stat *)(*a->area)->x158)->xBD);
+            r = 100.0f * u2f(((Stat *)(*a->area)->sys)->xBD);
         }
         Player_GetForwardVector(&d);
         sceVu0ScaleVector(&d, &d, 0.5f * r);

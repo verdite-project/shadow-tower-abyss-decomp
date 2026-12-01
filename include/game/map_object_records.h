@@ -3,10 +3,8 @@
 
 #include "common.h"
 #include "game/mdl.h"
+#include "game/fx.h"
 
-/* One placed object of an area (MapObjArea.entries). */
-/* One placed object of an area (MapObjArea.entries). */
-/* One placed object of an area (MapObjArea.entries). */
 /* One placed object of an area (MapObjArea.entries). */
 typedef struct {
     u8 pad_00[0xC];
@@ -64,33 +62,49 @@ typedef struct {
     u8 pad_30[0x10];
 } MapObjNode;
 
+/* The runtime state of a placed object (MapObjArea.states, parallel to MapObjArea.entries). */
 typedef struct {
     Mtx transform;
     MdlInst **model;
-    MdlInst **alternateModel;
-    u8 pad48[8];
-    union {
-        u8 b;
-        Bits8 f;
-        struct {
-            u8 value : 2;
-        } status;
-    } flags;
-    struct {
-        u8 b0 : 1;
-        u8 value : 2;
-    } flags51;
-    Flags8 flags52;
-    u8 pad53[9];
+    MdlInst **alternate_model;
+    s32 unk_48;
+    s32 unk_4C;
+    u32 status : 2;
+    u32 b2 : 1;
+    u32 b3 : 1;
+    u32 b4 : 1;
+    u32 b5 : 1;
+    u32 b6 : 1;
+    u32 b7 : 1;
+    u32 b8 : 1;
+    u32 unk_9 : 2;
+    u32 light_index : 8; /* 0xFF: MapObjEntry.unk_21 */
+    u32 b19 : 1;
+    u32 b20 : 1;
+    u32 b21 : 1;
+    u32 b22 : 1;
+    u32 b23 : 1;
+    u32 drawn : 1;
+    u32 b25 : 1;
+    u32 b26 : 1;
+    u32 b27 : 1;
+    u32 b28 : 1;
+    u32 b29 : 1;
+    u32 b30 : 1;
+    u32 b31 : 1;
+    FxInstance *sfx;
+    f32 alpha;
     f32 timer;
-    u8 pad60[0x20];
+    f32 unk_60;
+    u8 pad_64[0xC];
+    Vec unk_70;
 } MapObjState;
 
 typedef struct {
-    u8 pad0[4];
+    MdlRes **res;
     u32 count;
-    u8 *motionIds;
-    u8 padC[4];
+    u8 *motion_ids;
+    s32 motion_offset;
 } MapObjAnimationMap;
 
 /* An actor to place. */
@@ -104,139 +118,84 @@ typedef struct {
     u8 x2E[0x26];
 } MapSpawn;
 
+/* A loaded map area (MapObj_Find). The chunk offsets and counts are what Map_FindChunk reads
+   from the area's STAM chunks, named for the chunk tag. */
 typedef struct MapObjArea {
     s32 id;
-    union {
-        MdlRes **res;
-        s8 *x4;
-    }; /* 0x04 handle of its model */
-    union {
-        s8 *x8;
-        s32 x8i;
-    };
-    union {
-        s32 *xC;
-        s32 xCi;
-    };
-    Vec offset; /* 0x10 */
-    s32 x20;
-    s32 x24;
-    union {
-        s32 x28[16];
-        struct {
-            s32 x28i, x2C, x30, x34, x38, x3C, x40, x44, x48, x4C, x50, x54, x58, x5C, x60, x64;
-        };
-    };
-    s32 x68;
-    union {
-        u16 x6C;
-        s16 x6Cs;
-    };
-    union {
-        u16 entryCount;
-        s16 x6Es;
-    }; /* 0x6E */
-    union {
-        u16 x70;
-        s16 x70s;
-    };
-    union {
-        u16 x72;
-        s16 x72s;
-    };
-    union {
-        u16 x74;
-        s16 x74s;
-    };
-    union {
-        u16 x76;
-        s16 x76s;
-    };
-    union {
-        u16 x78;
-        s16 x78s;
-    };
-    union {
-        u16 x7A;
-        s16 x7As;
-    };
-    union {
-        u16 x7C;
-        s16 x7Cs;
-    };
-    union {
-        u16 x7E;
-        s16 x7Es;
-    };
-    union {
-        u16 x80;
-        s16 x80s;
-    };
-    union {
-        u16 x82;
-        s16 x82s;
-    };
-    union {
-        u16 x84;
-        s16 x84s;
-    };
-    union {
-        u16 x86;
-        s16 x86s;
-    };
-    union {
-        u16 x88;
-        s16 x88s;
-    };
-    union {
-        u16 x8A;
-        s16 x8As;
-    };
-    union {
-        u16 x8C;
-        s16 x8Cs;
-    };
-    union {
-        u16 x8E;
-        s16 x8Es;
-    };
-    u32 x90[2];
-    u32 x98[2];
-    u32 xA0[2];
-    u32 xA8;
-    s8 *xAC;
-    s8 *xB0;
-    s8 *xB4[32];
-    s8 *x134;
-    MapObjEntry *entries; /* 0x138 */
-    MapSpawn *spawns; /* 0x13C Actor.unk4AC indexes it */
-    s8 *x140;
-    s8 *x144;
-    s8 *x148;
-    s8 *x14C;
-    s8 *x150;
-    s32 *x154;
-    s8 *x158;
-    s8 *x15C;
-    s8 *x160;
-    s8 *x164;
-    s8 *x168;
-    s8 *x16C;
-    MapObjNode *nodes; /* 0x170 */
-    s8 *x174;
-    s8 *x178;
-    s8 *x17C;
-    MapObjState *states; /* 0x180 */
-    s8 *x184;
-    s8 *x188;
-    s32 *x18C;
-    s8 *x190;
-    MapObjAnimationMap *animations; /* 0x194 */
-    s8 *x198[16];
-    union {
-        Bits8 x1D8;
-        Flags8 x1D8g;
-        u8 x1D8b;
-    };
+    MdlRes **res;
+    s8 **work;
+    s32 *script;
+    Vec offset;
+    s32 unk_20;
+    s32 unk_24;
+    s32 par_offset;
+    s32 obj_offset;
+    s32 chr_offset;
+    s32 ite_offset;
+    s32 ltd_offset;
+    s32 ltp_offset;
+    s32 se_offset;
+    s32 unk_44;
+    s32 sfx_offset;
+    s32 grp_offset;
+    s32 sys_offset;
+    s32 fog_offset;
+    s32 eff_offset;
+    s32 node_offset;
+    s32 rout_offset;
+    s32 scr_offset;
+    s32 msg_offset;
+    u16 part_count;
+    u16 entry_count;
+    u16 spawn_count;
+    u16 ite_count;
+    u16 ltd_count;
+    u16 ltp_count;
+    u16 sfx_count;
+    u16 se_count;
+    u16 fog_count;
+    u16 eff_count;
+    u16 animation_count;
+    u16 enemy_count;
+    u16 unk_84;
+    u16 unk_86;
+    u16 unk_88;
+    u16 unk_8A;
+    s16 unk_8C;
+    s16 unk_8E;
+    u32 unk_90[2];
+    u32 unk_98[2];
+    u32 unk_A0[2];
+    u32 unk_A8;
+    s8 *unk_AC;
+    s8 *unk_B0;
+    s8 *sfx_list[32];
+    s8 *parts;
+    MapObjEntry *entries;
+    MapSpawn *spawns;
+    s8 *items;
+    s8 *ltd;
+    s8 *ltp;
+    s8 *se;
+    s8 *sfx_entries;
+    s32 *grp;
+    s8 *sys;
+    s8 *unk_15C;
+    s8 *scr;
+    s8 *msg;
+    s8 *fog;
+    s8 *eff;
+    MapObjNode *nodes;
+    s8 *rout;
+    s8 *part_states;
+    s8 *spawn_states;
+    MapObjState *states;
+    s8 *item_states;
+    MdlLights *lights;
+    s32 *unk_18C;
+    s8 *sfx_slots;
+    MapObjAnimationMap *animations;
+    s32 enemies[16];
+    Flags8 flags;
 } MapObjArea;
 #endif

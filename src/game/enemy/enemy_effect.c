@@ -359,7 +359,7 @@ void Enemy_ResetVectors(void *o_in, u8 unused1) {
     sceVu0CopyVector(d, ((f32 *)o->body->ctl.body) + 8);
 }
 
-s32 Enemy_RaycastMapA(O *o, Out *out, Rec20B *v, u8 m2, u8 m1) {
+s32 Enemy_RaycastMapA(MapObjArea *o, Out *out, Rec20B *v, u8 m2, u8 m1) {
     Rec20B c;
     u16 i;
 
@@ -368,15 +368,14 @@ s32 Enemy_RaycastMapA(O *o, Out *out, Rec20B *v, u8 m2, u8 m1) {
         MapColl_SphereCastAll((void *)(o), (void *)(out), (void *)(&c), m2, 0);
     }
     if ((m1 & 2) && o != 0) {
-        for (i = 0; i < o->n; i++) {
+        for (i = 0; i < o->entry_count; i++) {
             MapColl_SphereCast((void *)(o), (void *)(out), (void *)(&c), i, m2, 0);
         }
     }
     return out->x24;
 }
 
-s32 Enemy_RaycastMapB(
-        Obj_Enemy_RaycastMapB *o, Res_Enemy_RaycastMapB *res, Rec20B *ray, s32 a3, u8 f) {
+s32 Enemy_RaycastMapB(MapObjArea *o, Res_Enemy_RaycastMapB *res, Rec20B *ray, s32 a3, u8 f) {
     Rec20B r;
     u16 j;
 
@@ -388,7 +387,7 @@ s32 Enemy_RaycastMapB(
         }
     }
     if ((f & 2) && o) {
-        for (j = 0; j < o->n; j++) {
+        for (j = 0; j < o->entry_count; j++) {
             MapColl_CapsuleCast(o, res, &r, j, a3, 1);
             if (!(res->hit != 0) == 0) {
                 return res->hit;

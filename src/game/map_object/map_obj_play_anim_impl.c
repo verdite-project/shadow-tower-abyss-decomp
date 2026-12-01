@@ -30,14 +30,14 @@ void MapObj_PlayAnimImpl(s32 areaId, s32 index, s32 reverse) {
         entry = &area->entries[index];
         state = &area->states[(s32)index];
         node = &area->nodes[entry->node_index];
-        if (node->type == 2 && !(state->flags.b & 3)) {
-            state->flags.status.value = 1;
+        if (node->type == 2 && !(state->status)) {
+            state->status = 1;
             currentState = &area->states[index];
             currentEntry = &area->entries[index];
             currentNode = &area->nodes[currentEntry->node_index];
-            if ((currentState->flags.b & 3) && currentNode->flags.f.b3) {
+            if ((currentState->status) && currentNode->flags.f.b3) {
                 currentNode = &area->nodes[currentNode->alternate_node_index];
-                handle = currentState->alternateModel;
+                handle = currentState->alternate_model;
             } else {
                 handle = currentState->model;
             }
@@ -47,15 +47,15 @@ void MapObj_PlayAnimImpl(s32 areaId, s32 index, s32 reverse) {
                         (u8)(reverse ? AnimationReverse : AnimationForward), 0.0f, 1.0f);
                 Mdl_AnimateWrap(model, model->motion, model->frame);
             } else if (currentNode->flags.f.b7) {
-                state->flags.status.value = 2;
+                state->status = 2;
                 state->timer = 1.0f;
             } else {
-                state->flags.status.value = 3;
-                state->flags52.f.b4 = 1;
+                state->status = 3;
+                state->b20 = 1;
             }
             sceVu0CopyVector(&model->unk_30, &area->offset);
             Mdl_UpdateBoneMatricesCur(model, &state->transform);
-            state->flags51.value = 2;
+            state->unk_9 = 2;
             if (MapState_GetField(areaId, index) == 0) {
                 MapObj_SpawnContainedItem(area, index, entry->item_id, entry, 0);
             }

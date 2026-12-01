@@ -1676,11 +1676,11 @@ void EnemyCmd_FindSpawnPoint(ScriptCmd *m) {
     B.w = 1.0f;
     memset(&buf, 0, 0x40);
     if ((&map_sbss_00201E80)[2]) {
-        Enemy_RaycastMapB((Obj_Enemy_RaycastMapB *)(*(s32 *)(&map_sbss_00201E80)[2]),
+        Enemy_RaycastMapB((MapObjArea *)(*(s32 *)(&map_sbss_00201E80)[2]),
                 (Res_Enemy_RaycastMapB *)(&buf), (Rec20B *)(&A_EnemyCmd_Nop), (s32)(6), 7);
     }
     if (buf.x24 == 0 && (&map_sbss_00201E80)[3]) {
-        Enemy_RaycastMapB((Obj_Enemy_RaycastMapB *)(*(s32 *)(&map_sbss_00201E80)[3]),
+        Enemy_RaycastMapB((MapObjArea *)(*(s32 *)(&map_sbss_00201E80)[3]),
                 (Res_Enemy_RaycastMapB *)(&buf), (Rec20B *)(&A_EnemyCmd_Nop), (s32)(6), 7);
     }
     if (buf.x24) {

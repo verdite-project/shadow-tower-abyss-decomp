@@ -1138,11 +1138,11 @@ u8 Enemy_EvalAttackRange(s8 *a, f32 *pl, f32 *pc, f32 *py) {
             seg[1].w = 1.0f;
             memset(&h, 0, 0x40);
             if (C) {
-                Enemy_RaycastMapB((Obj_Enemy_RaycastMapB *)(*C), (Res_Enemy_RaycastMapB *)(&h),
+                Enemy_RaycastMapB((MapObjArea *)(*C), (Res_Enemy_RaycastMapB *)(&h),
                         (Rec20B *)(seg), (s32)(6), 7);
             }
             if (h.x24 == 0 && D) {
-                Enemy_RaycastMapB((Obj_Enemy_RaycastMapB *)(*D), (Res_Enemy_RaycastMapB *)(&h),
+                Enemy_RaycastMapB((MapObjArea *)(*D), (Res_Enemy_RaycastMapB *)(&h),
                         (Rec20B *)(seg), (s32)(6), 7);
             }
             if (h.x24 == 0) {

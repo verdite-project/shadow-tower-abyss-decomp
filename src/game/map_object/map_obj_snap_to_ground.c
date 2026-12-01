@@ -11,18 +11,6 @@ typedef union {
     } bits;
 } ObjectStatus;
 
-typedef struct {
-    Mtx transform;
-    s8 **model, **alternateModel;
-    u8 pad48[8];
-    ObjectStatus status;
-    u8 pad51;
-    Bits8 flags52, flags53;
-    u8 pad54[8];
-    f32 timer;
-    u8 pad60[0x20];
-} MapObject;
-
 extern MapObjArea **map_sbss_00201E88[2];
 
 void MapObj_SetAnimFrame(MapObjArea *, u32, s32, s32, f32, f32);
@@ -35,12 +23,12 @@ void MapObj_SnapToGround(MapVector pos, MapVector rot, f32 scale, f32 maxHeight)
     s32 slot;
     MapObjArea *area;
     s32 index;
-    MapObject *object;
+    MapObjState *object;
     MapObjEntry *placement;
     s8 *frame;
     s8 *model;
     s8 **modelHandle;
-    MapObject *currentObject;
+    MapObjState *currentObject;
     MapObjNode *currentDefinition;
     f32 scaleX;
     f32 objectScale;
@@ -58,27 +46,27 @@ void MapObj_SnapToGround(MapVector pos, MapVector rot, f32 scale, f32 maxHeight)
         if (area == NULL) {
             continue;
         }
-        if (area->x1D8.b1) {
+        if (area->flags.f.b1) {
             continue;
         }
-        if (!area->x1D8.b0) {
+        if (!area->flags.f.b0) {
             continue;
         }
-        for (index = 0; index < area->entryCount; index++) {
+        for (index = 0; index < area->entry_count; index++) {
             placement = &area->entries[index];
-            object = &((MapObject *)area->states)[index];
+            object = &area->states[index];
             definition = &area->nodes[placement->node_index];
             frame = (s8 *)Mdl_GetFrameData((void *)(object->model));
             if (definition->type != 4) {
                 continue;
             }
-            if (!object->flags52.b3) {
+            if (!object->b19) {
                 continue;
             }
-            if (object->status.raw & 3) {
+            if (object->status) {
                 continue;
             }
-            if (object->flags53.b2) {
+            if (object->b26) {
                 continue;
             }
             scaleX = (1.0f / 4096.0f) * u2f(placement->scale_x);
@@ -106,12 +94,12 @@ void MapObj_SnapToGround(MapVector pos, MapVector rot, f32 scale, f32 maxHeight)
             if (!(fabsf(WRAP(angleDiff)) <= 1.39626348f)) {
                 continue;
             }
-            object->status.bits.state = 1;
-            currentObject = &((MapObject *)area->states)[index];
+            object->status = 1;
+            currentObject = &area->states[index];
             currentDefinition = &area->nodes[area->entries[index].node_index];
-            if ((currentObject->status.raw & 3) && currentDefinition->flags.f.b3) {
+            if ((currentObject->status) && currentDefinition->flags.f.b3) {
                 currentDefinition = &area->nodes[currentDefinition->alternate_node_index];
-                modelHandle = currentObject->alternateModel;
+                modelHandle = currentObject->alternate_model;
             } else {
                 modelHandle = currentObject->model;
             }
@@ -120,15 +108,15 @@ void MapObj_SnapToGround(MapVector pos, MapVector rot, f32 scale, f32 maxHeight)
                 MapObj_SetAnimFrame(area, index, 1, 0, 0.0f, 1.0f);
                 Mdl_AnimateWrap((MdlInst *)(model), *(u16 *)(model + 8), *(f32 *)(model + 0xC));
             } else if (currentDefinition->flags.f.b7) {
-                object->status.bits.state = 2;
+                object->status = 2;
                 object->timer = 1.0f;
             } else {
-                object->status.bits.state = 3;
-                object->flags52.b4 = 1;
+                object->status = 3;
+                object->b20 = 1;
             }
             sceVu0CopyVector(model + 0x30, &area->offset);
             Mdl_UpdateBoneMatricesCur(model, &object->transform);
-            object->flags53.b2 = 1;
+            object->b26 = 1;
         }
     }
 }
