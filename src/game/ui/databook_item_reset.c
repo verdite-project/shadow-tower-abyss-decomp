@@ -1,4 +1,5 @@
 #include "game/item.h"
+#include "game/player.h"
 #include "m2c.h"
 #include "game/data.h"
 #include "game/save.h"
@@ -54,11 +55,6 @@ typedef struct {
 } P_DbMapProc_DrawInfo;
 
 typedef struct {
-    u8 pad[0xE];
-    u8 xE;
-} G;
-
-typedef struct {
     s32 x0;
     u32 n;
 } P_DbMap_ResetLayout;
@@ -90,7 +86,6 @@ void Menu_DrawFrame(f32, s32, s32, s32);
 O *MenuLayout_Get(s32);
 void *MenuLayout_GetSub(s32);
 void Ui_DrawList(UiElem *, s8 *, void (*)(void), s32);
-G *PlayerData_Get(void);
 void Snd_PlaySe(s32, s32);
 
 /* .rodata */
@@ -297,7 +292,7 @@ void DbMapProc_DrawInfo(A *o, s32 mode, u32 kind) {
         s8 buf[0x100] = { 0 };
 
         if (kind < 300) {
-            if (PlayerData_Get()->xE == 0 && mode == 200) {
+            if (PlayerData_Get()->unk_E == 0 && mode == 200) {
                 return;
             }
             s.x10 = o->x30;
@@ -351,7 +346,7 @@ void DbMapProc_DrawInfo(A *o, s32 mode, u32 kind) {
                 Text_Draw(o->x38, buf, o->x3C, 0.9f, 0, col.x0);
             }
         }
-        if (PlayerData_Get()->xE != 0 && mode == 200) {
+        if (PlayerData_Get()->unk_E != 0 && mode == 200) {
             if (kind == 400) {
                 col.x0 = 0x80808080;
                 strcpy(buf, "\201@\215\305\215\202\237r\226\305\227\246"); /* 最高殲滅率 */

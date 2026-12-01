@@ -863,7 +863,7 @@ void MenuProc_DrawItemStats(Rec40h *o, s32 a1, u32 mode, s32 id) {
             } else {
                 *(u32 *)&c1 = 0x80808080;
             }
-            sprintf(ui_gauge_bss_0048CE40, ("%3d"), Inventory_GetEntry(id)->x0);
+            sprintf(ui_gauge_bss_0048CE40, ("%3d"), Inventory_GetEntry(id)->durability);
             k = (s16)id;
             if (Item_GetCategory(k) == 0) {
                 strcpy(ui_gauge_bss_0048CE40, ("---"));

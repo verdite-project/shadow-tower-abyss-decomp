@@ -175,7 +175,7 @@ void Inventory_AddItem(s16 id, u8 n) {
     if (0 > id || id >= 0x400) {
         slot = NULL;
     } else {
-        slot = &((PlayerData *)player_data_00201DC0)->slot[id];
+        slot = &((SaveData *)player_data_00201DC0)->slot[id];
     }
     if (n == 0 || slot == NULL) {
         return;
@@ -184,16 +184,16 @@ void Inventory_AddItem(s16 id, u8 n) {
         if (Inventory_GetFlag(id) != 0) {
             return;
         }
-        if (((*(PlayerData **)&player_data_00201DC0)->slot[id].b5
-                            ? ((PlayerData *)player_data_00201DC0)->slot[id].b2
+        if (((*(SaveData **)&player_data_00201DC0)->slot[id].b5
+                            ? ((SaveData *)player_data_00201DC0)->slot[id].b2
                             : 0) != 0) {
             return;
         }
-        if ((*(PlayerData **)&player_data_00201DC0)->slot[id].b4 != 0) {
+        if ((*(SaveData **)&player_data_00201DC0)->slot[id].b4 != 0) {
             return;
         }
         cnt = 0;
-        g = (*(PlayerData **)&player_data_00201DC0)->grp;
+        g = (*(SaveData **)&player_data_00201DC0)->grp;
         for (j = 0; j < 0x2A; j++, g++) {
             for (k = 0; k < 0x10; k++) {
                 if (id == g->ids[k]) {
@@ -239,7 +239,7 @@ E *Inventory_GetSlot(s16 i) {
     if (0 > i || i >= 0x400) {
         return NULL;
     }
-    return &((S *)((PlayerData *)player_data_00201DC0))->e[i];
+    return &((S *)((SaveData *)player_data_00201DC0))->e[i];
 }
 
 void MapState_OffsetObjects(s32 k) {
@@ -500,7 +500,7 @@ s32 Inventory_FindItem(s16 arg0) {
     s32 n;
 
     n = 0;
-    g = (G_Inventory_FindItem *)(((u8 *)((PlayerData *)player_data_00201DC0)) + 0x10E0);
+    g = (G_Inventory_FindItem *)(((u8 *)((SaveData *)player_data_00201DC0)) + 0x10E0);
     for (j = 0; j < 0x2A; j++) {
         for (i = 0; i < 0x10; i++) {
             if (arg0 == g[j].v[i]) {

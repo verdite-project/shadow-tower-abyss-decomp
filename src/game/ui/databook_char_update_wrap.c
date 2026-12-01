@@ -135,7 +135,7 @@ void DbCharProc_DrawInfo(Rec40h *o, s32 a1, u32 mode, s32 a3) {
         case 303:
             col.w = 0x80808080;
             if (a3 > 0) {
-                sprintf(buf, "%3d", Inventory_GetEntry(a3)->x0);
+                sprintf(buf, "%3d", Inventory_GetEntry(a3)->durability);
                 if (Item_GetCategory(a3) == 0) {
                     strcpy(buf, "---");
                 } else if (Item_GetCategory(a3) == 1) {

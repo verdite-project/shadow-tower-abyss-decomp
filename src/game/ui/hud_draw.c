@@ -56,20 +56,9 @@ typedef struct {
 } T_Hud_UpdateGauges;
 
 typedef struct {
-    u8 pad[4];
-    s16 x4;
-    s16 x6;
-} G;
-
-typedef struct {
     u32 w[15];
     UiColor col;
 } Buf;
-
-typedef struct {
-    u8 pad[0x94];
-    u8 x94;
-} P_Hud_DrawShortcuts;
 
 typedef struct {
     s32 k0;
@@ -99,7 +88,6 @@ void Hud_UpdateShortcuts(void);
 void Hud_UpdateWeaponSlots(void);
 E_MenuLayout_Get *MenuLayout_Get(s32);
 void *MenuLayout_GetSub(s32 i);
-void *PlayerData_Get(void);
 void Ui_DrawElem(u8 *, UiElementList *);
 void Text_Draw(f32, s8 *, f32, f32, s32, u32);
 void Text_DrawCentered(f32, s8 *, f32, f32, s32, s32, u32);
@@ -475,10 +463,10 @@ static inline void upd(T_Hud_UpdateGauges *t, s32 *last, s16 *src) {
 }
 
 void Hud_UpdateGauges(void) {
-    G *g = PlayerData_Get();
+    PlayerData *g = PlayerData_Get();
 
-    upd(&hud_draw_data_001F3060, &hud_draw_sbss_002021D8, &g->x4);
-    upd(&hud_draw_data_001F3070, &hud_draw_sbss_002021DC, &g->x6);
+    upd(&hud_draw_data_001F3060, &hud_draw_sbss_002021D8, &g->hp);
+    upd(&hud_draw_data_001F3070, &hud_draw_sbss_002021DC, &g->mp);
 }
 
 static inline s32 kind(s32 idx, ItemDefinition *e) {
@@ -514,16 +502,16 @@ static inline s32 kind(s32 idx, ItemDefinition *e) {
 
 void Hud_DrawShortcuts(Buf *src, s32 a1, s32 key) {
     u32 i;
-    P_Hud_DrawShortcuts *p;
+    PlayerData *p;
     s32 idx;
     K *k;
     ItemDefinition *e;
     Buf buf;
 
     p = PlayerData_Get();
-    if (hud_draw_sdata_00201D64 != (p->x94 & 1) ||
+    if (hud_draw_sdata_00201D64 != (p->flags.b & 1) ||
             hud_draw_sdata_00201D60 != (s16)Equip_GetSlotItem(0)) {
-        hud_draw_sdata_00201D64 = p->x94 & 1;
+        hud_draw_sdata_00201D64 = p->flags.b & 1;
         hud_draw_sdata_00201D60 = (s16)Equip_GetSlotItem(0);
         hud_draw_sbss_002021D0 = 150.0f;
     }
@@ -544,13 +532,13 @@ void Hud_DrawShortcuts(Buf *src, s32 a1, s32 key) {
             case 0:
                 break;
             case 1:
-                if (i == 6 && !(p->x94 & 1)) {
+                if (i == 6 && !(p->flags.b & 1)) {
                     Color_Double(hud_draw_sbss_002020D4, &buf.col);
                     if (!(hud_draw_sbss_002021D0 <= 0.0f)) {
                         hud_draw_sbss_002021D0 -= 1.0f;
                     }
                 }
-                if (i == 5 && (p->x94 & 1) == 1) {
+                if (i == 5 && (p->flags.b & 1) == 1) {
                     if (!(hud_draw_sbss_002021D0 <= 0.0f)) {
                         hud_draw_sbss_002021D0 -= 1.0f;
                     }
@@ -569,7 +557,7 @@ void Hud_DrawShortcuts(Buf *src, s32 a1, s32 key) {
             e = &Item_GetTable()[idx];
             switch (kind(idx, e)) {
             case 1:
-                if (i == 5 && (p->x94 & 1) == 1) {
+                if (i == 5 && (p->flags.b & 1) == 1) {
                     Color_Double(hud_draw_sbss_002020D4, &buf.col);
                     if (!(hud_draw_sbss_002021D0 <= 0.0f)) {
                         hud_draw_sbss_002021D0 -= 1.0f;

@@ -4,24 +4,6 @@
 #include "game/player.h"
 #include "game/effect.h"
 
-typedef struct {
-    u8 a0, a1, a2, a3;
-} UseItemSlot;
-
-typedef struct {
-    s16 x0, x2, x4, x6;
-    u8 pad8[0x28];
-    u32 x30[6];
-    u8 pad48[8];
-    s32 x50[6];
-    u8 pad68[8];
-    s16 x70[8];
-    s16 equipment[8];
-    u8 pad90[0x10];
-    UseItemSlot inventory[0x400];
-} UseItemPlayer;
-
-void *PlayerData_Get(void);
 void Inventory_ChangeCount(s16, s32, s32);
 s32 Snd_PlaySe(s32, s8);
 
@@ -45,38 +27,38 @@ static inline s32 isTwoHanded(ItemDefinition *e) {
 }
 
 static inline u32 activeStatus(s32 status) {
-    UseItemPlayer *p = (UseItemPlayer *)PlayerData_Get();
+    PlayerData *p = (PlayerData *)PlayerData_Get();
 
-    if (p->x50[status] == 0 && p->x30[status] != 0) {
-        return p->x30[status] >> 24;
+    if (p->immunity[status] == 0 && p->status[status] != 0) {
+        return p->status[status] >> 24;
     }
     return 0;
 }
 
 static inline void clearStatus(s32 status) {
-    UseItemPlayer *p = (UseItemPlayer *)PlayerData_Get();
+    PlayerData *p = (PlayerData *)PlayerData_Get();
 
-    p->x50[status] = 150;
-    p->x30[status] = 0;
+    p->immunity[status] = 150;
+    p->status[status] = 0;
 }
 
 static inline void refillEquipment(
-        UseItemPlayer *player, ItemDefinition *items, s32 itemId, s32 refill) {
-    player->inventory[itemId].a0 += (u8)(refill / 100);
+        PlayerData *player, ItemDefinition *items, s32 itemId, s32 refill) {
+    player->inventory[itemId].durability += (u8)(refill / 100);
     if (refill % 100) {
-        player->inventory[itemId].a0++;
+        player->inventory[itemId].durability++;
     }
-    if (items[itemId].max_durability < player->inventory[itemId].a0) {
-        player->inventory[itemId].a0 = items[itemId].max_durability;
+    if (items[itemId].max_durability < player->inventory[itemId].durability) {
+        player->inventory[itemId].durability = items[itemId].max_durability;
     }
-    player->inventory[itemId].a1 = 0;
+    player->inventory[itemId].wear = 0;
 }
 
 s16 Player_UseItem(s16 id) {
     u8 *slot;
     u8 *useType;
     s32 result;
-    UseItemPlayer *player;
+    PlayerData *player;
     ItemDefinition *items;
     Flags8 *useFlags;
     ItemDefinition *e;
@@ -87,7 +69,7 @@ s16 Player_UseItem(s16 id) {
     Flags8 *statusFlags;
 
     (s32) Player_GetBodyState();
-    player = (UseItemPlayer *)PlayerData_Get();
+    player = (PlayerData *)PlayerData_Get();
     items = Item_GetTable();
     if (id < 0 || id >= 0x400) {
         return 0;
@@ -101,11 +83,11 @@ s16 Player_UseItem(s16 id) {
     }
     useType = &items[id].use.use_type;
     if (*useType == 5) {
-        if (player->inventory[id].a2 <= 0 && player->inventory[id].a3 <= 0) {
+        if (player->inventory[id].count <= 0 && player->inventory[id].rounds <= 0) {
             return 0;
         }
     } else {
-        if (player->inventory[id].a2 <= 0) {
+        if (player->inventory[id].count <= 0) {
             return 0;
         }
     }
@@ -115,10 +97,10 @@ s16 Player_UseItem(s16 id) {
     }
     switch (*useType) {
     case 3:
-        if (items[id].use.restore_hp != 0 && player->x4 < player->x0) {
+        if (items[id].use.restore_hp != 0 && player->hp < player->hp_max) {
             result |= 1;
         }
-        if (items[id].use.restore_mp != 0 && player->x6 < player->x2) {
+        if (items[id].use.restore_mp != 0 && player->mp < player->mp_max) {
             result |= 2;
         }
         if (items[id].use.use_flags.f.b1 && activeStatus(0)) {
@@ -143,19 +125,19 @@ s16 Player_UseItem(s16 id) {
             Msg_ShowById(200);
             return 1;
         }
-        player->x4 += (s16)items[id].use.restore_hp;
-        player->x6 += (s16)items[id].use.restore_mp;
-        if (player->x4 < 0) {
-            player->x4 = 0;
+        player->hp += (s16)items[id].use.restore_hp;
+        player->mp += (s16)items[id].use.restore_mp;
+        if (player->hp < 0) {
+            player->hp = 0;
         }
-        if (player->x0 < player->x4) {
-            player->x4 = player->x0;
+        if (player->hp_max < player->hp) {
+            player->hp = player->hp_max;
         }
-        if (player->x6 < 0) {
-            player->x6 = 0;
+        if (player->mp < 0) {
+            player->mp = 0;
         }
-        if (player->x2 < player->x6) {
-            player->x6 = player->x2;
+        if (player->mp_max < player->mp) {
+            player->mp = player->mp_max;
         }
         if (items[id].use.use_flags.f.b1) {
             clearStatus(0);
@@ -186,23 +168,23 @@ s16 Player_UseItem(s16 id) {
         return 1;
     case 4:
         if (items[id].use.use_flags.f.b7) {
-            player->x70[0] = 900;
+            player->buffs[0] = 900;
         }
         statusFlags = &items[id].use.buff_flags;
         if (statusFlags->f.b0) {
-            player->x70[1] = 900;
+            player->buffs[1] = 900;
         }
         if (statusFlags->f.b1) {
-            player->x70[2] = 900;
+            player->buffs[2] = 900;
         }
         if (statusFlags->f.b2) {
-            player->x70[3] = 900;
+            player->buffs[3] = 900;
         }
         if (statusFlags->f.b3) {
-            player->x70[4] = 900;
+            player->buffs[4] = 900;
         }
         if (statusFlags->f.b4) {
-            player->x70[5] = 900;
+            player->buffs[5] = 900;
         }
         Inventory_ChangeCount(id, -1, 0);
         Msg_Close();
@@ -220,11 +202,11 @@ s16 Player_UseItem(s16 id) {
             }
             equipped = &items[itemId];
             if (equipped->category == 1) {
-                if (player->inventory[itemId].a0 < equipped->max_durability) {
+                if (player->inventory[itemId].durability < equipped->max_durability) {
                     result = 1;
                 }
             } else if (equipped->category == 2) {
-                if (player->inventory[itemId].a0 < equipped->max_durability) {
+                if (player->inventory[itemId].durability < equipped->max_durability) {
                     result = 1;
                 }
             }
@@ -234,7 +216,7 @@ s16 Player_UseItem(s16 id) {
             return 1;
         }
         for (i = 0; i <= 6; i++) {
-            itemId = player->equipment[i];
+            itemId = player->equip[i];
             if (itemId == -1) {
                 continue;
             }

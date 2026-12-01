@@ -1,60 +1,10 @@
 #include "m2c.h"
+#include "game/player.h"
 #include "game/item.h"
 #include "game/save.h"
 #include "sdk/string.h"
 
-typedef struct {
-    u8 x0, x1, hi, lo;
-} BE;
-
-typedef struct {
-    s8 pad[0xA0];
-    BE e[1];
-} B_Inventory_Consume;
-
-typedef struct {
-    u8 b0, b1, b2, b3;
-} F;
-
-typedef struct {
-    char pad[0xA0];
-    F f[0x400];
-} T_Inventory_HasItem;
-
-typedef struct {
-    u8 pad0[0xA0];
-    Color col[1];
-} V;
-
-typedef struct {
-    s8 pad[0xA0];
-    BE e[1];
-} B_Inventory_CanCarry;
-
-typedef struct {
-    s8 pad[0xC];
-    u16 xC;
-    s8 padE[0xA0 - 0xE];
-    BE e[1];
-} B_Inventory_ChangeCount;
-
-typedef struct {
-    char p[2];
-    u8 b;
-    char q;
-} E_Inventory_GetFlag;
-
-typedef struct {
-    char pad[0xA0];
-    E_Inventory_GetFlag e[0x400];
-} T_Inventory_GetFlag;
-
-typedef struct {
-    u8 a, b, c, d;
-} T4;
-
 void Inventory_ChangeCount(s32 idx, s32 n, s32 v);
-void *PlayerData_Get(void);
 void Player_RecalcStats(s32);
 void Save_SetItemBit(s32);
 
@@ -64,20 +14,20 @@ void Inventory_RemoveOne(s16 x) {
 
 static inline s32 getVal(s16 idx) {
     ItemDefinition *a = Item_GetTable();
-    B_Inventory_Consume *b = PlayerData_Get();
+    PlayerData *b = PlayerData_Get();
 
     if (idx < 0 || idx >= 0x400) {
         return 0;
     }
     if (a[idx].category == 0 && a[idx].use.use_type == 5) {
-        return b->e[idx].lo + b->e[idx].hi * a[idx].use.rounds_per_unit;
+        return b->inventory[idx].rounds + b->inventory[idx].count * a[idx].use.rounds_per_unit;
     }
     return 0;
 }
 
 void Inventory_Consume(s16 idx, u8 n) {
     ItemDefinition *a = Item_GetTable();
-    B_Inventory_Consume *b = PlayerData_Get();
+    PlayerData *b = PlayerData_Get();
     s32 v;
 
     if (idx < 0 || idx >= 0x400) {
@@ -89,8 +39,8 @@ void Inventory_Consume(s16 idx, u8 n) {
             if (v < 0) {
                 v = 0;
             }
-            b->e[idx].hi = v / a[idx].use.rounds_per_unit;
-            b->e[idx].lo = v % a[idx].use.rounds_per_unit;
+            b->inventory[idx].count = v / a[idx].use.rounds_per_unit;
+            b->inventory[idx].rounds = v % a[idx].use.rounds_per_unit;
             Inventory_Recount();
         }
     }
@@ -98,13 +48,13 @@ void Inventory_Consume(s16 idx, u8 n) {
 
 s32 Inventory_HasItem(s16 i) {
     ItemDefinition *e = Item_GetTable();
-    T_Inventory_HasItem *t = PlayerData_Get();
+    PlayerData *t = PlayerData_Get();
 
     if (i < 0 || i >= 0x400) {
         return 0;
     }
     if (e[i].category == 0 && e[i].use.use_type == 5) {
-        return t->f[i].b3 + t->f[i].b2 * e[i].use.rounds_per_unit;
+        return t->inventory[i].rounds + t->inventory[i].count * e[i].use.rounds_per_unit;
     }
     return 0;
 }
@@ -131,11 +81,11 @@ static inline s32 cls(s32 x) {
     return 0;
 }
 
-static inline Color *getcol(s16 idx) {
-    V *v = PlayerData_Get();
+static inline InventoryEntry *getcol(s16 idx) {
+    PlayerData *v = PlayerData_Get();
 
     if (idx >= 0 && idx < 0x400) {
-        return &v->col[idx];
+        return &v->inventory[idx];
     }
     return NULL;
 }
@@ -163,20 +113,20 @@ void Inventory_Give(s32 a0) {
         return;
     }
     if (cls(t[idx].type) == 1) {
-        Color *p = getcol(idx);
+        InventoryEntry *p = getcol(idx);
 
-        p->a = t[idx].magazine_size;
+        p->rounds = t[idx].magazine_size;
     }
 }
 
 static inline s32 get(s16 i) {
-    B_Inventory_CanCarry *b = PlayerData_Get();
+    PlayerData *b = PlayerData_Get();
     s32 t;
 
     if (i < 0 || i >= 0x400) {
         return 0;
     }
-    t = b->e[i].hi + 1;
+    t = b->inventory[i].count + 1;
     return !(t < 0) && t < 100;
 }
 
@@ -191,7 +141,7 @@ s32 Inventory_CanCarry(s32 i_in) {
 }
 
 void Inventory_ChangeCount(s32 idx, s32 n, s32 v) {
-    B_Inventory_ChangeCount *b;
+    PlayerData *b;
     ItemDefinition *a;
     s16 i;
 
@@ -202,41 +152,41 @@ void Inventory_ChangeCount(s32 idx, s32 n, s32 v) {
         return;
     }
     Save_SetItemBit(idx);
-    b->e[i].x0 = v;
-    b->e[i].hi += (u8)n;
-    if (b->e[i].hi <= 0) {
-        b->e[i].hi = 0;
+    b->inventory[i].durability = v;
+    b->inventory[i].count += (u8)n;
+    if (b->inventory[i].count <= 0) {
+        b->inventory[i].count = 0;
     }
-    if (b->e[i].hi > 99) {
-        b->e[i].hi = 99;
+    if (b->inventory[i].count > 99) {
+        b->inventory[i].count = 99;
     }
-    if (b->e[i].hi == 0) {
-        memset(&b->e[i], 0, 4);
-        b->e[i].x0 = 0;
-        b->e[i].x1 = 0;
+    if (b->inventory[i].count == 0) {
+        memset(&b->inventory[i], 0, 4);
+        b->inventory[i].durability = 0;
+        b->inventory[i].wear = 0;
         if (a[i].category != 0) {
-            b->e[i].lo = 0;
+            b->inventory[i].rounds = 0;
         }
     }
     if (a[i].category == 1 || a[i].category == 2) {
-        if (b->e[i].hi > 1) {
-            b->e[i].hi = 1;
+        if (b->inventory[i].count > 1) {
+            b->inventory[i].count = 1;
         }
     }
     Inventory_Recount();
     Player_RecalcStats(3);
     if (i == 1) {
-        b->xC = ((u8 *)b)[0xA6];
+        b->unk_C = ((u8 *)b)[0xA6];
     }
 }
 
 s32 Inventory_GetFlag(s16 i) {
-    T_Inventory_GetFlag *t = PlayerData_Get();
+    PlayerData *t = PlayerData_Get();
 
     if (i < 0 || i >= 0x400) {
         return 0;
     }
-    return t->e[i].b;
+    return t->inventory[i].count;
 }
 
 static inline ItemDefinition *gt(ItemDefinition *b, s32 i) {
@@ -262,7 +212,7 @@ s32 Inventory_CountItem(s32 arg0, s32 arg1) {
         if (*lim == 0) {
             return 1;
         }
-        sum += ((T4 *)(a + 0xA0))[arg0].c;
+        sum += ((InventoryEntry *)(a + 0xA0))[arg0].count;
         sum += Inventory_GetSlotCount(arg0);
         sum += Inventory_GetSlotFlag(arg0);
         if (arg1) {
@@ -273,7 +223,7 @@ s32 Inventory_CountItem(s32 arg0, s32 arg1) {
         }
         return 0;
     }
-    if (((T4 *)(a + 0xA0))[arg0].c > 0) {
+    if (((InventoryEntry *)(a + 0xA0))[arg0].count > 0) {
         return 0;
     }
     if (Inventory_GetSlotCount(arg0)) {

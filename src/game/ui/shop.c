@@ -14,11 +14,6 @@ typedef struct {
 
 typedef struct {
     u8 pad[4];
-    s16 x4;
-} R;
-
-typedef struct {
-    u8 pad[4];
     u8 max;
 } K_Shop_WithdrawQuantity;
 
@@ -44,7 +39,6 @@ extern B shop_bss_004A332C[];
 
 void ShopProc_BackA(Rec10g *o);
 void ShopProc_BackB(Rec10g *o);
-void *PlayerData_Get(void);
 void MenuProc_Set(void *, s32, s32, void *, s32, f32);
 void Snd_PlaySe(s32, u8);
 void *Inventory_GetSlot(s16);
@@ -89,7 +83,7 @@ void Shop_ConfirmRepair(s32 arg0_in) {
                 r = (100 - q[0]) * (v / 5);
             }
         }
-        if (((R *)PlayerData_Get())->x4 > r) {
+        if (((PlayerData *)PlayerData_Get())->hp > r) {
             shop_bss_004A3318[0] = shop_bss_004A331C[0];
             shop_bss_004A332C[0].v = 1;
             Snd_PlaySe(0x67, arg0->xE);
@@ -178,7 +172,7 @@ void Shop_WithdrawQuantity(s32 a0_in) {
     }
     if (*(s32 *)(a0 + 4) & 0x2000) {
         n = D_004A3312[0];
-        c = Inventory_GetEntry(shop_bss_004A3310[0])->x2;
+        c = Inventory_GetEntry(shop_bss_004A3310[0])->count;
         if ((s16)n + c > 99) {
             MenuProc_Set(shop_bss_004A32E0, 0xA2, 2, ShopProc_BackB, 0, 1.0f);
             MenuProc_Run(shop_bss_004A32E0);
@@ -232,8 +226,8 @@ void Shop_DepositQuantity(s32 a0_in) {
     if (*(s32 *)(a0 + 4) & 0x20) {
         D_004A3312[0]++;
         m = D_004A3312[0];
-        if (Inventory_GetEntry(shop_bss_004A3310[0])->x2 < m) {
-            D_004A3312[0] = Inventory_GetEntry(shop_bss_004A3310[0])->x2;
+        if (Inventory_GetEntry(shop_bss_004A3310[0])->count < m) {
+            D_004A3312[0] = Inventory_GetEntry(shop_bss_004A3310[0])->count;
             return;
         }
         Snd_PlaySe(0x6A, *(u8 *)(a0 + 0xE));
@@ -289,7 +283,7 @@ void Shop_ConfirmSell(s32 a0_in) {
         t = Item_GetTable();
         if (((Byte6a *)Inventory_GetSlot(id))->kind == 2) {
             m = 5;
-        } else if (Inventory_GetEntry(id)->x0 <= 0) {
+        } else if (Inventory_GetEntry(id)->durability <= 0) {
             m = 1;
         } else {
             m = t[id].unk_07;
@@ -355,7 +349,7 @@ void Shop_BuyQuantity(s32 a0_in) {
             D_004A3312[0] = 99;
         }
     } else if (*(s32 *)(a0 + 4) & 0x2000) {
-        if (D_004A3312[0] + Inventory_GetEntry(shop_bss_004A3310[0])->x2 > 99) {
+        if (D_004A3312[0] + Inventory_GetEntry(shop_bss_004A3310[0])->count > 99) {
             MenuProc_Set(shop_bss_004A32E0, 0xA0, 2, ShopProc_BackB, 0, 1.0f);
             MenuProc_Run(shop_bss_004A32E0);
             a0[0xA] = 1;

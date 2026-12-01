@@ -26,21 +26,9 @@ typedef struct {
     u16 a, b, c, d;
 } S_Stats_CalcMaxHp;
 
-typedef struct {
-    u8 pad[2];
-    u8 x2;
-    u8 pad3;
-} C;
-
-typedef struct {
-    u8 pad[0xA0];
-    C c[1024];
-} S_Stats_CalcWeight;
-
 extern ItemDefinition stats_bss_004B5DD0[];
 
 void Stats_AddWeighted(A *a, Half8 *b);
-void *PlayerData_Get(void);
 
 static inline s32 isType_Stats_CalcAttack(u16 t) {
     switch (t) {
@@ -432,7 +420,7 @@ u16 Stats_CalcMaxHp(s32 s_in) {
 }
 
 s32 Stats_CalcWeight(void) {
-    S_Stats_CalcWeight *s;
+    PlayerData *s;
     ItemDefinition *e;
     u32 i;
     s32 sum;
@@ -441,7 +429,7 @@ s32 Stats_CalcWeight(void) {
     e = Item_GetTable();
     sum = 0;
     for (i = 0; i < 1024; i++) {
-        sum += s->c[i].x2 * e[i].weight;
+        sum += s->inventory[i].count * e[i].weight;
     }
     return sum;
 }

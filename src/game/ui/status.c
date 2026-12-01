@@ -6,7 +6,6 @@
 void Status_DrawStats(f32 f, void *unused);
 void *Msg_GetText(int);
 void Text_Draw(s8 *, s32, Word1b, f32, f32, f32);
-void *PlayerData_Get(void);
 void Player_CalcStats(Half8 *, Half8 *, s32 *, s32 *, s32 *, s32, s32, s32);
 void Menu_DrawStatRing(f32, Half8 *, Half8 *, Half8 *, Half8 *);
 void Menu_DrawRingD(f32, Half8 *);

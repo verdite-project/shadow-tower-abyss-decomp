@@ -98,7 +98,6 @@ E_MenuLayout_Get *MenuLayout_Get(s32);
 void *MenuLayout_GetSub(s32);
 void Ui_DrawList(void *, void *, void *, s32);
 void Inventory_ChangeCount(s16, s32, s32);
-void *PlayerData_Get(void);
 void ItemMenuProc_DrawInfo(s8 *a0, s32 a1, u32 a2, s32 a3);
 s32 UiAnim_SetTarget(f32, s32, s32);
 void Ui_LoadItemImage(s32);

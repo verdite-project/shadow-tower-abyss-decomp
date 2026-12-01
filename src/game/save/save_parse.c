@@ -57,22 +57,8 @@ typedef struct {
     Rec_Save_ParseGame r5;
 } Big_Save_ParseGame;
 
-typedef struct {
-    u8 pad0[8];
-    u16 x8;
-    u8 xA;
-    u8 xB;
-    u8 pad[0x98 - 0xC];
-    u8 x98;
-    u8 x99;
-    u8 x9A;
-    u8 x9B;
-} Src;
-
 extern Big_Save_ParseOptions *save_parse_sdata_00201E00;
-extern PlayerData *player_data_00201DC0;
-
-void *PlayerData_Get(void);
+extern SaveData *player_data_00201DC0;
 
 void Save_ParseOptions(s32 p_in) {
     Word8 *p = (Word8 *)p_in;
@@ -202,14 +188,14 @@ static inline void init_Save_ParseGame(
 }
 
 void Save_ParseGame(void) {
-    Src *s;
+    PlayerData *s;
     Big_Save_ParseGame *b;
 
     s = PlayerData_Get();
-    PlayTime_CopyClock(&s->x98);
-    s->x8 = s->x9B;
-    s->xA = s->x9A;
-    s->xB = s->x99;
+    PlayTime_CopyClock(&s->unk_98);
+    s->unk_8 = s->unk_9B;
+    s->unk_A = s->unk_9A;
+    s->unk_B = s->unk_99;
     memcpy(player_data_00201DC0->x20, s, 0x10A0);
     b = player_data_00201DC0;
     init_Save_ParseGame(&b->r0, save_parse_rodata_001FD9A0, 0x10C0, 0x10B0, 0x10A0);

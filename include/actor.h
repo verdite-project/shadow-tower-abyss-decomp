@@ -14,8 +14,8 @@ struct ActorBody;
 struct ActorPart;
 struct ActorDef;
 struct Obj3D;
+struct PlayerData;
 
-/* The player's stats in the save data. */
 typedef union {
     u8 b;
     struct {
@@ -28,38 +28,6 @@ typedef union {
         u8 b7 : 1;
     } f;
 } ActorFlags5B5;
-
-typedef struct {
-    s16 x0, x2, x4, x6;
-    u8 x8[0x28];
-    union {
-        u32 x30[8];
-        struct {
-            u8 x30b[0x18];
-            s32 x48;
-            s32 x4C;
-        };
-    };
-    u32 x50[6];
-    u8 x68[0x18];
-    s16 x80, x82;
-    u8 x84[4];
-    s16 x88;
-    u8 x8A[0xA];
-    union {
-        u8 x94;
-        struct {
-            u8 p0 : 1;
-            u8 p1 : 1;
-            u8 p2 : 1;
-            u8 p3 : 1;
-            u8 p4 : 1;
-            u8 p5 : 1;
-            u8 p6 : 1;
-            u8 p7 : 1;
-        };
-    };
-} PlayerStatus;
 
 typedef struct {
     u16 unk_0 : 5;
@@ -114,7 +82,7 @@ typedef struct {
     f32 unk_384;
     f32 unk_388;
     u32 unk_38C;
-    PlayerStatus *status; /* 0x390 */
+    struct PlayerData *status; /* 0x390 the player data (PlayerData_Get) */
     s8 unk_394;
     s8 unk_395;
     s8 unk_396;

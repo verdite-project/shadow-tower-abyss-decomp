@@ -9,13 +9,13 @@ s32 Item_GetStatValue(s32 idx, s32 flag) {
 
     if (flag == 0) {
         if (e->category == 1) {
-            r = (f32)Inventory_GetEntry(idx)->x0 / (f32)e->max_durability;
+            r = (f32)Inventory_GetEntry(idx)->durability / (f32)e->max_durability;
         } else if (e->category == 2) {
-            r = (f32)Inventory_GetEntry(idx)->x0 / (f32)e->max_durability;
+            r = (f32)Inventory_GetEntry(idx)->durability / (f32)e->max_durability;
         } else {
             return 0;
         }
-        if (r <= 0.2f || Inventory_GetEntry(idx)->x0 < 5) {
+        if (r <= 0.2f || Inventory_GetEntry(idx)->durability < 5) {
             return 1;
         }
     } else {

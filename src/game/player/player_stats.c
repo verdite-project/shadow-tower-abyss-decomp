@@ -6,46 +6,6 @@
 #include "game/ui.h"
 
 typedef struct {
-    s16 x0;
-    s16 x2;
-    s16 x4;
-    s16 x6;
-} S9BA0;
-
-typedef struct {
-    s16 x0;
-    s16 max;
-    s16 x4;
-    s16 cur;
-    u8 pad8[0x28];
-    u32 a30;
-    u8 pad34[0xC];
-    u32 a40;
-    u8 pad44[0xC];
-    s32 b50;
-    u8 pad54[0xC];
-    s32 b60;
-} B_Player_UpdateStatusDamage;
-
-typedef struct {
-    char pad[0x30];
-    s32 a[8];
-    s32 b[7];
-} T_PlayerData_ClearStatus;
-
-typedef struct {
-    u32 t : 24;
-    u32 h : 8;
-} T_PlayerData_TickStatus;
-
-typedef struct {
-    s8 pad[0x30];
-    T_PlayerData_TickStatus t[7];
-    s8 pad2[0x50 - 0x4C];
-    s32 c[7];
-} B_PlayerData_GetStatusLevel;
-
-typedef struct {
     u8 pad[0x374];
     f32 f;
     u8 pad2[0x395 - 0x378];
@@ -58,71 +18,12 @@ typedef struct {
     u8 sub[0x10];
 } O_Player_ApplyEquipVisualA;
 
-typedef struct {
-    u8 pad0[0x80];
-    s16 x80[2];
-    u8 pad1[0x10];
-    u8 x94;
-} V_Player_ApplyEquipVisualB;
-
-typedef struct {
-    u8 pad0[0x80];
-    s16 x80;
-    s16 x82;
-    u8 pad1[0x10];
-    u8 x94;
-    u8 pad2[0xB];
-    u8 col[10][4];
-} V_Player_UpdateEquipModel;
-
-typedef struct {
-    s16 x0;
-    s16 x2;
-    s16 x4;
-} S_Player_AddHp;
-
-typedef struct {
-    char pad[0x70];
-    u16 t[6];
-} T;
-
-typedef struct {
-    u8 x0, x1, x2, x3;
-} BE;
-
-typedef struct {
-    s8 pad[0x70];
-    u16 x70[8];
-    s16 x80[10];
-    u8 x94;
-    s8 pad95[0xA0 - 0x95];
-    BE e[1];
-} B;
-
-typedef struct {
-    s16 x0;
-    s16 x2;
-    s16 x4;
-    s16 x6;
-    u8 pad8[0x38];
-    u32 x40;
-    u8 pad44[0x1C];
-    s32 x60;
-    u8 pad64[0xC];
-    u16 x70[8];
-    s16 x80[10];
-    u8 x94_;
-    u8 pad95[0xB];
-    Rec4a col[1024];
-} S_Player_CalcAttack;
-
 extern u32 game_main_sbss_00201E94;
 extern u8 D_00222A54[];
 
-void *PlayerData_Get(void);
 s32 Rand_Next(void);
 s32 Snd_PlaySe(s32, s8);
-void Stats_CalcAttack(u16 *, s32, s8 *, s16 *, BE *, s32, s32);
+void Stats_CalcAttack(u16 *, s32, s8 *, s16 *, InventoryEntry *, s32, s32);
 
 s32 Player_GetEquipEffect(s32 a0, u8 *out, s32 a2, s32 a3) {
     u8 *p = (u8 *)PlayerData_Get();
@@ -193,7 +94,7 @@ s32 Player_GetEquipEffect(s32 a0, u8 *out, s32 a2, s32 a3) {
 
 void Player_UpdateEquipEffects(void) {
     u8 c;
-    S9BA0 *p;
+    PlayerData *p;
 
     if (Player_GetEquipEffect(8, &c, 0, 0) && c && game_main_sbss_00201E94 % c == 0) {
         Player_AddHp(1);
@@ -203,22 +104,22 @@ void Player_UpdateEquipEffects(void) {
     }
     if (Player_GetEquipEffect(0xB, &c, 0, 0) && c && game_main_sbss_00201E94 % c == 0) {
         p = PlayerData_Get();
-        p->x6++;
-        if (p->x6 < 0) {
-            p->x6 = 0;
+        p->mp++;
+        if (p->mp < 0) {
+            p->mp = 0;
         }
-        if (p->x2 < p->x6) {
-            p->x6 = p->x2;
+        if (p->mp_max < p->mp) {
+            p->mp = p->mp_max;
         }
     }
     if (Player_GetEquipEffect(0xC, &c, 0, 0) && c && game_main_sbss_00201E94 % c == 0) {
         p = PlayerData_Get();
-        p->x6--;
-        if (p->x6 < 0) {
-            p->x6 = 0;
+        p->mp--;
+        if (p->mp < 0) {
+            p->mp = 0;
         }
-        if (p->x2 < p->x6) {
-            p->x6 = p->x2;
+        if (p->mp_max < p->mp) {
+            p->mp = p->mp_max;
         }
     }
     if (Player_GetEquipEffect(1, NULL, 0, 1)) {
@@ -359,19 +260,19 @@ s32 Player_GetOverweightStage(void) {
 }
 
 static inline u32 lvlA(void) {
-    B_Player_UpdateStatusDamage *b = PlayerData_Get();
+    PlayerData *b = PlayerData_Get();
 
-    if (b->b50 == 0 && b->a30 != 0) {
-        return b->a30 >> 24;
+    if (b->immunity[0] == 0 && b->status[0] != 0) {
+        return b->status[0] >> 24;
     }
     return 0;
 }
 
 static inline u32 lvlB(void) {
-    B_Player_UpdateStatusDamage *b = PlayerData_Get();
+    PlayerData *b = PlayerData_Get();
 
-    if (b->b60 == 0 && b->a40 != 0) {
-        return b->a40 >> 24;
+    if (b->immunity[4] == 0 && b->status[4] != 0) {
+        return b->status[4] >> 24;
     }
     return 0;
 }
@@ -399,7 +300,7 @@ void Player_UpdateStatusDamage(void) {
     ActorCtl *r;
     s16 n;
     s16 d;
-    B_Player_UpdateStatusDamage *b;
+    PlayerData *b;
 
     r = (void *)Player_GetBodyState();
     n = 0;
@@ -426,41 +327,41 @@ void Player_UpdateStatusDamage(void) {
         }
         Player_AddHp(-n);
         b = PlayerData_Get();
-        b->cur += (s16)-d;
-        if (b->cur < 0) {
-            b->cur = 0;
+        b->mp += (s16)-d;
+        if (b->mp < 0) {
+            b->mp = 0;
         }
-        if (b->max < b->cur) {
-            b->cur = b->max;
+        if (b->mp_max < b->mp) {
+            b->mp = b->mp_max;
         }
     }
 }
 
 s32 PlayerData_GetStatusLevel(s32 x) {
-    Rec70 *p = PlayerData_Get();
+    PlayerData *p = PlayerData_Get();
 
     if (x < 0 || x >= 7) {
         return 0;
     }
-    if (p->x50[x] == 0 && p->x30[x] != 0) {
-        return p->x30[x] >> 24;
+    if (p->immunity[x] == 0 && p->status[x] != 0) {
+        return p->status[x] >> 24;
     }
     return 0;
 }
 
 void PlayerData_ClearStatus(s32 i) {
-    T_PlayerData_ClearStatus *t = PlayerData_Get();
+    PlayerData *t = PlayerData_Get();
 
     if (i < 0 || i >= 7) {
         return;
     }
-    t->b[i] = 150;
-    t->a[i] = 0;
+    t->immunity[i] = 150;
+    t->status[i] = 0;
 }
 
 void PlayerData_TickStatus(void) {
-    B_PlayerData_GetStatusLevel *b = PlayerData_Get();
-    T_PlayerData_TickStatus *t;
+    PlayerData *b = PlayerData_Get();
+    u32 *t;
     s32 *c;
     u32 i;
     s32 *p;
@@ -468,8 +369,8 @@ void PlayerData_TickStatus(void) {
     u32 n;
     u32 w;
 
-    c = b->c;
-    t = b->t;
+    c = b->immunity;
+    t = b->status;
     i = 0;
     p = c;
     do {
@@ -481,14 +382,14 @@ void PlayerData_TickStatus(void) {
     } while (i < 7);
     j = 0;
     do {
-        n = t->t;
-        w = *(u32 *)t >> 24;
+        n = *t & 0xFFFFFF;
+        w = *t >> 24;
         if (n != 0) {
             n--;
-            *(u32 *)t = n | (w << 24);
+            *t = n | (w << 24);
             if (n == 0) {
                 *c = 150;
-                *(u32 *)t = 0;
+                *t = 0;
             }
         }
         j++;
@@ -550,7 +451,7 @@ static inline s32 cls_Player_ApplyEquipVisualB(s32 x) {
 
 void Player_ApplyEquipVisualB(ActorCtl *a0) {
     u16 *q = (u16 *)((u8 *)a0 + 0x460);
-    V_Player_ApplyEquipVisualB *v;
+    PlayerData *v;
     ItemDefinition *t;
     s32 idx;
     u16 h;
@@ -558,7 +459,7 @@ void Player_ApplyEquipVisualB(ActorCtl *a0) {
     v = PlayerData_Get();
     t = Item_GetTable();
     if (cls_Player_ApplyEquipVisualB(a0->unk_39C) == 0) {
-        idx = v->x80[v->x94 & 1];
+        idx = v->equip[v->flags.b & 1];
         if (idx == -1 || idx == 0) {
             h = (u16)3;
         } else {
@@ -648,7 +549,7 @@ static inline s32 cls_Player_UpdateEquipModel(s32 x) {
 
 void Player_UpdateEquipModel(ActorCtl *a0, s32 a1) {
     u16 *q = (u16 *)((u8 *)a0 + 0x460);
-    V_Player_UpdateEquipModel *v;
+    PlayerData *v;
     ItemDefinition *t;
     ItemDefinition *e;
     s32 idx;
@@ -661,7 +562,7 @@ void Player_UpdateEquipModel(ActorCtl *a0, s32 a1) {
     if (a1) {
         a0->unk_398 = 0;
     }
-    idx = (v->x94 & 1) ? v->x82 : v->x80;
+    idx = (v->flags.b & 1) ? v->equip[1] : v->equip[0];
     if (idx == -1 || idx == 0) {
         a0->unk_394 = 1;
         if (a1) {
@@ -726,20 +627,20 @@ void Player_RefreshEquipModel(s32 arg0) {
 }
 
 void Player_AddHp(s32 d) {
-    S_Player_AddHp *s;
+    PlayerData *s;
     ActorCtl *o;
 
     s = PlayerData_Get();
     o = (void *)Player_GetBodyState();
-    if (o && s->x4 > 0 && !Game_GetBusy()) {
-        s->x4 += (s16)d;
-        if (s->x4 < 0) {
-            s->x4 = 0;
+    if (o && s->hp > 0 && !Game_GetBusy()) {
+        s->hp += (s16)d;
+        if (s->hp < 0) {
+            s->hp = 0;
         }
-        if (s->x0 < s->x4) {
-            s->x4 = s->x0;
+        if (s->hp_max < s->hp) {
+            s->hp = s->hp_max;
         }
-        if (s->x4 <= 0) {
+        if (s->hp <= 0) {
             Menu_SetSubMode(0);
             Snd_PlaySe((u32)Rand_Next() % 3 + 0x128, 0x7F);
             o->unk_41E = 0;
@@ -749,20 +650,20 @@ void Player_AddHp(s32 d) {
 }
 
 void PlayerData_TickBuffs(void) {
-    T *t = PlayerData_Get();
+    PlayerData *t = PlayerData_Get();
     s32 i;
 
     for (i = 0; i < 6; i++) {
-        if (t->t[i]) {
-            t->t[i]--;
+        if (t->buffs[i]) {
+            t->buffs[i]--;
         }
     }
 }
 
 void Player_CalcAttack(u16 *p, s32 a1, s32 a2) {
-    B *b;
+    PlayerData *b;
     s8 *c;
-    BE buf[10];
+    InventoryEntry buf[10];
     s32 i;
 
     b = PlayerData_Get();
@@ -772,13 +673,13 @@ void Player_CalcAttack(u16 *p, s32 a1, s32 a2) {
     }
     memset(buf, 0, 0x28);
     for (i = 0; i < 10; i++) {
-        if (b->x80[i] != -1) {
-            buf[i] = b->e[b->x80[i]];
+        if (b->equip[i] != -1) {
+            buf[i] = b->inventory[b->equip[i]];
         }
     }
-    Stats_CalcAttack(p, a1, c + 0x460, b->x80, buf, b->x94 & 1, a2);
+    Stats_CalcAttack(p, a1, c + 0x460, b->equip, buf, b->flags.b & 1, a2);
     for (i = 0; i < 6; i++) {
-        if (b->x70[i]) {
+        if (b->buffs[i]) {
             p[i] += (u16)(0.5f * u2f(p[i]));
             if ((s16)p[i] < 0) {
                 p[i] = 0;
@@ -791,10 +692,10 @@ void Player_CalcAttack(u16 *p, s32 a1, s32 a2) {
 }
 
 static inline s32 getid(s32 i) {
-    S_Player_CalcAttack *r = PlayerData_Get();
+    PlayerData *r = PlayerData_Get();
 
     if (i >= 0 && i < 10) {
-        return r->x80[i];
+        return r->equip[i];
     }
     return -1;
 }
@@ -803,17 +704,17 @@ static inline s32 pct(u16 *p, f32 k) {
     return (u32)(k * (f32)(u32)*p);
 }
 
-static inline u32 fl(S_Player_CalcAttack *r) {
-    if (r->x60 == 0 && r->x40 != 0) {
-        return r->x40 >> 24;
+static inline u32 fl(PlayerData *r) {
+    if (r->immunity[4] == 0 && r->status[4] != 0) {
+        return r->status[4] >> 24;
     }
     return 0;
 }
 
 void Player_RecalcStats(s32 arg) {
-    S_Player_CalcAttack *s;
+    PlayerData *s;
     ActorCtl *q;
-    S_Player_CalcAttack *r;
+    PlayerData *r;
     ItemDefinition *tbl;
     s32 i;
     s32 k;
@@ -824,7 +725,7 @@ void Player_RecalcStats(s32 arg) {
     u16 v;
     u8 c;
     s16 *h;
-    Rec4a buf[10];
+    InventoryEntry buf[10];
 
     s = PlayerData_Get();
     q = (void *)Player_GetBodyState();
@@ -833,13 +734,13 @@ void Player_RecalcStats(s32 arg) {
     }
     memset(buf, 0, 0x28);
     for (i = 0; i < 10; i++) {
-        k = s->x80[i];
+        k = s->equip[i];
         if (k != -1) {
-            buf[i] = s->col[k];
+            buf[i] = s->inventory[k];
         }
     }
-    Stats_CalcBase(q->stats, q->unk_4A0, s->x80, buf);
-    h = s->x80;
+    Stats_CalcBase(q->stats, q->unk_4A0, s->equip, buf);
+    h = s->equip;
     if ((h[2] == 0x84 || h[2] == 0x85) && h[3] == 0xEF && (h[4] == 0x14B || h[4] == 0x14C) &&
             (h[5] == 0x1B0 || h[5] == 0x1B1)) {
         for (i = 0; i < 8; i++) {
@@ -863,9 +764,9 @@ void Player_RecalcStats(s32 arg) {
         q->stats[6] >>= 1;
         q->stats[7] >>= 1;
     }
-    Stats_CalcDefense(q->unk_470, q->unk_480, q->stats, s->x80, buf, arg);
+    Stats_CalcDefense(q->unk_470, q->unk_480, q->stats, s->equip, buf, arg);
     for (i = 0; i < 6; i++) {
-        if (s->x70[i] != 0) {
+        if (s->buffs[i] != 0) {
             q->unk_470[i] = *(volatile u16 *)&q->unk_470[i] + pct(&q->unk_470[i], 0.5f);
             if ((s16)q->unk_470[i] < 0) {
                 q->unk_470[i] = 0;
@@ -875,12 +776,12 @@ void Player_RecalcStats(s32 arg) {
             }
         }
     }
-    q->weight_limit = (u32)(500.0f + 0.04f * u2f((u16)s->x0));
+    q->weight_limit = (u32)(500.0f + 0.04f * u2f((u16)s->hp_max));
     r = PlayerData_Get();
     tbl = Item_GetTable();
     sum = 0;
     for (n = 0; n < 0x400; n++) {
-        sum += r->col[n].c * tbl[n].weight;
+        sum += r->inventory[n].count * tbl[n].weight;
     }
     if (Player_GetEquipEffect(0xF, &c, 0, 1)) {
         sum -= sum * c / 100;
@@ -899,7 +800,7 @@ void Player_RecalcStats(s32 arg) {
     if ((s16)v > 9999) {
         v = 9999;
     }
-    s->x0 = v;
+    s->hp_max = v;
     v = q->stats[4] * 4 + 500 + (q->stats[5] + q->stats[6] + q->stats[7]) * 2;
     if ((s16)v < 0) {
         v = 0;
@@ -907,20 +808,20 @@ void Player_RecalcStats(s32 arg) {
     if ((s16)v > 9999) {
         v = 9999;
     }
-    s->x2 = v;
-    if (s->x4 < 0) {
-        s->x4 = 0;
+    s->mp_max = v;
+    if (s->hp < 0) {
+        s->hp = 0;
     }
-    if (s->x0 < s->x4) {
-        s->x4 = s->x0;
+    if (s->hp_max < s->hp) {
+        s->hp = s->hp_max;
     }
-    if (s->x6 < 0) {
-        s->x6 = 0;
+    if (s->mp < 0) {
+        s->mp = 0;
     }
-    if (s->x2 < s->x6) {
-        s->x6 = s->x2;
+    if (s->mp_max < s->mp) {
+        s->mp = s->mp_max;
     }
-    id = getid(s->x94_ & 1);
+    id = getid(s->flags.b & 1);
     tbl = Item_GetTable();
     idx = (s16)id;
     q->unk_39C = (idx == -1) ? 0 : tbl[idx].type;

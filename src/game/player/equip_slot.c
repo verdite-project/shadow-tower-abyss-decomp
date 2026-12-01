@@ -2,18 +2,12 @@
 #include "game/item.h"
 #include "game/player.h"
 
-typedef struct {
-    char pad[0x80];
-    char sub[1];
-} T;
-
-void *PlayerData_Get(void);
 void Player_RecalcStats(s32 v);
 
 void Equip_SetSlot(s32 a, s16 b) {
-    T *t = PlayerData_Get();
+    PlayerData *t = PlayerData_Get();
 
-    Equip_Assign(t->sub, a, b);
+    Equip_Assign(t->equip, a, b);
     Player_RecalcStats(3);
 }
 

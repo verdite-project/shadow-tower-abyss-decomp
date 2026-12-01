@@ -5,11 +5,6 @@
 #include "common.h"
 #include "obj3d.h"
 
-/* One inventory entry: the count and the 3 bytes the entry keeps (PlayerData.e[i]). */
-typedef struct {
-    u8 x0, x1, x2, x3;
-} InventoryEntry;
-
 /* One entry of the item table (Item_GetTable), indexed by item id. Category 0 items use `use`,
  * equipment (categories 1 and 2) the effect ids and `armour` or `weapon`. */
 typedef struct ItemDefinition {

@@ -24,7 +24,6 @@ void Storage_Update(S *arg0);
 void StorageProc_Pos(s32 arg0, void *arg1, void *arg2);
 void Text_Draw(s32, s32, u32, f32, f32, f32);
 void *Msg_GetText(int);
-void *PlayerData_Get(void);
 void Menu_DrawStatRing(f32, s8 *, s8 *, s8 *, s8 *);
 void Menu_DrawRingD(f32, s8 *);
 void Menu_DrawRingE(f32, s8 *);

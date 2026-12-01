@@ -1,4 +1,5 @@
 #include "m2c.h"
+#include "game/player.h"
 #include "game/data.h"
 #include "game/save.h"
 #include "game/ui.h"
@@ -106,7 +107,6 @@ E_MenuLayout_Get *MenuLayout_Get(s32);
 s32 MenuStack_Pop(void);
 void MenuProc_Set(void *, s32, s32, void *, s32, f32);
 void Snd_PlaySe(s32, u8);
-void *PlayerData_Get(void);
 void *MenuLayout_GetSub(s32);
 void Ui_DrawList(UiElem *, s8 *, void (*)(), s32);
 void LoadMenu_BackB(void);

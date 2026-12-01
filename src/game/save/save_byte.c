@@ -1,4 +1,5 @@
 #include "game/data.h"
+#include "game/player.h"
 #include "game/save.h"
 #include "sdk/string.h"
 
@@ -11,14 +12,6 @@ typedef struct {
     u8 x60[0x120];
     u8 x180[0x40];
 } Rec_Save_InitNewGame;
-
-typedef struct {
-    u8 pad0[0xE];
-    u8 xE;
-    u8 xF;
-    u8 pad10[0xA0 - 0x10];
-    u32 xA0[0x40];
-} Sv;
 
 typedef SaveRec Rec_Save_BuildGame;
 
@@ -55,10 +48,8 @@ typedef struct {
     Rec_Save_BuildOptions r2;
 } Big_Save_BuildOptions;
 
-extern PlayerData *player_data_00201DC0;
+extern SaveData *player_data_00201DC0;
 extern Rec_Save_InitNewGame *save_byte_sdata_00201DC4;
-
-void *PlayerData_Get(void);
 
 u8 Save_GetByte2E(void) {
     return player_data_00201DC0->x2E;
@@ -80,7 +71,7 @@ static inline Slot *slot(s16 id) {
 }
 
 void Save_InitNewGame(void) {
-    Sv *sv;
+    PlayerData *sv;
     s32 i;
 
     sv = PlayerData_Get();
@@ -95,7 +86,7 @@ void Save_InitNewGame(void) {
     player_data_00201DC0->x2E = 1;
     player_data_00201DC0->x2F = 10;
     for (i = 0x1F; i <= 0x31; i++) {
-        memset(&sv->xA0[i], 0, 4);
+        memset(&sv->inventory[i], 0, 4);
         memset(slot(i), 0, 8);
     }
     for (i = 3; i <= 0xB; i++) {
@@ -143,8 +134,8 @@ void Save_InitNewGame(void) {
     Inventory_AddItem(0x3A9, 1);
     Inventory_AddItem(0x3C6, 1);
     Inventory_AddItem(0x3CC, 1);
-    sv->xE = 1;
-    sv->xF = 10;
+    sv->unk_E = 1;
+    sv->unk_F = 10;
 }
 
 #define FCC(s) ((s)[0] | ((s)[1] << 8) | ((s)[2] << 16) | ((s)[3] << 24))

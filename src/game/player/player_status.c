@@ -6,7 +6,6 @@ typedef union {
     u32 w[2];
 } T;
 
-void *PlayerData_Get(void);
 void Snd_PlaySe(s32, s32);
 
 extern T player_status_sdata_00201E30;

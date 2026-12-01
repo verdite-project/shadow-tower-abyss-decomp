@@ -275,6 +275,15 @@ typedef struct {
     u8 a, b, c, d;
 } Rec4a;
 
+/* One inventory entry (PlayerData.inventory[item id]; GAME.md, Equipment and items). */
+/* One inventory entry (PlayerData.inventory[item id]; GAME.md, Equipment and items). */
+typedef struct {
+    u8 durability;
+    u8 wear; /* the wear remainder */
+    u8 count;
+    u8 rounds; /* rounds loaded */
+} InventoryEntry;
+
 typedef struct {
     f32 x, y, z;
     s32 w;

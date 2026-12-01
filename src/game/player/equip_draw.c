@@ -58,7 +58,6 @@ void Equip_Update(S *a0);
 void Equip_BuildList(s32 arg0);
 void Player_CalcStats(s32 a0, s32 a1, u32 *a2, u32 *a3, u32 *t0, s32 t1, s32 t2, s32 t3);
 void EquipProc_Pos(s32 i, A *a, B *b);
-void *PlayerData_Get(void);
 void Menu_DrawStatRing(f32, Half8 *, Half8 *, Half8 *, Half8 *);
 void Menu_DrawRingD(f32, s8 *);
 void Menu_DrawRingE(f32, s8 *);
@@ -344,7 +343,7 @@ void Equip_Update(S *a0) {
                 Equip_SetSlot(equip_draw_sdata_00201D48, (s16)id);
                 Player_RefreshEquipModel(1);
                 Snd_PlaySe(0x67, a0->xE);
-            } else if (Inventory_GetEntry(id)->x0 > 0) {
+            } else if (Inventory_GetEntry(id)->durability > 0) {
                 Equip_SetSlot(equip_draw_sdata_00201D48, (s16)id);
                 Player_RefreshEquipModel(1);
                 Snd_PlaySe(0x67, a0->xE);

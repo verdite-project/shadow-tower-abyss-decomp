@@ -3,18 +3,9 @@
 #include "game/player.h"
 
 InventoryEntry *Inventory_GetEntry(s16);
-
-typedef struct {
-    s16 h0;
-    s16 h2;
-    s16 h4;
-    s16 h6;
-} PlayerVitals;
-
 Byte6 *Inventory_GetSlot(s16);
 void Save_SetItemBit(s16);
 void Player_RecalcStats(s32);
-PlayerVitals *PlayerData_Get(void);
 
 static inline s16 equipmentCost(u32 id) {
     s16 v;
@@ -35,10 +26,10 @@ static inline s16 equipmentCost(u32 id) {
         v = e[id].unk_3D;
         break;
     }
-    if (q->x0 <= 0) {
-        return (100 - q->x0) * (v / 5) * 2;
+    if (q->durability <= 0) {
+        return (100 - q->durability) * (v / 5) * 2;
     }
-    return (100 - q->x0) * (v / 5);
+    return (100 - q->durability) * (v / 5);
 }
 
 void Inventory_Sort(void) {
@@ -65,9 +56,9 @@ void Inventory_Sort(void) {
         id = shop_bss_004A3310[0];
         e = &Item_GetTable()[id];
         Inventory_GetSlot(id);
-        Inventory_GetEntry(id)->x0 = Inventory_GetSlot(id)->x0;
-        Inventory_GetEntry(id)->x3 = Inventory_GetSlot(id)->x3;
-        Inventory_GetEntry(id)->x1 = Inventory_GetSlot(id)->x1;
+        Inventory_GetEntry(id)->durability = Inventory_GetSlot(id)->x0;
+        Inventory_GetEntry(id)->rounds = Inventory_GetSlot(id)->x3;
+        Inventory_GetEntry(id)->wear = Inventory_GetSlot(id)->x1;
         Save_SetItemBit(id);
         Inventory_RemoveOne(-e->unk_06 * quantity);
         k = -quantity;
@@ -86,22 +77,22 @@ void Inventory_Sort(void) {
                 n = k;
             }
         }
-        Inventory_GetEntry(id)->x2 += n;
+        Inventory_GetEntry(id)->count += n;
         break;
     }
     case 2:
         Player_RecalcStats(3);
         id = shop_bss_004A3310[0];
-        Inventory_GetSlot(id)->x0 = Inventory_GetEntry(id)->x0;
-        Inventory_GetSlot(id)->x3 = Inventory_GetEntry(id)->x3;
-        Inventory_GetSlot(id)->x1 = Inventory_GetEntry(id)->x1;
+        Inventory_GetSlot(id)->x0 = Inventory_GetEntry(id)->durability;
+        Inventory_GetSlot(id)->x3 = Inventory_GetEntry(id)->rounds;
+        Inventory_GetSlot(id)->x1 = Inventory_GetEntry(id)->wear;
         Inventory_GetSlot(id)->x2 = 1;
         Inventory_GetSlot(id)->x5 = 1;
-        Inventory_GetEntry(id)->x2 = 0;
+        Inventory_GetEntry(id)->count = 0;
         e = Item_GetTable();
         if (Inventory_GetSlot(id)->x5 == 2) {
             v = 5;
-        } else if (Inventory_GetEntry(id)->x0 <= 0) {
+        } else if (Inventory_GetEntry(id)->durability <= 0) {
             v = 1;
         } else {
             v = e[id].unk_07;
@@ -111,34 +102,34 @@ void Inventory_Sort(void) {
     case 3:
         n = D_004A3312[0];
         id = shop_bss_004A3310[0];
-        Inventory_GetSlot(id)->x0 = Inventory_GetEntry(id)->x0;
-        Inventory_GetSlot(id)->x3 = Inventory_GetEntry(id)->x3;
-        Inventory_GetSlot(id)->x1 = Inventory_GetEntry(id)->x1;
-        Inventory_GetEntry(id)->x2 -= n;
+        Inventory_GetSlot(id)->x0 = Inventory_GetEntry(id)->durability;
+        Inventory_GetSlot(id)->x3 = Inventory_GetEntry(id)->rounds;
+        Inventory_GetSlot(id)->x1 = Inventory_GetEntry(id)->wear;
+        Inventory_GetEntry(id)->count -= n;
         Inventory_GetSlot(id)->x4 += n;
         break;
     case 4:
         n = D_004A3312[0];
         id = shop_bss_004A3310[0];
-        Inventory_GetEntry(id)->x0 = Inventory_GetSlot(id)->x0;
-        Inventory_GetEntry(id)->x3 = Inventory_GetSlot(id)->x3;
-        Inventory_GetEntry(id)->x1 = Inventory_GetSlot(id)->x1;
+        Inventory_GetEntry(id)->durability = Inventory_GetSlot(id)->x0;
+        Inventory_GetEntry(id)->rounds = Inventory_GetSlot(id)->x3;
+        Inventory_GetEntry(id)->wear = Inventory_GetSlot(id)->x1;
         Save_SetItemBit(id);
-        Inventory_GetEntry(id)->x2 += n;
+        Inventory_GetEntry(id)->count += n;
         Inventory_GetSlot(id)->x4 -= n;
         break;
     case 5:
         p = Inventory_GetEntry(*(s16 *)shop_bss_004A3310);
         id = shop_bss_004A3310[0];
-        Inventory_GetSlot(id)->x0 = Inventory_GetEntry(id)->x0;
-        Inventory_GetSlot(id)->x3 = Inventory_GetEntry(id)->x3;
-        Inventory_GetSlot(id)->x1 = Inventory_GetEntry(id)->x1;
+        Inventory_GetSlot(id)->x0 = Inventory_GetEntry(id)->durability;
+        Inventory_GetSlot(id)->x3 = Inventory_GetEntry(id)->rounds;
+        Inventory_GetSlot(id)->x1 = Inventory_GetEntry(id)->wear;
         Inventory_GetSlot(id)->x2 = 1;
         Inventory_GetSlot(id)->x5 = 1;
-        Inventory_GetEntry(id)->x2 = 0;
-        p->x2 = 0;
-        PlayerData_Get()->h4 = PlayerData_Get()->h0;
-        PlayerData_Get()->h6 = PlayerData_Get()->h2;
+        Inventory_GetEntry(id)->count = 0;
+        p->count = 0;
+        PlayerData_Get()->hp = PlayerData_Get()->hp_max;
+        PlayerData_Get()->mp = PlayerData_Get()->mp_max;
         break;
     case 6: {
         InventoryEntry *p;
@@ -149,11 +140,11 @@ void Inventory_Sort(void) {
         p = Inventory_GetEntry(*(s16 *)shop_bss_004A3310);
         u = shop_bss_004A3310[0];
         e3 = &Item_GetTable()[id = u];
-        PlayerData_Get()->h4 -= equipmentCost(id);
+        PlayerData_Get()->hp -= equipmentCost(id);
         if (e3->category == 1) {
-            p->x0 = e3->max_durability;
+            p->durability = e3->max_durability;
         } else if (e3->category == 2) {
-            p->x0 = e3->max_durability;
+            p->durability = e3->max_durability;
         }
         Equip_SelectBest(0);
         break;

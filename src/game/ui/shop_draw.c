@@ -36,7 +36,6 @@ void Shop_Update(In *in);
 void Shop_BuildList(s32 a0, s32 a1);
 void Shop_LoadIcons(u32 a0);
 void ShopProc_Pos(s32 i, s8 *o, s8 *p);
-void *PlayerData_Get(void);
 void Player_CalcStats(Half8 *, Half8 *, s32 *, s32 *, s32 *, s32, s32, s32);
 void Menu_DrawStatRing(f32, Half8 *, Half8 *, Half8 *, Half8 *);
 void Menu_DrawRingD(f32, Half8 *);
@@ -500,12 +499,12 @@ void Shop_Update(In *in) {
                 e = &Item_GetTable()[id];
                 if (e->category == 1) {
                     k = e->max_durability;
-                    if (k == Inventory_GetEntry(id)->x0) {
+                    if (k == Inventory_GetEntry(id)->durability) {
                         ok = 1;
                     }
                 } else if (e->category == 2) {
                     k = e->max_durability;
-                    if (k == Inventory_GetEntry(id)->x0) {
+                    if (k == Inventory_GetEntry(id)->durability) {
                         ok = 1;
                     }
                 }

@@ -109,7 +109,6 @@ s8 Player_HoldItem(s16, u8, Vec *, Vec *);
 s32 Player_PlaceItem(s16, Vec *, Vec *, s32);
 u16 Enemy_GetCurrentParamIdx(Actor *);
 u16 Enemy_GetMaxHp(Actor *);
-void *PlayerData_Get(void);
 s32 Snd_PlaySeAt(s32 a, s32 b, f32 *v);
 void *MapObj_FindById(u16, u16);
 u8 Msg_ShowWrap(void *, s32);
@@ -1728,7 +1727,7 @@ void EnemyCmd_StopEffect(u16 *a0) {
 
     v = a0[4];
     p = Script_GetArgPtr(a0, 1);
-    b = Inventory_GetEntry(v)->x2;
+    b = Inventory_GetEntry(v)->count;
     if (b > 0x80) {
         *p = 0x80;
         return;

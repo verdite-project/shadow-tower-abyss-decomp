@@ -127,7 +127,7 @@ void Notify_DrawItemCount(void) {
     sprintf((s8 *)&buf, (void *)Msg_GetText(0x98));
     Text_Draw((s8 *)&buf, 0, col.w, 250.0f, 210.0f, 1.0f);
     sprintf((s8 *)&buf, "\201~ %d",
-            Inventory_GetEntry(((s16 *)shop_bss_004A3310)[0])->x2); /* × %d */
+            Inventory_GetEntry(((s16 *)shop_bss_004A3310)[0])->count); /* × %d */
     Text_Draw((s8 *)&buf, 0, col.w, 330.0f, 210.0f, 1.0f);
     sprintf((s8 *)&buf, (void *)Msg_GetText(0x99));
     Text_Draw((s8 *)&buf, 0, col.w, 250.0f, 240.0f, 1.0f);
@@ -148,7 +148,7 @@ void Notify_DrawItemCountB(void) {
     sprintf((s8 *)&buf, (void *)Msg_GetText(0x98));
     Text_Draw((s8 *)&buf, 0, col.w, 250.0f, 190.0f, 1.0f);
     sprintf((s8 *)&buf, "\201~ %d",
-            Inventory_GetEntry(((s16 *)shop_bss_004A3310)[0])->x2); /* × %d */
+            Inventory_GetEntry(((s16 *)shop_bss_004A3310)[0])->count); /* × %d */
     Text_Draw((s8 *)&buf, 0, col.w, 330.0f, 190.0f, 1.0f);
     sprintf((s8 *)&buf, (void *)Msg_GetText(0x9A));
     Text_Draw((s8 *)&buf, 0, col.w, 250.0f, 220.0f, 1.0f);
@@ -173,7 +173,7 @@ void Notify_DrawGold(void) {
     base = Item_GetTable();
     if (((u8 *)Inventory_GetSlot((s16)id))[5] == 2) {
         v = 5;
-    } else if ((s32)Inventory_GetEntry(id)->x0 <= 0) {
+    } else if ((s32)Inventory_GetEntry(id)->durability <= 0) {
         v = 1;
     } else {
         v = base[id].unk_07;
@@ -201,7 +201,7 @@ void Notify_DrawItemGold(void) {
     Notify_DrawText(330.0f, 170.0f, 1.0f, buf, 0, (Rec4d *)&c);
     sprintf(buf, (void *)Msg_GetText(0x98));
     Notify_DrawText(250.0f, 200.0f, 1.0f, buf, 0, (Rec4d *)&c);
-    sprintf(buf, "\201~ %d", Inventory_GetEntry(shop_bss_004A3310[0])->x2); /* × %d */
+    sprintf(buf, "\201~ %d", Inventory_GetEntry(shop_bss_004A3310[0])->count); /* × %d */
     Notify_DrawText(330.0f, 200.0f, 1.0f, buf, 0, (Rec4d *)&c);
     sprintf(buf, (void *)Msg_GetText(0x97));
     Notify_DrawText(220.0f, 230.0f, 1.0f, buf, 0, (Rec4d *)&c);
