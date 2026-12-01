@@ -32,9 +32,9 @@ u16 Enemy_AddPartValue(Actor *a, u8 i, s32 d) {
     return (u16)v;
 }
 
-u32 Enemy_GetHpPercent(s8 *a0) {
-    f32 a = u2f(*(u16 *)(*(s8 **)(a0 + 0x518) + 0x16C));
-    f32 b = u2f(**(u16 **)(a0 + 0x4B0));
+u32 Enemy_GetHpPercent(Actor *o) {
+    f32 a = u2f(*(u16 *)&o->body->unk_16C);
+    f32 b = u2f(o->def->unk_0);
 
     return 0.5f + 100.0f * (a / b);
 }
@@ -43,14 +43,14 @@ u16 Enemy_GetMaxHp(Actor *arg0) {
     return arg0->def->unk_0;
 }
 
-u16 Enemy_AddHp(s8 *a0, s32 v) {
+u16 Enemy_AddHp(Actor *o, s32 v) {
     u16 *p;
     s32 n;
     s32 m;
 
-    p = (u16 *)(*(s8 **)(a0 + 0x518) + 0x16C);
+    p = (u16 *)&o->body->unk_16C;
     n = *p + v;
-    m = **(u16 **)(a0 + 0x4B0);
+    m = o->def->unk_0;
     if (n < 0) {
         n = 0;
     }
@@ -58,7 +58,7 @@ u16 Enemy_AddHp(s8 *a0, s32 v) {
         n = m;
     }
     *(u32 *)p = (u16)n;
-    *(s16 *)(a0 + 0x6BA) = v;
+    o->unk_6BA = v;
     return n;
 }
 
@@ -66,7 +66,7 @@ u16 Enemy_GetHp(Actor *arg0) {
     return M2C_FIELD(arg0->body, u16 *, 0x16C);
 }
 
-void Enemy_UpdateParamFlags(s8 *arg0, u8 a1) {
+void Enemy_UpdateParamFlags(Actor *arg0, u8 a1) {
     u8 flag;
     u8 lo;
     s32 hi;
@@ -74,23 +74,23 @@ void Enemy_UpdateParamFlags(s8 *arg0, u8 a1) {
     Hdr *pp;
     MapSpawn *q;
 
-    flag = ((u64)((s64) * (u8 *)(arg0 + 0x5A1) << 0x3C) >> 0x3F);
+    flag = arg0->unk_5A1.f.b3;
     if (flag) {
-        lo = *(u16 *)(arg0 + 0x710) % 100;
+        lo = arg0->unk_710 % 100;
     } else {
-        pp = *(Hdr **)(arg0 + 0x4A8);
-        idx = *(u16 *)(arg0 + 0x4AC);
+        pp = (Hdr *)arg0->area;
+        idx = arg0->unk_4AC;
         q = pp ? &pp->tbl->spawns[idx] : NULL;
         if (q) {
             lo = q->target % 100;
         } else {
-            lo = *(u16 *)(arg0 + 0x710) % 100;
+            lo = arg0->unk_710 % 100;
         }
     }
     if (flag) {
-        hi = *(u16 *)(arg0 + 0x712);
+        hi = arg0->unk_712;
     } else {
-        pp = *(Hdr **)(arg0 + 0x4A8);
+        pp = (Hdr *)arg0->area;
         if (pp) {
             hi = *(s32 *)pp->tbl;
         } else {

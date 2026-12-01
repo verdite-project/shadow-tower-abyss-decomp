@@ -347,6 +347,13 @@ typedef union {
     } c;
 } ActorColor;
 
+/* What killing the actor gives: stats added to the base stats, and up to four drops. */
+typedef struct {
+    u16 stats[8];
+    u16 drop_item[4];
+    u16 drop_chance[4]; /* percent; the first success drops */
+} ActorReward;
+
 /* File data of an actor and of a part. */
 typedef struct ActorDef {
     u16 unk_0;
@@ -367,9 +374,8 @@ typedef struct ActorDef {
     u16 unk_246;
     u16 unk_248;
     u8 unk_24A[6];
-    u16 stat_gain[8]; /* 0x250 added to the base stats on a kill */
-    u16 drop_item[4]; /* 0x260 */
-    u8 unk_268[0x28];
+    ActorReward reward; /* 0x250 */
+    u8 unk_270[0x20];
     f32 unk_290;
     f32 unk_294;
     u8 unk_298[0x14];

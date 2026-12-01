@@ -115,7 +115,7 @@ void Enemy_Kill(Actor *a, s32 d) {
                 Enemy_DropItems(a);
             }
             if (!a->unk_5B6.f.b1) {
-                Player_AddBaseStats(a->def->stat_gain);
+                Player_AddBaseStats(a->def->reward.stats);
             }
         }
     }

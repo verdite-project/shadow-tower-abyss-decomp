@@ -450,28 +450,24 @@ s32 ActorList_FromHandle(u16 *p) {
     return ((s32 *)enemy_list_bss_004A4570)[p[1]];
 }
 
-void Enemy_DropItems(Actor *a0_in) {
-    s8 *a0 = (s8 *)a0_in;
-    u16 *p;
+void Enemy_DropItems(Actor *o) {
+    ActorReward *r = &o->def->reward;
     s32 i;
     s32 id;
     u16 v;
     Vec a;
     Vec b;
 
-    p = (u16 *)(*(s8 **)(a0 + 0x4B0) + 0x250);
     for (i = 0; i < 4; i++) {
-        id = p[8];
-        v = p[0xC];
+        id = r->drop_item[i];
+        v = r->drop_chance[i];
         if (id < 0x400 && v != 0 && Inventory_CountItem(id, 1) && (u32)Rand_Next() % 100 < v) {
-            sceVu0CopyVector(&a, *(void **)(a0 + 0x518));
-            sceVu0CopyVector(&b, *(s8 **)(a0 + 0x518) + 0x20);
+            sceVu0CopyVector(&a, &o->body->pos);
+            sceVu0CopyVector(&b, &o->body->rot);
             a.y -= 100.0f;
-            ItemObj_Drop((void *)(*(s32 *)(a0 + 0x4A8)), id, (void *)(&a), (void *)(&b), (s32)(1),
-                    (s32)(1));
+            ItemObj_Drop(o->area, id, &a, &b, 1, 1);
             return;
         }
-        p++;
     }
 }
 
