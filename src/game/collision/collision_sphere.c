@@ -417,7 +417,7 @@ s32 Coll_RayVsModel(
             if (area) {
                 MapPartState *part_state = &area->part_states[part];
 
-                if (!part_state->flags.f.b0 || part_state->flags.f.b1) {
+                if (!part_state->flags.f.collidable || part_state->flags.f.no_collision) {
                     continue;
                 }
             }

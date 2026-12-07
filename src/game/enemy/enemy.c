@@ -294,7 +294,7 @@ s32 Enemy_CanAct(Actor *actor) {
 }
 
 void Enemy_SyncPosition(Actor *actor) {
-    if (actor->enemy.air_state < 2) {
+    if (actor->enemy.air_state < ENEMY_AIR_HOVER) {
         if (actor->enemy.on_ground) {
             actor->enemy.floor_y = actor->body->ctl.body->pos.y;
         }

@@ -118,8 +118,8 @@ static void Map_OnAreaLoaded(MapObjArea *area, MapObjArea **handle) {
     for (k = 0; k < area->part_count; k++) {
         MapPartState *part_state = &area->part_states[k];
 
-        part_state->flags.f.b0 = 1;
-        part_state->flags.f.b1 = 0;
+        part_state->flags.f.collidable = 1;
+        part_state->flags.f.no_collision = 0;
     }
 
     Map_InitObjects(area);
@@ -151,7 +151,7 @@ static void Map_OnAreaLoaded(MapObjArea *area, MapObjArea **handle) {
     }
 
     gs_dbuff_index = saved_buf;
-    area->flags.f.b0 = 1;
+    area->flags.f.active = 1;
     area->group = 0;
     area->group_override = -2;
 }
@@ -330,7 +330,7 @@ static f32 MapObj_GetAnimLength(s32 area_id, s32 idx, u32 anim) {
     node_idx = entry->node_index;
     nodes = area->nodes;
     node = &nodes[node_idx];
-    if (state->status && node->flags.f.b3) {
+    if (state->status && node->flags.f.has_alternate_model) {
         anim_idx = nodes[node->alternate_node_index].id;
         handle = state->alternate_model;
     } else {
@@ -657,7 +657,7 @@ void MapObj_CheckProximity(MapObjEntry *entry, MapObjState *state, s32 area_id, 
     frame = Mdl_GetFrameData(state->model);
     Player_GetFootPos(&delta);
     sceVu0SubVector(&delta, &delta, &frame->bones[1].m.m[3]);
-    if (!node->unk_13.f.b3) {
+    if (!node->unk_13.f.vertical_reach) {
         delta.y = 0.0f;
     }
 
@@ -685,9 +685,9 @@ static void MapObj_Reset(s32 area_id, u32 idx) {
         entry = &area->entries[idx];
         state = &area->states[idx];
         node = &area->nodes[entry->node_index];
-        if (node->type == 2 && state->status) {
+        if (node->type == MAP_OBJ_BREAKABLE && state->status) {
             MapState_SetField(area->id, idx, MapState_GetField(area->id, idx) & ~1);
-            state->status = 0;
+            state->status = MAP_OBJ_STATUS_IDLE;
             state->visible = 1;
             state->finished = 0;
             state->alpha = 1.0f;
@@ -701,7 +701,7 @@ static void MapObj_Reset(s32 area_id, u32 idx) {
                 return;
             }
 
-            if (node->flags.f.b0 && (*res)->motion_count != 0) {
+            if (node->flags.f.idle_motion && (*res)->motion_count != 0) {
                 mode = entry->flags.mode;
                 if (mode == 1) {
                     MapObj_SetAnimFrame(area, idx, 0, 0x80, 0.0f, 1.0f);
@@ -755,12 +755,12 @@ void MapObj_TriggerEx(s32 area_id, s32 index, s32 reverse) {
         entry = &area->entries[index];
         state = &area->states[(s32)index];
         node = &area->nodes[entry->node_index];
-        if (node->type == 2 && !(state->status)) {
-            state->status = 1;
+        if (node->type == MAP_OBJ_BREAKABLE && !(state->status)) {
+            state->status = MAP_OBJ_STATUS_BREAKING;
             sel_state = &area->states[index];
             sel_entry = &area->entries[index];
             sel_node = &area->nodes[sel_entry->node_index];
-            if ((sel_state->status) && sel_node->flags.f.b3) {
+            if ((sel_state->status) && sel_node->flags.f.has_alternate_model) {
                 sel_node = &area->nodes[sel_node->alternate_node_index];
                 handle = sel_state->alternate_model;
             } else {
@@ -768,15 +768,15 @@ void MapObj_TriggerEx(s32 area_id, s32 index, s32 reverse) {
             }
 
             model = *handle;
-            if (sel_node->flags.f.b2) {
+            if (sel_node->flags.f.break_motion) {
                 MapObj_SetAnimFrame(area, index, 1,
                         (u8)(reverse ? AnimationReverse : AnimationForward), 0.0f, 1.0f);
                 Mdl_AnimateAll(model, model->motion, model->frame);
-            } else if (sel_node->flags.f.b7) {
-                state->status = 2;
+            } else if (sel_node->flags.f.fade_on_break) {
+                state->status = MAP_OBJ_STATUS_FADING;
                 state->timer = 1.0f;
             } else {
-                state->status = 3;
+                state->status = MAP_OBJ_STATUS_FINISHED;
                 state->finished = 1;
             }
 
@@ -801,7 +801,7 @@ static inline MapObjNode *MapObj_HitNodeInline(MapObjArea *area, s32 index) {
     u8 status = state->status;
     MapObjNode *node = &nodes[entry->node_index];
 
-    if (status && node->flags.f.b3) {
+    if (status && node->flags.f.has_alternate_model) {
         return &nodes[node->alternate_node_index];
     }
 
@@ -826,7 +826,7 @@ s32 MapObj_Hit(Attack *attack, CollHit *hit) {
             area_id = area->id;
             index = hit_entry - area->entries;
             node = MapObj_HitNodeInline(area, index);
-            if (node->type != 2) {
+            if (node->type != MAP_OBJ_BREAKABLE) {
                 return 0;
             }
 
@@ -835,12 +835,12 @@ s32 MapObj_Hit(Attack *attack, CollHit *hit) {
             }
 
             memset(resistance, 0, sizeof(resistance));
-            resistance[1] = node->resistance[0];
-            resistance[2] = node->resistance[1];
-            resistance[3] = node->resistance[2];
-            resistance[5] = node->resistance[3];
-            resistance[6] = node->resistance[4];
-            resistance[7] = node->resistance[5];
+            resistance[ATTACK_DAMAGE_SLASH + 1] = node->resistance[ATTACK_DAMAGE_SLASH];
+            resistance[ATTACK_DAMAGE_BREAK + 1] = node->resistance[ATTACK_DAMAGE_BREAK];
+            resistance[ATTACK_DAMAGE_PIERCE + 1] = node->resistance[ATTACK_DAMAGE_PIERCE];
+            resistance[ATTACK_DAMAGE_ELEMENT + 2] = node->resistance[ATTACK_DAMAGE_ELEMENT];
+            resistance[ATTACK_DAMAGE_SOLVENT + 2] = node->resistance[ATTACK_DAMAGE_SOLVENT];
+            resistance[ATTACK_DAMAGE_SPIRIT + 2] = node->resistance[ATTACK_DAMAGE_SPIRIT];
             if (Combat_SumDamage(attack->hit.damage, resistance) >= node->threshold) {
                 MapObj_TriggerEx(area_id, index, 0);
                 cur_area = MapObj_Find(area_id);
@@ -891,7 +891,7 @@ void MapObj_SetAnimFrame(MapObjArea *area, u32 index, s32 anim, s32 flags, f32 f
     node_idx = entry->node_index;
     nodes = area->nodes;
     node = &nodes[node_idx];
-    if (status && node->flags.f.b3) {
+    if (status && node->flags.f.has_alternate_model) {
         anim_idx = area->nodes[node->alternate_node_index].id;
         handle = state->alternate_model;
     } else {

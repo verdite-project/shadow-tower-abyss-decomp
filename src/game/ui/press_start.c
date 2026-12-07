@@ -90,7 +90,7 @@ void PressStart_Update(MenuEvent *ev) {
         return;
     }
 
-    if (press_start_next_menu != 5) {
+    if (press_start_next_menu != MENU_PRESS_START) {
         press_start_prompt_alpha[1] =
                 (127.0f * (15.0f - (press_start_time - press_start_exit_time))) / 15.0f;
         if (!(press_start_time < 15.0f + press_start_exit_time)) {
@@ -101,7 +101,7 @@ void PressStart_Update(MenuEvent *ev) {
     } else {
         if (!(press_start_time <= 100.0f) && (ev->buttons & (PAD_CIRCLE | PAD_CROSS | PAD_START))) {
             Snd_PlaySe(SE_MENU_SWITCH, ev->se_volume);
-            press_start_next_menu = 6;
+            press_start_next_menu = MENU_TITLE;
             press_start_exit_time = press_start_time;
             ev->menu = MENU_TITLE;
             ev->flags.f.early_start = 0;
@@ -114,7 +114,7 @@ void PressStart_Update(MenuEvent *ev) {
 
         if (ev->buttons & (PAD_CIRCLE | PAD_CROSS | PAD_START)) {
             Snd_PlaySe(SE_MENU_SWITCH, ev->se_volume);
-            press_start_next_menu = 6;
+            press_start_next_menu = MENU_TITLE;
             press_start_exit_time = press_start_time;
             ev->menu = MENU_TITLE;
             ev->flags.f.early_start = 1;
@@ -169,7 +169,7 @@ void PressStart_DrawBg(MenuEvent *ev) {
         Ui_DrawList(elem, &groups[elem->group], (UiDrawProc *)PressStartProc_DrawBg, 0);
     }
 
-    Text_DrawGlyphs(0);
+    Text_DrawGlyphs(TEXT_GLYPHS_PLAIN);
 }
 
 static inline f32 PressStart_ScaleAlphaInline(u32 alpha, f32 fade) {
@@ -197,7 +197,8 @@ void PressStartProc_DrawBg(UiSpriteDraw *draw, s32 id, u32 mode) {
     switch (mode) {
     case 0x65:
         col.c.a = PressStart_ScaleAlphaInline(col.c.a, fade);
-        Text_DrawSpaced(draw->left, draw->top, -1, Msg_GetText(MSG_COPYRIGHT), 0, col, 0.75f);
+        Text_DrawSpaced(
+                draw->left, draw->top, -1, Msg_GetText(MSG_COPYRIGHT), TEXT_ALIGN_LEFT, col, 0.75f);
 
         return;
     case 0x64:
@@ -270,7 +271,7 @@ static void PressStartProc_DrawPrompt(UiSpriteDraw *draw, s32 id, s32 mode) {
         break;
     case 0xC9:
         col.b[3] = press_start_prompt_alpha[1];
-        Text_Draw(draw->left, draw->top, str_push_start, 0, col, 1.0f);
+        Text_Draw(draw->left, draw->top, str_push_start, TEXT_ALIGN_LEFT, col, 1.0f);
         break;
     }
 }
@@ -286,7 +287,7 @@ static void PressStart_HandleEvent(MenuEvent *ev) {
         press_start_waiting = 1;
         press_start_bg_alpha = -128.0f;
         press_start_sprite_alpha = -128.0f;
-        press_start_next_menu = 5;
+        press_start_next_menu = MENU_PRESS_START;
         press_start_time = 0;
         press_start_glow = 0;
         press_start_prompt_alpha[1] = 0;

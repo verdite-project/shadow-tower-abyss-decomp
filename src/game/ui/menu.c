@@ -516,12 +516,12 @@ void Menu_Draw(void) {
         Menu_DrawDim(menu_event.dialog, &menu_dialog_dim_alpha, 0.0f, 64.0f, 4.0f);
         if (menu_event.dialog) {
             menu_draw_handlers[0](&menu_event);
-            Text_DrawGlyphs(0);
+            Text_DrawGlyphs(TEXT_GLYPHS_PLAIN);
             Ui_FlushSprites();
         }
 
         Menu_UpdateExitFade(&menu_event);
-        Text_DrawGlyphs(0);
+        Text_DrawGlyphs(TEXT_GLYPHS_PLAIN);
         Ui_FlushSprites();
         ScreenFx_DrawFade((Option_GetBrightness() - 0x20) * 2 + 0x80);
         if (!(menu_overlay_color.a <= 0.0f)) {
@@ -560,7 +560,7 @@ static void Menu_RunHandlers(void) {
         menu_update_handlers[menu_current](&menu_event);
     }
 
-    if (menu_event.dialog != 0) {
+    if (menu_event.dialog != MENU_DIALOG_NONE) {
         menu_update_handlers[0](&menu_event);
     }
 

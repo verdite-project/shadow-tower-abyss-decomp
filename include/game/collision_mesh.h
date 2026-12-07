@@ -35,7 +35,8 @@ typedef struct {
 /* CollMeshVertex.kind: what a collidable vertex is. */
 typedef enum CollMeshVertexKind {
     COLL_VERTEX_WALL = 1, /* a wall (Player_UpdateClimb) */
-    COLL_VERTEX_FLOOR = 2 /* a floor; CollMeshVertex.type is the floor type */
+    COLL_VERTEX_FLOOR = 2, /* a floor; CollMeshVertex.type is the floor type */
+    COLL_VERTEX_3 = 3 /* no effect in Actor_ResolveGround; FxHitRule.kind_3 can hit it */
 } CollMeshVertexKind;
 
 /* A mesh vertex record; the byte after the position holds the surface flags. */

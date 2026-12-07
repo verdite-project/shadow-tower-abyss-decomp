@@ -45,7 +45,7 @@ void Script_SetArgF32(ScriptMgr *mgr, u8 slot, s32 idx_in, f32 value) {
     ScrVar *vars = mgr->slots[slot].vars;
     ScrVar *var = &vars[idx];
 
-    var->type = 6;
+    var->type = SCR_VAR_F32;
     var->v.f = value;
 }
 
@@ -55,7 +55,7 @@ void Script_SetArgS8(ScriptMgr *mgr, u8 slot, s32 idx_in, s32 value_in) {
     ScrVar *vars = mgr->slots[slot].vars;
     ScrVar *var = &vars[idx];
 
-    var->type = 0;
+    var->type = SCR_VAR_S8;
     var->v.i = value;
 }
 
@@ -65,7 +65,7 @@ void Script_SetArgU8(ScriptMgr *mgr, u8 slot, s32 idx_in, u32 value_in) {
     ScrVar *vars = mgr->slots[slot].vars;
     ScrVar *var = &vars[idx];
 
-    var->type = 1;
+    var->type = SCR_VAR_U8;
     var->v.i = value;
 }
 
@@ -75,7 +75,7 @@ void Script_SetArgS16(ScriptMgr *mgr, u8 slot, s32 idx_in, s32 value_in) {
     ScrVar *vars = mgr->slots[slot].vars;
     ScrVar *var = &vars[idx];
 
-    var->type = 2;
+    var->type = SCR_VAR_S16;
     var->v.i = value;
 }
 
@@ -84,7 +84,7 @@ void Script_SetArgU16(ScriptMgr *mgr, u8 slot, s32 idx_in, u16 value) {
     ScrVar *vars = mgr->slots[slot].vars;
     ScrVar *var = &vars[idx];
 
-    var->type = 3;
+    var->type = SCR_VAR_U16;
     var->v.i = value;
 }
 
@@ -113,10 +113,10 @@ static s8 *Script_ResolveOperand(ScriptMgr *mgr, ScriptSlot *slot, ScrVar *var) 
     s8 *ptr = NULL;
 
     switch ((s64)kind) {
-    case 0x11:
+    case SCR_OPERAND_TABLE_PTR:
         ptr = Script_TablePtr(kind, var->v.i);
         break;
-    case 0x12: {
+    case SCR_OPERAND_STACK_PTR: {
         s32 off = var->v.i;
         u32 end = ((s32)off + 7) & ~3;
 
@@ -127,7 +127,7 @@ static s8 *Script_ResolveOperand(ScriptMgr *mgr, ScriptSlot *slot, ScrVar *var) 
         ptr = (s8 *)(off + (slot->stack_base + (sptr)slot) + SCRIPT_SLOT_STACK_OFF);
         break;
     }
-    case 0x13: {
+    case SCR_OPERAND_GLOBAL_PTR: {
         u8 *globals = mgr->globals;
 
         ptr = (s8 *)&globals[var->v.i];
@@ -392,22 +392,22 @@ void Script_FetchOperand(ScriptMgr *mgr, ScriptSlot *slot, u32 *operand, ScrVar 
     imm_type = (word & 0xFFFF0000) >> 16;
     key = (word & 0xFFFFFF00) >> 8;
     switch (word & 0xFF) {
-    case 1:
+    case SCR_OPERAND_TABLE:
         Script_LoadTable(out, key, value);
         break;
-    case 2:
+    case SCR_OPERAND_STACK:
         Script_LoadStack(mgr, out, slot, key, value);
         break;
-    case 3:
+    case SCR_OPERAND_GLOBAL:
         Script_LoadGlobal(mgr, out, key, value);
         break;
-    case 0:
+    case SCR_OPERAND_IMMEDIATE:
         out->type = imm_type;
         out->v.u = value;
         break;
-    case 0x11:
-    case 0x12:
-    case 0x13:
+    case SCR_OPERAND_TABLE_PTR:
+    case SCR_OPERAND_STACK_PTR:
+    case SCR_OPERAND_GLOBAL_PTR:
         out->type = word;
         out->v.u = value;
         break;

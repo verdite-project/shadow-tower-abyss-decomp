@@ -5,6 +5,36 @@
 #include "game/player.h"
 #include "game/entity.h"
 #include "game/enemy_id.h"
+#include "game/item.h"
+
+/* Enemy_ExecMoveCmd's kinds word: the low byte picks the goal position, the high byte the
+   goal rotation (EnemyScr_GetMoveCmd/GetMoveCmdAlt). */
+typedef enum EnemyMovePosKind {
+    ENEMY_MOVE_POS_OFFSET_AREA = 0, /* current position, x/z = x,y plus the area offset */
+    ENEMY_MOVE_POS_PLAYER = 1,
+    ENEMY_MOVE_POS_SELF = 2,
+    ENEMY_MOVE_POS_PLAYER_OFFSET = 3, /* player, x/z += x,y */
+    ENEMY_MOVE_POS_SELF_OFFSET = 4, /* self, x/z += x,y */
+    ENEMY_MOVE_POS_PLAYER_LOCAL = 5, /* player's forward/right by x/y */
+    ENEMY_MOVE_POS_SELF_LOCAL = 6, /* own forward/right by x/y */
+    ENEMY_MOVE_POS_KEEP = 7,
+    ENEMY_MOVE_POS_HOME = 8,
+    ENEMY_MOVE_POS_HOME_OFFSET = 9,
+    ENEMY_MOVE_POS_HOME_LOCAL = 10,
+    ENEMY_MOVE_POS_TARGET = 11,
+    ENEMY_MOVE_POS_HOME_WAYPOINT = 12 /* home, or the next waypoint from it */
+} EnemyMovePosKind;
+
+typedef enum EnemyMoveRotKind {
+    ENEMY_MOVE_ROT_SELF_YAW = 0, /* own rotation, y = z */
+    ENEMY_MOVE_ROT_PLAYER = 1,
+    ENEMY_MOVE_ROT_SELF = 2,
+    ENEMY_MOVE_ROT_FACE_PLAYER = 3,
+    ENEMY_MOVE_ROT_FACE_AWAY = 4,
+    ENEMY_MOVE_ROT_KEEP = 5,
+    ENEMY_MOVE_ROT_HOME = 6,
+    ENEMY_MOVE_ROT_TARGET = 7
+} EnemyMoveRotKind;
 
 typedef struct {
     u16 v[4];
@@ -432,39 +462,39 @@ f32 Combat_CalcHitAngle(Actor *actor, f32 *out_threshold, f32 *out_extent, f32 *
 void Combat_RollStatusEffects(Actor *actor, Attack *attack, ActorStats *stats) {
     s32 chance;
 
-    chance = attack->hit.inflict[0] - stats->status_resist[0];
+    chance = attack->hit.inflict[ITEM_STATUS_POISON] - stats->status_resist[ENEMY_RESIST_POISON];
     if ((s32)Rand_Range(0x63) < chance) {
         Enemy_AddStatusFlags(actor, ENEMY_STATUS_POISON);
     }
 
-    chance = attack->hit.inflict[2] - stats->status_resist[1];
+    chance = attack->hit.inflict[ITEM_STATUS_DARK] - stats->status_resist[ENEMY_RESIST_DARK];
     if ((s32)Rand_Range(0x63) < chance) {
         Enemy_AddStatusFlags(actor, ENEMY_STATUS_DARK);
     }
 
-    chance = attack->hit.inflict[3] - stats->status_resist[2];
+    chance = attack->hit.inflict[ITEM_STATUS_CURSE] - stats->status_resist[ENEMY_RESIST_CURSE];
     if ((s32)Rand_Range(0x63) < chance) {
         Enemy_AddStatusFlags(actor, ENEMY_STATUS_CURSE);
     }
 
-    chance = attack->hit.inflict[5] - stats->status_resist[3];
+    chance = attack->hit.inflict[ITEM_STATUS_SEAL] - stats->status_resist[ENEMY_RESIST_SEAL];
     if ((s32)Rand_Range(0x63) < chance) {
         Enemy_AddStatusFlags(actor, ENEMY_STATUS_SEAL);
     }
 
-    if (stats->status_resist[0] < 0x64 && actor->enemy.innate_poison) {
+    if (stats->status_resist[ENEMY_RESIST_POISON] < 0x64 && actor->enemy.innate_poison) {
         Enemy_AddStatusFlags(actor, ENEMY_STATUS_POISON);
     }
 
-    if (stats->status_resist[1] < 0x64 && actor->enemy.innate_dark) {
+    if (stats->status_resist[ENEMY_RESIST_DARK] < 0x64 && actor->enemy.innate_dark) {
         Enemy_AddStatusFlags(actor, ENEMY_STATUS_DARK);
     }
 
-    if (stats->status_resist[2] < 0x64 && actor->enemy.innate_curse) {
+    if (stats->status_resist[ENEMY_RESIST_CURSE] < 0x64 && actor->enemy.innate_curse) {
         Enemy_AddStatusFlags(actor, ENEMY_STATUS_CURSE);
     }
 
-    if (stats->status_resist[3] < 0x64 && actor->enemy.innate_seal) {
+    if (stats->status_resist[ENEMY_RESIST_SEAL] < 0x64 && actor->enemy.innate_seal) {
         Enemy_AddStatusFlags(actor, ENEMY_STATUS_SEAL);
     }
 }
@@ -487,16 +517,16 @@ s32 Enemy_TurnTowardTarget(Actor *actor, f32 rate) {
     turn_rate = Enemy_GetTurnRateRad(actor);
     mult = 0.0f;
     switch (actor->enemy.turn_speed) {
-    case 0:
+    case ENEMY_TURN_NONE:
         mult = 0.0f;
         break;
-    case 1:
+    case ENEMY_TURN_HALF:
         mult = 0.5f;
         break;
-    case 2:
+    case ENEMY_TURN_NORMAL:
         mult = 1.0f;
         break;
-    case 3:
+    case ENEMY_TURN_FAST:
         mult = 1.5f;
         break;
     }
@@ -668,13 +698,13 @@ u8 Enemy_UpdateMovement(Actor *actor) {
     sceVu0CopyVector(&goal, &actor->enemy.goal_pos);
     sceVu0CopyVector(&goal_rot, &actor->enemy.goal_rot);
     switch (actor->enemy.move_kind) {
-    case 0:
+    case ENEMY_MOVE_COPY_ROT:
         Enemy_CopyRotation(actor, &goal_rot);
         break;
-    case 1:
+    case ENEMY_MOVE_AIM:
         Enemy_CalcAimOffset(actor, &goal, &goal_rot);
         break;
-    case 2: {
+    case ENEMY_MOVE_CIRCLE: {
         f32 ang;
         f32 x;
         f32 y;
@@ -690,7 +720,7 @@ u8 Enemy_UpdateMovement(Actor *actor) {
         goal_rot.y = WRAP(ang);
         break;
     }
-    case 3: {
+    case ENEMY_MOVE_BACK: {
         Vec away;
         f32 len;
 
@@ -765,7 +795,7 @@ void Enemy_ExecMoveCmd(Actor *actor, s32 cmd) {
     pos_kind = kinds & 0xFF;
     rot_kind = kinds >> 8;
     switch (pos_kind) {
-    case 0: {
+    case ENEMY_MOVE_POS_OFFSET_AREA: {
         Vec *p;
 
         Enemy_CopyPosition(actor, &actor->enemy.goal_pos);
@@ -779,23 +809,23 @@ void Enemy_ExecMoveCmd(Actor *actor, s32 cmd) {
 
         break;
     }
-    case 1:
+    case ENEMY_MOVE_POS_PLAYER:
         Player_CopyPosition(&actor->enemy.goal_pos);
         break;
-    case 2:
+    case ENEMY_MOVE_POS_SELF:
         Enemy_CopyPosition(actor, &actor->enemy.goal_pos);
         break;
-    case 3:
+    case ENEMY_MOVE_POS_PLAYER_OFFSET:
         Player_CopyPosition(&actor->enemy.goal_pos);
         actor->enemy.goal_pos.x += x;
         actor->enemy.goal_pos.z += y;
         break;
-    case 4:
+    case ENEMY_MOVE_POS_SELF_OFFSET:
         Enemy_CopyPosition(actor, &actor->enemy.goal_pos);
         actor->enemy.goal_pos.x += x;
         actor->enemy.goal_pos.z += y;
         break;
-    case 5: {
+    case ENEMY_MOVE_POS_PLAYER_LOCAL: {
         Vec v;
 
         Player_CopyPosition(&actor->enemy.goal_pos);
@@ -807,7 +837,7 @@ void Enemy_ExecMoveCmd(Actor *actor, s32 cmd) {
         actor->enemy.goal_pos.z += v.z * y;
         break;
     }
-    case 6: {
+    case ENEMY_MOVE_POS_SELF_LOCAL: {
         Vec v;
 
         Enemy_CopyPosition(actor, &actor->enemy.goal_pos);
@@ -819,17 +849,17 @@ void Enemy_ExecMoveCmd(Actor *actor, s32 cmd) {
         actor->enemy.goal_pos.z += v.z * y;
         break;
     }
-    case 7:
+    case ENEMY_MOVE_POS_KEEP:
         break;
-    case 8:
+    case ENEMY_MOVE_POS_HOME:
         Enemy_CopyHomePos(actor, &actor->enemy.goal_pos);
         break;
-    case 9:
+    case ENEMY_MOVE_POS_HOME_OFFSET:
         Enemy_CopyHomePos(actor, &actor->enemy.goal_pos);
         actor->enemy.goal_pos.x += x;
         actor->enemy.goal_pos.z += y;
         break;
-    case 10: {
+    case ENEMY_MOVE_POS_HOME_LOCAL: {
         Vec v;
 
         Enemy_CopyHomePos(actor, &actor->enemy.goal_pos);
@@ -841,10 +871,10 @@ void Enemy_ExecMoveCmd(Actor *actor, s32 cmd) {
         actor->enemy.goal_pos.z += v.z * y;
         break;
     }
-    case 11:
+    case ENEMY_MOVE_POS_TARGET:
         Enemy_CopyTargetPos(actor, &actor->enemy.goal_pos);
         break;
-    case 12: {
+    case ENEMY_MOVE_POS_HOME_WAYPOINT: {
         MapRoute *route = Enemy_GetRoute(actor);
         Vec *area_offset = Enemy_GetAreaOffset(actor);
 
@@ -862,17 +892,17 @@ void Enemy_ExecMoveCmd(Actor *actor, s32 cmd) {
     }
 
     switch (rot_kind) {
-    case 0:
+    case ENEMY_MOVE_ROT_SELF_YAW:
         Enemy_CopyRotation(actor, &actor->enemy.goal_rot);
         actor->enemy.goal_rot.y = z;
         break;
-    case 1:
+    case ENEMY_MOVE_ROT_PLAYER:
         Player_CopyRotation(&actor->enemy.goal_rot);
         break;
-    case 2:
+    case ENEMY_MOVE_ROT_SELF:
         Enemy_CopyRotation(actor, &actor->enemy.goal_rot);
         break;
-    case 3: {
+    case ENEMY_MOVE_ROT_FACE_PLAYER: {
         Vec v;
         Vec *p = Player_GetPosition();
 
@@ -881,7 +911,7 @@ void Enemy_ExecMoveCmd(Actor *actor, s32 cmd) {
         actor->enemy.goal_rot.y = Vec_YawAngle(&v);
         break;
     }
-    case 4: {
+    case ENEMY_MOVE_ROT_FACE_AWAY: {
         Vec v;
 
         sceVu0SubVector(&v, Enemy_GetPositionPtr(actor), Player_GetPosition());
@@ -889,12 +919,12 @@ void Enemy_ExecMoveCmd(Actor *actor, s32 cmd) {
         actor->enemy.goal_rot.y = Vec_YawAngle(&v);
         break;
     }
-    case 5:
+    case ENEMY_MOVE_ROT_KEEP:
         break;
-    case 6:
+    case ENEMY_MOVE_ROT_HOME:
         Enemy_CopyHomeRot(actor, &actor->enemy.goal_rot);
         break;
-    case 7:
+    case ENEMY_MOVE_ROT_TARGET:
         Enemy_CopyTargetRot(actor, &actor->enemy.goal_rot);
         break;
     }
@@ -909,21 +939,21 @@ void Enemy_ExecMoveCmdInt(Actor *actor, s32 cmd) {
     pos_kind = kinds & 0xFF;
     rot_kind = kinds >> 8;
     switch (pos_kind) {
-    case 1:
+    case ENEMY_MOVE_POS_PLAYER:
         Player_CopyPosition(&actor->enemy.goal_pos);
         break;
-    case 2:
+    case ENEMY_MOVE_POS_SELF:
         Enemy_CopyPosition(actor, &actor->enemy.goal_pos);
         break;
-    case 7:
+    case ENEMY_MOVE_POS_KEEP:
         break;
-    case 8:
+    case ENEMY_MOVE_POS_HOME:
         Enemy_CopyHomePos(actor, &actor->enemy.goal_pos);
         break;
-    case 11:
+    case ENEMY_MOVE_POS_TARGET:
         Enemy_CopyTargetPos(actor, &actor->enemy.goal_pos);
         break;
-    case 12: {
+    case ENEMY_MOVE_POS_HOME_WAYPOINT: {
         MapRoute *route = Enemy_GetRoute(actor);
         Vec *area_offset = Enemy_GetAreaOffset(actor);
 
@@ -941,15 +971,15 @@ void Enemy_ExecMoveCmdInt(Actor *actor, s32 cmd) {
     }
 
     switch (rot_kind) {
-    case 0:
+    case ENEMY_MOVE_ROT_SELF_YAW:
         break;
-    case 1:
+    case ENEMY_MOVE_ROT_PLAYER:
         Player_CopyRotation(&actor->enemy.goal_rot);
         break;
-    case 2:
+    case ENEMY_MOVE_ROT_SELF:
         Enemy_CopyRotation(actor, &actor->enemy.goal_rot);
         break;
-    case 3: {
+    case ENEMY_MOVE_ROT_FACE_PLAYER: {
         Vec v;
         Vec *p = Player_GetPosition();
 
@@ -958,7 +988,7 @@ void Enemy_ExecMoveCmdInt(Actor *actor, s32 cmd) {
         actor->enemy.goal_rot.y = Vec_YawAngle(&v);
         break;
     }
-    case 4: {
+    case ENEMY_MOVE_ROT_FACE_AWAY: {
         Vec v;
 
         sceVu0SubVector(&v, Enemy_GetPositionPtr(actor), Player_GetPosition());
@@ -966,12 +996,12 @@ void Enemy_ExecMoveCmdInt(Actor *actor, s32 cmd) {
         actor->enemy.goal_rot.y = Vec_YawAngle(&v);
         break;
     }
-    case 5:
+    case ENEMY_MOVE_ROT_KEEP:
         break;
-    case 6:
+    case ENEMY_MOVE_ROT_HOME:
         Enemy_CopyHomeRot(actor, &actor->enemy.goal_rot);
         break;
-    case 7:
+    case ENEMY_MOVE_ROT_TARGET:
         Enemy_CopyTargetRot(actor, &actor->enemy.goal_rot);
         break;
     }
@@ -999,13 +1029,13 @@ u8 Enemy_SelectTarget(Actor *actor, f32 *out_dist, f32 *out_cos, f32 *out_dy) {
     f32 dy;
 
     target_kind = Enemy_GetTargetKind(actor);
-    if (target_kind == 0) {
+    if (target_kind == ENEMY_TARGET_PLAYER) {
         return Enemy_CanSensePlayer(actor, out_dist, out_cos, out_dy);
     }
 
     target = NULL;
     Enemy_SetTargetingPlayer(actor, 0);
-    if (target_kind == 1) {
+    if (target_kind == ENEMY_TARGET_PARTNER) {
         param_idx = Enemy_GetAreaSpawnId(actor);
         ids = combat_default_target_ids;
         switch (param_idx) {
@@ -1057,7 +1087,7 @@ u8 Enemy_SelectTarget(Actor *actor, f32 *out_dist, f32 *out_cos, f32 *out_dy) {
                 break;
             }
         }
-    } else if (target_kind == 2) {
+    } else if (target_kind == ENEMY_TARGET_GRUNDAM) {
         min_dist_sq = 4000000.0f;
         it2 = 0;
         for (other_b = ActorList_Next(&it2); other_b != NULL; other_b = ActorList_Next(&it2)) {
@@ -1106,7 +1136,7 @@ u8 Enemy_SelectTarget(Actor *actor, f32 *out_dist, f32 *out_cos, f32 *out_dy) {
             *out_dy = dy;
         }
 
-        if (target_kind == 1) {
+        if (target_kind == ENEMY_TARGET_PARTNER) {
             dy = Enemy_GetPositionPtr(actor)->y - Player_GetPosition()->y;
             if (dy < -500.0f || !(dy <= 500.0f)) {
                 return 0;

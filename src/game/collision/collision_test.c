@@ -70,11 +70,11 @@ void Coll_QueryMapCells(CollHit *hit, MdlInst *inst, CollSegment *ray, u8 mask, 
             frame = MDL_FRAME(inst, gs_dbuff_index);
             if (area) {
                 part_state = &area->part_states[part];
-                if (!part_state->flags.f.b0) {
+                if (!part_state->flags.f.collidable) {
                     continue;
                 }
 
-                if (part_state->flags.f.b1) {
+                if (part_state->flags.f.no_collision) {
                     continue;
                 }
             }

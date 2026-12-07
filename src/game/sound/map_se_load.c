@@ -64,9 +64,9 @@ static void MapSe_LoadTask(void) {
         }
     } else if (map_se_load_state.id != -1) {
         switch ((u8)Res_GetState(map_se_load_state.task)) {
-        case 0:
+        case RES_TASK_FREE:
             break;
-        case 5:
+        case RES_TASK_CHUNK_READY:
             chunk = map_se_load_state.size - map_se_load_state.copied;
             chunk = umin(chunk, 0x80000);
             qwords = chunk >> 4;
@@ -81,12 +81,12 @@ static void MapSe_LoadTask(void) {
             map_se_load_state.copied += chunk;
             Res_Resume(map_se_load_state.task);
             break;
-        case 1:
-        case 2:
-        case 4:
+        case RES_TASK_READING:
+        case RES_TASK_WAITING:
+        case RES_TASK_READING_B:
             break;
-        case 3:
-        case 6:
+        case RES_TASK_CLOSED:
+        case RES_TASK_READ_DONE:
             if (map_se_load_state.ready == 0) {
                 MapSe_BindBank((StamChunk *)mem_regions.base[1], mem_regions.base[1]);
                 Snd_SetBankArea(map_se_load_state.id);

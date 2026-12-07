@@ -3,6 +3,15 @@
 
 #include "common.h"
 
+/* SndCh.state: what Snd_Update does to the channel each frame. */
+typedef enum SndChState {
+    SND_CH_PLAYING = 0,
+    SND_CH_STOPPING = 1, /* fades out and frees the channel */
+    SND_CH_PAUSED = 2, /* fades out but stays active for SND_CH_RESUMING */
+    SND_CH_RESUMING = 3, /* fades back in, then restores saved_state */
+    SND_CH_3D = 4 /* SndCh_Update3D every frame */
+} SndChState;
+
 /* A sound-effect channel: snd_channels holds 63 of them and, last, the request record
  * the Snd_PlaySe* functions fill before Snd_StartRequest copies it into a free channel. */
 typedef struct {
@@ -15,7 +24,7 @@ typedef struct {
     s16 volume;
     s16 base_volume;
     s16 pan;
-    s8 state;
+    s8 state; /* SndChState */
     s8 looped;
     Vec pos;
     Vec *attach_pos;
@@ -35,7 +44,7 @@ typedef struct {
     f32 box_y;
     f32 box_z;
     u8 box_mode;
-    s8 saved_state;
+    s8 saved_state; /* SndChState */
     s8 fade;
     u8 pad_6F[0x11];
 } SndCh;
@@ -55,12 +64,20 @@ typedef union {
     };
 } SndSeDef;
 
+/* SndEmitter.type and MapSeSource.type. */
+typedef enum SndEmitterType {
+    SND_EMITTER_LOOP = 0, /* loops while the listener is in range */
+    SND_EMITTER_RANDOM = 1, /* plays at random spots around it */
+    SND_EMITTER_SPHERE = 2, /* sound_id and sound_id2 inside a sphere */
+    SND_EMITTER_BOX = 3 /* sound_id and sound_id2 inside a box */
+} SndEmitterType;
+
 /* A sound source in a map area's se chunk (MapObjArea.se, se_count of them). */
 typedef struct {
     Vec pos; /* w: the emitter's radius */
     Vec dir; /* xyz: the sound's direction; w: the channel falloff (SndEmitter.ch_falloff) */
     u16 sound_id;
-    u16 type;
+    u16 type; /* SndEmitterType */
     f32 falloff;
     f32 dir_power; /* SndCh_SetDirPower */
     s32 unk_2C;
@@ -89,7 +106,7 @@ typedef struct {
     };
     s8 volume;
     s8 active;
-    s16 type;
+    s16 type; /* SndEmitterType */
     Vec pos;
     Vec dir; /* type 0: SndCh_SetDir; type 1: where it last played */
     f32 box[3];
@@ -116,11 +133,18 @@ typedef struct {
     s32 channel;
 } SePort;
 
+/* SeVoice.state. */
+typedef enum SeVoiceState {
+    SE_VOICE_FREE = -1,
+    SE_VOICE_ALLOCATED = 0, /* Se_SetVoiceParams queued the command */
+    SE_VOICE_PLAYING = 1 /* Se_ParseVoiceMap found its status bit */
+} SeVoiceState;
+
 /* A sounding voice: its port and its bit in the driver's status word. */
 typedef struct {
     s8 bit;
     s8 port;
-    s8 state;
+    s8 state; /* SeVoiceState */
     u8 unk_3;
 } SeVoice;
 
@@ -182,9 +206,20 @@ typedef struct {
     s32 effect; /* the Se_RegisterEffect handle of effect_params */
 } SndState;
 
+/* SndLoadCtl.flags: one per sound group. */
+typedef union SndLoadFlags {
+    u8 b;
+    struct {
+        u8 requested : 1; /* a load is queued */
+        u8 header_registered : 1; /* the group's header was registered */
+        u8 channels_stopped : 1; /* its channels were stopped */
+        u8 unk_3 : 5;
+    } f;
+} SndLoadFlags;
+
 /* The sound groups' load requests (snd_load), worked through by Snd_UpdateBankLoad. */
 typedef struct {
-    Flags8 flags[4]; /* per group: b0 load requested, b1 header registered, b2 channels stopped */
+    SndLoadFlags flags[4];
     s32 reset_pending; /* a load was cut off: Snd_UpdateBankLoad waits for the transfers first */
     s16 pending; /* some group has b0 set */
     s16 loading; /* the requested group's header is registered, its data loading */
@@ -194,19 +229,35 @@ typedef struct {
 /* A sound group's bank load (snd_bank_loads[group]): the step SndBank_LoadStep or
  * SndBank_TransferStep is at, the offset of the group's bank chunk in its source data, and flags
  * (b0: SndBank_ParseHeader has entered its sounds in the sound table). */
+typedef union SndBankLoadFlags {
+    u8 b;
+    struct {
+        u8 sounds_registered : 1; /* SndBank_ParseHeader entered its sounds in the table */
+        u8 unk_1 : 7;
+    } f;
+} SndBankLoadFlags;
+
 typedef struct {
     s32 state;
     s32 offset;
     s32 unk_08;
-    Flags8 flags;
+    SndBankLoadFlags flags;
     u8 pad_0D[3];
 } SndBankLoad;
+
+/* SndBankUpload.state. */
+typedef enum SndUploadState {
+    SND_UPLOAD_SETUP = 0,
+    SND_UPLOAD_COPY = 1, /* copy the block or a piece of it into snd_upload_buf */
+    SND_UPLOAD_TRANSFER = 2, /* Se_UploadBank/Port or Se_TransferBank */
+    SND_UPLOAD_DONE = 3 /* the transfer, or one piece of it, finished */
+} SndUploadState;
 
 /* A bank block on its way to the IOP through snd_upload_buf (snd_upload), used
  * by SndBank_IopTransferA/B/C: offset into the block, step, size of this piece, bytes left. */
 typedef struct {
     u32 offset;
-    s32 state;
+    s32 state; /* SndUploadState */
     u32 size;
     u32 remaining;
 } SndBankUpload;
@@ -229,6 +280,15 @@ typedef struct {
     u16 enabled;
     u8 pad_08[8];
 } SeOutput;
+
+/* se_bank_upload_state and se_port_upload_state: Se_UploadBank and Se_UploadPort share these
+   steps (allocate, wait, begin, wait). */
+typedef enum SeUploadState {
+    SE_UPLOAD_SETUP = 0, /* allocate or check the IOP buffer */
+    SE_UPLOAD_WAIT_DMA = 1, /* the previous transfer */
+    SE_UPLOAD_BEGIN = 2, /* Se_DmaBegin */
+    SE_UPLOAD_WAIT_DONE = 3 /* this transfer */
+} SeUploadState;
 
 /* An upload to IOP memory in 0x4000-byte pieces (se_upload): Se_DmaBegin starts it,
  * Se_DmaStep sends each piece through the IOP buffer until remaining runs out. */
@@ -291,10 +351,23 @@ typedef struct {
     s32 pad_1C;
 } MapSeLoad;
 
+/* SeBankDma.state: the steps of one bank's transfer to sound RAM. */
+typedef enum SeBankDmaState {
+    SE_BANK_DMA_SETUP = 0, /* align the size, place the bank in sound RAM */
+    SE_BANK_DMA_SET_CHUNK = 1, /* the SIF DMA size and destination */
+    SE_BANK_DMA_WAIT_IOP_BUF = 2, /* SE_CMD_DMA_WAIT before the copy */
+    SE_BANK_DMA_START = 3, /* sceSifSetDma */
+    SE_BANK_DMA_WAIT_SIF = 4, /* sceSifDmaStat */
+    SE_BANK_DMA_TRANSFER = 5, /* SE_CMD_TRANSFER into sound RAM */
+    SE_BANK_DMA_WAIT_DRIVER = 6, /* SE_CMD_DMA_WAIT after the transfer */
+    SE_BANK_DMA_DONE = 7,
+    SE_BANK_DMA_DONE_B = 8 /* no writer: finished like 7 */
+} SeBankDmaState;
+
 /* Se_TransferBank's upload of a bank to sound RAM (se_bank_dma): the step it is at, the bytes
  * left, where the next piece goes, the IOP buffers it sends through, the piece size and the DMA. */
 typedef struct {
-    s32 state;
+    s32 state; /* SeBankDmaState */
     u32 remaining;
     u32 spu_addr;
     s32 iop_buf[2];

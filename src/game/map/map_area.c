@@ -33,7 +33,7 @@ s32 MapColl_CapsuleCastAll(MapObjArea *area, CollHit *hit, Vec *endpoints, u8 ma
         return 0;
     }
 
-    if (area->flags.f.b1 || !area->flags.f.b0) {
+    if (area->flags.f.no_collision || !area->flags.f.active) {
         return 0;
     }
 
@@ -53,7 +53,8 @@ s32 MapColl_CapsuleCastAll(MapObjArea *area, CollHit *hit, Vec *endpoints, u8 ma
     }
 
     for (part = 0; part < area->part_count; part++, part_def++, part_state++) {
-        if (part_def->coll_mesh != -1 && part_state->flags.f.b0 && !part_state->flags.f.b1) {
+        if (part_def->coll_mesh != -1 && part_state->flags.f.collidable &&
+                !part_state->flags.f.no_collision) {
             mesh_idx = frames->bones[part + 1].coll_mesh;
             if (mesh_idx != 0xFF && mesh_idx < model->hitg_count) {
                 offsets = meshes[mesh_idx];
@@ -90,7 +91,7 @@ s32 MapColl_SphereCastAll(MapObjArea *area, CollHit *hit, Vec *sphere, u8 mask, 
         return 0;
     }
 
-    if (area->flags.f.b1 || !area->flags.f.b0) {
+    if (area->flags.f.no_collision || !area->flags.f.active) {
         return 0;
     }
 
@@ -110,7 +111,8 @@ s32 MapColl_SphereCastAll(MapObjArea *area, CollHit *hit, Vec *sphere, u8 mask, 
     }
 
     for (part = 0; part < area->part_count; part++, part_def++, part_state++) {
-        if (part_def->coll_mesh != -1 && part_state->flags.f.b0 && !part_state->flags.f.b1) {
+        if (part_def->coll_mesh != -1 && part_state->flags.f.collidable &&
+                !part_state->flags.f.no_collision) {
             mesh_idx = frames->bones[part + 1].coll_mesh;
             if (mesh_idx != 0xFF && mesh_idx < model->hitg_count) {
                 offsets = meshes[mesh_idx];
@@ -222,7 +224,7 @@ static void Map_DrawArea(MapObjArea *area, s32 (*filter)(MdlInst **, MdlDrawMode
     mask = 0;
     player_mask = 0;
     drawn_groups = 0;
-    if (!area->flags.f.b0) {
+    if (!area->flags.f.active) {
         return;
     }
 
@@ -258,15 +260,15 @@ static void Map_DrawArea(MapObjArea *area, s32 (*filter)(MdlInst **, MdlDrawMode
             continue;
         }
 
-        if (part->flags.f.b0) {
+        if (part->flags.f.hidden) {
             continue;
         }
 
-        if (!state->flags.f.b0) {
+        if (!state->flags.f.collidable) {
             continue;
         }
 
-        part->flags.f.b4 = 0;
+        part->flags.f.drawn = 0;
         if (group_idx == -1) {
             if (!mode.ungrouped) {
                 continue;
@@ -288,12 +290,12 @@ static void Map_DrawArea(MapObjArea *area, s32 (*filter)(MdlInst **, MdlDrawMode
         }
 
         drawn_groups |= bit;
-        part->flags.f.b4 = 1;
+        part->flags.f.drawn = 1;
         if (filter(inst, mode) != 0) {
             continue;
         }
 
-        if (part->flags.f.b2) {
+        if (part->flags.f.follow_head) {
             Map_BuildPartMatrixInline(part, &frame->bones[i + 1].base);
             Map_BuildPartMatrixInlineB(part, &frame->bones[i + 1].m);
             Player_GetPrevHeadPos(&head_pos);
@@ -304,7 +306,7 @@ static void Map_DrawArea(MapObjArea *area, s32 (*filter)(MdlInst **, MdlDrawMode
             frame->bones[i + 1].m.m[3].w = 1.0f;
         }
 
-        fog = part->flags.f.b5 ? Map_FindFog(area, part->fog_id) : 0;
+        fog = part->flags.f.has_fog ? Map_FindFog(area, part->fog_id) : 0;
         if (fog != 0) {
             Fog_RangeToParams(&fog_range, &fog->range);
             Fog_SetReg(&fog_range, &fog->color);
@@ -363,9 +365,9 @@ static s32 Map_FilterTranslucent(MdlInst **inst, MdlDrawMode mode) {
 void Map_Draw(MapObjArea *area) {
     area->parts_drawn = 0;
     area->objects_drawn = 0;
-    if (!area->flags.f.b2 && !area->flags.f.b3) {
+    if (!area->flags.f.no_draw && !area->flags.f.unloading) {
         Gfx_SetCullFar(u2f(area->sys->cull_far));
-        if (area->sys->flags & 1) {
+        if (area->sys->flags & MAP_SYS_DRAW_OPAQUE) {
             Map_DrawArea(area, Map_FilterOpaque);
         }
 
@@ -413,7 +415,7 @@ static void Map_UpdateSfxVisibility(MapObjArea *area) {
 
     player_mask = 0;
     mask = 0;
-    if (area != NULL && area->flags.f.b0) {
+    if (area != NULL && area->flags.f.active) {
         masks = area->grp;
         group = area->group;
         if (area->group_override != -2) {
@@ -655,7 +657,7 @@ void Map_SetOrigin(MapObjArea *area, Vec *offset) {
         sceVu0CopyVector(&area->offset, offset);
         area->offset.w = 0.0f;
         area->moved_frames = 2;
-        if (area->flags.f.b0) {
+        if (area->flags.f.active) {
             sceVu0CopyVector(&(*area->part_states->model)->root_offset, &area->offset);
         }
     }
@@ -675,7 +677,7 @@ void Map_RecenterWorld(void) {
             sceVu0CopyVector(&area->offset, &vec_zero);
             area->offset.w = 0.0f;
             area->moved_frames = 2;
-            if (area->flags.b & 1) {
+            if (area->flags.f.active) {
                 sceVu0CopyVector(&(*area->part_states->model)->root_offset, &area->offset);
             }
         }
@@ -688,7 +690,7 @@ void Map_RecenterWorld(void) {
                 sceVu0CopyVector(&area->offset, &shift);
                 area->offset.w = 0.0f;
                 area->moved_frames = 2;
-                if (area->flags.b & 1) {
+                if (area->flags.f.active) {
                     sceVu0CopyVector(&(*area->part_states->model)->root_offset, &area->offset);
                 }
             }

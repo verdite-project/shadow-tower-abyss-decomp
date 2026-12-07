@@ -48,6 +48,47 @@ typedef enum EnemyGroundHeightMode {
     ENEMY_GROUND_HEIGHT_AREA = 4 /* area offset y only */
 } EnemyGroundHeightMode;
 
+/* EnemyState.air_state: how Actor_UpdatePhysics moves the actor vertically. */
+typedef enum EnemyAirState {
+    ENEMY_AIR_GROUND = 0, /* on the ground: gravity applies, Enemy_IsActive requires on_ground */
+    ENEMY_AIR_FALL = 1, /* after Enemy_JumpInline: gravity applies until it lands */
+    ENEMY_AIR_HOVER =
+            2, /* Actor_UpdatePhysics zeroes velocity.y; turning or attacking sets jump_pending */
+    ENEMY_AIR_SCRIPT = 3 /* Actor_UpdatePhysics follows EnemyScr_GetGroundHeight */
+} EnemyAirState;
+
+/* EnemyState.move_kind: how Enemy_UpdateMovement builds the goal it walks to. */
+typedef enum EnemyMoveKind {
+    ENEMY_MOVE_COPY_ROT = 0, /* keep the goal rotation */
+    ENEMY_MOVE_AIM = 1, /* Enemy_CalcAimOffset */
+    ENEMY_MOVE_CIRCLE = 2, /* a point 200 units around the actor */
+    ENEMY_MOVE_BACK = 3 /* 8 units back from the goal */
+} EnemyMoveKind;
+
+/* EnemyState.turn_speed: the multiplier Enemy_TurnTowardTarget uses. */
+typedef enum EnemyTurnSpeed {
+    ENEMY_TURN_NONE = 0, /* x0 */
+    ENEMY_TURN_HALF = 1, /* x0.5 */
+    ENEMY_TURN_NORMAL = 2, /* x1 */
+    ENEMY_TURN_FAST = 3 /* x1.5 */
+} EnemyTurnSpeed;
+
+/* EnemyState.target_kind: what Enemy_SelectTarget looks for (docs/FUNCTION_NAMES.md). */
+typedef enum EnemyTargetKind {
+    ENEMY_TARGET_PLAYER = 0, /* Enemy_CanSensePlayer */
+    ENEMY_TARGET_PARTNER = 1, /* the script's partner ids (0x1068-0x1079) */
+    ENEMY_TARGET_GRUNDAM = 2 /* the nearest ENEMY_MI_GRUNDAM..ENEMY_MI_GRUNDAMIS */
+} EnemyTargetKind;
+
+/* ActorStats.status_resist's four percentages, in the order Combat_RollStatusEffects tests the
+   attack inflict bytes. */
+typedef enum EnemyStatusResist {
+    ENEMY_RESIST_POISON = 0, /* attack inflict[ITEM_STATUS_POISON] */
+    ENEMY_RESIST_DARK = 1, /* ITEM_STATUS_DARK */
+    ENEMY_RESIST_CURSE = 2, /* ITEM_STATUS_CURSE */
+    ENEMY_RESIST_SEAL = 3 /* ITEM_STATUS_SEAL */
+} EnemyStatusResist;
+
 /* EnemyState.status: the status effects on the actor, in the order Combat_RollStatusEffects
    applies them (attack inflict bytes in item order, docs/GAME.md). */
 typedef enum EnemyStatus {

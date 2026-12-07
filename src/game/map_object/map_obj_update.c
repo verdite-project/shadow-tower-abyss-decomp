@@ -26,7 +26,8 @@ void MapObj_UpdateNearTrigger(MapObjArea *area, s32 index, f32 dt, f32 unused) {
     scale = scale_x < scale_z ? scale_z : scale_x;
     radius = u2f(node->reach);
     /* The f32 cast preserves the retail multiply operand order in MWCC. */
-    if (MapObj_IsActorNear(&frame->bones[1].m.m[3], node->unk_13.f.b3, radius * (f32)scale)) {
+    if (MapObj_IsActorNear(
+                &frame->bones[1].m.m[3], node->unk_13.f.vertical_reach, radius * (f32)scale)) {
         if (!state->triggered) {
             state->triggered = 1;
             MapObj_SetAnimFrame(area, index, 0xB, 0, 0.0f, 1.0f);
@@ -37,7 +38,8 @@ void MapObj_UpdateNearTrigger(MapObjArea *area, s32 index, f32 dt, f32 unused) {
         state->triggered = 0;
     }
 
-    if (node->flags.f.b0 && entry->flags.mode == 1 && state->anim_done) {
+    if (node->flags.f.idle_motion && entry->flags.mode == MAP_OBJ_ANIM_MODE_TRIGGER &&
+            state->anim_done) {
         MapObj_SetAnimFrame(area, index, 0, 0x80, 0.0f, 1.0f);
 
         return;
@@ -51,7 +53,7 @@ static inline MapObjNode *MapObj_SelNodeInline(
     MapObjNode *nodes = area->nodes;
     MapObjNode *node = &nodes[entry->node_index];
 
-    if (state->status && node->flags.f.b3) {
+    if (state->status && node->flags.f.has_alternate_model) {
         return &nodes[node->alternate_node_index];
     }
 
@@ -70,27 +72,27 @@ void MapObj_UpdateStatus(MapObjArea *area, s32 idx, f32 dt, f32 unused) {
     node = MapObj_SelNodeInline(area, entry, state);
     status = state->status;
     switch ((u8)status) {
-    case 0:
+    case MAP_OBJ_STATUS_IDLE:
         MapObj_UpdateIdleAnim(area, dt, i, unused);
         break;
-    case 1:
+    case MAP_OBJ_STATUS_BREAKING:
         if (state->anim_playing) {
             break;
         }
 
-        if (node->flags.f.b7) {
-            state->status = 2;
+        if (node->flags.f.fade_on_break) {
+            state->status = MAP_OBJ_STATUS_FADING;
             state->timer = 1.0f;
             break;
         }
 
-        state->status = 3;
+        state->status = MAP_OBJ_STATUS_FINISHED;
         state->finished = 1;
         break;
-    case 2:
+    case MAP_OBJ_STATUS_FADING:
         state->timer -= dt;
         if (state->timer < 0.0f) {
-            state->status = 3;
+            state->status = MAP_OBJ_STATUS_FINISHED;
             state->visible = 0;
             state->finished = 1;
             break;
@@ -98,7 +100,7 @@ void MapObj_UpdateStatus(MapObjArea *area, s32 idx, f32 dt, f32 unused) {
 
         state->alpha = state->timer;
         break;
-    case 3:
+    case MAP_OBJ_STATUS_FINISHED:
         state->finished = 1;
         break;
     }
@@ -113,7 +115,7 @@ void MapObj_UpdateIdleAnim(MapObjArea *area, f32 dt, u32 i, f32 unused) {
     entry = &area->entries[i];
     state = &area->states[i];
     node = &area->nodes[entry->node_index];
-    if (state->status && node->flags.f.b3) {
+    if (state->status && node->flags.f.has_alternate_model) {
         handle = state->alternate_model;
     } else {
         handle = state->model;
@@ -127,7 +129,7 @@ void MapObj_UpdateIdleAnim(MapObjArea *area, f32 dt, u32 i, f32 unused) {
         return;
     }
 
-    if (!state->idle_anim || entry->flags.mode != 2) {
+    if (!state->idle_anim || entry->flags.mode != MAP_OBJ_ANIM_MODE_IDLE) {
         return;
     }
 
@@ -166,7 +168,7 @@ void MapObj_ResetBones(MapObjArea *area) {
     for (i = 0; i < area->entry_count; i++) {
         state = &area->states[i];
         node = &area->nodes[area->entries[i].node_index];
-        if (state->status && node->flags.f.b3) {
+        if (state->status && node->flags.f.has_alternate_model) {
             handle = state->alternate_model;
         } else {
             handle = state->model;

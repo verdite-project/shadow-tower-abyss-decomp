@@ -28,7 +28,7 @@ void DbChar_Draw(MenuEvent *ev) {
     text = (char *)DbChar_GetText(creature);
     color.w = 0x80FFFFFF;
     if (Bestiary_WasKilled(creature)) {
-        Text_Draw(622.0f, 17.0f, text, 2, color, 1.0f);
+        Text_Draw(622.0f, 17.0f, text, TEXT_ALIGN_RIGHT, color, 1.0f);
     }
 }
 
@@ -66,7 +66,7 @@ static void DbChar_DrawRing(s32 creature, f32 angle) {
 
     list = MenuLayout_Get(LAYOUT_MAIN)->lists[9];
     groups = MenuLayout_GetGroups(LAYOUT_MAIN);
-    Text_DrawGlyphs(0);
+    Text_DrawGlyphs(TEXT_GLYPHS_PLAIN);
     for (i = 0; i < list->count; i++) {
         elem = list->elems[i];
         {

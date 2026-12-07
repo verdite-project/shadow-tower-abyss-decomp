@@ -6,7 +6,7 @@ static inline s32 MapObj_IsAreaActiveInline(MapObjArea **handle) {
     s32 active;
 
     if (handle != NULL) {
-        active = ((*handle)->flags.b & 1) != 0;
+        active = ((*handle)->flags.f.active) != 0;
     } else {
         active = 0;
     }
@@ -76,7 +76,7 @@ static inline s32 MapObj_IsAreaActiveInlineB(MapObjArea **handle) {
     s32 r;
 
     if (handle != 0) {
-        r = ((*handle)->flags.b & 1) != 0;
+        r = ((*handle)->flags.f.active) != 0;
     } else {
         r = 0;
     }
@@ -135,7 +135,7 @@ s32 MapObj_SetBgColor(s32 area_id, f32 red, f32 green, f32 blue, f32 alpha) {
     s32 active;
 
     if (map_areas[0] != NULL) {
-        active = ((*map_areas[0])->flags.b & 1) != 0;
+        active = ((*map_areas[0])->flags.f.active) != 0;
     } else {
         active = 0;
     }
@@ -146,7 +146,7 @@ s32 MapObj_SetBgColor(s32 area_id, f32 red, f32 green, f32 blue, f32 alpha) {
         }
     }
 
-    active = map_areas[1] ? ((*map_areas[1])->flags.b & 1) != 0 : 0;
+    active = map_areas[1] ? ((*map_areas[1])->flags.f.active) != 0 : 0;
     if (active != 0) {
         if ((*map_areas[1])->id == area_id) {
             area = *map_areas[1];
@@ -167,7 +167,7 @@ s32 MapObj_SetBgColor(s32 area_id, f32 red, f32 green, f32 blue, f32 alpha) {
 
 static inline s32 MapObj_IsAreaActiveInlineC(MapObjArea **handle) {
     if (handle != NULL) {
-        return ((*handle)->flags.b & 1) != 0;
+        return ((*handle)->flags.f.active) != 0;
     }
 
     return 0;

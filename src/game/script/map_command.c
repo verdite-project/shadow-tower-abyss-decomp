@@ -793,7 +793,7 @@ void MapCmd_SetPartFlag(ScriptCmd *cmd) {
     MapPartState *state = MapCmd_FindPartState(cmd->args[0].v.u, cmd->args[1].v.u);
 
     if (state != 0) {
-        state->flags.f.b0 = value;
+        state->flags.f.collidable = value;
     }
 }
 
@@ -2173,7 +2173,7 @@ static inline s32 MapObj_IsActiveInline(MapObjArea **area_ref) {
     s32 active;
 
     if (area_ref != 0) {
-        active = ((*area_ref)->flags.b & 1) != 0;
+        active = ((*area_ref)->flags.f.active) != 0;
     } else {
         active = 0;
     }

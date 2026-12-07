@@ -48,24 +48,24 @@ s32 Text_Render(TextParam *t, UiColor col) {
     }
 
     switch (t->wide) {
-    case 0:
+    case TEXT_NARROW:
         Sjis_ToWide((u16 *)(text_wide_buf), (s32)(0x800), t->text, t->len);
         s = text_wide_buf;
         break;
-    case 1:
+    case TEXT_WIDE:
         s = t->text;
         break;
     }
 
     ch = 0xFFFF;
     switch (t->align) {
-    case 0:
+    case TEXT_ALIGN_LEFT:
         x = 4.0f;
         break;
-    case 1:
+    case TEXT_ALIGN_CENTER:
         x = 4.0f - 0.5f * Text_MeasureWidth(s, t->spacing, t->scale, t->width_scale);
         break;
-    case 2:
+    case TEXT_ALIGN_RIGHT:
         x = 4.0f - Text_MeasureWidth(s, t->spacing, t->scale, t->width_scale);
         break;
     }
@@ -94,14 +94,14 @@ s32 Text_Render(TextParam *t, UiColor col) {
             code = (u16)ch;
             if (code == 10) {
                 switch (t->align) {
-                case 0:
+                case TEXT_ALIGN_LEFT:
                     x = 4.0f;
                     break;
-                case 1:
+                case TEXT_ALIGN_CENTER:
                     x = 4.0f -
                         0.5f * Text_MeasureWidth(s + 1, t->spacing, t->scale, t->width_scale);
                     break;
-                case 2:
+                case TEXT_ALIGN_RIGHT:
                     x = 4.0f - Text_MeasureWidth(s + 1, t->spacing, t->scale, t->width_scale);
                     break;
                 }
@@ -118,13 +118,13 @@ s32 Text_Render(TextParam *t, UiColor col) {
 
         if (t->wrap_width != 0 && !(x <= u2f(t->wrap_width))) {
             switch (t->align) {
-            case 0:
+            case TEXT_ALIGN_LEFT:
                 x = 4.0f;
                 break;
-            case 1:
+            case TEXT_ALIGN_CENTER:
                 x = 4.0f - 0.5f * Text_MeasureWidth(s, t->spacing, t->scale, t->width_scale);
                 break;
-            case 2:
+            case TEXT_ALIGN_RIGHT:
                 x = 4.0f - Text_MeasureWidth(s, t->spacing, t->scale, t->width_scale);
                 break;
             }
@@ -181,13 +181,13 @@ s32 Text_Render(TextParam *t, UiColor col) {
             col.c.a = base_alpha;
             if (t->period_break && code == 0x3002) {
                 switch (t->align) {
-                case 0:
+                case TEXT_ALIGN_LEFT:
                     x = 4.0f;
                     break;
-                case 1:
+                case TEXT_ALIGN_CENTER:
                     x = 4.0f - 0.5f * Text_MeasureWidth(s, t->spacing, t->scale, t->width_scale);
                     break;
-                case 2:
+                case TEXT_ALIGN_RIGHT:
                     x = 4.0f - Text_MeasureWidth(s, t->spacing, t->scale, t->width_scale);
                     break;
                 }

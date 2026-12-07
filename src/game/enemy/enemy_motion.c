@@ -164,10 +164,10 @@ u8 Enemy_TryStartTurnMotion(Actor *actor) {
     s16 motion;
 
     motion = (actor->enemy.motion_set << 5) + 0x19;
-    if ((u8)Enemy_GetAirState(actor) == 2) {
+    if ((u8)Enemy_GetAirState(actor) == ENEMY_AIR_HOVER) {
         motion = (actor->enemy.motion_set << 5) + 0x17;
         actor->enemy.jump_pending = 1;
-    } else if ((u8)Enemy_GetAirState(actor) == 1) {
+    } else if ((u8)Enemy_GetAirState(actor) == ENEMY_AIR_FALL) {
         motion = (actor->enemy.motion_set << 5) + 0x17;
     }
 
@@ -206,9 +206,9 @@ u8 Enemy_TryStartReactMotion(Actor *actor, u8 part) {
     s16 motion;
     u8 handled;
 
-    if ((u8)Enemy_GetAirState(actor) == 2) {
+    if ((u8)Enemy_GetAirState(actor) == ENEMY_AIR_HOVER) {
         motion = actor->enemy.motion_set * 32 + 0x17;
-    } else if ((u8)Enemy_GetAirState(actor) == 1) {
+    } else if ((u8)Enemy_GetAirState(actor) == ENEMY_AIR_FALL) {
         motion = actor->enemy.motion_set * 32 + 0x17;
     } else if (part == 0xFF) {
         motion = actor->enemy.motion_set * 32 + 0x18;
@@ -223,7 +223,7 @@ u8 Enemy_TryStartReactMotion(Actor *actor, u8 part) {
     }
 
     Enemy_SetInMotion(actor, 1);
-    if ((u8)Enemy_GetAirState(actor) == 2) {
+    if ((u8)Enemy_GetAirState(actor) == ENEMY_AIR_HOVER) {
         actor->enemy.jump_pending = 1;
     }
 
@@ -237,7 +237,7 @@ static inline void Enemy_JumpInline(Actor *actor, f32 dt) {
     ctl->velocity.y = 333.2f * (u2f(actor->def->scale_y) / 4096.0f);
     sceVu0ScaleVector(&step, &ctl->velocity, dt);
     sceVu0AddVector(&ctl->pos, &step, &ctl->pos);
-    Enemy_SetAirState(actor, 1);
+    Enemy_SetAirState(actor, ENEMY_AIR_FALL);
 }
 
 void Enemy_UpdateMotion(Actor *actor, f32 dt) {
@@ -251,7 +251,7 @@ void Enemy_UpdateMotion(Actor *actor, f32 dt) {
     MdlInst **inst;
 
     rem = dt;
-    if ((u8)Enemy_GetAirState(actor) == 2) {
+    if ((u8)Enemy_GetAirState(actor) == ENEMY_AIR_HOVER) {
         if (actor->enemy.jump_pending) {
             Enemy_JumpInline(actor, dt);
             actor->enemy.jump_pending = 0;
@@ -260,8 +260,8 @@ void Enemy_UpdateMotion(Actor *actor, f32 dt) {
         actor->enemy.jump_pending = 0;
     }
 
-    if ((u8)Enemy_GetAirState(actor) == 1 && Enemy_IsOnGround(actor)) {
-        Enemy_SetAirState(actor, 0);
+    if ((u8)Enemy_GetAirState(actor) == ENEMY_AIR_FALL && Enemy_IsOnGround(actor)) {
+        Enemy_SetAirState(actor, ENEMY_AIR_GROUND);
         Enemy_SetMotion(actor,
                 Enemy_IsDead(actor) ? (s16)((actor->enemy.motion_set << 5) + 0x1F)
                                     : (s16)((actor->enemy.motion_set << 5) + 0x1E),
@@ -313,11 +313,11 @@ void Enemy_UpdateMotion(Actor *actor, f32 dt) {
         if (!(rem <= 0.0f)) {
             Enemy_SetInMotion(actor, 0);
             Enemy_SetBonusStats(actor, 0);
-            if ((u8)Enemy_GetAirState(actor) == 2) {
+            if ((u8)Enemy_GetAirState(actor) == ENEMY_AIR_HOVER) {
                 Enemy_JumpInline(actor, dt);
             }
 
-            if ((u8)Enemy_GetAirState(actor) == 1) {
+            if ((u8)Enemy_GetAirState(actor) == ENEMY_AIR_FALL) {
                 Enemy_SetMotion(actor, (actor->enemy.motion_set << 5) + 0x1D, 5, 0, 1);
                 Enemy_SetInMotion(actor, 1);
             } else if (!actor->enemy.alt_events) {

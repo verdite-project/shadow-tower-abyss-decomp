@@ -88,17 +88,17 @@ void Actor_UpdatePhysics(Actor *actor, f32 dt) {
     move_mode = Enemy_GetAirState(actor);
     gravity_step = 3920.0f * dt;
     ctl->velocity.y += gravity_step;
-    if (move_mode == 0) {
+    if (move_mode == ENEMY_AIR_GROUND) {
         Vec v;
 
         sceVu0ScaleVector(&v, &ctl->velocity, dt);
         sceVu0AddVector(&ctl->pos, &v, &ctl->pos);
-    } else if (move_mode == 1) {
+    } else if (move_mode == ENEMY_AIR_FALL) {
         Vec v;
 
         sceVu0ScaleVector(&v, &ctl->velocity, dt);
         sceVu0AddVector(&ctl->pos, &v, &ctl->pos);
-    } else if (move_mode == 2) {
+    } else if (move_mode == ENEMY_AIR_HOVER) {
         Vec v;
 
         ctl->velocity.y = 0.0f;
@@ -370,7 +370,7 @@ void Actor_UpdateTransform(Actor *actor, f32 dt, s32 skip) {
             part->hit_pos.w = part_def->hit_pos.w * ctl->scale[1];
             axis->w = dt;
             if (game_settings.debug_lines && !Actor_IsPlayer(actor) &&
-                    !(Enemy_GetPart(actor, j)->part_flags.b & 1) && j != ctl->body->body_part &&
+                    !(Enemy_GetPart(actor, j)->part_flags.f.broken) && j != ctl->body->body_part &&
                     j != ctl->body->base_part) {
                 sceVu0CopyMatrix(&part_capsule.m, &mtx_identity);
                 part_capsule.col = 0x40FFFFFF;
@@ -413,7 +413,7 @@ void Combat_ProcessHitWrap(Actor *attacker, Attack *attack, Actor *target, s32 p
 }
 
 u8 Actor_IsPartIntact(FxInstance *inst, Actor *actor, ActorPart *part, ActorPartDef *def) {
-    return !(part->part_flags.b & 1);
+    return !(part->part_flags.f.broken);
 }
 
 static inline u8 Combat_CanHit(Actor *attacker, Actor *target) {

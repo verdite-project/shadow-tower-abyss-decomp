@@ -15,7 +15,7 @@ void Loading_DrawFrame(MenuEvent *ev) {
                 &list->elems[i], &groups[list->elems[i].group], (UiDrawProc *)Loading_DrawText, 0);
     }
 
-    Text_DrawGlyphs(0);
+    Text_DrawGlyphs(TEXT_GLYPHS_PLAIN);
     Ui_FlushSprites();
 }
 
@@ -31,7 +31,7 @@ static void Loading_DrawText(UiSpriteDraw *s, s32 id, s32 mode) {
         col.w = 0x80808080;
         Text_Draw(s->left, s->top,
                 "\x82\x6D\x82\x6E\x82\x76 \x82\x6B\x82\x6E\x82\x60\x82\x63\x82\x68\x82\x6D\x82\x66",
-                1, col, 1.0f);
+                TEXT_ALIGN_CENTER, col, 1.0f);
     } else if (id != 0) {
         col.w = 0x80808080;
         col.b[3] = 0x30;

@@ -75,7 +75,8 @@ void ItemMdl_Update(void) {
     }
 
     if (!item_mdl_pending->state.f.loading) {
-        is_equip = item_mdl_pending->pool == 2 && item_mdl_pending->item_id >= ITEM_LOW_SWORD;
+        is_equip = item_mdl_pending->pool == ITEM_OBJ_POOL_MODEL &&
+                   item_mdl_pending->item_id >= ITEM_LOW_SWORD;
         item_id = item_mdl_pending->item_id;
         if (is_equip) {
             sprintf(path, "equip/e%4.04dm.stm", item_id);
@@ -95,9 +96,9 @@ void ItemMdl_Update(void) {
     }
 
     switch ((u8)Res_GetState(item_mdl_load.task)) {
-    case 0:
+    case RES_TASK_FREE:
         break;
-    case 5:
+    case RES_TASK_CHUNK_READY:
         chunk = item_mdl_load.size - item_mdl_load.copied;
         chunk = (chunk > 0x80000) ? 0x80000 : chunk;
         quads = (s32)chunk >> 4;
@@ -112,8 +113,8 @@ void ItemMdl_Update(void) {
         item_mdl_load.copied += chunk;
         Res_Resume(item_mdl_load.task);
         break;
-    case 3:
-    case 6:
+    case RES_TASK_CLOSED:
+    case RES_TASK_READ_DONE:
         if (item_mdl_load.loaded != 0) {
             break;
         }
@@ -138,9 +139,9 @@ void ItemMdl_Update(void) {
         item_mdl_load.loaded = 1;
         ItemMdl_ClearLoad();
         break;
-    case 1:
-    case 2:
-    case 4:
+    case RES_TASK_READING:
+    case RES_TASK_WAITING:
+    case RES_TASK_READING_B:
         game_settings.loading = 3;
         break;
     }
@@ -214,7 +215,8 @@ static void ItemMdl_Spawn(Obj3D *o, MdlRes **tex) {
         o->sfx = (FxInstance *)fx;
     }
 
-    if (def->category == 2 && def->weapon_ex.sfx && Sfx_IsLoaded(def->weapon_ex.sfx)) {
+    if (def->category == ITEM_CATEGORY_WEAPON && def->weapon_ex.sfx &&
+            Sfx_IsLoaded(def->weapon_ex.sfx)) {
         fx = (s8 *)Sfx_Spawn(def->weapon_ex.sfx, 1, 0, 0);
         if (fx) {
             Sfx_SetTransform((FxInstance *)fx, (Mtx *)o);
@@ -223,7 +225,7 @@ static void ItemMdl_Spawn(Obj3D *o, MdlRes **tex) {
         o->sfx_weapon = (FxInstance *)fx;
     }
 
-    if (def->category == 1) {
+    if (def->category == ITEM_CATEGORY_ARMOUR) {
         for (piece = 0; piece < 2; piece++) {
             if (def->armour_ex.sfx[piece]) {
                 for (side = 0; side < 2; side++) {
@@ -273,8 +275,8 @@ s32 ItemMdl_SetTransform(s32 area_id, u16 map_item_id_in, Vec *pos) {
 
     for (i = 0, row = item_objs_map[0]; i < 2; i++, row += 64) {
         for (o = row, j = 0; j < 64; j++, o++) {
-            if (o->pool == 0 && o->opts.f.spawned == 0 && o->area != NULL && *o->area != NULL &&
-                    o->item_id != -1 && (*o->area)->id == area_id &&
+            if (o->pool == ITEM_OBJ_POOL_MAP && o->opts.f.spawned == 0 && o->area != NULL &&
+                    *o->area != NULL && o->item_id != -1 && (*o->area)->id == area_id &&
                     o->map_item_id == map_item_id) {
                 sceVu0SubVector(&o->pos, pos, &o->offset);
                 ItemObj_UpdateMatrix(o);
@@ -300,8 +302,8 @@ s32 ItemObj_OffsetAll(s32 area_id, u16 map_item_id, Vec *out) {
 
     for (i = 0, row = item_objs_map[0]; i < 2; i++, row += 64) {
         for (o = row, j = 0; j < 64; j++, o++) {
-            if (o->pool == 0 && o->opts.f.spawned == 0 && o->area != NULL && *o->area != NULL &&
-                    o->item_id != -1 && (*o->area)->id == area_id &&
+            if (o->pool == ITEM_OBJ_POOL_MAP && o->opts.f.spawned == 0 && o->area != NULL &&
+                    *o->area != NULL && o->item_id != -1 && (*o->area)->id == area_id &&
                     o->map_item_id == map_item_id) {
                 sceVu0AddVector(out, &o->pos, &o->offset);
 
@@ -376,7 +378,7 @@ static inline void ItemObj_MoveBy(Obj3D *o, Vec *delta) {
             ItemDefinition *defs = item_defs;
 
             if (o != NULL && o->item_id != -1) {
-                if (((u64)((s64)o->opts.b << 0x3E) >> 0x3F) != 0) {
+                if (o->opts.f.own_transform) {
                     Mtx_Compose((Mtx *)o, &o->pos, &o->rot, &o->scale);
                 } else {
                     Mtx local;
@@ -550,7 +552,7 @@ static s32 ItemObj_TestVisible(MapObjArea **area_ref, s16 bit) {
 
     mask = 0;
     player_mask = 0;
-    if (area_ref == 0 || (area = *area_ref) == 0 || !area->flags.f.b0) {
+    if (area_ref == 0 || (area = *area_ref) == 0 || !area->flags.f.active) {
         return 0;
     }
 
@@ -639,7 +641,7 @@ void ItemObj_SetRotation(Obj3D *o, s32 anim) {
     u8 motion;
     s32 motion_index;
 
-    if (o != NULL && (o->state.b & 1)) {
+    if (o != NULL && (o->state.f.loaded)) {
         if (o->tex_anim != 0) {
             motion = (u8)anim;
         } else {
@@ -709,27 +711,27 @@ void ItemObj_ResetAll(void) {
     s32 i;
 
     for (i = 0; i < 64; i++) {
-        if (item_objs_map[0][i].item_id != -1 && (item_objs_map[0][i].state.b & 1)) {
+        if (item_objs_map[0][i].item_id != -1 && (item_objs_map[0][i].state.f.loaded)) {
             Mdl_CopyOtherFrame(item_objs_map[0][i].mdl);
         }
 
-        if (item_objs_map[1][i].item_id != -1 && (item_objs_map[1][i].state.b & 1)) {
+        if (item_objs_map[1][i].item_id != -1 && (item_objs_map[1][i].state.f.loaded)) {
             Mdl_CopyOtherFrame(item_objs_map[1][i].mdl);
         }
     }
 
     for (i = 0; i < 16; i++) {
-        if (item_objs_dropped[0][i].item_id != -1 && (item_objs_dropped[0][i].state.b & 1)) {
+        if (item_objs_dropped[0][i].item_id != -1 && (item_objs_dropped[0][i].state.f.loaded)) {
             Mdl_CopyOtherFrame(item_objs_dropped[0][i].mdl);
         }
 
-        if (item_objs_dropped[1][i].item_id != -1 && (item_objs_dropped[1][i].state.b & 1)) {
+        if (item_objs_dropped[1][i].item_id != -1 && (item_objs_dropped[1][i].state.f.loaded)) {
             Mdl_CopyOtherFrame(item_objs_dropped[1][i].mdl);
         }
     }
 
     for (i = 0; i < 4; i++) {
-        if (item_mdl_objs[i].item_id != -1 && (item_mdl_objs[i].state.b & 1)) {
+        if (item_mdl_objs[i].item_id != -1 && (item_mdl_objs[i].state.f.loaded)) {
             Mdl_CopyOtherFrame(item_mdl_objs[i].mdl);
         }
     }
@@ -931,7 +933,7 @@ void ItemObj_GetMatrix(Obj3D *o, Mtx *out) {
     ItemDefinition *defs = item_defs;
 
     if (o != NULL && o->item_id != -1) {
-        if (((u64)((s64)o->opts.b << 0x3E) >> 0x3F) != 0) {
+        if (o->opts.f.own_transform) {
             Mtx_Compose(out, &o->pos, &o->rot, &o->scale);
         } else {
             Mtx local;
@@ -1102,7 +1104,7 @@ void ItemObj_SaveState(void) {
 
     maps = map_areas;
     for (bank = 0; bank < 2; bank++) {
-        if (maps[bank] != NULL && (map = *maps[bank]) != NULL && (map->flags.b & 1)) {
+        if (maps[bank] != NULL && (map = *maps[bank]) != NULL && (map->flags.f.active)) {
             MapState_ClearItems(map->id);
             for (index = 0; index < item_spawn_lists.count[bank]; index++) {
                 Obj3D *item = item_spawn_lists.list[bank][index];

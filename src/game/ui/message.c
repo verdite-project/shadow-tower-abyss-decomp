@@ -45,7 +45,7 @@ void Msg_Draw(void) {
         break;
     }
 
-    Text_DrawGlyphs(1);
+    Text_DrawGlyphs(TEXT_GLYPHS_TRAIL);
 }
 
 void Msg_SetPool(MemPool *pool) {
@@ -62,7 +62,7 @@ static s32 Msg_Show(const char *text, s32 time) {
         msg_text.y = 320.0f;
         msg_text.scale = 1.3f;
         msg_text.spacing = 2;
-        msg_text.align = 1;
+        msg_text.align = TEXT_ALIGN_CENTER;
         if (time > 0) {
             msg_box.state = 3;
             msg_box.time = (f32)time;

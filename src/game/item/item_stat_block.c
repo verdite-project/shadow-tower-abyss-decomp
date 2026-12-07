@@ -1,4 +1,5 @@
 #include "game/item.h"
+#include "game/save.h"
 #include "sdk/string.h"
 #include "game/item_id.h"
 
@@ -8,7 +9,9 @@ static inline u16 Item_ScaleStat(u16 value, u8 durability, u8 max) {
     if (max == 0) {
         return 0;
     }
+
     base = value * 70 / 100;
+
     return base + (value - base) * durability / max;
 }
 
@@ -21,55 +24,63 @@ void Item_GetStatBlock(ItemDefinition *out, s16 item_id, u8 durability) {
         out->weapon_ex.attack_scale[0] = out->weapon_ex.attack_scale[1] =
                 out->weapon_ex.attack_scale[2] = out->weapon_ex.attack_scale[3] = 1.0f;
     }
+
     if (item_id <= 0 || durability == 0) {
         return;
     }
+
     {
         *out = items[item_id];
-        if (out->category == 1) {
-            out->armour.stat_bonus[0] =
-                    Item_ScaleStat(out->armour.stat_bonus[0], durability, out->max_durability);
-            out->armour.stat_bonus[1] =
-                    Item_ScaleStat(out->armour.stat_bonus[1], durability, out->max_durability);
-            out->armour.stat_bonus[2] =
-                    Item_ScaleStat(out->armour.stat_bonus[2], durability, out->max_durability);
-            out->armour.stat_bonus[3] =
-                    Item_ScaleStat(out->armour.stat_bonus[3], durability, out->max_durability);
-            out->armour.stat_bonus[4] =
-                    Item_ScaleStat(out->armour.stat_bonus[4], durability, out->max_durability);
-            out->armour.stat_bonus[5] =
-                    Item_ScaleStat(out->armour.stat_bonus[5], durability, out->max_durability);
-            out->armour.stat_bonus[6] =
-                    Item_ScaleStat(out->armour.stat_bonus[6], durability, out->max_durability);
-            out->armour.stat_bonus[7] =
-                    Item_ScaleStat(out->armour.stat_bonus[7], durability, out->max_durability);
+        if (out->category == ITEM_CATEGORY_ARMOUR) {
+            out->armour.stat_bonus[STAT_STAMINA] = Item_ScaleStat(
+                    out->armour.stat_bonus[STAT_STAMINA], durability, out->max_durability);
+            out->armour.stat_bonus[STAT_VITALITY] = Item_ScaleStat(
+                    out->armour.stat_bonus[STAT_VITALITY], durability, out->max_durability);
+            out->armour.stat_bonus[STAT_STRENGTH] = Item_ScaleStat(
+                    out->armour.stat_bonus[STAT_STRENGTH], durability, out->max_durability);
+            out->armour.stat_bonus[STAT_DEXTERITY] = Item_ScaleStat(
+                    out->armour.stat_bonus[STAT_DEXTERITY], durability, out->max_durability);
+            out->armour.stat_bonus[STAT_MAGIC] = Item_ScaleStat(
+                    out->armour.stat_bonus[STAT_MAGIC], durability, out->max_durability);
+            out->armour.stat_bonus[STAT_CONCENTRATION] = Item_ScaleStat(
+                    out->armour.stat_bonus[STAT_CONCENTRATION], durability, out->max_durability);
+            out->armour.stat_bonus[STAT_MENTALITY] = Item_ScaleStat(
+                    out->armour.stat_bonus[STAT_MENTALITY], durability, out->max_durability);
+            out->armour.stat_bonus[STAT_MIND] = Item_ScaleStat(
+                    out->armour.stat_bonus[STAT_MIND], durability, out->max_durability);
             if (out->type == WEAPON_WAR_HAMMER) {
-                out->armour_ex.defense[0] =
-                        Item_ScaleStat(out->armour_ex.defense[0], durability, out->max_durability);
-                out->armour_ex.defense[1] =
-                        Item_ScaleStat(out->armour_ex.defense[1], durability, out->max_durability);
-                out->armour_ex.defense[2] =
-                        Item_ScaleStat(out->armour_ex.defense[2], durability, out->max_durability);
-                out->armour_ex.defense[3] =
-                        Item_ScaleStat(out->armour_ex.defense[3], durability, out->max_durability);
-                out->armour_ex.defense[4] =
-                        Item_ScaleStat(out->armour_ex.defense[4], durability, out->max_durability);
-                out->armour_ex.defense[5] =
-                        Item_ScaleStat(out->armour_ex.defense[5], durability, out->max_durability);
+                out->armour_ex.defense[ATTACK_DAMAGE_SLASH] =
+                        Item_ScaleStat(out->armour_ex.defense[ATTACK_DAMAGE_SLASH], durability,
+                                out->max_durability);
+                out->armour_ex.defense[ATTACK_DAMAGE_BREAK] =
+                        Item_ScaleStat(out->armour_ex.defense[ATTACK_DAMAGE_BREAK], durability,
+                                out->max_durability);
+                out->armour_ex.defense[ATTACK_DAMAGE_PIERCE] =
+                        Item_ScaleStat(out->armour_ex.defense[ATTACK_DAMAGE_PIERCE], durability,
+                                out->max_durability);
+                out->armour_ex.defense[ATTACK_DAMAGE_ELEMENT] =
+                        Item_ScaleStat(out->armour_ex.defense[ATTACK_DAMAGE_ELEMENT], durability,
+                                out->max_durability);
+                out->armour_ex.defense[ATTACK_DAMAGE_SOLVENT] =
+                        Item_ScaleStat(out->armour_ex.defense[ATTACK_DAMAGE_SOLVENT], durability,
+                                out->max_durability);
+                out->armour_ex.defense[ATTACK_DAMAGE_SPIRIT] =
+                        Item_ScaleStat(out->armour_ex.defense[ATTACK_DAMAGE_SPIRIT], durability,
+                                out->max_durability);
             }
-        } else if (out->category == 2) {
-            out->weapon.attack[0] =
-                    Item_ScaleStat(out->weapon.attack[0], durability, out->max_durability);
-            out->weapon.attack[1] =
-                    Item_ScaleStat(out->weapon.attack[1], durability, out->max_durability);
-            out->weapon.attack[2] =
-                    Item_ScaleStat(out->weapon.attack[2], durability, out->max_durability);
-            out->weapon.attack[3] =
-                    Item_ScaleStat(out->weapon.attack[3], durability, out->max_durability);
-            out->weapon.attack[4] =
-                    Item_ScaleStat(out->weapon.attack[4], durability, out->max_durability);
-            out->weapon.attack[5] =
-                    Item_ScaleStat(out->weapon.attack[5], durability, out->max_durability);
+        } else if (out->category == ITEM_CATEGORY_WEAPON) {
+            out->weapon.attack[ATTACK_DAMAGE_SLASH] = Item_ScaleStat(
+                    out->weapon.attack[ATTACK_DAMAGE_SLASH], durability, out->max_durability);
+            out->weapon.attack[ATTACK_DAMAGE_BREAK] = Item_ScaleStat(
+                    out->weapon.attack[ATTACK_DAMAGE_BREAK], durability, out->max_durability);
+            out->weapon.attack[ATTACK_DAMAGE_PIERCE] = Item_ScaleStat(
+                    out->weapon.attack[ATTACK_DAMAGE_PIERCE], durability, out->max_durability);
+            out->weapon.attack[ATTACK_DAMAGE_ELEMENT] = Item_ScaleStat(
+                    out->weapon.attack[ATTACK_DAMAGE_ELEMENT], durability, out->max_durability);
+            out->weapon.attack[ATTACK_DAMAGE_SOLVENT] = Item_ScaleStat(
+                    out->weapon.attack[ATTACK_DAMAGE_SOLVENT], durability, out->max_durability);
+            out->weapon.attack[ATTACK_DAMAGE_SPIRIT] = Item_ScaleStat(
+                    out->weapon.attack[ATTACK_DAMAGE_SPIRIT], durability, out->max_durability);
         }
     }
 }
@@ -90,6 +101,7 @@ s32 ItemType_IsTwoHanded(s32 type) {
     case WEAPON_CROSSBOW:
         return 1;
     }
+
     return 0;
 }
 
@@ -112,6 +124,7 @@ s32 ItemType_GetRangedKind(s32 type) {
     case WEAPON_CROSSBOW:
         return WEAPON_RANGED_BOW;
     }
+
     return WEAPON_RANGED_NONE;
 }
 
@@ -119,6 +132,7 @@ s32 ItemType_IsBow(s32 type) {
     if (type == WEAPON_BOW || type == WEAPON_CROSSBOW) {
         return 1;
     }
+
     return 0;
 }
 
@@ -126,6 +140,7 @@ s32 ItemType_IsFullAuto(s32 type) {
     if (type == WEAPON_SMG || type == WEAPON_MACHINE_GUN) {
         return 1;
     }
+
     return 0;
 }
 

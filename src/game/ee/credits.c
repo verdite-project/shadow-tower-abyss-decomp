@@ -19,17 +19,17 @@ s32 Credits_Load(CreditsFile *file, sptr work) {
         credits_state.heap = work;
         credits_state.file = file;
         switch (file->unk_B) {
-        case 0:
+        case CREDITS_60FPS:
         default:
             credits_state.step = credits_step_60fps;
             break;
-        case 1:
+        case CREDITS_50FPS:
             credits_state.step = 20.0f;
             break;
-        case 2:
+        case CREDITS_30FPS:
             credits_state.step = credits_step_30fps;
             break;
-        case 3:
+        case CREDITS_25FPS:
             credits_state.step = 40.0f;
             break;
         }
@@ -133,11 +133,11 @@ s32 Credits_Run(void) {
         }
 
         switch (entries[i].type) {
-        case 2:
+        case CREDITS_ENTRY_IMAGE:
             Credits_InitImageNode(node);
             break;
-        case 0:
-        case 1:
+        case CREDITS_ENTRY_TEXT:
+        case CREDITS_ENTRY_TEXT_B:
             Credits_InitTextNode(node);
             break;
         }

@@ -39,7 +39,7 @@ s32 MapObj_CheckFacing(MapObjArea *area, s32 idx) {
 
     Player_GetFootPos(&player_pos);
     sceVu0SubVector(&delta, &player_pos, &frame->bones[1].m.m[3]);
-    if (!node->unk_13.f.b3) {
+    if (!node->unk_13.f.vertical_reach) {
         delta.y = 0.0f;
     }
 
@@ -58,7 +58,7 @@ s32 MapObj_CheckFacing(MapObjArea *area, s32 idx) {
         return 0;
     }
 
-    if (!node->flags.f.b6) {
+    if (!node->flags.f.collidable) {
         sceVu0ScaleVector(&delta, &delta, -1.0f);
         d = atan2f(-delta.x, -delta.z) - WRAP(ctl->body->rot.y);
         if (fabsf(WRAP(d)) <= 0.5235988f) {
@@ -154,11 +154,11 @@ void MapObj_TriggerBySwing(sceVu0FVECTOR pos, sceVu0FVECTOR rot, f32 reach, f32 
             continue;
         }
 
-        if (area->flags.f.b1) {
+        if (area->flags.f.no_collision) {
             continue;
         }
 
-        if (!area->flags.f.b0) {
+        if (!area->flags.f.active) {
             continue;
         }
 
@@ -167,7 +167,7 @@ void MapObj_TriggerBySwing(sceVu0FVECTOR pos, sceVu0FVECTOR rot, f32 reach, f32 
             state = &area->states[index];
             node = &area->nodes[entry->node_index];
             frame = Mdl_GetFrameData(state->model);
-            if (node->type != 4) {
+            if (node->type != MAP_OBJ_SWING_TRIGGER) {
                 continue;
             }
 
@@ -212,10 +212,10 @@ void MapObj_TriggerBySwing(sceVu0FVECTOR pos, sceVu0FVECTOR rot, f32 reach, f32 
                 continue;
             }
 
-            state->status = 1;
+            state->status = MAP_OBJ_STATUS_BREAKING;
             sel_state = &area->states[index];
             sel_node = &area->nodes[area->entries[index].node_index];
-            if ((sel_state->status) && sel_node->flags.f.b3) {
+            if ((sel_state->status) && sel_node->flags.f.has_alternate_model) {
                 sel_node = &area->nodes[sel_node->alternate_node_index];
                 model_handle = sel_state->alternate_model;
             } else {
@@ -223,14 +223,14 @@ void MapObj_TriggerBySwing(sceVu0FVECTOR pos, sceVu0FVECTOR rot, f32 reach, f32 
             }
 
             model = *model_handle;
-            if (sel_node->flags.f.b2) {
+            if (sel_node->flags.f.break_motion) {
                 MapObj_SetAnimFrame(area, index, 1, 0, 0.0f, 1.0f);
                 Mdl_AnimateAll(model, model->motion, model->frame);
-            } else if (sel_node->flags.f.b7) {
-                state->status = 2;
+            } else if (sel_node->flags.f.fade_on_break) {
+                state->status = MAP_OBJ_STATUS_FADING;
                 state->timer = 1.0f;
             } else {
-                state->status = 3;
+                state->status = MAP_OBJ_STATUS_FINISHED;
                 state->finished = 1;
             }
 

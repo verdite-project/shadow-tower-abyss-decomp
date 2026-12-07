@@ -25,7 +25,7 @@ void Map_LoadArea(MapObjArea *area, MapAreaLink *link, s32 install) {
     MapFog *fog;
     s32 state;
     s16 other;
-    Flags8 *flags;
+    MapAreaFlags *flags;
     s32 group;
 
     side = -1;
@@ -71,8 +71,8 @@ void Map_LoadArea(MapObjArea *area, MapAreaLink *link, s32 install) {
         }
 
         flags = &(*map_areas[other])->flags;
-        if (!flags->f.b3) {
-            flags->f.b3 = 1;
+        if (!flags->f.unloading) {
+            flags->f.unloading = 1;
 
             return;
         }
@@ -147,7 +147,7 @@ void Map_FreeArea(MapObjArea **handle) {
         player_map_area = NULL;
     }
 
-    if (area->flags.b & 1) {
+    if (area->flags.f.active) {
         Map_ResetArea(*handle);
         for (i = 0; i < area->entry_count; i++) {
             state = &area->states[i];

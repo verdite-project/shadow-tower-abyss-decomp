@@ -5,10 +5,11 @@
 #include "game/input_port.h"
 
 static inline s32 LoadMenu_CheckRemovedInline(MenuEvent *ev, s32 status) {
-    if (status == 1) {
-        MenuDialog_Init(&load_card_dialog, MSG_CARD_REMOVED, 2, LoadMenu_CloseNotice, 0, 1.0f);
+    if (status == SAVE_CARD_ABSENT) {
+        MenuDialog_Init(
+                &load_card_dialog, MSG_CARD_REMOVED, MENU_PROMPT_OK, LoadMenu_CloseNotice, 0, 1.0f);
         MenuDialog_Open(&load_card_dialog);
-        ev->dialog = 1;
+        ev->dialog = MENU_DIALOG_OPEN;
         ev->modal = 1;
         load_card_menu.unk_4 = 0;
         load_card_menu.step = 0;
@@ -52,10 +53,11 @@ void LoadMenu_ScanCard(MenuEvent *ev) {
         break;
     case 2:
         SaveSys_GetFileStates(&files);
-        if ((files.slots[0] == 1) | (files.slots[1] == 1) | (files.slots[2] == 1) |
-                (files.slots[3] == 1) | (files.slots[4] == 1) | (files.slots[5] == 1) |
-                (files.slots[6] == 1)) {
-            if (files.sys[3] == 1) {
+        if ((files.slots[0] == SAVE_FILE_PRESENT) | (files.slots[1] == SAVE_FILE_PRESENT) |
+                (files.slots[2] == SAVE_FILE_PRESENT) | (files.slots[3] == SAVE_FILE_PRESENT) |
+                (files.slots[4] == SAVE_FILE_PRESENT) | (files.slots[5] == SAVE_FILE_PRESENT) |
+                (files.slots[6] == SAVE_FILE_PRESENT)) {
+            if (files.sys[3] == SAVE_FILE_PRESENT) {
                 if (SaveSys_StartReadFile(-1, &card_options[port], sizeof(SaveOptions)) != -1) {
                     load_card_menu.step++;
                 }
@@ -67,11 +69,11 @@ void LoadMenu_ScanCard(MenuEvent *ev) {
                 ev->menu = MENU_LOAD_SLOTS;
                 ev->buttons = 0;
                 ev->event = MENU_EV_LEAVE;
-                ev->dialog = 2;
+                ev->dialog = MENU_DIALOG_CLOSING;
             }
         } else {
-            MenuDialog_Init(
-                    &load_card_dialog, MSG_NO_SAVE_DATA, 2, LoadMenu_CloseNoticeCheckCard, 0, 1.0f);
+            MenuDialog_Init(&load_card_dialog, MSG_NO_SAVE_DATA, MENU_PROMPT_OK,
+                    LoadMenu_CloseNoticeCheckCard, 0, 1.0f);
             MenuDialog_Open(&load_card_dialog);
             load_card_menu.unk_4 = 0;
             load_card_menu.step = 0;
@@ -92,7 +94,7 @@ void LoadMenu_ScanCard(MenuEvent *ev) {
         break;
     case 4:
         SaveSys_GetFileStates(&files);
-        if (files.slots[7] == 1) {
+        if (files.slots[7] == SAVE_FILE_PRESENT) {
             if (SaveSys_StartReadFile(7, Save_GetSlotInfo(0), 0xF0) != -1) {
                 load_card_menu.step++;
             } else {
@@ -124,7 +126,7 @@ void LoadMenu_ScanCard(MenuEvent *ev) {
         ev->menu = MENU_LOAD_SLOTS;
         ev->buttons = 0;
         ev->event = MENU_EV_LEAVE;
-        ev->dialog = 2;
+        ev->dialog = MENU_DIALOG_CLOSING;
         break;
     case 7:
         if (ev->event == MENU_EV_LEFT) {
@@ -144,7 +146,7 @@ void LoadMenu_CloseNoticeCheckCard(MenuEvent *ev) {
     LoadMenu_UpdatePortFlags(0, &load_card_menu.card[0].flags);
     LoadMenu_UpdatePortFlags(1, &load_card_menu.card[1].flags);
     if (!LoadMenu_CheckRemovedInline(ev, kind) && (ev->buttons & PAD_CIRCLE)) {
-        ev->dialog = 2;
+        ev->dialog = MENU_DIALOG_CLOSING;
     }
 }
 
@@ -152,7 +154,7 @@ void LoadMenu_CloseNotice(MenuEvent *ev) {
     LoadMenu_UpdatePortFlags(0, &load_card_menu.card[0].flags);
     LoadMenu_UpdatePortFlags(1, &load_card_menu.card[1].flags);
     if (ev->buttons & PAD_CIRCLE) {
-        ev->dialog = 2;
+        ev->dialog = MENU_DIALOG_CLOSING;
         Snd_PlaySe(SE_MENU_SELECT, ev->se_volume);
     }
 }

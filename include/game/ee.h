@@ -4,6 +4,35 @@
 #include "common.h"
 #include "sdk/libmc.h"
 
+/* McState.cmd: the Mc_Step* Mc_Update runs; Mc_Start* set it. 1 and 2 have no starter and
+   Mc_Update fails them. */
+typedef enum McCommand {
+    MC_CMD_NONE = 0,
+    MC_CMD_INVALID_1 = 1,
+    MC_CMD_INVALID_2 = 2,
+    MC_CMD_GET_INFO = 3,
+    MC_CMD_GET_DIR = 4,
+    MC_CMD_WRITE_CHECKED = 5,
+    MC_CMD_READ_CHECKED = 6,
+    MC_CMD_WRITE = 7,
+    MC_CMD_COPY_FILE = 8,
+    MC_CMD_FORMAT = 9,
+    MC_CMD_CHDIR = 10,
+    MC_CMD_MKDIR = 11,
+    MC_CMD_READ = 12,
+    MC_CMD_FIND_FILE = 13
+} McCommand;
+
+/* McState.type, sceMcGetInfo's card type. */
+typedef enum McCardType {
+    MC_CARD_PS2 = 2,
+    MC_CARD_POCKETSTATION = 3
+} McCardType;
+
+/* McState.err values Mc_StepFindFile stores instead of an operation error. */
+#define MC_FILE_NOT_FOUND 0x2D
+#define MC_FILE_FOUND 0x2E
+
 /* The memory-card driver state. Mc_Start* fill the request fields and set cmd,
  * Mc_Step* advance step. */
 typedef union {
@@ -18,7 +47,7 @@ typedef struct {
     s32 res[2][4];
     s32 port;
     s32 slot;
-    s32 cmd;
+    s32 cmd; /* McCommand */
     s32 step;
     s32 status;
     s32 result;
@@ -53,6 +82,20 @@ typedef struct {
     u32 ranges; /* an offset in the file; Font_Load makes the UI font's a pointer on the PS2 */
     u32 glyphs;
 } GsFont;
+
+/* GsTextStyle.align: 1 right, 2 centre, 4 centre vertically; 3 is the horizontal pair. */
+typedef enum GsTextAlign {
+    GS_TEXT_ALIGN_LEFT = 0,
+    GS_TEXT_ALIGN_RIGHT = 1,
+    GS_TEXT_ALIGN_CENTER = 2,
+    GS_TEXT_ALIGN_HORIZONTAL = 3,
+    GS_TEXT_ALIGN_MIDDLE = 4
+} GsTextAlign;
+
+/* GsTextState.u.flags bits the renderer tests by mask (the bitfields beside them name the rest). */
+#define GS_TEXT_FLAG_AUTO_FLUSH (1ULL << 48)
+#define GS_TEXT_FLAG_CONTEXT2 (1ULL << 50)
+#define GS_TEXT_FLAG_HALF_Y (1ULL << 51)
 
 /* The GS TEX0_1 / TEX1_1 values for one glyph texture (GsText_EmitQuad, GsText_SetQword). */
 typedef struct {
@@ -96,7 +139,7 @@ typedef struct {
             u64 : 48;
             u64 auto_flush : 1;
             u64 b49 : 1;
-            u64 b50 : 1;
+            u64 context2 : 1; /* draw with GS context 2 (XYOFFSET_2, TEST_2, ALPHA_2, PRIM.CTXT) */
             u64 half_y : 1;
             u64 : 12;
         } f;
@@ -184,6 +227,34 @@ typedef struct {
         } c;
     } value;
 } CreditsKey;
+
+/* CreditsEntry.align's two nibbles: where the entry's rectangle is anchored. */
+typedef enum CreditsAlign {
+    CREDITS_ALIGN_CENTER = 0,
+    CREDITS_ALIGN_LEFT = 1,
+    CREDITS_ALIGN_RIGHT = 2
+} CreditsAlign;
+
+typedef enum CreditsVAlign {
+    CREDITS_VALIGN_CENTER = 0,
+    CREDITS_VALIGN_TOP = 1,
+    CREDITS_VALIGN_BOTTOM = 2
+} CreditsVAlign;
+
+/* CreditsFile.unk_B: the frame time Credits_Load picks (16.67, 20, 33.33 or 40 ms). */
+typedef enum CreditsFrameRate {
+    CREDITS_60FPS = 0,
+    CREDITS_50FPS = 1,
+    CREDITS_30FPS = 2,
+    CREDITS_25FPS = 3
+} CreditsFrameRate;
+
+/* CreditsEntry.type: 0 and 1 are both texts (the same node), 2 is an image. */
+typedef enum CreditsEntryType {
+    CREDITS_ENTRY_TEXT = 0,
+    CREDITS_ENTRY_TEXT_B = 1,
+    CREDITS_ENTRY_IMAGE = 2
+} CreditsEntryType;
 
 /* One entry of the credits file: a text (type 0 or 1) or an image (type 2). */
 typedef struct {

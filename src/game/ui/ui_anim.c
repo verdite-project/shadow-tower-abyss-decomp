@@ -50,7 +50,7 @@ void Ui_DrawScrollFrameEx(s32 shown, s32 show_arrows, s32 first, s32 last, s32 r
     ui_arrow_swing.angle %= 180;
     ui_arrow_swing.dx = 10.0f * sinf(PI * ui_arrow_swing.angle / 180.0f);
     ui_arrow_swing.dx_neg = -10.0f * sinf(PI * ui_arrow_swing.angle / 180.0f);
-    Text_DrawGlyphs(0);
+    Text_DrawGlyphs(TEXT_GLYPHS_PLAIN);
     for (i = 0; i < list->count; i++) {
         elem = list->elems[i];
         elem.x -= 80.0f * (1.0f - ui_scroll_frame_ex_slide);
@@ -97,7 +97,7 @@ void Ui_DrawScrollFrame(s32 shown, s32 first, s32 last, s32 row) {
     ui_arrow_swing.angle %= 180;
     ui_arrow_swing.dx = 10.0f * sinf(PI * ui_arrow_swing.angle / 180.0f);
     ui_arrow_swing.dx_neg = -10.0f * sinf(PI * ui_arrow_swing.angle / 180.0f);
-    Text_DrawGlyphs(0);
+    Text_DrawGlyphs(TEXT_GLYPHS_PLAIN);
     for (i = 0; i < list->count; i++) {
         elem = list->elems[i];
         elem.x -= 80.0f * (1.0f - ui_scroll_frame_slide);
@@ -134,13 +134,13 @@ s32 UiAnim_SetTarget(s32 anim, s32 direct, f32 target) {
     s32 i = anim % 24;
     UiAnimFlags *flags = &ui_anims[i].flags;
 
-    if (flags->state == 0) {
+    if (flags->state == UI_ANIM_STATE_READY) {
         ui_anims[i].target = target;
         ui_anims[i].delta = 0.25f * (target - ui_anims[i].list.pos);
         flags->direct |= direct & 1;
 
         return 1;
-    } else if (flags->state == 3) {
+    } else if (flags->state == UI_ANIM_STATE_RESET) {
         ui_anims[i].target = target;
         ui_anims[i].delta = 0.25f * (target - ui_anims[i].list.pos);
         flags->direct |= direct & 1;
@@ -242,7 +242,7 @@ void UiAnim_SetVisible(s32 i, s32 on, s32 reset) {
     flags = &ui_anims[i].flags;
     flags->visible = on & 1;
     if (reset) {
-        flags->state = 3;
+        flags->state = UI_ANIM_STATE_RESET;
     }
 }
 
@@ -432,6 +432,13 @@ s32 Title_GetCardKinds(void) {
     return kinds;
 }
 
+/* Title_ScanCard's steps: select the port, start the scan, poll it. */
+typedef enum TitleScanStep {
+    TITLE_SCAN_SET_PORT = 0,
+    TITLE_SCAN_START = 1,
+    TITLE_SCAN_POLL = 2
+} TitleScanStep;
+
 s32 Title_ScanCard(s32 port) {
     s32 request;
     CardFiles files = { 0 };
@@ -439,7 +446,7 @@ s32 Title_ScanCard(s32 port) {
 
     result = -1;
     switch (title_card_scan_step) {
-    case 0:
+    case TITLE_SCAN_SET_PORT:
         if (SaveSys_SetPort(port) != 0) {
             title_card_scan_step++;
         } else {
@@ -447,47 +454,48 @@ s32 Title_ScanCard(s32 port) {
             break;
         }
 
-    case 1:
+    case TITLE_SCAN_START:
         if (SaveSys_StartScan(0, 0) == 0) {
             result = 0;
             title_card_scan_step++;
         } else {
-            title_card_scan_step = 0;
+            title_card_scan_step = TITLE_SCAN_SET_PORT;
         }
 
         break;
-    case 2:
+    case TITLE_SCAN_POLL:
         if (port != SaveSys_GetPort()) {
-            title_card_scan_step = 0;
+            title_card_scan_step = TITLE_SCAN_SET_PORT;
             break;
         }
 
         SaveSys_GetRequest(&request);
-        if (request == 2) {
+        if (request == SAVE_REQUEST_SCAN) {
             result = 0;
-        } else if (request == 0) {
+        } else if (request == SAVE_REQUEST_NONE) {
             SaveSys_GetFileStates(&files);
-            if (files.slots[0] != 0 || files.slots[1] != 0 || files.slots[2] != 0 ||
-                    files.slots[3] != 0 || files.slots[4] != 0 || files.slots[5] != 0 ||
-                    files.slots[6] != 0) {
+            if (files.slots[0] != SAVE_FILE_NONE || files.slots[1] != SAVE_FILE_NONE ||
+                    files.slots[2] != SAVE_FILE_NONE || files.slots[3] != SAVE_FILE_NONE ||
+                    files.slots[4] != SAVE_FILE_NONE || files.slots[5] != SAVE_FILE_NONE ||
+                    files.slots[6] != SAVE_FILE_NONE) {
                 result = 2;
             } else {
                 result = 1;
             }
 
-            if (files.sys[3] == 1) {
+            if (files.sys[3] == SAVE_FILE_PRESENT) {
                 result |= 4;
             }
 
-            title_card_scan_step = 0;
+            title_card_scan_step = TITLE_SCAN_SET_PORT;
         } else {
-            title_card_scan_step = 0;
+            title_card_scan_step = TITLE_SCAN_SET_PORT;
             result = 0x40000000;
         }
 
         break;
     default:
-        title_card_scan_step = 0;
+        title_card_scan_step = TITLE_SCAN_SET_PORT;
         break;
     }
 
@@ -604,7 +612,7 @@ static void Ui_DrawScrollBar(f32 *track, s32 first, s32 last, s32 row) {
     bottom[1] = (f32)(s32)thumb_h + ((f32)(s32)ui_scroll_bar_pos + track[1]);
     bottom[2] = track[2];
     bottom[3] = (f32)(s32)thumb_h + (4.0f + ((f32)(s32)ui_scroll_bar_pos + track[1]));
-    Text_DrawGlyphs(0);
+    Text_DrawGlyphs(TEXT_GLYPHS_PLAIN);
     tex = groups[13].sprites[0].tex;
     Ui_DrawSpriteRotated(tex, top, groups[13].sprites[0].uv.v, &col, 0.0f, 0);
     Ui_DrawSpriteRotated(tex, body, groups[13].sprites[1].uv.v, &col, 0.0f, 0);
@@ -620,16 +628,16 @@ static void UiAnim_Step(s32 i) {
     ui_anims[i].delta = 0.25f * (ui_anims[i].target - ui_anims[i].list.pos);
     flags = &ui_anims[i].flags;
     switch (flags->state) {
-    case 0:
+    case UI_ANIM_STATE_READY:
         if (!(dist <= ui_anims[i].draw.key_count / 2.0f) && !flags->direct) {
             if (ui_anims[i].delta < 0.0f) {
                 ui_anims[i].target = (f32)ui_anims[i].list.count +
-                        ui_anims[i].draw.keys[ui_anims[i].draw.key_count - 1].t - 1.0f;
+                                     ui_anims[i].draw.keys[ui_anims[i].draw.key_count - 1].t - 1.0f;
             } else {
                 ui_anims[i].target = ui_anims[i].target = ui_anims[i].draw.keys[0].t;
             }
 
-            flags->state = 1;
+            flags->state = UI_ANIM_STATE_WRAPPING;
         } else if (!(dist <= 0.01f)) {
             step = ui_anims[i].delta;
             if (dist <= step) {
@@ -642,7 +650,7 @@ static void UiAnim_Step(s32 i) {
         }
 
         break;
-    case 1:
+    case UI_ANIM_STATE_WRAPPING:
         if (!(dist <= 0.01f)) {
             step = ui_anims[i].delta;
             if (dist <= step) {
@@ -656,15 +664,16 @@ static void UiAnim_Step(s32 i) {
                 ui_anims[i].target = 0.0f;
             } else {
                 ui_anims[i].list.pos = (f32)ui_anims[i].list.count +
-                        ui_anims[i].draw.keys[ui_anims[i].draw.key_count - 1].t - 1.0f;
+                                       ui_anims[i].draw.keys[ui_anims[i].draw.key_count - 1].t -
+                                       1.0f;
                 ui_anims[i].target = (f32)ui_anims[i].list.count - 1.0f;
             }
 
-            flags->state = 2;
+            flags->state = UI_ANIM_STATE_WRAPPING_BACK;
         }
 
         break;
-    case 2:
+    case UI_ANIM_STATE_WRAPPING_BACK:
         if (!(dist <= 1.0f)) {
             step = ui_anims[i].delta;
             if (dist <= step) {
@@ -673,12 +682,12 @@ static void UiAnim_Step(s32 i) {
                 ui_anims[i].list.pos += step;
             }
         } else {
-            flags->state = 0;
+            flags->state = UI_ANIM_STATE_READY;
             flags->direct = 0;
         }
 
         break;
-    case 3:
+    case UI_ANIM_STATE_RESET:
         if (!(dist <= 1.0f)) {
             step = ui_anims[i].delta;
             if (dist <= step) {
@@ -687,7 +696,7 @@ static void UiAnim_Step(s32 i) {
                 ui_anims[i].list.pos += step;
             }
         } else {
-            flags->state = 0;
+            flags->state = UI_ANIM_STATE_READY;
             flags->direct = 0;
         }
 
@@ -756,7 +765,7 @@ static void UiProc_DrawText(UiSpriteDraw *s, s32 id, u32 mode, UiAnimEntry *entr
 
         col.c.a = s->color.b[3] * 2;
         s->left += 96.0f;
-        Text_Draw(s->left, s->top, str, 1, col, 1.0f);
+        Text_Draw(s->left, s->top, str, TEXT_ALIGN_CENTER, col, 1.0f);
         break;
     }
 }

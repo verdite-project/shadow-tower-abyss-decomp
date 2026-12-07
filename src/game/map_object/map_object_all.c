@@ -38,7 +38,7 @@ void MapObj_UpdateAll(MapObjArea *area, f32 dt) {
         entry = &area->entries[i];
         state = &area->states[i];
         run_events = 0;
-        if (!area->flags.f.b4) {
+        if (!area->flags.f.restored) {
             MapObj_RestoreState(area, i);
         }
 
@@ -46,7 +46,7 @@ void MapObj_UpdateAll(MapObjArea *area, f32 dt) {
         sel_entry = &area->entries[i];
         nodes = area->nodes;
         node = &nodes[sel_entry->node_index];
-        if (sel_state->status && node->flags.f.b3) {
+        if (sel_state->status && node->flags.f.has_alternate_model) {
             node = &nodes[node->alternate_node_index];
             handle = sel_state->alternate_model;
         } else {
@@ -62,17 +62,17 @@ void MapObj_UpdateAll(MapObjArea *area, f32 dt) {
 
         MapObj_CheckProximity(entry, state, area->id, i);
         switch (node->type) {
-        case 0:
+        case MAP_OBJ_STATIC:
             MapObj_UpdateIdleAnim(area, dt, i, 0.0f);
             break;
-        case 1:
+        case MAP_OBJ_TRIGGER:
             auto_entry = &area->entries[i];
             auto_state = &area->states[i];
             if (auto_state->triggered) {
                 break;
             }
 
-            if (auto_entry->flags.trigger_kind == 2) {
+            if (auto_entry->flags.trigger_kind == MAP_OBJ_TRIGGER_PROXIMITY) {
                 frame = Mdl_GetFrameData(auto_state->model);
                 Player_GetFootPos(&player_pos);
                 if (Vec_DistB(&player_pos, &frame->bones[1].m.m[3]) <=
@@ -86,19 +86,19 @@ void MapObj_UpdateAll(MapObjArea *area, f32 dt) {
 
             MapObj_UpdateIdleAnim(area, dt, i, 0.0f);
             break;
-        case 2:
+        case MAP_OBJ_BREAKABLE:
             MapObj_UpdateStatus(area, i, dt, 0.0f);
             break;
-        case 3:
+        case MAP_OBJ_CONTAINER:
             if (!area->states[i].opened) {
                 MapObj_UpdateIdleAnim(area, dt, i, 0.0f);
             }
 
             break;
-        case 4:
+        case MAP_OBJ_SWING_TRIGGER:
             MapObj_UpdateNearTrigger(area, i, dt, 0.0f);
             break;
-        case 5:
+        case MAP_OBJ_CORPSE:
             if (!area->states[i].searched) {
                 MapObj_UpdateIdleAnim(area, dt, i, 0.0f);
             }
@@ -106,8 +106,8 @@ void MapObj_UpdateAll(MapObjArea *area, f32 dt) {
             break;
         }
 
-        if ((entry->anim_flags.f.b0 ||
-                    (!entry->anim_flags.f.b0 && state->visible && state->drawn)) &&
+        if ((entry->anim_flags.f.animate_always ||
+                    (!entry->anim_flags.f.animate_always && state->visible && state->drawn)) &&
                 (*res)->motion_count != 0 && state->anim_playing) {
             length = Mdl_GetMotionLength(*res, model->motion);
             model->prev_frame = model->frame;
@@ -166,7 +166,7 @@ void MapObj_UpdateAll(MapObjArea *area, f32 dt) {
         }
 
         frame = Mdl_GetFrameData(handle);
-        if (!state->finished && state->visible && !state->status && node->flags.f.b6) {
+        if (!state->finished && state->visible && !state->status && node->flags.f.collidable) {
             sceVu0CopyVector(&state->collision_sphere, &node->collision_sphere);
             state->collision_sphere.w = 1.0f;
             sceVu0ApplyMatrix(
@@ -174,7 +174,8 @@ void MapObj_UpdateAll(MapObjArea *area, f32 dt) {
             state->collision_sphere.w = node->collision_sphere.w * state->max_scale;
         }
 
-        if (!area->flags.f.b4 && entry->flags.has_effect && (effect_id = node->effect_id) != 0) {
+        if (!area->flags.f.restored && entry->flags.has_effect &&
+                (effect_id = node->effect_id) != 0) {
             if (Sfx_IsLoaded(effect_id)) {
                 state->sfx = Sfx_Spawn(node->effect_id, 0, 0, 0);
             } else {
@@ -192,7 +193,7 @@ void MapObj_UpdateAll(MapObjArea *area, f32 dt) {
         }
     }
 
-    area->flags.f.b4 = 1;
+    area->flags.f.restored = 1;
 }
 
 static void MapObj_RestoreState(MapObjArea *area, u32 i) {
@@ -208,7 +209,7 @@ static void MapObj_RestoreState(MapObjArea *area, u32 i) {
     entry = &area->entries[i];
     state = &area->states[i];
     node = &area->nodes[entry->node_index];
-    if (state->status && node->flags.f.b3) {
+    if (state->status && node->flags.f.has_alternate_model) {
         node = &area->nodes[node->alternate_node_index];
         handle = state->alternate_model;
     } else {
@@ -217,7 +218,7 @@ static void MapObj_RestoreState(MapObjArea *area, u32 i) {
 
     model = *handle;
     res = model->res;
-    if ((node->flags.b & 1) && (*res)->motion_count != 0) {
+    if ((node->flags.f.idle_motion) && (*res)->motion_count != 0) {
         mode = entry->flags.mode;
         if (mode == 1) {
             MapObj_SetAnimFrame(area, i, 0, 0x80, 0.0f, 1.0f);
@@ -229,27 +230,27 @@ static void MapObj_RestoreState(MapObjArea *area, u32 i) {
 
     saved = MapState_GetField(area->id, i);
     switch (node->type) {
-    case 0:
+    case MAP_OBJ_STATIC:
         break;
-    case 1:
+    case MAP_OBJ_TRIGGER:
         if (saved & 1) {
             MapObj_SetAnimFrame(area, i, 0xB, 1, 0.0f, 1.0f);
             state->triggered = 1;
         }
 
         break;
-    case 2:
+    case MAP_OBJ_BREAKABLE:
         if (saved & 1) {
             MapObjState *sel_state;
             MapObjNode *sel_node;
             MapObjEntry *sel_entry;
 
-            state->status = 3;
+            state->status = MAP_OBJ_STATUS_FINISHED;
             state->finished = 1;
             sel_state = &area->states[i];
             sel_entry = &area->entries[i];
             sel_node = &area->nodes[sel_entry->node_index];
-            if (sel_state->status && sel_node->flags.f.b3) {
+            if (sel_state->status && sel_node->flags.f.has_alternate_model) {
                 sel_node = &area->nodes[sel_node->alternate_node_index];
                 handle = sel_state->alternate_model;
             } else {
@@ -258,7 +259,7 @@ static void MapObj_RestoreState(MapObjArea *area, u32 i) {
 
             model = *handle;
             MapObj_SetAnimFrame(area, i, 1, 1, 0.0f, 1.0f);
-            if (sel_node->flags.f.b7) {
+            if (sel_node->flags.f.fade_on_break) {
                 state->visible = 0;
             }
 
@@ -268,7 +269,7 @@ static void MapObj_RestoreState(MapObjArea *area, u32 i) {
         }
 
         break;
-    case 3:
+    case MAP_OBJ_CONTAINER:
         if (saved & 1) {
             MapObj_SetAnimFrame(area, i, 0xA, 1, 0.0f, 1.0f);
             state->opened = 1;
@@ -278,10 +279,10 @@ static void MapObj_RestoreState(MapObjArea *area, u32 i) {
         }
 
         break;
-    case 4:
+    case MAP_OBJ_SWING_TRIGGER:
         state->triggered = 0;
         break;
-    case 5:
+    case MAP_OBJ_CORPSE:
         if (saved & 1) {
             MapObj_SetAnimFrame(area, i, 0xA, 1, 0.0f, 1.0f);
             state->searched = 1;
@@ -370,9 +371,9 @@ void MapObj_Create(MdlPool *pool, MapObjArea *area, s32 objects) {
         node_idx = entry->node_index;
         state->create_stamp = Frame_IncCounter();
         state->unk_4C = node->threshold;
-        state->b6 = node->flags.f.b1;
-        state->b7 = node->flags.f.b2;
-        state->b8 = node->flags.f.b3;
+        state->b6 = node->flags.f.unk_1;
+        state->b7 = node->flags.f.break_motion;
+        state->b8 = node->flags.f.has_alternate_model;
         state->light_index = 0xFF;
         state->visible = 1;
         state->refresh_frames = 2;
@@ -387,7 +388,7 @@ void MapObj_Create(MdlPool *pool, MapObjArea *area, s32 objects) {
             Mdl_UpdateBoneMatricesCur(*state->model, (Mtx *)state);
         }
 
-        if (node->flags.f.b3 &&
+        if (node->flags.f.has_alternate_model &&
                 area->nodes[node->alternate_node_index].id < area->animation_count) {
             state->alternate_model = Mdl_CreateInstance(
                     pool, area->animations[area->nodes[node->alternate_node_index].id].res, -1, -1);

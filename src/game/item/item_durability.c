@@ -6,9 +6,9 @@ s32 Item_IsDurabilityLow(s32 item_id, s32 in_stock) {
     f32 ratio;
 
     if (in_stock == 0) {
-        if (def->category == 1) {
+        if (def->category == ITEM_CATEGORY_ARMOUR) {
             ratio = (f32)Inventory_GetEntry(item_id)->durability / (f32)def->max_durability;
-        } else if (def->category == 2) {
+        } else if (def->category == ITEM_CATEGORY_WEAPON) {
             ratio = (f32)Inventory_GetEntry(item_id)->durability / (f32)def->max_durability;
         } else {
             return 0;
@@ -18,9 +18,9 @@ s32 Item_IsDurabilityLow(s32 item_id, s32 in_stock) {
             return 1;
         }
     } else {
-        if (def->category == 1) {
+        if (def->category == ITEM_CATEGORY_ARMOUR) {
             ratio = (f32)Inventory_GetSlot(item_id)->durability / (f32)def->max_durability;
-        } else if (def->category == 2) {
+        } else if (def->category == ITEM_CATEGORY_WEAPON) {
             ratio = (f32)Inventory_GetSlot(item_id)->durability / (f32)def->max_durability;
         } else {
             return 0;

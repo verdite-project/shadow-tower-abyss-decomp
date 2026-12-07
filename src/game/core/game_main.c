@@ -42,6 +42,14 @@ u8 skip_world_draw;
 f32 fixed_camera_yaw;
 s32 status_menu_blocked;
 s32 sfx_system_ready;
+
+/* Game_Shutdown's cleanup: what the next game starts from. */
+typedef enum GameShutdownMode {
+    GAME_SHUTDOWN_SAVE_OPTIONS = 0, /* Save_InitOptions: a new game or an exit */
+    GAME_SHUTDOWN_LOADED = 1, /* a loaded game keeps its options */
+    GAME_SHUTDOWN_TITLE = 2 /* Game_RequestTitle: Save_InitNewGamePlus */
+} GameShutdownMode;
+
 s32 game_shutdown_mode;
 s32 game_from_save;
 s32 game_busy;
@@ -428,7 +436,7 @@ static void Frame_RenderGame(void) {
 
 static inline s32 Game_IsAreaActiveInline(MapObjArea **area_ref) {
     if (area_ref != NULL) {
-        return ((*area_ref)->flags.b & 1) != 0;
+        return ((*area_ref)->flags.f.active) != 0;
     } else {
         return 0;
     }
@@ -559,10 +567,10 @@ static void Game_Shutdown(void) {
     Sfx_CompactPool();
     Snd_Shutdown();
     switch (game_shutdown_mode) {
-    case 0:
+    case GAME_SHUTDOWN_SAVE_OPTIONS:
         Save_InitOptions();
         break;
-    case 2:
+    case GAME_SHUTDOWN_TITLE:
         Save_InitNewGamePlus();
         break;
     }
@@ -586,6 +594,18 @@ static void Frame_FlushN(s32 count) {
     }
 }
 
+/* Loading_Loop's steps. */
+typedef enum GameLoadStep {
+    GAME_LOAD_IDLE = 0,
+    GAME_LOAD_ENEMY_DATA = 1, /* EnemyData_Alloc */
+    GAME_LOAD_PLAYER = 2, /* wait for the player's respawn and apply the save */
+    GAME_LOAD_REQUEST_AREA = 3, /* Map_RequestArea */
+    GAME_LOAD_WAIT_AREA = 4, /* Map_StreamGetResult, then Map_StreamStart */
+    GAME_LOAD_REQUEST_SE = 5, /* MapSe_Request */
+    GAME_LOAD_WAIT_SE = 6, /* MapSe_IsReady */
+    GAME_LOAD_WAIT_BANK = 7 /* Snd_UpdateBankLoad, then the area's banks and emitters */
+} GameLoadStep;
+
 static void Loading_Loop(s32 area_id) {
     MapStreamResult info;
     Mtx camera;
@@ -598,7 +618,7 @@ static void Loading_Loop(s32 area_id) {
 
     Menu_LoadTitleRes();
     Menu_Open(MENU_LOADING);
-    step = 1;
+    step = GAME_LOAD_ENEMY_DATA;
     do {
         Gfx_FlipBuffers();
         Pool_Compact(&game_pool);
@@ -610,13 +630,13 @@ static void Loading_Loop(s32 area_id) {
         Camera_UpdateView();
         Gfx_SendPacket();
         switch (step) {
-        case 0:
+        case GAME_LOAD_IDLE:
             break;
-        case 1:
+        case GAME_LOAD_ENEMY_DATA:
             EnemyData_Alloc(0);
             step++;
             break;
-        case 2:
+        case GAME_LOAD_PLAYER:
             if (player_actor != NULL && player_actor->spawned &&
                     !(player_actor->spawned && player_actor->active)) {
                 Player_Respawn();
@@ -628,14 +648,14 @@ static void Loading_Loop(s32 area_id) {
             }
 
             break;
-        case 3:
+        case GAME_LOAD_REQUEST_AREA:
             map_slot = 0;
             Map_RequestArea(area_id, &vec_zero, 0);
             step++;
             break;
-        case 4:
+        case GAME_LOAD_WAIT_AREA:
             Map_StreamGetResult(&info);
-            if (info.area_id == area_id && info.state == 3) {
+            if (info.area_id == area_id && info.state == RES_TASK_CLOSED) {
                 Map_StreamStart();
                 slot = map_slot;
                 map_areas[slot] = info.area;
@@ -654,18 +674,18 @@ static void Loading_Loop(s32 area_id) {
             }
 
             break;
-        case 5:
+        case GAME_LOAD_REQUEST_SE:
             MapSe_Flush();
             MapSe_Request(area_id, 0);
             step++;
             break;
-        case 6:
+        case GAME_LOAD_WAIT_SE:
             if (MapSe_IsReady()) {
                 step++;
             }
 
             break;
-        case 7:
+        case GAME_LOAD_WAIT_BANK:
             if (Snd_UpdateBankLoad()) {
                 map_slot = !(map_slot != 0);
                 Snd_LoadBankWrap(*map_areas[!(map_slot != 0)]);
@@ -1054,7 +1074,7 @@ void Game_RequestTitle(void) {
     game_from_save = 0;
     game_menu = 0x29;
     game_skip_menu = 0;
-    game_shutdown_mode = 2;
+    game_shutdown_mode = GAME_SHUTDOWN_TITLE;
     game_loop_done = 1;
     Vibe_StopAll();
 }
@@ -1067,7 +1087,7 @@ void Game_RequestExit(s32 out) {
     }
 
     game_from_save = 0;
-    game_shutdown_mode = 0;
+    game_shutdown_mode = GAME_SHUTDOWN_SAVE_OPTIONS;
     game_loop_done = 1;
     game_skip_menu = 0;
 }
@@ -1075,7 +1095,7 @@ void Game_RequestExit(s32 out) {
 void Game_RequestLoadedGame(void) {
     game_menu = 0x12;
     game_from_save = 1;
-    game_shutdown_mode = 1;
+    game_shutdown_mode = GAME_SHUTDOWN_LOADED;
     game_loop_done = 1;
     game_skip_menu = 1;
 }
@@ -1083,7 +1103,7 @@ void Game_RequestLoadedGame(void) {
 void Game_RequestNewGame(void) {
     game_menu = 0x12;
     game_from_save = 0;
-    game_shutdown_mode = 0;
+    game_shutdown_mode = GAME_SHUTDOWN_SAVE_OPTIONS;
     game_loop_done = 1;
     game_skip_menu = 0;
 }
@@ -1113,7 +1133,6 @@ f32 credits_step_60fps = 16.666666f;
 f32 credits_step_30fps = 33.333332f;
 /* Retail keeps it in .sdata, above the small-data threshold: credits_node.c reads it gp-relative. */
 f32 credits_trail_spacing[28] __attribute__((section(".sdata"))) = { 0.79999995f };
-
 s32 mem_heap_size = 0x1900000;
 /* Retail places this word on a 16-byte boundary; CodeWarrior ignores the alignment of a
    pointer variable, so it is held as an integer. */

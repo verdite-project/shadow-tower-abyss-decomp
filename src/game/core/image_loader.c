@@ -40,17 +40,17 @@ static void ImageLoader_Update(void) {
         }
 
         switch ((u8)Res_GetState(job->task)) {
-        case 0:
+        case RES_TASK_FREE:
             break;
-        case 5:
+        case RES_TASK_CHUNK_READY:
             len = job->size - job->loaded;
             len = (len > 524288) ? 524288 : len;
             memcpy(job->block->addr + job->loaded, load_buf, len);
             job->loaded += len;
             Res_Resume(job->task);
             break;
-        case 3:
-        case 6:
+        case RES_TASK_CLOSED:
+        case RES_TASK_READ_DONE:
             if (job->done == 0) {
                 slot->image = image_load_jobs[image_load_current].block;
                 slot->loading = 0;
@@ -68,9 +68,9 @@ static void ImageLoader_Update(void) {
             }
 
             break;
-        case 1:
-        case 2:
-        case 4:
+        case RES_TASK_READING:
+        case RES_TASK_WAITING:
+        case RES_TASK_READING_B:
             game_settings.loading = 4;
             break;
         }

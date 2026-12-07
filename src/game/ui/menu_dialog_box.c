@@ -26,10 +26,10 @@ void MenuDialog_Draw(MenuEvent *ev) {
 
     list = MenuLayout_Get(LAYOUT_RES)->lists[10];
     groups = MenuLayout_GetGroups(LAYOUT_RES);
-    if (ev->dialog == 2) {
+    if (ev->dialog == MENU_DIALOG_CLOSING) {
         menu_dialog.alpha -= 0xC;
         if (menu_dialog.alpha < 0) {
-            ev->dialog = 0;
+            ev->dialog = MENU_DIALOG_NONE;
             ev->modal = 0;
         }
     } else {
@@ -112,40 +112,41 @@ static void MenuDialog_DrawSprite(UiSpriteDraw *sprite, s32 id, u32 mode, MenuDi
             Str_Append(buf, text);
         }
 
-        Text_Draw(sprite->left + dlg->x, sprite->top + dlg->y, text, 1, col, dlg->scale);
+        Text_Draw(sprite->left + dlg->x, sprite->top + dlg->y, text, TEXT_ALIGN_CENTER, col,
+                dlg->scale);
         break;
     case 501:
         sprintf(buf, "\201\233\201F"); /* ○： */
-        if (dlg->prompt == 1) {
+        if (dlg->prompt == MENU_PROMPT_YES_NO) {
             Str_Append(buf, Msg_GetText(MSG_YES));
-            Text_Draw(sprite->left, sprite->top, buf, 1, col, 0.9166667f);
-        } else if (dlg->prompt == 3 || dlg->prompt == 4) {
+            Text_Draw(sprite->left, sprite->top, buf, TEXT_ALIGN_CENTER, col, 0.9166667f);
+        } else if (dlg->prompt == MENU_PROMPT_OK_CANCEL || dlg->prompt == MENU_PROMPT_OK_RETRY) {
             Str_Append(buf, Msg_GetText(MSG_OK));
-            Text_Draw(sprite->left, sprite->top, buf, 1, col, 0.9166667f);
+            Text_Draw(sprite->left, sprite->top, buf, TEXT_ALIGN_CENTER, col, 0.9166667f);
         }
 
         break;
     case 502:
         sprintf(buf, "\201~\201F"); /* ×： */
-        if (dlg->prompt == 1) {
+        if (dlg->prompt == MENU_PROMPT_YES_NO) {
             Str_Append(buf, Msg_GetText(MSG_NO));
-            Text_Draw(sprite->left, sprite->top, buf, 1, col, 0.9166667f);
-        } else if (dlg->prompt == 3) {
+            Text_Draw(sprite->left, sprite->top, buf, TEXT_ALIGN_CENTER, col, 0.9166667f);
+        } else if (dlg->prompt == MENU_PROMPT_OK_CANCEL) {
             Str_Append(buf, Msg_GetText(MSG_CANCEL));
-            Text_Draw(sprite->left, sprite->top, buf, 1, col, 0.9166667f);
+            Text_Draw(sprite->left, sprite->top, buf, TEXT_ALIGN_CENTER, col, 0.9166667f);
         }
 
-        if (dlg->prompt == 4) {
+        if (dlg->prompt == MENU_PROMPT_OK_RETRY) {
             Str_Append(buf, Msg_GetText(MSG_RETRY));
-            Text_Draw(sprite->left, sprite->top, buf, 1, col, 0.9166667f);
+            Text_Draw(sprite->left, sprite->top, buf, TEXT_ALIGN_CENTER, col, 0.9166667f);
         }
 
         break;
     case 503:
-        if (dlg->prompt == 2) {
+        if (dlg->prompt == MENU_PROMPT_OK) {
             sprintf(buf, "\201\233\201F"); /* ○： */
             Str_Append(buf, Msg_GetText(MSG_OK));
-            Text_Draw(sprite->left, sprite->top, buf, 1, col, 0.9166667f);
+            Text_Draw(sprite->left, sprite->top, buf, TEXT_ALIGN_CENTER, col, 0.9166667f);
         }
 
         break;

@@ -46,10 +46,34 @@ typedef struct {
     u16 morph_size;
     u8 pad_A[2];
     u8 morph_count : 3;
-    u8 format : 4;
+    u8 format : 4; /* MotKeyFormat */
     u8 unk_C_7 : 1;
     u8 padD[3];
 } MotTrack;
+
+/* MotTrack.format: how the track's keys and their value table are stored. */
+typedef enum MotKeyFormat {
+    MOT_KEY_FLOAT = 0, /* keys are floats */
+    MOT_KEY_SHORT = 1, /* keys are 4.12 shorts */
+    MOT_KEY_PACKED_FLOAT = 2, /* an 8-byte key header, float values */
+    MOT_KEY_PACKED_FIXED = 3 /* an 8-byte key header, 4.12 short values */
+} MotKeyFormat;
+
+/* The 2-bit kind of one vector in a packed key. */
+typedef enum MotKeyKind {
+    MOT_KEY_ZERO = 0,
+    MOT_KEY_ONE = 1,
+    MOT_KEY_PREVIOUS = 2, /* Mdl_DecodeBoneKey: copies the previous vector */
+    MOT_KEY_VALUE = 3 /* an index into the track's value table */
+} MotKeyKind;
+
+/* Mdl_SetTestMode's two depth bits. */
+typedef enum MdlTestMode {
+    MDL_TEST_DEPTH = 0, /* depth test and write */
+    MDL_TEST_NO_WRITE = 1, /* no_depth_write */
+    MDL_TEST_NO_TEST = 2, /* no_depth_test */
+    MDL_TEST_NO_DEPTH = 3 /* both */
+} MdlTestMode;
 
 /* A model chunk's header: how many of each record follow (MdlRes takes them over) and the kind. */
 #define MDL_RES_HEADER_SIZE (sizeof(MdlRes) - sizeof(MdlMesh))
@@ -256,24 +280,24 @@ static void Mdl_DecodeMorphKey(
     for (i = 0; i < count; i++) {
         cur = kinds;
         switch (cur & 3) {
-        case 0:
+        case MOT_KEY_ZERO:
             out->x = 0.0f;
             out->y = 0.0f;
             out->z = 0.0f;
             break;
-        case 1:
+        case MOT_KEY_ONE:
             out->x = 1.0f;
             out->y = 1.0f;
             out->z = 1.0f;
             break;
-        case 3:
+        case MOT_KEY_VALUE:
             value_idx = *indices++;
-            if (format == 2) {
+            if (format == MOT_KEY_PACKED_FLOAT) {
                 vf = &((V3 *)values)[value_idx];
                 out->x = vf->x;
                 out->y = vf->y;
                 out->z = vf->z;
-            } else if (format == 3) {
+            } else if (format == MOT_KEY_PACKED_FIXED) {
                 vs = &((S3 *)values)[value_idx];
                 out->x = FIX12_SCALE * vs->x;
                 out->y = FIX12_SCALE * vs->y;
@@ -301,25 +325,25 @@ void Mdl_DecodeBoneKey(Vec *out, s32 format, MotKeyH *key, u16 *indices, void *v
     for (i = 0, dst = out; i < 7; i++, dst++) {
         cur = kinds;
         switch (cur & 3) {
-        case 0:
+        case MOT_KEY_ZERO:
             dst->x = 0.0f;
             dst->y = 0.0f;
             dst->z = 0.0f;
             dst->w = 1.0f;
             break;
-        case 1:
+        case MOT_KEY_ONE:
             dst->x = 1.0f;
             dst->y = 1.0f;
             dst->z = 1.0f;
             dst->w = 1.0f;
             break;
-        case 2:
+        case MOT_KEY_PREVIOUS:
             sceVu0CopyVector(dst, &out[i - 1]);
             break;
-        case 3: {
+        case MOT_KEY_VALUE: {
             s32 value_idx = *indices++;
 
-            if (format == 2) {
+            if (format == MOT_KEY_PACKED_FLOAT) {
                 Vec *src = (Vec *)((u8 *)values + value_idx * 12);
 
                 dst->x = src->x;
@@ -497,7 +521,7 @@ s32 Mdl_ClipFrustum(Mtx *mtx, Vec *sphere, Vec *dir, MdlClipPlanes *planes, MdlC
     t0 = 0.0f;
     clipped = 0;
     if (game_settings.no_frustum_cull) {
-        return 2;
+        return MDL_CLIP_PARTIAL;
     }
 
     sceVu0CopyVector(&p, sphere);
@@ -515,7 +539,7 @@ s32 Mdl_ClipFrustum(Mtx *mtx, Vec *sphere, Vec *dir, MdlClipPlanes *planes, MdlC
     qz = -q.z;
     if (pz <= limit) {
         if (qz <= limit) {
-            return -1;
+            return MDL_CLIP_OUTSIDE;
         }
 
         clipped = 1;
@@ -538,7 +562,7 @@ s32 Mdl_ClipFrustum(Mtx *mtx, Vec *sphere, Vec *dir, MdlClipPlanes *planes, MdlC
     limit = far + radius;
     if (!(pz < limit)) {
         if (!(qz < limit)) {
-            return -1;
+            return MDL_CLIP_OUTSIDE;
         }
 
         clipped = 1;
@@ -565,7 +589,7 @@ s32 Mdl_ClipFrustum(Mtx *mtx, Vec *sphere, Vec *dir, MdlClipPlanes *planes, MdlC
     dq = side_x * q.x - side_z * q.z;
     if (dp <= limit) {
         if (dq <= limit) {
-            return -1;
+            return MDL_CLIP_OUTSIDE;
         }
 
         clipped = 1;
@@ -589,7 +613,7 @@ s32 Mdl_ClipFrustum(Mtx *mtx, Vec *sphere, Vec *dir, MdlClipPlanes *planes, MdlC
     dq = -side_x * q.x - side_z * q.z;
     if (dp <= limit) {
         if (dq <= limit) {
-            return -1;
+            return MDL_CLIP_OUTSIDE;
         }
 
         clipped = 1;
@@ -615,7 +639,7 @@ s32 Mdl_ClipFrustum(Mtx *mtx, Vec *sphere, Vec *dir, MdlClipPlanes *planes, MdlC
     eq = -top_y * q.y - top_z * q.z;
     if (ep <= limit) {
         if (eq <= limit) {
-            return -1;
+            return MDL_CLIP_OUTSIDE;
         }
 
         clipped = 1;
@@ -639,7 +663,7 @@ s32 Mdl_ClipFrustum(Mtx *mtx, Vec *sphere, Vec *dir, MdlClipPlanes *planes, MdlC
     eq = top_y * q.y - top_z * q.z;
     if (ep <= limit) {
         if (eq <= limit) {
-            return -1;
+            return MDL_CLIP_OUTSIDE;
         }
 
         clipped = 1;
@@ -662,7 +686,7 @@ s32 Mdl_ClipFrustum(Mtx *mtx, Vec *sphere, Vec *dir, MdlClipPlanes *planes, MdlC
     clip->t0 = t0;
     clip->t1 = t1;
 
-    return clipped == 0 ? 0 : 2;
+    return clipped == 0 ? MDL_CLIP_INSIDE : MDL_CLIP_PARTIAL;
 }
 
 void Mdl_DrawWithOverlay(MdlRes *res, MdlInst *inst, MdlFrame *frame, Vec *light) {
@@ -726,7 +750,7 @@ void Mdl_DrawWithOverlay(MdlRes *res, MdlInst *inst, MdlFrame *frame, Vec *light
         vis = 2;
     } else {
         vis = Mdl_ClipFrustum(&frame->bones[1].m, &res->center, &view_dir, &planes, &clip);
-        if (vis < 0) {
+        if (vis < MDL_CLIP_INSIDE) {
             return;
         }
 
@@ -754,10 +778,10 @@ void Mdl_DrawWithOverlay(MdlRes *res, MdlInst *inst, MdlFrame *frame, Vec *light
 
         {
             geom = (MdlMeshHeader *)(base + mesh->geom);
-            if (geom->has_bounds && vis == 2) {
+            if (geom->has_bounds && vis == MDL_CLIP_PARTIAL) {
                 mesh_vis = Mdl_ClipFrustum(
                         &frame->bones[i + 1].m, &geom->bounds, &view_dir, &planes, &clip);
-                if (mesh_vis < 0) {
+                if (mesh_vis < MDL_CLIP_INSIDE) {
                     continue;
                 }
 
@@ -848,7 +872,7 @@ void Mdl_DrawMeshes(MdlRes *res, MdlInst *inst, MdlFrame *frame, MdlDrawMode mod
             vis = Gfx_SphereInFrustum(&center);
         }
 
-        if (vis < 0) {
+        if (vis < MDL_CLIP_INSIDE) {
             return;
         }
     }
@@ -880,7 +904,7 @@ void Mdl_DrawMeshes(MdlRes *res, MdlInst *inst, MdlFrame *frame, MdlDrawMode mod
 
             ptr += 0x10;
             if (geom->has_bounds) {
-                if (mesh_vis == 2) {
+                if (mesh_vis == MDL_CLIP_PARTIAL) {
                     if (game_settings.no_frustum_cull) {
                         mesh_vis = 2;
                     } else {
@@ -891,7 +915,7 @@ void Mdl_DrawMeshes(MdlRes *res, MdlInst *inst, MdlFrame *frame, MdlDrawMode mod
                         mesh_vis = Gfx_SphereInFrustum(&bounds);
                     }
 
-                    if (mesh_vis < 0) {
+                    if (mesh_vis < MDL_CLIP_INSIDE) {
                         continue;
                     }
                 }
@@ -903,7 +927,7 @@ void Mdl_DrawMeshes(MdlRes *res, MdlInst *inst, MdlFrame *frame, MdlDrawMode mod
             if (geom->material != 0xFFFF || !inst->batch_materials) {
                 Mdl_BindMaterial(res, inst, &materials[geom->material], dma_offset, &flags);
                 flags_copy = flags;
-                if (mesh_vis < 2 && !flags_copy.light_tex_pass) {
+                if (mesh_vis < MDL_CLIP_PARTIAL && !flags_copy.light_tex_pass) {
                     Mdl_EmitBatches(geom, (void *)ptr, verts, batch_count, dma_offset, flags_copy);
                 } else {
                     Mdl_EmitBatchesCulled(geom, (void *)ptr, verts, batch_count, &bones[mesh] + 1,
@@ -977,7 +1001,7 @@ void Mdl_DrawMeshesB(MdlRes *res, MdlInst *inst, MdlFrame *frame, MdlDrawMode mo
                 vis = Gfx_SphereInFrustum(&center);
             }
 
-            if (vis < 0) {
+            if (vis < MDL_CLIP_INSIDE) {
                 return;
             }
         }
@@ -1013,7 +1037,7 @@ void Mdl_DrawMeshesB(MdlRes *res, MdlInst *inst, MdlFrame *frame, MdlDrawMode mo
 
                 ptr += 0x10;
                 if (geom->has_bounds) {
-                    if (mesh_vis == 2) {
+                    if (mesh_vis == MDL_CLIP_PARTIAL) {
                         if (game_settings.no_frustum_cull) {
                             mesh_vis = 2;
                         } else {
@@ -1024,7 +1048,7 @@ void Mdl_DrawMeshesB(MdlRes *res, MdlInst *inst, MdlFrame *frame, MdlDrawMode mo
                             mesh_vis = Gfx_SphereInFrustum(&bounds);
                         }
 
-                        if (mesh_vis < 0) {
+                        if (mesh_vis < MDL_CLIP_INSIDE) {
                             continue;
                         }
                     }
@@ -1036,7 +1060,7 @@ void Mdl_DrawMeshesB(MdlRes *res, MdlInst *inst, MdlFrame *frame, MdlDrawMode mo
                 if (geom->material != 0xFFFF || !inst->batch_materials) {
                     Mdl_BindMaterial(res, inst, &materials[geom->material], dma_offset, &flags);
                     flags_copy = flags;
-                    if (mesh_vis < 2 && !flags_copy.light_tex_pass) {
+                    if (mesh_vis < MDL_CLIP_PARTIAL && !flags_copy.light_tex_pass) {
                         Mdl_EmitBatches(
                                 geom, (void *)ptr, verts, batch_count, dma_offset, flags_copy);
                     } else {
@@ -1139,7 +1163,7 @@ void Mdl_DrawMesh(
             vis = Gfx_SphereInFrustum(&bounds);
         }
 
-        if (vis < 0) {
+        if (vis < MDL_CLIP_INSIDE) {
             return;
         }
 
@@ -1151,7 +1175,7 @@ void Mdl_DrawMesh(
     if (material != 0xFFFF || !inst->batch_materials) {
         Mdl_BindMaterial(res, inst, &materials[(u16)material], dma_offset, &flags);
         flags_copy = flags;
-        if (vis < 2 && !flags_copy.light_tex_pass) {
+        if (vis < MDL_CLIP_PARTIAL && !flags_copy.light_tex_pass) {
             Mdl_EmitBatches(geom, (void *)ptr, verts, batch_count, dma_offset, flags_copy);
         } else {
             Mdl_EmitBatchesCulled(geom, (void *)ptr, verts, batch_count, bones + idx + 1, vis,
@@ -1245,7 +1269,7 @@ void Mdl_DrawBoneMesh(MdlRes *res, MdlInst *inst, MdlFrame *frame, s32 bone, Mdl
             vis = Gfx_SphereInFrustum(&bounds);
         }
 
-        if (vis < 0) {
+        if (vis < MDL_CLIP_INSIDE) {
             return;
         }
 
@@ -1256,7 +1280,7 @@ void Mdl_DrawBoneMesh(MdlRes *res, MdlInst *inst, MdlFrame *frame, s32 bone, Mdl
     if ((material = geom->material) != 0xFFFF || !inst->batch_materials) {
         Mdl_BindMaterial(res, inst, &materials[material], dma_offset, &flags);
         flags_copy = flags;
-        if (vis < 2 && !flags_copy.light_tex_pass) {
+        if (vis < MDL_CLIP_PARTIAL && !flags_copy.light_tex_pass) {
             Mdl_EmitBatches(geom, (void *)ptr, verts, batch_count, dma_offset, flags_copy);
         } else {
             Mdl_EmitBatchesCulled(geom, (void *)ptr, verts, batch_count, &bones[bone], vis,
@@ -1431,7 +1455,7 @@ static void Mdl_EmitBatchesPerMaterial(MdlMeshHeader *geom, MdlBoundedBatch *bat
         if (geom->batch_bounds) {
             cur_vis = vis;
             batch = &batches[i].batch;
-            if (cur_vis == 2) {
+            if (cur_vis == MDL_CLIP_PARTIAL) {
                 if (game_settings.no_frustum_cull) {
                     cur_vis = 2;
                 } else {
@@ -1442,7 +1466,7 @@ static void Mdl_EmitBatchesPerMaterial(MdlMeshHeader *geom, MdlBoundedBatch *bat
                     cur_vis = Gfx_SphereInFrustum(&bounds);
                 }
 
-                if (cur_vis < 0) {
+                if (cur_vis < MDL_CLIP_INSIDE) {
                     continue;
                 }
             }
@@ -1494,7 +1518,7 @@ static void Mdl_EmitBatchesPerMaterial(MdlMeshHeader *geom, MdlBoundedBatch *bat
             pkt[1].q = tag.q;
             tag.q = 0;
             tag.w[0] = 0x10000000;
-            if (cur_vis < 2) {
+            if (cur_vis < MDL_CLIP_PARTIAL) {
                 tag.w[3] = 0x10000000;
                 tag.w[2] = vu1_mesh_inside_addr | 0x15000000;
             } else {
@@ -1527,7 +1551,7 @@ static void Mdl_EmitBatchesCulled(MdlMeshHeader *geom, MdlBoundedBatch *batches,
         if (geom->batch_bounds) {
             batch = &batches[i].batch;
             cur_vis = vis;
-            if (vis == 2) {
+            if (vis == MDL_CLIP_PARTIAL) {
                 if (game_settings.no_frustum_cull) {
                     cur_vis = 2;
                 } else {
@@ -1539,7 +1563,7 @@ static void Mdl_EmitBatchesCulled(MdlMeshHeader *geom, MdlBoundedBatch *batches,
                     cur_vis = Gfx_SphereInFrustum(&bounds);
                 }
 
-                if (cur_vis < 0) {
+                if (cur_vis < MDL_CLIP_INSIDE) {
                     continue;
                 }
             }
@@ -1590,7 +1614,7 @@ static void Mdl_EmitBatchesCulled(MdlMeshHeader *geom, MdlBoundedBatch *batches,
             pkt[1].q = tag.q;
             tag.q = 0;
             tag.w[0] = 0x10000000;
-            if (cur_vis < 2) {
+            if (cur_vis < MDL_CLIP_PARTIAL) {
                 tag.w[3] = 0x10000000;
                 tag.w[2] = vu1_mesh_inside_addr | 0x15000000;
             } else {
@@ -1676,25 +1700,25 @@ static void Mdl_EmitBatches(MdlMeshHeader *geom, MdlBatch *batches, u8 *verts, u
 
 static void Mdl_SetTestMode(MdlDrawMode mode) {
     switch ((mode.no_depth_test ? 2 : 0) | (mode.no_depth_write ? 1 : 0)) {
-    case 0:
+    case MDL_TEST_DEPTH:
         GsPkt_BeginAD();
         GsPkt_SetReg(0x47, ((u64)alpha_test_refs[mode.blend.alpha_ref] << 4) | 0x5000D);
         GsPkt_SetReg(0x49, 0);
         GsPkt_EndAD();
         break;
-    case 1:
+    case MDL_TEST_NO_WRITE:
         GsPkt_BeginAD();
         GsPkt_SetReg(0x47, 0x51001);
         GsPkt_SetReg(0x49, 0);
         GsPkt_EndAD();
         break;
-    case 2:
+    case MDL_TEST_NO_TEST:
         GsPkt_BeginAD();
         GsPkt_SetReg(0x47, ((u64)alpha_test_refs[mode.blend.alpha_ref] << 4) | 0x3000D);
         GsPkt_SetReg(0x49, 0);
         GsPkt_EndAD();
         break;
-    case 3:
+    case MDL_TEST_NO_DEPTH:
         GsPkt_BeginAD();
         GsPkt_SetReg(0x47, 0x31001);
         GsPkt_SetReg(0x49, 0);
@@ -1861,7 +1885,7 @@ MdlRes **Mdl_Load(MdlPool *mp, MemPoolBlock *file) {
     (*handle)->flags = 0;
     (*handle)->kind = hdr->kind;
     (*handle)->allow_noclip = 0;
-    if (hdr->kind == 1 && !hdr->unk_D_0 && !hdr->unk_D_2) {
+    if (hdr->kind == MDL_KIND_SCALE_1 && !hdr->unk_D_0 && !hdr->unk_D_2) {
         (*handle)->allow_noclip = 1;
     }
 
@@ -1930,7 +1954,8 @@ void Mdl_LoadAnimModels(MdlPoolArg pool, MemPoolBlock *file, MdlRes ****out_mode
                         (*handle)->flags = 0;
                         (*handle)->kind = hdr->kind;
                         (*handle)->allow_noclip = 0;
-                        if (hdr->kind == 1 && hdr->unk_D_0 == 0 && hdr->unk_D_2 == 0) {
+                        if (hdr->kind == MDL_KIND_SCALE_1 && hdr->unk_D_0 == 0 &&
+                                hdr->unk_D_2 == 0) {
                             (*handle)->allow_noclip = 1;
                         }
 
@@ -2001,7 +2026,7 @@ MdlRes **Mdl_LoadChunk(MdlPool *mp, MemPoolBlock *file, StamChunk *chunk) {
         (*handle)->flags = 0;
         (*handle)->kind = hdr->kind;
         (*handle)->allow_noclip = 0;
-        if (hdr->kind == 1 && hdr->unk_D_0 == 0 && hdr->unk_D_2 == 0) {
+        if (hdr->kind == MDL_KIND_SCALE_1 && hdr->unk_D_0 == 0 && hdr->unk_D_2 == 0) {
             (*handle)->allow_noclip = 1;
         }
 
@@ -2644,12 +2669,12 @@ static void Mdl_Animate(void *out, MdlInst *inst, u8 start, u8 count, u16 motion
     values = base + res->key_values;
     tracks += entry->first_track;
     switch (res->kind) {
-    case 0:
+    case MDL_KIND_SCALE_0:
         break;
-    case 1:
+    case MDL_KIND_SCALE_1:
         scale = 1.0f;
         break;
-    case 2:
+    case MDL_KIND_SCALE_1_16:
         scale = 0.0625f;
         break;
     }
@@ -2665,8 +2690,8 @@ static void Mdl_Animate(void *out, MdlInst *inst, u8 start, u8 count, u16 motion
             time0 = NULL;
             time1 = NULL;
             switch (track->format) {
-            case 0:
-            case 1:
+            case MOT_KEY_FLOAT:
+            case MOT_KEY_SHORT:
                 for (k = 0; k < key_count; k++) {
                     if (0.00041666668f * ((s32 *)ptr)[k] > t) {
                         k--;
@@ -2695,8 +2720,8 @@ static void Mdl_Animate(void *out, MdlInst *inst, u8 start, u8 count, u16 motion
 
                 have = (time0 != NULL) | ((time1 != NULL) << 1);
                 break;
-            case 2:
-            case 3:
+            case MOT_KEY_PACKED_FLOAT:
+            case MOT_KEY_PACKED_FIXED:
                 for (k = 0; k < key_count; k++) {
                     if (0.00041666668f * ((MotKeyH *)ptr)[k].time > t) {
                         k--;
@@ -2728,7 +2753,7 @@ static void Mdl_Animate(void *out, MdlInst *inst, u8 start, u8 count, u16 motion
             }
 
             switch (track->format) {
-            case 0:
+            case MOT_KEY_FLOAT:
                 if (time0 != NULL) {
                     MotKeyF *src = (MotKeyF *)((s32 *)ptr + key_count) + k;
 
@@ -2782,7 +2807,7 @@ static void Mdl_Animate(void *out, MdlInst *inst, u8 start, u8 count, u16 motion
                 }
 
                 break;
-            case 1:
+            case MOT_KEY_SHORT:
                 if (time0 != NULL) {
                     MotKeyS *src = (MotKeyS *)((s32 *)ptr + key_count) + k;
 
@@ -2836,8 +2861,8 @@ static void Mdl_Animate(void *out, MdlInst *inst, u8 start, u8 count, u16 motion
                 }
 
                 break;
-            case 2:
-            case 3:
+            case MOT_KEY_PACKED_FLOAT:
+            case MOT_KEY_PACKED_FIXED:
                 if (key0 != NULL) {
                     Mdl_DecodeBoneKey(key[0].v, track->format, key0,
                             (u16 *)((sptr)((MotKeyH *)ptr + key_count) + key0->index_offset),
@@ -2884,16 +2909,16 @@ static void Mdl_Animate(void *out, MdlInst *inst, u8 start, u8 count, u16 motion
             if (t < 0.0f) {
                 blend = 1.0f - t / inst->blend_frames;
                 switch (inst->blend_curve) {
-                case 1:
+                case MDL_BLEND_EASE_OUT_QUAD:
                     blend = blend * (2.0f - blend);
                     break;
-                case 2:
+                case MDL_BLEND_EASE_IN_QUAD:
                     blend = blend * blend;
                     break;
-                case 3:
+                case MDL_BLEND_SMOOTH:
                     blend = blend * (3.0f + blend * (blend - 3.0f));
                     break;
-                case 4:
+                case MDL_BLEND_EASE_IN_CUBIC:
                     blend = blend * (blend * blend);
                     break;
                 }
@@ -2926,8 +2951,8 @@ static void Mdl_Animate(void *out, MdlInst *inst, u8 start, u8 count, u16 motion
                 sceVu0CopyVector((Vec *)&BONE(i)->morph_weights[4], &mdl_mtx_identity.m[0]);
                 weights[4] = 0.0f;
                 switch (track->format) {
-                case 0:
-                case 1: {
+                case MOT_KEY_FLOAT:
+                case MOT_KEY_SHORT: {
                     s32 *times = (s32 *)ptr;
 
                     for (k = 0; k < morph_key_count; k++) {
@@ -2957,8 +2982,8 @@ static void Mdl_Animate(void *out, MdlInst *inst, u8 start, u8 count, u16 motion
                     have_morph = (mtime0 != NULL) | ((mtime1 != NULL) << 1);
                     break;
                 }
-                case 2:
-                case 3: {
+                case MOT_KEY_PACKED_FLOAT:
+                case MOT_KEY_PACKED_FIXED: {
                     MotKeyH *keys = (MotKeyH *)ptr;
 
                     for (k = 0; k < morph_key_count; k++) {
@@ -2991,7 +3016,7 @@ static void Mdl_Animate(void *out, MdlInst *inst, u8 start, u8 count, u16 motion
                 }
 
                 switch (track->format) {
-                case 0:
+                case MOT_KEY_FLOAT:
                     if (mtime0 != NULL) {
                         f32 *src = (f32 *)((s32 *)ptr + morph_key_count) + k * morph_count * 3;
                         u32 v;
@@ -3018,7 +3043,7 @@ static void Mdl_Animate(void *out, MdlInst *inst, u8 start, u8 count, u16 motion
                     }
 
                     break;
-                case 1:
+                case MOT_KEY_SHORT:
                     if (mtime0 != NULL) {
                         s16 *src = (s16 *)((s32 *)ptr + morph_key_count) + k * morph_count * 3;
                         u32 v;
@@ -3045,8 +3070,8 @@ static void Mdl_Animate(void *out, MdlInst *inst, u8 start, u8 count, u16 motion
                     }
 
                     break;
-                case 2:
-                case 3:
+                case MOT_KEY_PACKED_FLOAT:
+                case MOT_KEY_PACKED_FIXED:
                     if (mkey0 != NULL) {
                         Mdl_DecodeMorphKey(morph_keys[0], morph_count, track->format, mkey0,
                                 (u16 *)((sptr)((MotKeyH *)ptr + morph_key_count) +

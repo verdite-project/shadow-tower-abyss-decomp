@@ -482,7 +482,7 @@ void FxProc_AreaDamage(FxParticle *part, f32 dt) {
     {
         if (part->params[1] == 2.0f) {
             for (i = 0, slot = map_areas; i < 2; i++, slot++) {
-                if (*slot != 0 && ((area = **slot)->flags.b & 1)) {
+                if (*slot != 0 && ((area = **slot)->flags.f.active)) {
                     for (j = 0; j < area->entry_count; j++) {
                         state = &area->states[j];
                         if (!state->status) {

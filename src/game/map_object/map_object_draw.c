@@ -30,7 +30,7 @@ void MapObj_DrawAll(MapObjArea *area, s32 (*filter)(MdlInst **, MdlDrawMode), u3
         entry = &area->entries[i];
         state = &area->states[i];
         node = &area->nodes[entry->node_index];
-        if (state->status && node->flags.f.b3) {
+        if (state->status && node->flags.f.has_alternate_model) {
             node = &area->nodes[node->alternate_node_index];
             handle = state->alternate_model;
         } else {
@@ -109,7 +109,7 @@ void MapObj_DrawAll(MapObjArea *area, s32 (*filter)(MdlInst **, MdlDrawMode), u3
             lights = &area->lights[(s8)light];
         }
 
-        if (node->flags.f.b5) {
+        if (node->flags.f.unk_5) {
             frame->lights = *lights;
             if (state->alpha < 1.0f) {
                 Mdl_ScaleLightAlpha(&frame->lights, state->alpha);
@@ -146,5 +146,5 @@ u8 MapObj_GetMaterial(MapObjArea *area, MapObjEntry *entry) {
 
     node = &area->nodes[entry->node_index];
 
-    return node->unk_13.b & 7;
+    return node->unk_13.f.material;
 }

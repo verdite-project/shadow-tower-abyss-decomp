@@ -17,12 +17,12 @@ void Shop_ConfirmRepair(MenuEvent *ev) {
 
     if (shop_screen.flags.f.b4) {
         shop_dialog.msg = 0;
-        shop_dialog.prompt = 3;
+        shop_dialog.prompt = MENU_PROMPT_OK_CANCEL;
         shop_dialog.on_draw = ShopDialog_DrawRepair;
         shop_dialog.scale = 1.0f;
         shop_dialog.on_ready = 0;
         MenuDialog_Open(&shop_dialog);
-        ev->dialog = 1;
+        ev->dialog = MENU_DIALOG_OPEN;
         shop_screen.flags.f.b4 = 0;
         shop_screen.delay = 10.0f;
     } else if (ev->buttons & PAD_CIRCLE) {
@@ -54,9 +54,10 @@ void Shop_ConfirmRepair(MenuEvent *ev) {
             shop_screen.flags.f.b2 = 1;
             Snd_PlaySe(SE_MENU_SELECT, ev->se_volume);
         } else {
-            MenuDialog_Init(&shop_dialog, MSG_SHOP_NO_HP, 2, Shop_CloseDealOnOk, 0, 1.0f);
+            MenuDialog_Init(
+                    &shop_dialog, MSG_SHOP_NO_HP, MENU_PROMPT_OK, Shop_CloseDealOnOk, 0, 1.0f);
             MenuDialog_Open(&shop_dialog);
-            ev->dialog = 1;
+            ev->dialog = MENU_DIALOG_OPEN;
             ev->modal = 1;
             Snd_PlaySe(SE_MENU_ERROR, ev->se_volume);
         }
@@ -69,12 +70,12 @@ void Shop_ConfirmRepair(MenuEvent *ev) {
 void Shop_ConfirmHeal(MenuEvent *ev) {
     if (shop_screen.flags.f.b4) {
         shop_dialog.msg = 0;
-        shop_dialog.prompt = 3;
+        shop_dialog.prompt = MENU_PROMPT_OK_CANCEL;
         shop_dialog.on_draw = ShopDialog_DrawHeal;
         shop_dialog.scale = 1.0f;
         shop_dialog.on_ready = 0;
         MenuDialog_Open(&shop_dialog);
-        ev->dialog = 1;
+        ev->dialog = MENU_DIALOG_OPEN;
         shop_screen.flags.f.b4 = 0;
         shop_screen.delay = 10.0f;
 
@@ -109,12 +110,12 @@ void Shop_WithdrawQuantity(MenuEvent *ev) {
 
     if (shop_screen.flags.f.b4) {
         shop_dialog.msg = 0;
-        shop_dialog.prompt = 3;
+        shop_dialog.prompt = MENU_PROMPT_OK_CANCEL;
         shop_dialog.on_draw = ShopDialog_DrawWithdraw;
         shop_dialog.scale = 1.0f;
         shop_dialog.on_ready = 0;
         MenuDialog_Open(&shop_dialog);
-        ev->dialog = 1;
+        ev->dialog = MENU_DIALOG_OPEN;
         shop_screen.flags.f.b4 = 0;
         shop_screen.delay = 10.0f;
 
@@ -152,9 +153,10 @@ void Shop_WithdrawQuantity(MenuEvent *ev) {
         count = shop_deal.count;
         held = Inventory_GetEntry(shop_deal.item)->count;
         if ((s16)count + held > 99) {
-            MenuDialog_Init(&shop_dialog, MSG_SHOP_CANT_WITHDRAW, 2, Shop_ReopenDealOnOk, 0, 1.0f);
+            MenuDialog_Init(&shop_dialog, MSG_SHOP_CANT_WITHDRAW, MENU_PROMPT_OK,
+                    Shop_ReopenDealOnOk, 0, 1.0f);
             MenuDialog_Open(&shop_dialog);
-            ev->dialog = 1;
+            ev->dialog = MENU_DIALOG_OPEN;
             ev->modal = 1;
             Snd_PlaySe(SE_MENU_ERROR, ev->se_volume);
 
@@ -187,12 +189,12 @@ void Shop_DepositQuantity(MenuEvent *ev) {
 
     if (shop_screen.flags.f.b4) {
         shop_dialog.msg = 0;
-        shop_dialog.prompt = 3;
+        shop_dialog.prompt = MENU_PROMPT_OK_CANCEL;
         shop_dialog.on_draw = ShopDialog_DrawDeposit;
         shop_dialog.scale = 1.0f;
         shop_dialog.on_ready = 0;
         MenuDialog_Open(&shop_dialog);
-        ev->dialog = 1;
+        ev->dialog = MENU_DIALOG_OPEN;
         shop_screen.flags.f.b4 = 0;
         shop_screen.delay = 10.0f;
 
@@ -230,9 +232,10 @@ void Shop_DepositQuantity(MenuEvent *ev) {
         count = shop_deal.count;
         deposited = Inventory_GetSlot(shop_deal.item)->deposit;
         if ((s16)count + deposited > 99) {
-            MenuDialog_Init(&shop_dialog, MSG_SHOP_CANT_DEPOSIT, 2, Shop_ReopenDealOnOk, 0, 1.0f);
+            MenuDialog_Init(&shop_dialog, MSG_SHOP_CANT_DEPOSIT, MENU_PROMPT_OK,
+                    Shop_ReopenDealOnOk, 0, 1.0f);
             MenuDialog_Open(&shop_dialog);
-            ev->dialog = 1;
+            ev->dialog = MENU_DIALOG_OPEN;
             ev->modal = 1;
             Snd_PlaySe(SE_MENU_ERROR, ev->se_volume);
 
@@ -266,12 +269,12 @@ void Shop_ConfirmSell(MenuEvent *ev) {
 
     if (shop_screen.flags.f.b4) {
         shop_dialog.msg = 0;
-        shop_dialog.prompt = 3;
+        shop_dialog.prompt = MENU_PROMPT_OK_CANCEL;
         shop_dialog.on_draw = ShopDialog_DrawSell;
         shop_dialog.scale = 1.0f;
         shop_dialog.on_ready = 0;
         MenuDialog_Open(&shop_dialog);
-        ev->dialog = 1;
+        ev->dialog = MENU_DIALOG_OPEN;
         shop_screen.flags.f.b4 = 0;
         shop_screen.delay = 10.0f;
 
@@ -281,7 +284,7 @@ void Shop_ConfirmSell(MenuEvent *ev) {
     if (ev->buttons & PAD_CIRCLE) {
         item = shop_deal.item;
         items = Item_GetTable();
-        if (Inventory_GetSlot(item)->state == 2) {
+        if (Inventory_GetSlot(item)->state == STOCK_STATE_2) {
             price = 5;
         } else if (Inventory_GetEntry(item)->durability <= 0) {
             price = 1;
@@ -291,9 +294,10 @@ void Shop_ConfirmSell(MenuEvent *ev) {
 
         cunes = PlayerData_GetCunes();
         if (cunes + shop_deal.count * price > 99) {
-            MenuDialog_Init(&shop_dialog, MSG_SHOP_TOO_MANY_CUNES, 2, Shop_ReopenDealOnOk, 0, 1.0f);
+            MenuDialog_Init(&shop_dialog, MSG_SHOP_TOO_MANY_CUNES, MENU_PROMPT_OK,
+                    Shop_ReopenDealOnOk, 0, 1.0f);
             MenuDialog_Open(&shop_dialog);
-            ev->dialog = 1;
+            ev->dialog = MENU_DIALOG_OPEN;
             ev->modal = 1;
             Snd_PlaySe(SE_MENU_ERROR, ev->se_volume);
 
@@ -322,12 +326,12 @@ void Shop_BuyQuantity(MenuEvent *ev) {
 
     if (shop_screen.flags.f.b4) {
         shop_dialog.msg = 0;
-        shop_dialog.prompt = 3;
+        shop_dialog.prompt = MENU_PROMPT_OK_CANCEL;
         shop_dialog.on_draw = ShopDialog_DrawBuy;
         shop_dialog.scale = 1.0f;
         shop_dialog.on_ready = 0;
         MenuDialog_Open(&shop_dialog);
-        ev->dialog = 1;
+        ev->dialog = MENU_DIALOG_OPEN;
         shop_screen.flags.f.b4 = 0;
         shop_screen.delay = 10.0f;
 
@@ -361,9 +365,10 @@ void Shop_BuyQuantity(MenuEvent *ev) {
         }
     } else if (ev->buttons & PAD_CIRCLE) {
         if (shop_deal.count + Inventory_GetEntry(shop_deal.item)->count > 99) {
-            MenuDialog_Init(&shop_dialog, MSG_SHOP_CANT_BUY, 2, Shop_ReopenDealOnOk, 0, 1.0f);
+            MenuDialog_Init(
+                    &shop_dialog, MSG_SHOP_CANT_BUY, MENU_PROMPT_OK, Shop_ReopenDealOnOk, 0, 1.0f);
             MenuDialog_Open(&shop_dialog);
-            ev->dialog = 1;
+            ev->dialog = MENU_DIALOG_OPEN;
             ev->modal = 1;
             Snd_PlaySe(SE_MENU_ERROR, ev->se_volume);
 
@@ -372,7 +377,7 @@ void Shop_BuyQuantity(MenuEvent *ev) {
 
         item = (u16)shop_deal.item;
         items = Item_GetTable();
-        if (Inventory_GetSlot(item)->state == 2) {
+        if (Inventory_GetSlot(item)->state == STOCK_STATE_2) {
             price = 5;
         } else {
             price = items[item].price;
@@ -387,9 +392,10 @@ void Shop_BuyQuantity(MenuEvent *ev) {
             return;
         }
 
-        MenuDialog_Init(&shop_dialog, MSG_SHOP_NO_CUNES, 2, Shop_ReopenDealOnOk, 0, 1.0f);
+        MenuDialog_Init(
+                &shop_dialog, MSG_SHOP_NO_CUNES, MENU_PROMPT_OK, Shop_ReopenDealOnOk, 0, 1.0f);
         MenuDialog_Open(&shop_dialog);
-        ev->dialog = 1;
+        ev->dialog = MENU_DIALOG_OPEN;
         ev->modal = 1;
         Snd_PlaySe(SE_MENU_ERROR, ev->se_volume);
     } else if (ev->buttons & PAD_CROSS) {
@@ -401,7 +407,7 @@ void Shop_BuyQuantity(MenuEvent *ev) {
 static void Shop_CloseDealOnOk(MenuEvent *ev) {
     if (ev->buttons & PAD_CIRCLE) {
         Snd_PlaySe(SE_MENU_DECIDE, ev->se_volume);
-        ev->dialog = 2;
+        ev->dialog = MENU_DIALOG_CLOSING;
         shop_screen.flags.f.b2 = 1;
     }
 
@@ -411,7 +417,7 @@ static void Shop_CloseDealOnOk(MenuEvent *ev) {
 static void Shop_ReopenDealOnOk(MenuEvent *ev) {
     if (ev->buttons & PAD_CIRCLE) {
         Snd_PlaySe(SE_MENU_DECIDE, ev->se_volume);
-        ev->dialog = 2;
+        ev->dialog = MENU_DIALOG_CLOSING;
         shop_screen.flags.f.b4 = 1;
     }
 

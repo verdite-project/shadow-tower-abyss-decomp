@@ -77,7 +77,7 @@ void DbItem_Draw(MenuEvent *ev) {
     text = DbItem_GetText(dbitem_ids[dbitem_page.cursor]);
     color.w = 0x80FFFFFF;
     color.b[3] = dbitem_page.alpha;
-    Text_Draw(622.0f, 17.0f, text, 2, color, 1.0f);
+    Text_Draw(622.0f, 17.0f, text, TEXT_ALIGN_RIGHT, color, 1.0f);
     UiAnim_UpdateAll();
     if (!(dbitem_angle <= -2.99f)) {
         DbItem_DrawRing(dbitem_ids[dbitem_page.cursor], dbitem_angle);
@@ -113,7 +113,7 @@ void DbItem_DrawStats(f32 angle) {
         Menu_DrawStatRing(angle, stats, damage, NULL, NULL);
     }
 
-    if (dbitem_page.state == 1) {
+    if (dbitem_page.state == DB_ITEM_PAGE_SWITCH_LIST) {
         dbitem_label_delay = 10.0f;
     }
 
@@ -140,7 +140,7 @@ void DbItem_DrawRing(s32 item, f32 angle) {
 
     list = MenuLayout_Get(LAYOUT_MAIN)->lists[8];
     groups = MenuLayout_GetGroups(LAYOUT_MAIN);
-    Text_DrawGlyphs(0);
+    Text_DrawGlyphs(TEXT_GLYPHS_PLAIN);
     for (i = 0; i < list->count; i++) {
         elem = list->elems[i];
         {
@@ -210,7 +210,7 @@ static void DbItemProc_DrawInfo(UiSpriteDraw *spr, s32 pane, u32 mode, s32 arg) 
     if (mode == 0x1F5) {
         color.w = 0x80808080;
         sprintf(buf, "%d \201\223", dbitem_found_percent); /* %d ％ */
-        Text_Draw(spr->left, spr->top, buf, 2, color, 0.9f);
+        Text_Draw(spr->left, spr->top, buf, TEXT_ALIGN_RIGHT, color, 0.9f);
     }
 
     switch (mode) {
@@ -267,7 +267,7 @@ static void DbItemProc_DrawInfo(UiSpriteDraw *spr, s32 pane, u32 mode, s32 arg) 
                 }
 
                 color.w = 0x80808080;
-                Text_Draw(spr->left - 20.0f, spr->top - 4.0f, buf, 0, color, 0.9f);
+                Text_Draw(spr->left - 20.0f, spr->top - 4.0f, buf, TEXT_ALIGN_LEFT, color, 0.9f);
             }
 
             break;
@@ -284,11 +284,11 @@ static void DbItemProc_DrawInfo(UiSpriteDraw *spr, s32 pane, u32 mode, s32 arg) 
                 color.w = 0x80808080;
                 /* The float to double conversion needs the fptodp state of config/game_cflags.txt. */
                 sprintf(buf, "%3.1f", def->weight / 10.0f);
-                Text_Draw(spr->left - 20.0f, spr->top - 4.0f, buf, 2, color, 0.9f);
+                Text_Draw(spr->left - 20.0f, spr->top - 4.0f, buf, TEXT_ALIGN_RIGHT, color, 0.9f);
             } else {
                 color.w = 0x80808080;
                 strcpy(buf, "---");
-                Text_Draw(spr->left - 20.0f, spr->top - 4.0f, buf, 2, color, 0.9f);
+                Text_Draw(spr->left - 20.0f, spr->top - 4.0f, buf, TEXT_ALIGN_RIGHT, color, 0.9f);
             }
 
             break;
@@ -309,7 +309,7 @@ void DbItem_Update(MenuEvent *ev) {
         dbitem_page.flags.f.b1 = 0;
     } else {
         switch (dbitem_page.state) {
-        case 1:
+        case DB_ITEM_PAGE_SWITCH_LIST:
             dbitem_page.cursor = 0;
             dbitem_category = dbitem_page.next_list;
             DbItem_BuildList(dbitem_category);
@@ -326,7 +326,7 @@ void DbItem_Update(MenuEvent *ev) {
             UiAnim_SetTarget(dbitem_category, 1, dbitem_page.cursor);
         }
 
-        dbitem_page.state = 0;
+        dbitem_page.state = DB_ITEM_PAGE_IDLE;
         dbitem_page.next_list = 0;
         dbitem_page.flags.f.b1 = 1;
         dbitem_page.alpha += 8.0f;
@@ -369,7 +369,7 @@ static void DbItem_UpdateList(MenuEvent *ev) {
             cursor++;
         } else if (ev->buttons & (PAD_LEFT | PAD_L1)) {
             dbitem_page.cursor = 0;
-            dbitem_page.state = 1;
+            dbitem_page.state = DB_ITEM_PAGE_SWITCH_LIST;
             dbitem_tab--;
             dbitem_page.next_list = ItemSort_GetEntry(7, &dbitem_tab);
             dbitem_page.alpha = 0;
@@ -378,7 +378,7 @@ static void DbItem_UpdateList(MenuEvent *ev) {
             ev->buttons = 0;
         } else if (ev->buttons & (PAD_RIGHT | PAD_R1)) {
             dbitem_page.cursor = 0;
-            dbitem_page.state = 1;
+            dbitem_page.state = DB_ITEM_PAGE_SWITCH_LIST;
             dbitem_tab++;
             dbitem_page.next_list = ItemSort_GetEntry(7, &dbitem_tab);
             dbitem_page.alpha = 0;

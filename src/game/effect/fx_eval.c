@@ -176,8 +176,8 @@ void Fx_EvalCurveVec(
     mod_idx = curve->mod & 0xF;
     if (mod_idx != 0xF) {
         mod = &mods[mod_idx];
-        seed = mod->f.b3 ? (u8)Rand_Next() : mod->x0;
-        noise.fbm = mod->f.b0;
+        seed = mod->f.random_seed ? (u8)Rand_Next() : mod->x0;
+        noise.fbm = mod->f.fbm;
         noise.fade_ends = 0;
         noise.fade_in = 0.0f;
         noise.fade_out = 0.0f;
@@ -185,54 +185,54 @@ void Fx_EvalCurveVec(
         noise.amp = mod->x8;
         noise.roughness = mod->xC;
         noise.base = mod->x10;
-        if (mod->f.b1) {
+        if (mod->f.per_component) {
             noise.idx[0] = seed;
             noise.idx[1] = seed + 1;
             noise.idx[2] = seed + 2;
-            if (mod->f.b2) {
+            if (mod->f.animated) {
                 Noise_Eval(&noise, 3, noise_out, t + 0.033333335f * u2f(frame_counter), 0.0f,
                         1000000.0f);
             } else {
                 Noise_Eval(&noise, 3, noise_out, t, 0.0f, 1000000.0f);
             }
 
-            if (mod->f.b4) {
+            if (mod->f.absolute) {
                 noise_out[0] = fabsf(noise_out[0]);
             }
 
-            if (mod->f.b5) {
+            if (mod->f.multiply) {
                 out->x *= noise_out[0];
                 out->y *= noise_out[1];
                 out->z *= noise_out[2];
             }
 
-            if (mod->f.b6) {
+            if (mod->f.add) {
                 out->x += noise_out[0];
                 out->y += noise_out[1];
                 out->z += noise_out[2];
             }
         } else {
             noise.idx[0] = seed;
-            if (mod->f.b2) {
+            if (mod->f.animated) {
                 Noise_Eval(&noise, 1, noise_out, t + 0.033333335f * u2f(frame_counter), 0.0f,
                         1000000.0f);
             } else {
                 Noise_Eval(&noise, 1, noise_out, t, 0.0f, 1000000.0f);
             }
 
-            if (mod->f.b4) {
+            if (mod->f.absolute) {
                 noise_out[0] = fabsf(noise_out[0]);
                 noise_out[1] = fabsf(noise_out[0]);
                 noise_out[2] = fabsf(noise_out[0]);
             }
 
-            if (mod->f.b5) {
+            if (mod->f.multiply) {
                 out->x *= noise_out[0];
                 out->y *= noise_out[0];
                 out->z *= noise_out[0];
             }
 
-            if (mod->f.b6) {
+            if (mod->f.add) {
                 out->x += noise_out[0];
                 out->y += noise_out[0];
                 out->z += noise_out[0];
@@ -296,7 +296,7 @@ void Fx_EvalCurve(f32 t, f32 *out, FxCurve *curve, FxMod *mods, f32 *keys, s32 l
     if (mod_idx != 0xF) {
         mod = &mods[mod_idx];
         seed = mod->x0;
-        if (mod->f.b1) {
+        if (mod->f.per_component) {
             noise.idx[0] = seed;
             noise.idx[1] = seed + 1;
             noise.idx[2] = seed + 2;
@@ -308,7 +308,7 @@ void Fx_EvalCurve(f32 t, f32 *out, FxCurve *curve, FxMod *mods, f32 *keys, s32 l
             noise.idx[3] = seed;
         }
 
-        noise.fbm = mod->f.b0;
+        noise.fbm = mod->f.fbm;
         noise.fade_ends = 0;
         noise.fade_in = 0.0f;
         noise.fade_out = 0.0f;
@@ -316,22 +316,22 @@ void Fx_EvalCurve(f32 t, f32 *out, FxCurve *curve, FxMod *mods, f32 *keys, s32 l
         noise.amp = mod->x8;
         noise.roughness = mod->xC;
         noise.base = mod->x10;
-        if (mod->f.b2) {
+        if (mod->f.animated) {
             Noise_Eval(
                     &noise, 1, &noise_out, t + 0.033333335f * u2f(frame_counter), 0.0f, 1000000.0f);
         } else {
             Noise_Eval(&noise, 1, &noise_out, t, 0.0f, 1000000.0f);
         }
 
-        if (mod->f.b4) {
+        if (mod->f.absolute) {
             noise_out = fabsf(noise_out);
         }
 
-        if (mod->f.b5) {
+        if (mod->f.multiply) {
             *out *= noise_out;
         }
 
-        if (mod->f.b6) {
+        if (mod->f.add) {
             *out += noise_out;
         }
     }

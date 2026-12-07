@@ -135,7 +135,7 @@ void CreditsCb_DrawText(CreditsNode *node) {
     CreditsPen pos;
     CreditsPen ghost;
     u32 font;
-    s32 align = 0;
+    s32 align = GS_TEXT_ALIGN_LEFT;
     u16 *text;
     f32 w, h;
     u8 alpha;
@@ -155,17 +155,17 @@ void CreditsCb_DrawText(CreditsNode *node) {
     GsText_SetQword(0, credits_state.tex0[font], credits_state.tex1[font]);
     GsText_Begin();
     switch (node->entry->align & 0xF) {
-    case 0:
-        align = 2;
+    case CREDITS_ALIGN_CENTER:
+        align = GS_TEXT_ALIGN_CENTER;
         break;
-    case 1:
+    case CREDITS_ALIGN_LEFT:
         break;
-    case 2:
-        align = 1;
+    case CREDITS_ALIGN_RIGHT:
+        align = GS_TEXT_ALIGN_RIGHT;
         break;
     }
 
-    GsText_SetAlign((node->entry->align >> 4) ? align : (align | 4));
+    GsText_SetAlign((node->entry->align >> 4) ? align : (align | GS_TEXT_ALIGN_MIDDLE));
     GsText_SetLineSpacing(node->entry->u.text.line_spacing);
     text = node->data.text;
     if (*text != '\n') {
@@ -295,25 +295,25 @@ void Credits_EvalRect(u32 time, CreditsKey *key, CreditsVertex *verts, u8 align)
     value = Credits_InterpRect(time, key);
     rect = (RectF){ value.v[0], value.v[1], value.v[2], value.v[3] };
     switch (align & 0xF) {
-    case 0:
+    case CREDITS_ALIGN_CENTER:
     default:
         rect.x -= rect.w * 0.5f;
         break;
-    case 1:
+    case CREDITS_ALIGN_LEFT:
         break;
-    case 2:
+    case CREDITS_ALIGN_RIGHT:
         rect.x -= rect.w;
         break;
     }
 
     switch (align >> 4) {
-    case 0:
+    case CREDITS_VALIGN_CENTER:
     default:
         rect.y -= rect.h * 0.5f;
         break;
-    case 1:
+    case CREDITS_VALIGN_TOP:
         break;
-    case 2:
+    case CREDITS_VALIGN_BOTTOM:
         rect.y -= rect.h;
         break;
     }

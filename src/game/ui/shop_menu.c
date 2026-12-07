@@ -28,7 +28,7 @@ ShopInfoFade shop_info_fade;
 UiElem shop_stats_window;
 char shop_text_buf[256];
 s32 shop_menu_category;
-s32 shop_menu_page;
+s32 shop_menu_page; /* ShopPage, -1 before a page is set */
 s32 shop_menu_unused;
 f32 shop_orbit_b_x;
 f32 shop_orbit_b_y;
@@ -58,12 +58,12 @@ void Menu_DrawHelpText(s32 menu, s32 help) {
     TextParam_Init(&text, str, strlen(str));
     text.x = 622.0f;
     text.y = 415.0f;
-    text.align = 2;
+    text.align = TEXT_ALIGN_RIGHT;
     text.width_scale = 1.0f;
     text.scale = 0.7f;
     text.fade_time = 3.0f * (ui_clock - help_text_time);
     Text_Render(&text, color);
-    Text_DrawGlyphs(1);
+    Text_DrawGlyphs(TEXT_GLYPHS_TRAIL);
 }
 
 void ShopMenu_DrawItemInfoRing(s32 item, s32 page, f32 ang) {
@@ -76,7 +76,7 @@ void ShopMenu_DrawItemInfoRing(s32 item, s32 page, f32 ang) {
 
     list = MenuLayout_Get(LAYOUT_MAIN)->lists[10];
     groups = MenuLayout_GetGroups(LAYOUT_MAIN);
-    Text_DrawGlyphs(0);
+    Text_DrawGlyphs(TEXT_GLYPHS_PLAIN);
     if (page == -1) {
         shop_menu_page = -1;
     } else {
@@ -184,27 +184,27 @@ static void ShopProc_DrawItemInfo(UiSpriteDraw *spr, s32 pane, u32 mode, s32 arg
 
                 color.w = 0x80808080;
                 switch (shop_menu_page) {
-                case 0:
+                case SHOP_PAGE_NONE:
                     break;
-                case 1:
-                case 4:
+                case SHOP_PAGE_BUY:
+                case SHOP_PAGE_DRAW:
                     durability = Inventory_GetSlot(item)->durability;
                     in_stock = 1;
                     break;
                 case -1:
-                case 2:
-                case 3:
-                case 5:
-                case 6:
+                case SHOP_PAGE_SELL:
+                case SHOP_PAGE_PUT:
+                case SHOP_PAGE_HEALING:
+                case SHOP_PAGE_REPAIR:
                     durability = Inventory_GetEntry(item)->durability;
                     in_stock = 0;
                     break;
                 }
 
                 sprintf(buf, "%3d", durability);
-                if (Item_GetCategory(item) == 0) {
+                if (Item_GetCategory(item) == ITEM_CATEGORY_CONSUMABLE) {
                     strcpy(buf, "---");
-                } else if (Item_GetCategory(item) == 1) {
+                } else if (Item_GetCategory(item) == ITEM_CATEGORY_ARMOUR) {
                     def = &Item_GetTable()[(s16)item];
                     switch (def->type) {
                     case ARMOUR_BRACELET:
@@ -225,7 +225,7 @@ static void ShopProc_DrawItemInfo(UiSpriteDraw *spr, s32 pane, u32 mode, s32 arg
                     color.w = 0x80808080;
                 }
 
-                Text_Draw(spr->left, spr->top, buf, 2, color, 0.9f);
+                Text_Draw(spr->left, spr->top, buf, TEXT_ALIGN_RIGHT, color, 0.9f);
             }
 
             break;
@@ -233,7 +233,7 @@ static void ShopProc_DrawItemInfo(UiSpriteDraw *spr, s32 pane, u32 mode, s32 arg
             durability = 0;
             if ((s16)item > 0) {
                 def = &Item_GetTable()[arg];
-                if (def->category == 1) {
+                if (def->category == ITEM_CATEGORY_ARMOUR) {
                     durability = def->max_durability;
                     switch (def->type) {
                     case ARMOUR_BRACELET:
@@ -241,7 +241,7 @@ static void ShopProc_DrawItemInfo(UiSpriteDraw *spr, s32 pane, u32 mode, s32 arg
                         durability = 0;
                         break;
                     }
-                } else if (def->category == 2) {
+                } else if (def->category == ITEM_CATEGORY_WEAPON) {
                     durability = def->max_durability;
                 }
 
@@ -252,7 +252,7 @@ static void ShopProc_DrawItemInfo(UiSpriteDraw *spr, s32 pane, u32 mode, s32 arg
                     sprintf(buf, "/%d", durability);
                 }
 
-                Text_Draw(spr->left, spr->top, buf, 0, color, 0.8f);
+                Text_Draw(spr->left, spr->top, buf, TEXT_ALIGN_LEFT, color, 0.8f);
             }
 
             break;
@@ -276,7 +276,7 @@ static void ShopProc_DrawItemInfo(UiSpriteDraw *spr, s32 pane, u32 mode, s32 arg
 
                 color.w = 0x80808080;
                 sprintf(buf, "%3.1f", (f64)(u2f(def2->weight) / 10.0f));
-                Text_Draw(spr->left, spr->top, buf, 2, color, 0.9f);
+                Text_Draw(spr->left, spr->top, buf, TEXT_ALIGN_RIGHT, color, 0.9f);
             }
 
             break;
@@ -296,7 +296,7 @@ void ShopMenu_DrawItemStatsRing(s32 item, f32 ang) {
 
     list = MenuLayout_Get(LAYOUT_SHOP)->lists[1];
     groups = MenuLayout_GetGroups(LAYOUT_SHOP);
-    Text_DrawGlyphs(0);
+    Text_DrawGlyphs(TEXT_GLYPHS_PLAIN);
     for (i = 0; i < list->count; i++) {
         elem = list->elems[i];
         {
@@ -332,11 +332,11 @@ static void ShopProc_DrawItemStats(UiSpriteDraw *spr, s32 elem_id, u32 mode, s32
     color.w = 0x80808080;
     if ((u32)(mode - 1000) <= 1 || mode == 1002) {
         switch (shop_menu_page) {
-        case 2:
-        case 3:
-        case 4:
-        case 5:
-        case 6:
+        case SHOP_PAGE_SELL:
+        case SHOP_PAGE_PUT:
+        case SHOP_PAGE_DRAW:
+        case SHOP_PAGE_HEALING:
+        case SHOP_PAGE_REPAIR:
             return;
         }
     }
@@ -390,19 +390,19 @@ static void ShopProc_DrawItemStats(UiSpriteDraw *spr, s32 elem_id, u32 mode, s32
             Item_GetMaxDurability(item);
             in_stock = 0;
             switch (shop_menu_page) {
-            case 1:
-            case 4:
+            case SHOP_PAGE_BUY:
+            case SHOP_PAGE_DRAW:
                 durability = u2f(Inventory_GetSlot((s16)item)->durability);
                 in_stock = 1;
                 break;
-            case 2:
-            case 3:
-            case 5:
-            case 6:
+            case SHOP_PAGE_SELL:
+            case SHOP_PAGE_PUT:
+            case SHOP_PAGE_HEALING:
+            case SHOP_PAGE_REPAIR:
                 durability = u2f(Inventory_GetEntry((s16)item)->durability);
                 in_stock = 0;
                 break;
-            case 0:
+            case SHOP_PAGE_NONE:
                 break;
             }
 
@@ -413,9 +413,9 @@ static void ShopProc_DrawItemStats(UiSpriteDraw *spr, s32 elem_id, u32 mode, s32
             }
 
             sprintf(shop_text_buf, "%3d", (s32)durability);
-            if (Item_GetCategory(item) == 0) {
+            if (Item_GetCategory(item) == ITEM_CATEGORY_CONSUMABLE) {
                 strcpy(shop_text_buf, "---");
-            } else if (Item_GetCategory(item) == 1) {
+            } else if (Item_GetCategory(item) == ITEM_CATEGORY_ARMOUR) {
                 ItemDefinition *def = &Item_GetTable()[item];
 
                 switch (def->type) {
@@ -426,7 +426,7 @@ static void ShopProc_DrawItemStats(UiSpriteDraw *spr, s32 elem_id, u32 mode, s32
                 }
             }
 
-            Text_Draw(spr->left, spr->top, shop_text_buf, 0, durability_color, 0.9f);
+            Text_Draw(spr->left, spr->top, shop_text_buf, TEXT_ALIGN_LEFT, durability_color, 0.9f);
         }
 
         break;
@@ -436,7 +436,7 @@ static void ShopProc_DrawItemStats(UiSpriteDraw *spr, s32 elem_id, u32 mode, s32
             ItemDefinition *def = &Item_GetTable()[item];
 
             if (def != NULL && item != -1) {
-                if (def->category == 1) {
+                if (def->category == ITEM_CATEGORY_ARMOUR) {
                     def = &Item_GetTable()[item];
                     switch (def->type) {
                     case ARMOUR_BRACELET:
@@ -447,7 +447,7 @@ static void ShopProc_DrawItemStats(UiSpriteDraw *spr, s32 elem_id, u32 mode, s32
                         max_durability = def->max_durability;
                         break;
                     }
-                } else if (def->category == 2) {
+                } else if (def->category == ITEM_CATEGORY_WEAPON) {
                     max_durability = def->max_durability;
                 }
 
@@ -458,7 +458,7 @@ static void ShopProc_DrawItemStats(UiSpriteDraw *spr, s32 elem_id, u32 mode, s32
                     sprintf(shop_text_buf, "/%3d", max_durability);
                 }
 
-                Text_Draw(spr->left, spr->top, shop_text_buf, 0, max_color, 0.9f);
+                Text_Draw(spr->left, spr->top, shop_text_buf, TEXT_ALIGN_LEFT, max_color, 0.9f);
 
                 return;
             }
@@ -493,7 +493,7 @@ static void ShopProc_DrawItemStats(UiSpriteDraw *spr, s32 elem_id, u32 mode, s32
 
             weight_color.w = 0x80808080;
             sprintf(shop_text_buf, "%3.1f", def->weight / 10.0f);
-            Text_Draw(spr->left, spr->top, shop_text_buf, 0, weight_color, 0.9f);
+            Text_Draw(spr->left, spr->top, shop_text_buf, TEXT_ALIGN_LEFT, weight_color, 0.9f);
 
             return;
         }
@@ -516,7 +516,7 @@ static void ShopProc_DrawItemStats(UiSpriteDraw *spr, s32 elem_id, u32 mode, s32
         return;
     case 0x3E9: {
         coin_color.w = 0x80808080;
-        Text_Draw(spr->left, spr->top, "C", 2, coin_color, 0.9f);
+        Text_Draw(spr->left, spr->top, "C", TEXT_ALIGN_RIGHT, coin_color, 0.9f);
 
         return;
     }
@@ -532,13 +532,13 @@ static void ShopProc_DrawItemStats(UiSpriteDraw *spr, s32 elem_id, u32 mode, s32
                 sprintf(shop_text_buf, "%d", def->price);
             }
 
-            Text_Draw(spr->left, spr->top, shop_text_buf, 2, price_color, 0.9f);
+            Text_Draw(spr->left, spr->top, shop_text_buf, TEXT_ALIGN_RIGHT, price_color, 0.9f);
 
             return;
         }
 
         sprintf(shop_text_buf, "---");
-        Text_Draw(spr->left, spr->top, shop_text_buf, 2, color, 0.9f);
+        Text_Draw(spr->left, spr->top, shop_text_buf, TEXT_ALIGN_RIGHT, color, 0.9f);
         break;
     }
 }
@@ -554,7 +554,7 @@ void ShopMenu_DrawCategoryRing(s32 category, s32 page, f32 ang) {
 
     list = MenuLayout_Get(LAYOUT_SHOP)->lists[0];
     groups = MenuLayout_GetGroups(LAYOUT_SHOP);
-    Text_DrawGlyphs(0);
+    Text_DrawGlyphs(TEXT_GLYPHS_PLAIN);
     shop_menu_page = page;
     shop_menu_category = category;
     for (i = 0; i < list->count; i++) {
@@ -608,28 +608,28 @@ static void ShopProc_DrawCategory(UiSpriteDraw *spr, s32 elem_id, u32 mode, u32 
         }
 
         switch (shop_menu_page) {
-        case 0:
-        case 1:
+        case SHOP_PAGE_NONE:
+        case SHOP_PAGE_BUY:
             break;
-        case 2:
+        case SHOP_PAGE_SELL:
             if (mode == 0x1FD) {
                 return;
             }
 
             break;
-        case 3:
+        case SHOP_PAGE_PUT:
             if (elem_id == 100) {
                 return;
             }
 
             break;
-        case 4:
+        case SHOP_PAGE_DRAW:
             if (elem_id == 100) {
                 return;
             }
 
             break;
-        case 5:
+        case SHOP_PAGE_HEALING:
             if (mode == 0x1FD) {
                 return;
             }
@@ -639,7 +639,7 @@ static void ShopProc_DrawCategory(UiSpriteDraw *spr, s32 elem_id, u32 mode, u32 
             }
 
             break;
-        case 6:
+        case SHOP_PAGE_REPAIR:
             if (mode == 0x1FB) {
                 return;
             }
@@ -713,41 +713,41 @@ static void ShopProc_DrawCategory(UiSpriteDraw *spr, s32 elem_id, u32 mode, u32 
         title_color.w = 0x80808080;
         title_color.b[3] = spr->color.b[3] * 2;
         switch (shop_menu_page) {
-        case 0:
+        case SHOP_PAGE_NONE:
             break;
-        case 1:
+        case SHOP_PAGE_BUY:
             strcpy(shop_text_buf, "BUY");
             break;
-        case 2:
+        case SHOP_PAGE_SELL:
             strcpy(shop_text_buf, "SELL");
             break;
-        case 3:
+        case SHOP_PAGE_PUT:
             strcpy(shop_text_buf, "PUT");
             break;
-        case 4:
+        case SHOP_PAGE_DRAW:
             strcpy(shop_text_buf, "DRAW");
             break;
-        case 5:
+        case SHOP_PAGE_HEALING:
             strcpy(shop_text_buf, "HEALING");
             break;
-        case 6:
+        case SHOP_PAGE_REPAIR:
             strcpy(shop_text_buf, "REPAIR");
             break;
         }
 
-        Text_Draw(spr->left, spr->top, shop_text_buf, 0, title_color, 0.9f);
+        Text_Draw(spr->left, spr->top, shop_text_buf, TEXT_ALIGN_LEFT, title_color, 0.9f);
     }
 
     if (elem_id == 100) {
         cunes_color.w = 0x80808080;
         cunes_color.b[3] = spr->color.b[3] * 2;
         if (mode == 100) {
-            Text_Draw(spr->left, spr->top, "C", 0, cunes_color, 0.9f);
+            Text_Draw(spr->left, spr->top, "C", TEXT_ALIGN_LEFT, cunes_color, 0.9f);
         }
 
         if (mode == 0x65) {
             sprintf(shop_text_buf, "%d", (s16)PlayerData_GetCunes());
-            Text_Draw(spr->left, spr->top, shop_text_buf, 2, cunes_color, 0.9f);
+            Text_Draw(spr->left, spr->top, shop_text_buf, TEXT_ALIGN_RIGHT, cunes_color, 0.9f);
         }
     }
 }
@@ -764,7 +764,7 @@ void Menu_DrawItemDesc(s32 shown, s32 item) {
     TextParam_Init(&text, str, strlen(str));
     text.x = 598.0f;
     text.y = 286.0f;
-    text.align = 2;
+    text.align = TEXT_ALIGN_RIGHT;
     text.width_scale = 1.0f;
     text.scale = 1.1f;
     text.fade_time = 4096.0f;
@@ -825,7 +825,8 @@ static void MenuProc_DrawLabel(UiSpriteDraw *spr, s32 elem_id, u32 mode, MsgId l
         }
 
         color.w = 0x80808080;
-        Text_Draw(spr->left, spr->top, Msg_GetText(slot + MSG_SLOT_NAMES), 1, color, 0.8f);
+        Text_Draw(spr->left, spr->top, Msg_GetText(slot + MSG_SLOT_NAMES), TEXT_ALIGN_CENTER, color,
+                0.8f);
         break;
     case 0x2BD:
         break;

@@ -81,12 +81,13 @@ s32 MapObj_Interact(void) {
                     state = &area->states[i];
                     node = &area->nodes[entry->node_index];
                     if (state->no_interact == 0 && MapObj_CheckFacing(area, i) != 0) {
-                        if (node->type == 1 && entry->flags.trigger_kind == 1 &&
+                        if (node->type == MAP_OBJ_TRIGGER &&
+                                entry->flags.trigger_kind == MAP_OBJ_TRIGGER_USE &&
                                 !state->triggered) {
                             MapObj_SetAnimFrame(area, i, 11, 0, 0.0f, 1.0f);
                             state->triggered = 1;
                             MapState_SetField(area->id, i, 1);
-                        } else if (node->type == 3 && !state->opened) {
+                        } else if (node->type == MAP_OBJ_CONTAINER && !state->opened) {
                             MapObj_SetAnimFrame(area, i, 10, 0, 0.0f, 1.0f);
                             state->opened = 1;
                             MapState_SetField(area->id, i, 1);
@@ -142,7 +143,7 @@ Obj3D *MapObj_SearchFacingCorpse(void) {
             state = &area->states[i];
             node = &area->nodes[entry->node_index];
             frame = Mdl_GetFrameData(state->model);
-            if (node->type != 5) {
+            if (node->type != MAP_OBJ_CORPSE) {
                 continue;
             }
 

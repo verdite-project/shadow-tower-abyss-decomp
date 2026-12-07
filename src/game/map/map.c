@@ -56,9 +56,9 @@ static void Map_StreamUpdate(void) {
         Res_SetContinuous(map_stream.task, 0);
     } else if (map_stream.id != -1) {
         switch ((u8)Res_GetState(map_stream.task)) {
-        case 0:
+        case RES_TASK_FREE:
             break;
-        case 5:
+        case RES_TASK_CHUNK_READY:
             chunk = map_stream.size - map_stream.copied;
             chunk = umin(chunk, 0x80000);
             qwords = chunk >> 4;
@@ -74,8 +74,8 @@ static void Map_StreamUpdate(void) {
             map_stream.copied += chunk;
             Res_Resume(map_stream.task);
             break;
-        case 3:
-        case 6:
+        case RES_TASK_CLOSED:
+        case RES_TASK_READ_DONE:
             if (map_stream.ready == 0) {
                 data = (*map_stream.area)->file->addr;
                 if (map_stream.lz_started == 0) {
@@ -97,9 +97,9 @@ static void Map_StreamUpdate(void) {
             }
 
             break;
-        case 1:
-        case 2:
-        case 4:
+        case RES_TASK_READING:
+        case RES_TASK_WAITING:
+        case RES_TASK_READING_B:
             game_settings.loading = 1;
             break;
         }
@@ -151,7 +151,8 @@ void Map_StreamStart(void) {
     u8 *data;
 
     if (map_stream.id != -1) {
-        if ((u8)Map_StreamGetStateInline() != 3 && (u8)Map_StreamGetStateInline() != 6) {
+        if ((u8)Map_StreamGetStateInline() != RES_TASK_CLOSED &&
+                (u8)Map_StreamGetStateInline() != RES_TASK_READ_DONE) {
             while (!map_stream.ready) {
                 Res_Update();
             }
@@ -303,7 +304,7 @@ void MapObj_SendEvent(MapObjArea *area, s32 entered) {
 
     if (area != NULL) {
         script = area->script;
-        if ((script != NULL) && (area->flags.b & 1)) {
+        if ((script != NULL) && (area->flags.f.active)) {
             Script_SendEvent(
                     *script, (entered != 0) ? SCRIPT_EVENT_MAP_ENTER : SCRIPT_EVENT_MAP_LEAVE, 0);
         }
@@ -325,11 +326,13 @@ MapObjArea **Map_FindLoaded(MapObjArea *area) {
 void Map_SetGroupOverride(s32 area_id, s32 group) {
     MapObjArea *area = 0;
 
-    if ((map_areas[0] ? (*map_areas[0])->flags.f.b0 != 0 : 0) && (*map_areas[0])->id == area_id) {
+    if ((map_areas[0] ? (*map_areas[0])->flags.f.active != 0 : 0) &&
+            (*map_areas[0])->id == area_id) {
         area = *map_areas[0];
     }
 
-    if ((map_areas[1] ? (*map_areas[1])->flags.f.b0 != 0 : 0) && (*map_areas[1])->id == area_id) {
+    if ((map_areas[1] ? (*map_areas[1])->flags.f.active != 0 : 0) &&
+            (*map_areas[1])->id == area_id) {
         area = *map_areas[1];
     }
 
@@ -339,7 +342,7 @@ void Map_SetGroupOverride(s32 area_id, s32 group) {
 }
 
 static inline s32 Map_IsActiveInline(MapObjArea **handle) {
-    return handle ? ((*handle)->flags.f.b0 != 0) : 0;
+    return handle ? ((*handle)->flags.f.active != 0) : 0;
 }
 
 s16 Map_GetLightIndex(s32 id, s32 base) {
@@ -369,7 +372,7 @@ static inline MapObjArea *Map_FindActiveInline(s32 area_id) {
 
     area = NULL;
     if (map_areas[0] != NULL) {
-        active0 = ((*map_areas[0])->flags.b & 1) != 0;
+        active0 = ((*map_areas[0])->flags.f.active) != 0;
     } else {
         active0 = 0;
     }
@@ -381,7 +384,7 @@ static inline MapObjArea *Map_FindActiveInline(s32 area_id) {
         }
     }
 
-    active1 = map_areas[1] != NULL ? ((*map_areas[1])->flags.b & 1) != 0 : 0;
+    active1 = map_areas[1] != NULL ? ((*map_areas[1])->flags.f.active) != 0 : 0;
     if (active1 != 0) {
         area1 = *map_areas[1];
         if (area1->id == area_id) {
@@ -421,7 +424,7 @@ void MapObj_SpawnSfx(s16 area_id, s16 effect_id, Vec *pos, Vec *rot) {
 
     area = NULL;
     if (map_areas[0] != NULL) {
-        loaded0 = ((*map_areas[0])->flags.b & 1) != 0;
+        loaded0 = ((*map_areas[0])->flags.f.active) != 0;
     } else {
         loaded0 = 0;
     }
@@ -434,7 +437,7 @@ void MapObj_SpawnSfx(s16 area_id, s16 effect_id, Vec *pos, Vec *rot) {
     }
 
     if (map_areas[1] != NULL) {
-        loaded1 = ((*map_areas[1])->flags.b & 1) != 0;
+        loaded1 = ((*map_areas[1])->flags.f.active) != 0;
     } else {
         loaded1 = 0;
     }

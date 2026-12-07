@@ -39,20 +39,24 @@ void Player_UpdateStatusSounds(void) {
         } else {
             dark_level = 0;
         }
+
         if (dark_level != 0 && frame_counter % intervals.w[dark_level - 1] == 0) {
             Player_PlayStatusSe(STATUS_DARK);
         }
+
         status = ctl->worst_status;
         if (status != -1) {
             if (frame_counter % intervals.w[ctl->worst_status_level - 1] == 0) {
                 Player_PlayStatusSe(status);
             }
         }
+
         pd2 = ctl->status;
         low_hp = 0.3f * pd2->summary.hp_max;
         if (low_hp == 0) {
             low_hp = 1;
         }
+
         hp = pd2->summary.hp;
         if (hp <= low_hp) {
             vol = SE_VOLUME_MAX - (hp << 6) / low_hp;
@@ -252,11 +256,13 @@ s8 Player_StepGiveItem(void) {
     if (player_held_item == NULL) {
         return -1;
     }
+
     switch (player_held_item_step) {
     case PLAYER_HELD_ITEM_SETTLE:
         if (!player_held_item->state.f.loading && player_held_item->state.f.loaded) {
             player_held_item_step++;
         }
+
         player_held_item_frames = 0;
         break;
     case PLAYER_HELD_ITEM_TO_HAND:
@@ -269,6 +275,7 @@ s8 Player_StepGiveItem(void) {
             player_held_item_frames = 0;
             player_held_item_step++;
         }
+
         break;
     case PLAYER_HELD_ITEM_FINISH:
         ItemObj_GetScale(player_held_item, &scale);
@@ -281,12 +288,15 @@ s8 Player_StepGiveItem(void) {
             player_held_item = NULL;
             player_held_item_step = 0;
             player_held_item_frames = 0;
+
             return 1;
         }
+
         break;
     default:
         return 1;
     }
+
     return 0;
 }
 
@@ -297,6 +307,7 @@ s32 Player_StartGiveItem(s32 item_id, s32 count, Vec *pos, Vec *rot) {
     if (player_held_item != NULL) {
         ItemObj_Free(player_held_item);
     }
+
     player_held_item = ItemObj_SpawnAt(item_id, pos, rot);
     if (player_held_item != NULL) {
         Player_GetHandMatrix((Mtx *)hand_mtx, player_held_item, 1, frame_counter);
@@ -312,10 +323,13 @@ s32 Player_StartGiveItem(s32 item_id, s32 count, Vec *pos, Vec *rot) {
             player_held_item_frames = 0;
             Inventory_ChangeCount(item_id, -count, 0);
         }
+
         return 0;
     }
+
     player_held_item_step = 0;
     player_held_item_frames = 0;
+
     return -1;
 }
 
@@ -325,17 +339,20 @@ s32 Player_StepReceiveItem(void) {
     if (player_held_item == NULL) {
         return -1;
     }
+
     switch (player_held_item_step) {
     case PLAYER_HELD_ITEM_SETTLE:
         if (!player_held_item->state.f.loading && player_held_item->state.f.loaded) {
             player_held_item_step++;
         }
+
         player_held_item_frames = 0;
         break;
     case PLAYER_HELD_ITEM_TO_HAND:
         if (player_held_item_frames < 0xF) {
             player_held_item_frames++;
         }
+
         Player_GetHandMatrix(&hand_mtx, player_held_item, 0, frame_counter);
         Mtx_Lerp((Mtx *)player_held_item, (Mtx *)player_held_item, &hand_mtx,
                 1.0f - (f32)player_held_item_frames / 15.0f);
@@ -344,6 +361,7 @@ s32 Player_StepReceiveItem(void) {
             player_held_item_frames = 0;
             player_held_item_step++;
         }
+
         break;
     case PLAYER_HELD_ITEM_FINISH:
         Player_GetHandMatrix(&hand_mtx, player_held_item, 1, frame_counter);
@@ -355,12 +373,15 @@ s32 Player_StepReceiveItem(void) {
             player_held_item = NULL;
             player_held_item_step = 0;
             player_held_item_frames = 0;
+
             return 1;
         }
+
         break;
     default:
         return 1;
     }
+
     return 0;
 }
 
@@ -368,15 +389,19 @@ s32 Player_StartReceiveItem(s32 item_id, Vec *pos, Vec *rot, s32 unused) {
     if (player_held_item != NULL) {
         ItemObj_Free(player_held_item);
     }
+
     player_held_item = ItemObj_SpawnAt(item_id, pos, rot);
     if (player_held_item != NULL) {
         player_held_item->area = player_map_area;
         player_held_item_step = PLAYER_HELD_ITEM_SETTLE;
         player_held_item_frames = 0;
+
         return 0;
     }
+
     player_held_item_step = 0;
     player_held_item_frames = 0;
+
     return -1;
 }
 
@@ -384,6 +409,7 @@ void Player_ReleaseHeldItem(void) {
     if (player_held_item != NULL) {
         ItemObj_Free(player_held_item);
     }
+
     player_held_item = NULL;
     player_held_item_step = 0;
     player_held_item_frames = 0;

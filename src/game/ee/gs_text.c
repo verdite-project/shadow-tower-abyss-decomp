@@ -92,7 +92,7 @@ void GsText_Init(sptr heap, u8 auto_flush, u16 wide_len) {
     }
 
     gs_text->u.f.auto_flush = auto_flush;
-    gs_text->u.f.b50 = 0;
+    gs_text->u.f.context2 = 0;
     gs_text_style->line_x = 0;
     gs_text_style->clip_left = 0;
     gs_text_style->clip_top = 0;
@@ -103,7 +103,7 @@ void GsText_Init(sptr heap, u8 auto_flush, u16 wide_len) {
 }
 
 void GsText_ResetState(void) {
-    gs_text_style->align = 0;
+    gs_text_style->align = GS_TEXT_ALIGN_LEFT;
     gs_text_style->default_color = -1;
     gs_text_style->attr.color = -1;
     gs_text_style->pos.x = 0;
@@ -119,14 +119,11 @@ void GsText_ResetState(void) {
     gs_text->queued = 0;
 }
 
-#define BIT 0x1000000000000ULL
-#define BIT2 0x4000000000000ULL
-
 void GsText_FlushPacket(void) {
     s32 qwc = 5;
 
     if (gs_text->packet_base != 0) {
-        if (!(gs_text->u.flags & BIT)) {
+        if (!(gs_text->u.flags & GS_TEXT_FLAG_AUTO_FLUSH)) {
             qwc = 6;
         }
 
@@ -134,7 +131,7 @@ void GsText_FlushPacket(void) {
         gs_text->cursor.q->w[0] = qwc | 0x20000000;
         gs_text->cursor.q->w[1] = (uptr)(gs_text->cursor.q + qwc + 1);
         gs_text->cursor.q++;
-        if (!(gs_text->u.flags & BIT)) {
+        if (!(gs_text->u.flags & GS_TEXT_FLAG_AUTO_FLUSH)) {
             gs_text->cursor.q->q = 0;
             gs_text->cursor.q->w[3] = 0x51000005;
             gs_text->cursor.q++;
@@ -147,13 +144,13 @@ void GsText_FlushPacket(void) {
         gs_text->cursor.q->d[1] = 0x3F;
         gs_text->cursor.q++;
         gs_text->cursor.q->d[0] = 0;
-        gs_text->cursor.q->d[1] = (gs_text->u.flags & BIT2) ? 9 : 8;
+        gs_text->cursor.q->d[1] = (gs_text->u.flags & GS_TEXT_FLAG_CONTEXT2) ? 9 : 8;
         gs_text->cursor.q++;
         gs_text->cursor.q->d[0] = 0x31001;
-        gs_text->cursor.q->d[1] = (gs_text->u.flags & BIT2) ? 0x48 : 0x47;
+        gs_text->cursor.q->d[1] = (gs_text->u.flags & GS_TEXT_FLAG_CONTEXT2) ? 0x48 : 0x47;
         gs_text->cursor.q++;
         gs_text->cursor.q->d[0] = 0x48;
-        gs_text->cursor.q->d[1] = (gs_text->u.flags & BIT2) ? 0x43 : 0x42;
+        gs_text->cursor.q->d[1] = (gs_text->u.flags & GS_TEXT_FLAG_CONTEXT2) ? 0x43 : 0x42;
         gs_text->cursor.q++;
     }
 }
@@ -190,14 +187,12 @@ s32 GsText_End(void) {
     }
 
     GsText_Kick();
-    if ((gs_text->u.flags & 0x1000000000000ULL) && gs_text->u.h.count != 0) {
+    if ((gs_text->u.flags & GS_TEXT_FLAG_AUTO_FLUSH) && gs_text->u.h.count != 0) {
         GsText_WaitDma();
     }
 
     return gs_text->u.h.count;
 }
-
-#define BIT 0x1000000000000ULL
 
 void GsText_Kick(void) {
     s32 unused;
@@ -205,19 +200,19 @@ void GsText_Kick(void) {
     if (gs_text->packet_base != 0) {
         if (gs_text->u.h.count != 0) {
             gs_text->cursor.w -= 0x34;
-            if (!(gs_text->u.flags & BIT)) {
+            if (!(gs_text->u.flags & GS_TEXT_FLAG_AUTO_FLUSH)) {
                 gs_text->cursor.w -= 4;
             }
 
             *gs_text->cursor.w = 0xC;
-            if (!(gs_text->u.flags & BIT)) {
+            if (!(gs_text->u.flags & GS_TEXT_FLAG_AUTO_FLUSH)) {
                 (*gs_text->cursor.w)++;
             }
         } else {
             *gs_text->cursor.w = 0;
         }
 
-        if (!(gs_text->u.flags & BIT)) {
+        if (!(gs_text->u.flags & GS_TEXT_FLAG_AUTO_FLUSH)) {
             *gs_text->cursor.w |= 0x60000000;
         } else {
             *gs_text->cursor.w |= 0x70000000;
@@ -276,8 +271,6 @@ void GsText_PrintAt(f32 *pos, u8 *sjis) {
     GsText_DrawString(pos, gs_text->wide_buf);
 }
 
-#define AUTO_FLUSH (1ULL << 48)
-
 s32 GsText_DrawString(f32 *pos, u16 *text) {
     GsTextAttr attr;
     f32 width, height, line_height;
@@ -285,7 +278,7 @@ s32 GsText_DrawString(f32 *pos, u16 *text) {
     GsGlyph *glyph;
     s32 result = 0;
 
-    if (!(gs_text->u.flags & AUTO_FLUSH) && gs_text->u.h.count >= gs_text->capacity) {
+    if (!(gs_text->u.flags & GS_TEXT_FLAG_AUTO_FLUSH) && gs_text->u.h.count >= gs_text->capacity) {
         return 0;
     }
 
@@ -294,16 +287,16 @@ s32 GsText_DrawString(f32 *pos, u16 *text) {
     }
 
     GsText_SetPos(pos);
-    if (gs_text_style->align & 4) {
+    if (gs_text_style->align & GS_TEXT_ALIGN_MIDDLE) {
         GsText_Measure(text, &width, &height, 0);
         gs_text_style->pos.y = (s32)(pos[1] - height * 0.5f);
     }
 
-    if (gs_text_style->align & 3) {
+    if (gs_text_style->align & GS_TEXT_ALIGN_HORIZONTAL) {
         GsText_Measure(text, &width, &height, 1);
-        if (gs_text_style->align & 1) {
+        if (gs_text_style->align & GS_TEXT_ALIGN_RIGHT) {
             gs_text_style->pos.x = (s32)(pos[0] - width);
-        } else if (gs_text_style->align & 2) {
+        } else if (gs_text_style->align & GS_TEXT_ALIGN_CENTER) {
             gs_text_style->pos.x = (s32)(pos[0] - width * 0.5f);
         }
     }
@@ -315,11 +308,11 @@ s32 GsText_DrawString(f32 *pos, u16 *text) {
         if (code == '\n') {
             gs_text_style->pos.x = gs_text_style->line_x;
             gs_text_style->pos.y += line_height;
-            if (gs_text_style->align & 3) {
+            if (gs_text_style->align & GS_TEXT_ALIGN_HORIZONTAL) {
                 GsText_Measure(text + 1, &width, &height, 1);
-                if (gs_text_style->align & 1) {
+                if (gs_text_style->align & GS_TEXT_ALIGN_RIGHT) {
                     gs_text_style->pos.x = (s32)(pos[0] - width);
-                } else if (gs_text_style->align & 2) {
+                } else if (gs_text_style->align & GS_TEXT_ALIGN_CENTER) {
                     gs_text_style->pos.x = (s32)(pos[0] - width * 0.5f);
                 }
             }
@@ -328,7 +321,7 @@ s32 GsText_DrawString(f32 *pos, u16 *text) {
             if (glyph) {
                 result = GsText_EmitGlyph(glyph);
                 if (result == 1) {
-                    if (gs_text->u.flags & AUTO_FLUSH) {
+                    if (gs_text->u.flags & GS_TEXT_FLAG_AUTO_FLUSH) {
                         /* Keeping the successful result here reproduces the branch delay slots. */
                         result = 1;
                     } else if (gs_text->u.h.count >= gs_text->capacity) {
@@ -763,14 +756,11 @@ void GsText_SetVertex(GsTextPacket *packet, s32 index, f32 x, f32 y, f32 u, f32 
     packet->vertices[index].color.w = gs_text_style->attr.color;
 }
 
-#undef BIT
-#define BIT (0x8000ULL << 33)
-
 s32 GsText_EmitQuad(GsTextPacket *packet) {
     s32 qwc;
 
     qwc = 0xC;
-    if (!(gs_text->u.flags & BIT)) {
+    if (!(gs_text->u.flags & GS_TEXT_FLAG_AUTO_FLUSH)) {
         qwc = 0xD;
     }
 
@@ -778,7 +768,7 @@ s32 GsText_EmitQuad(GsTextPacket *packet) {
     gs_text->cursor.q->w[0] = qwc | 0x20000000;
     gs_text->cursor.q->w[1] = (uptr)(gs_text->cursor.q + qwc + 1);
     gs_text->cursor.q++;
-    if (!(gs_text->u.flags & BIT)) {
+    if (!(gs_text->u.flags & GS_TEXT_FLAG_AUTO_FLUSH)) {
         gs_text->cursor.q->q = 0;
         gs_text->cursor.q->w[3] = 0x5100000C;
         gs_text->cursor.q++;
@@ -801,7 +791,7 @@ s32 GsText_EmitQuad(GsTextPacket *packet) {
     gs_text->cursor.q++;
     GsText_EmitTag(packet->vertices);
     if (++gs_text->u.h.count >= gs_text->capacity) {
-        if (gs_text->u.flags & BIT) {
+        if (gs_text->u.flags & GS_TEXT_FLAG_AUTO_FLUSH) {
             GsText_Kick();
             GsText_WaitDma();
             gs_text->cursor.w = (s32 *)gs_text->packet_base;
@@ -842,7 +832,7 @@ void GsText_EmitTag(GsTextVertex *vert) {
         xyz.w[0] = (vert->pos[0] + 1728.0f) * 16.0f;
         y = 224.0f - vert->pos[1];
         state = gs_text;
-        if (state->u.flags & (0x8000ULL << 36)) {
+        if (state->u.flags & (GS_TEXT_FLAG_HALF_Y)) {
             y *= 0.5f;
         }
 

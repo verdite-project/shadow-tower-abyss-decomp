@@ -35,7 +35,7 @@ s32 SndBank_IopTransferC(StamBlock *block, u32 group) {
     s32 status;
 
     switch (snd_upload.state) {
-    case 0:
+    case SND_UPLOAD_SETUP:
         if (group >= 4) {
             break;
         }
@@ -50,21 +50,21 @@ s32 SndBank_IopTransferC(StamBlock *block, u32 group) {
         }
 
         snd_upload.remaining = block->size;
-        snd_upload.state = 1;
+        snd_upload.state = SND_UPLOAD_COPY;
         snd_upload.offset = 0;
         snd_upload.size = 0;
-    case 1: {
+    case SND_UPLOAD_COPY: {
         s8 *p = (s8 *)Stam_GetData(block);
 
         snd_upload.size = snd_upload.remaining;
         memcpy(snd_upload_buf, p, snd_upload.size);
     }
         FlushCache(0);
-        snd_upload.state = 2;
-    case 2:
+        snd_upload.state = SND_UPLOAD_TRANSFER;
+    case SND_UPLOAD_TRANSFER:
         status = Se_UploadBank(snd_state.bank[group], snd_upload_buf, snd_upload.size);
         if (status == 1) {
-            snd_upload.state = 3;
+            snd_upload.state = SND_UPLOAD_DONE;
             goto st3;
         }
 
@@ -73,15 +73,15 @@ s32 SndBank_IopTransferC(StamBlock *block, u32 group) {
             break;
         }
 
-        snd_upload.state = 0;
+        snd_upload.state = SND_UPLOAD_SETUP;
         break;
-    case 3:
+    case SND_UPLOAD_DONE:
 st3:
-        snd_upload.state = 0;
+        snd_upload.state = SND_UPLOAD_SETUP;
         result = 1;
         break;
     default:
-        snd_upload.state = 0;
+        snd_upload.state = SND_UPLOAD_SETUP;
         break;
     }
 
@@ -94,17 +94,17 @@ s32 Snd_CancelBankLoad(s32 group) {
     s32 j;
 
     snd_bank_loaded[group] = 0;
-    if (snd_load.flags[group].f.b1) {
+    if (snd_load.flags[group].f.header_registered) {
         snd_load.reset_pending = 1;
-        snd_load.flags[group].f.b1 = 0;
+        snd_load.flags[group].f.header_registered = 0;
         snd_bank_loads[group].state = 0;
     }
 
-    snd_load.flags[group].f.b0 = 0;
-    snd_load.flags[group].f.b2 = 0;
+    snd_load.flags[group].f.requested = 0;
+    snd_load.flags[group].f.channels_stopped = 0;
     snd_load.pending = 0;
     for (j = 0; j < 4; j++) {
-        if (!(snd_load.flags[j].f.b0 != 0) == 0) {
+        if (!(snd_load.flags[j].f.requested != 0) == 0) {
             snd_load.pending = 1;
             break;
         }
@@ -123,7 +123,7 @@ void SndEmit_StopAllA(void) {
             emitter->ch = -1;
         }
 
-        if (emitter->type == 2 || emitter->type == 3) {
+        if (emitter->type == SND_EMITTER_SPHERE || emitter->type == SND_EMITTER_BOX) {
             SndCh_Stop(emitter->ch2);
             emitter->ch2 = -1;
         }
@@ -152,11 +152,12 @@ void SndEmit_Update(void) {
         emitter = snd_emitters;
         while (count--) {
             if (emitter->active) {
-                if (emitter->type == 0) {
+                if (emitter->type == SND_EMITTER_LOOP) {
                     SndEmit_UpdateLooping(emitter);
-                } else if (emitter->type == 1) {
+                } else if (emitter->type == SND_EMITTER_RANDOM) {
                     SndEmit_UpdateAmbientRandom(emitter);
-                } else if (emitter->type == 2 || emitter->type == 3) {
+                } else if (emitter->type == SND_EMITTER_SPHERE ||
+                           emitter->type == SND_EMITTER_BOX) {
                     SndEmit_Update3D(emitter);
                 }
             }
@@ -173,7 +174,7 @@ void SndEmit_OffsetPositions(Vec *offset) {
     while (count--) {
         if (emitter->active) {
             sceVu0AddVector(&emitter->pos, &emitter->pos, offset);
-            if (emitter->type == 1) {
+            if (emitter->type == SND_EMITTER_RANDOM) {
                 sceVu0AddVector(&emitter->dir, &emitter->dir, offset);
             }
         }
@@ -195,7 +196,7 @@ void SndEmit_StopAllB(void) {
             emitter->ch = -1;
         }
 
-        if (emitter->type == 2 || emitter->type == 3) {
+        if (emitter->type == SND_EMITTER_SPHERE || emitter->type == SND_EMITTER_BOX) {
             SndCh_Stop(emitter->ch2);
             emitter->ch2 = -1;
         }
@@ -215,7 +216,8 @@ void SndEmit_KillAll(void) {
             emitter->ch = -1;
         }
 
-        if ((emitter->type == 2 || emitter->type == 3) && emitter->type != -1) {
+        if ((emitter->type == SND_EMITTER_SPHERE || emitter->type == SND_EMITTER_BOX) &&
+                emitter->type != -1) {
             SndCh_StopNow(emitter->ch2);
             emitter->ch2 = -1;
         }
@@ -248,7 +250,7 @@ void SndEmit_SpawnFromMap(MapObjArea *area) {
         emitter->sound_id = src->sound_id;
         emitter->ch = -1;
         emitter->radius = src->pos.w;
-        if (src->type == 2 || src->type == 3) {
+        if (src->type == SND_EMITTER_SPHERE || src->type == SND_EMITTER_BOX) {
             emitter->sound_id2 = src->sound_id2;
             emitter->ch2 = -1;
         } else {
@@ -285,7 +287,7 @@ void SndEmit_Init(void) {
         emitter->radius = 0;
         emitter->volume = 0;
         emitter->active = 0;
-        emitter->type = 0;
+        emitter->type = SND_EMITTER_LOOP;
         sceVu0CopyVector(&emitter->pos, &vec_origin);
         sceVu0CopyVector(&emitter->dir, &vec_origin);
         emitter++;
@@ -323,7 +325,7 @@ static void SndEmit_Update3D(SndEmitter *emitter) {
         }
     }
 
-    if (emitter->type == 3) {
+    if (emitter->type == SND_EMITTER_BOX) {
         if (emitter->use_box == 0) {
             if (inside) {
                 dist = sqrtf(sceVu0InnerProduct(&rel, &rel));
@@ -361,7 +363,7 @@ static void SndEmit_Update3D(SndEmitter *emitter) {
     if (emitter->ch == -1) {
         if (inside) {
             emitter->ch = Snd_PlaySe(emitter->sound_id, emitter->volume);
-            if (emitter->type == 2) {
+            if (emitter->type == SND_EMITTER_SPHERE) {
                 SndCh_SetPitch(emitter->ch, 0);
                 SndCh_SetVolume(emitter->ch, -1);
             } else {
@@ -384,7 +386,7 @@ static void SndEmit_Update3D(SndEmitter *emitter) {
     if (emitter->ch2 == -1) {
         if (inside) {
             emitter->ch2 = Snd_PlaySe(emitter->sound_id2, emitter->volume);
-            if (emitter->type == 2) {
+            if (emitter->type == SND_EMITTER_SPHERE) {
                 SndCh_SetPitch(emitter->ch2, 0);
                 SndCh_SetVolume(emitter->ch2, -1);
             } else {
@@ -611,10 +613,10 @@ void SndCh_Update3D(SndCh *ch) {
     sceVu0ApplyMatrix(&rel, &frame_view, &pos);
     angle = atan2f(rel.z, rel.x);
     switch (snd_state.output_mode) {
-    case 0:
+    case SND_OUTPUT_MONO:
         pan = -256.0f;
         break;
-    case 1:
+    case SND_OUTPUT_STEREO:
         pan = 162.65636f * (angle - PI);
         if (pan < -511.0f) {
             pan += 1022.0f;
@@ -634,7 +636,7 @@ void SndCh_Update3D(SndCh *ch) {
         }
 
         break;
-    case 2:
+    case SND_OUTPUT_DOLBY:
         pan = 162.65636f * (angle - PI);
         cur_pan = ch->pan;
         if (cur_pan > -1024 && cur_pan < -767 && !(pan <= -256.0f)) {
@@ -907,7 +909,7 @@ s32 SndCh_Stop(s32 ch_id) {
     SndCh *ch = SndCh_Get(ch_id);
 
     if (ch != NULL) {
-        ch->state = 1;
+        ch->state = SND_CH_STOPPING;
 
         return 0;
     }
@@ -936,7 +938,7 @@ s32 Snd_PlaySeAtHandle(u32 id, s32 volume, void *handle, s32 offset) {
     snd_request->attach_pos = NULL;
     snd_request->pos_base = handle;
     snd_request->pos_offset = offset;
-    snd_request->state = 4;
+    snd_request->state = SND_CH_3D;
     snd_request->base_volume = (u8)volume;
 
     return Snd_StartRequest();
@@ -947,7 +949,7 @@ s32 Snd_PlaySeAttached(u32 id, s32 volume, Vec *pos) {
     snd_request->attach_pos = pos;
     snd_request->pos_base = NULL;
     snd_request->pos_offset = 0;
-    snd_request->state = 4;
+    snd_request->state = SND_CH_3D;
     snd_request->base_volume = (u8)volume;
 
     return Snd_StartRequest();
@@ -955,7 +957,7 @@ s32 Snd_PlaySeAttached(u32 id, s32 volume, Vec *pos) {
 
 s32 Snd_PlaySeAt(u32 id, s32 volume, Vec *pos) {
     snd_request->sound_id = id;
-    snd_request->state = 4;
+    snd_request->state = SND_CH_3D;
     snd_request->base_volume = (u8)volume;
     snd_request->attach_pos = NULL;
     snd_request->pos_base = NULL;
@@ -966,7 +968,7 @@ s32 Snd_PlaySeAt(u32 id, s32 volume, Vec *pos) {
 
 s32 Snd_PlaySe(u32 id, s32 volume) {
     snd_request->sound_id = id;
-    snd_request->state = 0;
+    snd_request->state = SND_CH_PLAYING;
     snd_request->base_volume = (u8)volume;
     snd_request->volume = snd_request->base_volume;
     snd_request->attach_pos = NULL;

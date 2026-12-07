@@ -252,6 +252,7 @@ static inline u32 Player_StatusLevelInline(s32 status) {
     if (pd->immunity[status] == 0 && pd->status[status] != 0) {
         return pd->status[status] >> 24;
     }
+
     return 0;
 }
 
@@ -261,6 +262,7 @@ static inline s16 Equip_SlotItemInline(s32 slot) {
     if (slot >= 0 && slot < EQUIP_SLOT_COUNT) {
         return pd->equip[slot];
     }
+
     return -1;
 }
 
@@ -268,9 +270,11 @@ static inline ActorCtl *Player_GetCtlInline(void) {
     if (player_actor == 0) {
         return 0;
     }
+
     if (player_actor->body == 0) {
         return 0;
     }
+
     return &player_actor->body->ctl;
 }
 #endif

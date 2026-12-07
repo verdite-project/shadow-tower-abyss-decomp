@@ -48,12 +48,19 @@ typedef struct {
     CollClosestPoints *b;
 } CollClosestPair __attribute__((aligned(16)));
 
+/* CollSweepHit.hit: how the two capsules met. */
+typedef enum CollSweepResult {
+    COLL_SWEEP_NONE = 0,
+    COLL_SWEEP_HIT = 1, /* they hit between the start and end */
+    COLL_SWEEP_OVERLAP = 2 /* they already overlap at the start */
+} CollSweepResult;
+
 typedef struct {
     Vec point; /* w: the distance */
     Vec separation;
     f32 t1;
     f32 t2;
-    s32 hit;
+    s32 hit; /* CollSweepResult */
     f32 pad_2C;
 } CollSweepHit;
 

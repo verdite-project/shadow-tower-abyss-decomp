@@ -21,8 +21,8 @@ void Status_Draw(MenuEvent *ev) {
         status_angle = Approachf(status_angle, -0.02f, 3.5f);
         col.w = 0x80FFFFFF;
         if (pause_menu_state.cursor >= 0) {
-            Text_Draw(622.0f, 17.0f, Msg_GetText(pause_menu_state.cursor + MSG_PAUSE_HELP), 2, col,
-                    1.0f);
+            Text_Draw(622.0f, 17.0f, Msg_GetText(pause_menu_state.cursor + MSG_PAUSE_HELP),
+                    TEXT_ALIGN_RIGHT, col, 1.0f);
         }
     } else {
         status_angle = Approachf(status_angle, -2.99f, 3.5f);
@@ -194,7 +194,8 @@ void Pause_DrawText(MenuEvent *ev) {
     UiColor color;
 
     *(u32 *)&color = 0x80808080;
-    Text_Draw(320.0f, 200.0f, "\202o\202`\202t\202r\202d", 1, color, 1.0f); /* ＰＡＵＳＥ */
+    Text_Draw(320.0f, 200.0f, "\202o\202`\202t\202r\202d", TEXT_ALIGN_CENTER, color,
+            1.0f); /* ＰＡＵＳＥ */
 }
 
 void Pause_HandleEvent(MenuEvent *ev) {

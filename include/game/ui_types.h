@@ -196,6 +196,33 @@ typedef enum MenuEventKind {
     MENU_EV_RESUME = 0x21 /* back to MENU_EV_IDLE, restarting the menu's clock */
 } MenuEventKind;
 
+/* ItemMenu.state: the transition after a soul pot is used (1: back to the list, 2: open the
+   soul pot's stat page); -1 is the sentinel the state machine clears it with. */
+typedef enum ItemMenuScreen {
+    ITEM_MENU_NONE = 0,
+    ITEM_MENU_USED_SOUL_POT = 1,
+    ITEM_MENU_OPEN_SOUL_POT = 2
+} ItemMenuScreen;
+
+/* ItemMenu._mode: which page the item menu updates. */
+typedef enum ItemMenuMode {
+    ITEM_MENU_MODE_LIST = 0,
+    ITEM_MENU_MODE_SOUL_POT = 1
+} ItemMenuMode;
+
+/* ItemMenu._place_mode: how ItemMenuProc_Place positions the list. */
+typedef enum ItemMenuPlaceMode {
+    ITEM_MENU_PLACE_PLAIN = 0,
+    ITEM_MENU_PLACE_NEAR_CURSOR = 2 /* only the rows within 3 of the cursor; the rest at -5 */
+} ItemMenuPlaceMode;
+
+/* MenuEvent.dialog: whether a MenuDialog is open (1) or fading out (2). */
+typedef enum MenuDialogState {
+    MENU_DIALOG_NONE = 0,
+    MENU_DIALOG_OPEN = 1,
+    MENU_DIALOG_CLOSING = 2
+} MenuDialogState;
+
 /* What a menu handler gets each frame (menu_event, passed to the menu's update and draw
  * functions, the shop's confirm procs and the MenuDialog callbacks). */
 typedef struct MenuEvent {
@@ -203,7 +230,7 @@ typedef struct MenuEvent {
     u32 buttons; /* pressed: 0x2000 confirm, 0x4000 cancel */
     u8 menu; /* MenuId */
     u8 menu_arg;
-    u8 dialog;
+    u8 dialog; /* MenuDialogState */
     u8 modal;
     s8 help; /* the help line Menu_Draw shows */
     u8 unk_D;
@@ -229,11 +256,20 @@ typedef struct MenuEvent {
 /* A menu's update, draw or background function (the tables indexed by menu id). */
 typedef void (*MenuHandler)(MenuEvent *ev);
 
+/* MenuDialog.prompt: MenuDialog_DrawSprite's button line (0 draws no buttons). */
+typedef enum MenuPrompt {
+    MENU_PROMPT_NONE = 0,
+    MENU_PROMPT_YES_NO = 1,
+    MENU_PROMPT_OK = 2,
+    MENU_PROMPT_OK_CANCEL = 3,
+    MENU_PROMPT_OK_RETRY = 4
+} MenuPrompt;
+
 /* A message box a menu runs (MenuDialog_Init fills one, MenuDialog_Open makes it the current one):
  * the message, its button prompt and what is called once it has faded in and each frame. */
 typedef struct {
     s32 msg; /* Msg_GetText id */
-    s32 prompt; /* MenuDialog_DrawSprite's button line: 1, 2, 3 or 4 */
+    s32 prompt; /* MenuPrompt */
     void (*on_ready)(MenuEvent *ev); /* MenuDialog_Update, once alpha passes 0x74 */
     void (*on_draw)(MenuEvent *ev); /* MenuDialog_Draw, each frame */
     f32 scale; /* the message's text scale */
@@ -278,6 +314,27 @@ typedef struct {
     const void *text;
     u8 pad2C[4];
 } TextParam;
+
+/* TextParam.align: where the pen starts relative to x. */
+typedef enum TextAlign {
+    TEXT_ALIGN_LEFT = 0,
+    TEXT_ALIGN_CENTER = 1,
+    TEXT_ALIGN_RIGHT = 2
+} TextAlign;
+
+/* TextParam.wide: the input encoding. */
+typedef enum TextWide {
+    TEXT_NARROW = 0, /* Shift-JIS, widened into text_wide_buf */
+    TEXT_WIDE = 1 /* wide characters already */
+} TextWide;
+
+/* Text_DrawGlyphs' mode: plain glyphs, a trailing copy behind each (message), or a spread of
+   copies around each (shop). */
+typedef enum TextGlyphMode {
+    TEXT_GLYPHS_PLAIN = 0,
+    TEXT_GLYPHS_TRAIL = 1,
+    TEXT_GLYPHS_SPREAD = 2
+} TextGlyphMode;
 
 /* A glyph Text_Render queued: the font texture, the screen rectangle, the texel rectangle. */
 typedef struct {
@@ -395,10 +452,19 @@ typedef struct UiAnimList {
     s32 unk_1C;
 } UiAnimList;
 
+/* UiAnimFlags.state: UiAnim_Step's four cases. READY and RESET both accept a target; READY
+   moves straight to it, RESET first lets the list show again. */
+typedef enum UiAnimState {
+    UI_ANIM_STATE_READY = 0,
+    UI_ANIM_STATE_WRAPPING = 1,
+    UI_ANIM_STATE_WRAPPING_BACK = 2,
+    UI_ANIM_STATE_RESET = 3
+} UiAnimState;
+
 typedef struct {
     u8 visible : 1; /* UiAnim_UpdateAll moves and draws only these */
     u8 direct : 1; /* move to the target without wrapping round */
-    u8 state : 4; /* UiAnim_Step */
+    u8 state : 4; /* UiAnimState */
     u8 unk_6 : 2;
 } UiAnimFlags;
 
@@ -548,11 +614,23 @@ typedef struct {
     Flags8 flags;
 } MsgBox;
 
-/* The title menu: the selected entry (0 new game, 1 load game), the state (0 checking the
-   card, 1 choosing, 2 leaving) and the frames since the state changed. */
+/* TitleMenu.state: what TitleMenu_Select is doing. */
+typedef enum TitleMenuState {
+    TITLE_MENU_CHECK_CARD = 0,
+    TITLE_MENU_CHOOSING = 1,
+    TITLE_MENU_LEAVING = 2
+} TitleMenuState;
+
+/* TitleMenu.cursor: the entry. */
+typedef enum TitleMenuItem {
+    TITLE_ITEM_NEW_GAME = 0,
+    TITLE_ITEM_LOAD_GAME = 1
+} TitleMenuItem;
+
+/* The title menu: the selected entry, the state and the frames since the state changed. */
 typedef struct {
-    s32 cursor;
-    s32 state;
+    s32 cursor; /* TitleMenuItem */
+    s32 state; /* TitleMenuState */
     f32 time;
     u8 pad_C[4];
 } TitleMenu;
@@ -561,14 +639,20 @@ typedef struct {
    flags b0: a save file was found, b1: new game chosen, b2: check the card first. */
 typedef struct {
     s16 unk_0;
-    u8 next_menu;
+    u8 next_menu; /* MenuId: MENU_NEW_GAME or MENU_LOAD_CARD */
     u8 pad_3[9];
     Flags8 flags;
 } TitleExit;
 
-/* The databook's item pages (DbItem_Update / DbItem_UpdateList): the selected entry, the state
-   (1: switch to the list next_list, from ItemSort_GetEntry, once delay has run out), the
-   page's fade-in alpha (+8 a frame up to 128) and flags. */
+/* DbItemPage.state: 1 switches to the list next_list (from ItemSort_GetEntry) once delay has
+   run out; 0 is the page at rest. */
+typedef enum DbItemPageState {
+    DB_ITEM_PAGE_IDLE = 0,
+    DB_ITEM_PAGE_SWITCH_LIST = 1
+} DbItemPageState;
+
+/* The databook's item pages (DbItem_Update / DbItem_UpdateList): the selected entry, the state,
+   the page's fade-in alpha (+8 a frame up to 128) and flags. */
 typedef struct {
     s32 cursor;
     s32 state;
@@ -594,6 +678,19 @@ typedef struct {
     Flags8 flags;
 } ItemMenuState;
 
+/* ShopScreen.page, ShopMenu.page, ShopDeal.mode and pending: the shop's screen, named from the
+   title it draws, and the deal it runs. The page is copied to mode once a deal is chosen; mode
+   picks the Shop_Update handler. */
+typedef enum ShopPage {
+    SHOP_PAGE_NONE = 0, /* the empty screen; as a mode, the list (Shop_UpdateList) */
+    SHOP_PAGE_BUY = 1, /* BUY: Shop_BuyQuantity */
+    SHOP_PAGE_SELL = 2, /* SELL: Shop_ConfirmSell */
+    SHOP_PAGE_PUT = 3, /* PUT: Shop_DepositQuantity */
+    SHOP_PAGE_DRAW = 4, /* DRAW: Shop_WithdrawQuantity */
+    SHOP_PAGE_HEALING = 5, /* HEALING: Shop_ConfirmHeal */
+    SHOP_PAGE_REPAIR = 6 /* REPAIR: Shop_ConfirmRepair */
+} ShopPage;
+
 /* The deal the shop is making: the item (Shop_Update's id), the count chosen (1..99), the
    shop's mode (Shop_Update's) and pending, the mode copied there once the deal is confirmed
    for Shop_ApplyTransaction to carry out. */
@@ -601,14 +698,14 @@ typedef struct {
     u16 item;
     s16 count;
     u8 pad_4[4];
-    s32 pending;
-    s32 mode;
+    s32 pending; /* ShopPage; SHOP_PAGE_NONE when none */
+    s32 mode; /* ShopPage */
 } ShopDeal;
 
 /* The shop screen: the page shown (Shop_UpdateList's mode; the HUD and the storage screen set
    it), the notice background's alpha, a countdown (10 frames after a deal) and flags. */
 typedef struct {
-    s32 page;
+    s32 page; /* ShopPage */
     s32 alpha;
     f32 delay;
     Flags8 flags;

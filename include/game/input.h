@@ -3,9 +3,16 @@
 
 #include "common.h"
 
+/* Vibration.motor: which of Vibe_Update's two accumulators the effect drives. motor 0 drives the
+   small, on/off motor (Pad_SetRumbleSmall, act[0]), 1 the large one (Pad_SetRumble, act[1]); the
+   start functions pick it (Vibe_StartSmall, Vibe_StartLarge). */
+typedef enum VibeMotor {
+    VIBE_MOTOR_SMALL = 0,
+    VIBE_MOTOR_LARGE = 1
+} VibeMotor;
+
 /* One rumble effect (Vibe_StartLarge / Vibe_StartSmall): Vibe_Update feeds its first five members
-   to Noise_Eval each frame until time passes duration. motor 0 drives the small, on/off motor
-   (Pad_SetRumbleSmall, act[0]), 1 the large one (Pad_SetRumble, act[1]). */
+   to Noise_Eval each frame until time passes duration. */
 typedef struct {
     f32 scale;
     f32 amp;
@@ -13,16 +20,27 @@ typedef struct {
     f32 duration;
     f32 rate;
     f32 time;
-    u8 motor;
+    u8 motor; /* VibeMotor */
     u8 active;
     u8 pad_1A[6];
 } Vibration;
 
-/* The vibration module's state. flags: b0 set by Vibe_Update's caller (vibration on), b1 by
-   Vibe_Enable; the motors run while b0 is set and b1 is not. */
+/* VibeState.flags: enabled is Vibe_Update's on argument (the vibration option, set every frame);
+   stopped is set by Vibe_Enable(1) when the world is not active, which also zeroes the motors.
+   The motors run while enabled is set and stopped is not. */
+typedef union VibeFlags {
+    u8 b;
+    struct {
+        u8 enabled : 1;
+        u8 stopped : 1;
+        u8 pad : 6;
+    } f;
+} VibeFlags;
+
+/* The vibration module's state. */
 typedef struct {
     Vibration ch[16];
-    Flags8 flags;
+    VibeFlags flags;
     u8 pad_201[0xF];
 } VibeState;
 

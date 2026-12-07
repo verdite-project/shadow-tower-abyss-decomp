@@ -54,26 +54,26 @@ void Input_Update(s32 port) {
         return;
     }
 
-    if (Pad_GetState(port, 0) != 6) {
+    if (Pad_GetState(port, 0) != PAD_STATE_STABLE) {
         Input_Clear(state);
 
         return;
     }
 
     switch (mode = Pad_GetConnected(port, 0)) {
-    case 0:
+    case PAD_MODE_DIGITAL:
         Pad_RequestAnalog(port, 0, 3);
         Input_Clear(state);
         state->settle_frames = 10;
 
         return;
-    case 1:
+    case PAD_MODE_ANALOG:
         Pad_RequestPressure(port, 0);
         Input_Clear(state);
         state->settle_frames = 10;
 
         return;
-    case 2:
+    case PAD_MODE_PRESSURE:
         state->mode = mode;
         break;
     default:
@@ -91,7 +91,7 @@ void Input_Update(s32 port) {
         state->repeated = record->repeated;
         state->previous_mask = state->previous_buttons;
         state->button_mask = state->buttons;
-        if (state->mode == 1 || state->mode == 2) {
+        if (state->mode == PAD_MODE_ANALOG || state->mode == PAD_MODE_PRESSURE) {
             state->right_x = Input_NormalizeAxis(record->right_x);
             state->right_y = Input_NormalizeAxis(record->right_y);
             state->left_x = Input_NormalizeAxis(record->left_x);
@@ -104,7 +104,7 @@ void Input_Update(s32 port) {
         }
 
         for (i = 0; i < 12; i++) {
-            if (state->mode == 2) {
+            if (state->mode == PAD_MODE_PRESSURE) {
                 f32 level;
                 s16 raw = record->pressure[i];
 
@@ -175,10 +175,10 @@ void Input_Init(void) {
     }
 
     for (port = 0; port < 2; port++) {
-        Input_GetPort(port)->repeat_mask = 0xF0;
+        Input_GetPort(port)->repeat_mask = PAD_DPAD;
         Input_GetPort(port)->repeat_delay = 0xF;
         Input_GetPort(port)->repeat_interval = 4;
         Pad_ClearRepeat(port, 0, 0xFFFF);
-        Pad_SetRepeat(port, 0, PAD_UP | PAD_RIGHT | PAD_DOWN | PAD_LEFT, 0xF, 4);
+        Pad_SetRepeat(port, 0, PAD_DPAD, 0xF, 4);
     }
 }

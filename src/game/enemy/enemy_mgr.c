@@ -102,9 +102,9 @@ void EnemyMgr_Update(void) {
     }
 
     switch ((u8)Res_GetState(CURRENT_ENTRY.task)) {
-    case 0:
+    case RES_TASK_FREE:
         break;
-    case 5: {
+    case RES_TASK_CHUNK_READY: {
         s32 chunk_bytes;
         s32 qwc;
         s32 aligned_bytes;
@@ -128,8 +128,8 @@ void EnemyMgr_Update(void) {
         Res_Resume(CURRENT_ENTRY.task);
         break;
     }
-    case 3:
-    case 6:
+    case RES_TASK_CLOSED:
+    case RES_TASK_READ_DONE:
         if (CURRENT_ENTRY.loaded != 0) {
             break;
         }
@@ -164,9 +164,9 @@ void EnemyMgr_Update(void) {
 
         enemy_data_loading = -1;
         break;
-    case 1:
-    case 2:
-    case 4:
+    case RES_TASK_READING:
+    case RES_TASK_WAITING:
+    case RES_TASK_READING_B:
         game_settings.loading = 2;
         break;
     }

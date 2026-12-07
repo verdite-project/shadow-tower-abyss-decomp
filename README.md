@@ -1,4 +1,4 @@
-# sta-decomp
+# shadow-tower-abyss-decomp
 
 A decompilation of **Shadow Tower Abyss** (FromSoftware, 2003) for the PlayStation 2, as C
 source. The target is the Japanese retail boot ELF, `SLPS_252.17` (SLPS-25217).

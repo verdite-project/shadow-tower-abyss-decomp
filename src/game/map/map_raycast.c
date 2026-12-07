@@ -16,7 +16,7 @@ s32 Map_RaycastNearest(CollSegment *ray, u8 mask, s32 first_hit, CollHit *out) {
 
     for (i = 0, handle = map_areas, found_p = found, best_p = best; i < 2;
             i++, handle++, found_p++, best_p++) {
-        if (*handle == 0 || ((**handle)->flags.b & 1) == 0) {
+        if (*handle == 0 || ((**handle)->flags.f.active) == 0) {
             *found_p = 0;
             continue;
         }
@@ -87,7 +87,7 @@ s32 Map_RaycastSegment(Vec *start_in, Vec *end, u8 mask, s32 first_hit, CollHit 
     hit_p = hits;
     dist_p = dist;
     do {
-        if (*handle == 0 || !((area = **handle)->flags.b & 1)) {
+        if (*handle == 0 || !((area = **handle)->flags.f.active)) {
             *found_p = 0;
         } else {
             min = 100000.0f;

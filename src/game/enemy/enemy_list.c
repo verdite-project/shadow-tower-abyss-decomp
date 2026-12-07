@@ -629,7 +629,8 @@ void Enemies_DrawAll(void) {
                     MapObjArea **area_ref = actor->area;
                     MapObjArea *area;
 
-                    if (area_ref == NULL || (area = *area_ref) == NULL || !area->flags.f.b3) {
+                    if (area_ref == NULL || (area = *area_ref) == NULL ||
+                            !area->flags.f.unloading) {
                         if (actor->spawned && actor->active && Enemy_CanAct(actor) != 0) {
                             Enemy_Draw(actor);
                         }

@@ -45,11 +45,11 @@ void Arc_LoadFile(s32 hash, MemPool *pool, void *handle_out, u32 *size_out) {
     u32 step;
 
     file = Arc_FindByHash(hash);
-    switch (file->flags & 1) {
-    case 0:
+    switch (file->flags & FILE_HANDLE_ARCHIVE) {
+    case FILE_HANDLE_ENTRY:
         buf_size = file->entry->buf_size;
         break;
-    case 1:
+    case FILE_HANDLE_ARCHIVE:
         buf_size = file->size;
         break;
     default:
@@ -57,11 +57,11 @@ void Arc_LoadFile(s32 hash, MemPool *pool, void *handle_out, u32 *size_out) {
         break;
     }
 
-    switch (file->flags & 1) {
-    case 0:
+    switch (file->flags & FILE_HANDLE_ARCHIVE) {
+    case FILE_HANDLE_ENTRY:
         packed_size = file->entry->packed_size;
         break;
-    case 1:
+    case FILE_HANDLE_ARCHIVE:
         packed_size = file->size;
         break;
     default:
@@ -69,11 +69,11 @@ void Arc_LoadFile(s32 hash, MemPool *pool, void *handle_out, u32 *size_out) {
         break;
     }
 
-    switch (file->flags & 1) {
-    case 0:
+    switch (file->flags & FILE_HANDLE_ARCHIVE) {
+    case FILE_HANDLE_ENTRY:
         size = file->entry->size;
         break;
-    case 1:
+    case FILE_HANDLE_ARCHIVE:
         size = file->size;
         break;
     default:

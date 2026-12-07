@@ -30,10 +30,10 @@ s32 save_retries;
 
 static void SaveSys_ClassifyEntry(s32 port, s32 *out_files, s32 *out_empty);
 
-#define FAIL()                            \
-    {                                     \
-        save_step = -1;                   \
-        save_cards[save_port].status = 1; \
+#define FAIL()                                             \
+    {                                                      \
+        save_step = SAVE_STEP_DONE;                        \
+        save_cards[save_port].status = SAVE_STATUS_FAILED; \
     }
 
 static inline s32 SaveSys_Advance(s32 mc_result) {
@@ -119,8 +119,8 @@ void SaveSys_StepSave(s32 result) {
         save_cards[port].free_clusters = Mc_GetFreeClusters(save_port, save_mc_slot);
         save_cards[port].info_valid = 1;
         if (save_cards[port].formatted == 0) {
-            save_step = -1;
-            save_cards[port].status = 1;
+            save_step = SAVE_STEP_DONE;
+            save_cards[port].status = SAVE_STATUS_FAILED;
 
             return;
         }
@@ -194,8 +194,8 @@ void SaveSys_StepSave(s32 result) {
         save_cards[save_port].files = save_files_found;
         save_step++;
     case 7:
-        has_icon = save_files_found & 4;
-        if (!(save_files_found & 1)) {
+        has_icon = save_files_found & SAVE_ENTRY_ICON;
+        if (!(save_files_found & SAVE_ENTRY_DIR)) {
             sprintf(save_path_buf, "/%s/%s", "BISLPS-25217", "BISLPS-25217");
             Mc_StartWriteChecked(save_port, save_mc_slot, save_path_buf, 0, 0);
             while (0 < (status = Mc_Update())) {
@@ -207,7 +207,7 @@ void SaveSys_StepSave(s32 result) {
                 return;
             }
 
-            save_files_found |= 1;
+            save_files_found |= SAVE_ENTRY_DIR;
 
             return;
         }
@@ -224,7 +224,7 @@ void SaveSys_StepSave(s32 result) {
                 return;
             }
 
-            save_files_found |= 4;
+            save_files_found |= SAVE_ENTRY_ICON;
 
             return;
         }
@@ -281,7 +281,7 @@ void SaveSys_StepSave(s32 result) {
 
         break;
     case 12:
-        if (!(save_files_found & 2)) {
+        if (!(save_files_found & SAVE_ENTRY_ICON_SYS)) {
             sprintf(save_path_buf, "/%s/icon.sys", "BISLPS-25217");
             Mc_StartWrite(save_port, save_mc_slot, save_path_buf, save_icon_sys, 0x3C4);
             while (0 < (status = Mc_Update())) {
@@ -293,7 +293,7 @@ void SaveSys_StepSave(s32 result) {
                 return;
             }
 
-            save_files_found |= 2;
+            save_files_found |= SAVE_ENTRY_ICON_SYS;
 
             return;
         }
@@ -320,8 +320,8 @@ void SaveSys_StepSave(s32 result) {
             return;
         }
 
-        save_cards[save_port].status = 0;
-        save_step = -1;
+        save_cards[save_port].status = SAVE_STATUS_DONE;
+        save_step = SAVE_STEP_DONE;
         break;
     }
 }
@@ -381,8 +381,8 @@ void SaveSys_StepLoad(s32 result) {
         (&save_cards->info_valid)[card_word] = 1;
         /* The cast keeps retail's second computation of the member's address. */
         if (((s32 *)&save_cards->formatted)[card_word] == 0) {
-            save_step = -1;
-            (&save_cards->status)[card_word] = 1;
+            save_step = SAVE_STEP_DONE;
+            (&save_cards->status)[card_word] = SAVE_STATUS_FAILED;
         } else {
             save_step++;
         }
@@ -391,8 +391,8 @@ void SaveSys_StepLoad(s32 result) {
     case 2:
         if (SaveSys_AdvanceB(Mc_StartGetDir(save_port, save_mc_slot, "BISLPS-25217", 0, 0xE,
                     (sceMcTblGetDir *)save_dir_probe)) == 2) {
-            save_step = -1;
-            save_cards[save_port].status = 1;
+            save_step = SAVE_STEP_DONE;
+            save_cards[save_port].status = SAVE_STATUS_FAILED;
         }
 
         break;
@@ -405,8 +405,8 @@ void SaveSys_StepLoad(s32 result) {
     case 4:
         if (SaveSys_AdvanceB(Mc_StartGetDir(save_port, save_mc_slot, save_path_buf, 0, 0xE,
                     save_cards[save_port].dir)) == 2) {
-            save_step = -1;
-            save_cards[save_port].status = 1;
+            save_step = SAVE_STEP_DONE;
+            save_cards[save_port].status = SAVE_STATUS_FAILED;
         }
 
         break;
@@ -418,10 +418,10 @@ void SaveSys_StepLoad(s32 result) {
         SaveSys_ClassifyEntry(port, &load_files_found, &(&save_cards->empty_files)[card_word]);
         card_word = save_port << 8;
         (&save_cards->files)[card_word] = load_files_found;
-        if ((save_file_no < 0 ? (load_files_found & 8) != 0
-                              : (load_files_found & (1 << (save_file_no + 4))) != 0) == 0) {
-            save_step = -1;
-            (&save_cards->status)[card_word] = 1;
+        if ((save_file_no < 0 ? (load_files_found & SAVE_ENTRY_SYSTEM) != 0
+                              : (load_files_found & SAVE_ENTRY_GAMEDATA(save_file_no)) != 0) == 0) {
+            save_step = SAVE_STEP_DONE;
+            (&save_cards->status)[card_word] = SAVE_STATUS_FAILED;
             break;
         }
 
@@ -438,27 +438,27 @@ void SaveSys_StepLoad(s32 result) {
         status = *(volatile s32 *)&save_io_size;
         if (SaveSys_AdvanceB(Mc_StartReadChecked(
                     save_port, save_mc_slot, save_path_buf, save_io_buf, status)) == 2) {
-            save_step = -1;
-            save_cards[save_port].status = 1;
+            save_step = SAVE_STEP_DONE;
+            save_cards[save_port].status = SAVE_STATUS_FAILED;
         }
 
         break;
     case 7:
         status = Mc_GetError();
         if (status == 0x64) {
-            save_step = -1;
-            save_cards[save_port].status = 1;
+            save_step = SAVE_STEP_DONE;
+            save_cards[save_port].status = SAVE_STATUS_FAILED;
         } else if (status == 1) {
             card_word = save_port << 8;
             (&save_cards->present)[card_word] = 0;
-            save_step = -1;
-            (&save_cards->status)[card_word] = 1;
+            save_step = SAVE_STEP_DONE;
+            (&save_cards->status)[card_word] = SAVE_STATUS_FAILED;
         } else if (result != 0) {
-            save_step = -1;
-            save_cards[save_port].status = 1;
+            save_step = SAVE_STEP_DONE;
+            save_cards[save_port].status = SAVE_STATUS_FAILED;
         } else {
-            save_cards[save_port].status = 0;
-            save_step = -1;
+            save_cards[save_port].status = SAVE_STATUS_DONE;
+            save_step = SAVE_STEP_DONE;
         }
 
         break;
@@ -495,8 +495,8 @@ void SaveSys_StepScan(s32 result) {
         save_cards[save_port].free_clusters = Mc_GetFreeClusters(save_port, save_mc_slot);
         save_cards[save_port].info_valid = 1;
         if (save_cards[save_port].formatted == 0) {
-            save_step = -1;
-            save_cards[save_port].status = 1;
+            save_step = SAVE_STEP_DONE;
+            save_cards[save_port].status = SAVE_STATUS_FAILED;
             break;
         }
 
@@ -506,17 +506,17 @@ void SaveSys_StepScan(s32 result) {
         break;
     case 2:
         if (Mc_GetError() == 0x64) {
-            save_step = -1;
-            save_cards[save_port].status = 1;
+            save_step = SAVE_STEP_DONE;
+            save_cards[save_port].status = SAVE_STATUS_FAILED;
             break;
         }
 
         dir_found = Mc_GetResult() > 0;
         save_cards[save_port].dir_exists = dir_found;
         if (dir_found == 0) {
-            save_step = -1;
+            save_step = SAVE_STEP_DONE;
             save_cards[save_port].dir_valid = 1;
-            save_cards[save_port].status = 0;
+            save_cards[save_port].status = SAVE_STATUS_DONE;
             break;
         }
 
@@ -526,8 +526,8 @@ void SaveSys_StepScan(s32 result) {
         break;
     case 3:
         if (Mc_GetError() == 0x64) {
-            save_step = -1;
-            save_cards[save_port].status = 1;
+            save_step = SAVE_STEP_DONE;
+            save_cards[save_port].status = SAVE_STATUS_FAILED;
             break;
         }
 
@@ -536,8 +536,8 @@ void SaveSys_StepScan(s32 result) {
         save_cards[save_port].dir_valid = 1;
         SaveSys_ClassifyEntry(
                 save_port, &save_cards[save_port].files, &save_cards[save_port].empty_files);
-        save_cards[save_port].status = 0;
-        save_step = -1;
+        save_cards[save_port].status = SAVE_STATUS_DONE;
+        save_step = SAVE_STEP_DONE;
         break;
     }
 }
@@ -573,7 +573,7 @@ void SaveSys_StepPollCards(s32 result) {
 
         save_cards[save_poll_port].free_clusters = Mc_GetFreeClusters(save_poll_port, save_mc_slot);
         save_cards[save_poll_port].info_valid = 1;
-        save_step = -1;
+        save_step = SAVE_STEP_DONE;
         save_poll_port = !(save_poll_port != 0);
         break;
     }
@@ -598,8 +598,8 @@ void SaveSys_StepUnformat(s32 result) {
             save_cards[port].info_valid = 0;
             save_cards[port].dir_valid = 0;
             save_cards[port].free_clusters = -1;
-            save_cards[port].status = 1;
-            save_step = -1;
+            save_cards[port].status = SAVE_STATUS_FAILED;
+            save_step = SAVE_STEP_DONE;
             break;
         }
 
@@ -615,8 +615,8 @@ void SaveSys_StepUnformat(s32 result) {
         save_cards[port_b].dir_count = 0;
         save_cards[port_b].files = 0;
         save_cards[port_b].empty_files = 0;
-        save_cards[port_b].status = 0;
-        save_step = -1;
+        save_cards[port_b].status = SAVE_STATUS_DONE;
+        save_step = SAVE_STEP_DONE;
         break;
     }
 }
@@ -646,8 +646,8 @@ void SaveSys_StepFormat(s32 result) {
             save_cards[port].info_valid = 0;
             save_cards[port].dir_valid = 0;
             save_cards[port].free_clusters = -1;
-            save_cards[port].status = 1;
-            save_step = -1;
+            save_cards[port].status = SAVE_STATUS_FAILED;
+            save_step = SAVE_STEP_DONE;
             break;
         }
 
@@ -660,8 +660,8 @@ void SaveSys_StepFormat(s32 result) {
             save_cards[port].info_valid = 0;
             save_cards[port].dir_valid = 0;
             save_cards[port].free_clusters = -1;
-            save_cards[port].status = 1;
-            save_step = -1;
+            save_cards[port].status = SAVE_STATUS_FAILED;
+            save_step = SAVE_STEP_DONE;
             break;
         }
 
@@ -673,8 +673,8 @@ void SaveSys_StepFormat(s32 result) {
         if (state == 0x32) {
             port = save_port;
             save_cards[port].formatted = 0;
-            save_step = -1;
-            save_cards[port].status = 1;
+            save_step = SAVE_STEP_DONE;
+            save_cards[port].status = SAVE_STATUS_FAILED;
         } else if (state != 0x33) {
             port = save_port;
             save_cards[port].info_valid = 1;
@@ -682,11 +682,11 @@ void SaveSys_StepFormat(s32 result) {
             save_cards[port].formatted = 1;
             save_cards[port].dir_exists = 0;
             save_cards[port].dir_valid = 1;
-            save_cards[port].status = 0;
+            save_cards[port].status = SAVE_STATUS_DONE;
             save_cards[port].dir_count = 0;
             save_cards[port].files = 0;
             save_cards[port].empty_files = 0;
-            save_step = -1;
+            save_step = SAVE_STEP_DONE;
         }
 
         break;
@@ -706,7 +706,7 @@ s32 SaveSys_SetPort(s32 port) {
     }
 
     status = save_cards[save_port].status;
-    if (status == 2) {
+    if (status == SAVE_STATUS_BUSY) {
         return 0;
     }
 
@@ -783,7 +783,7 @@ s32 SaveSys_Update(void) {
 
     if (save_step < 0) {
         save_step = 0;
-        save_request = 1;
+        save_request = SAVE_REQUEST_POLL_CARDS;
     }
 
     result = Mc_Update();
@@ -792,24 +792,24 @@ s32 SaveSys_Update(void) {
     }
 
     switch (save_request) {
-    case 0:
+    case SAVE_REQUEST_NONE:
         break;
-    case 1:
+    case SAVE_REQUEST_POLL_CARDS:
         SaveSys_StepPollCards(result);
         break;
-    case 2:
+    case SAVE_REQUEST_SCAN:
         SaveSys_StepScan(result);
         break;
-    case 5:
+    case SAVE_REQUEST_WRITE:
         SaveSys_StepSave(result);
         break;
-    case 6:
+    case SAVE_REQUEST_READ:
         SaveSys_StepLoad(result);
         break;
-    case 3:
+    case SAVE_REQUEST_FORMAT:
         SaveSys_StepFormat(result);
         break;
-    case 4:
+    case SAVE_REQUEST_UNFORMAT:
         SaveSys_StepUnformat(result);
         break;
     }
@@ -859,8 +859,8 @@ s32 SaveSys_Init(s32 port, s32 slot, sceMcIconSys *icon_sys, s8 *icon_file, s32 
         card->dir_exists = 0;
         card->dir_valid = 0;
         card->free_clusters = 0;
-        card->request = 0;
-        card->status = 0;
+        card->request = SAVE_REQUEST_NONE;
+        card->status = SAVE_STATUS_DONE;
         card->dir_count = 0;
         card->files = 0;
         card->empty_files = 0;
@@ -868,7 +868,7 @@ s32 SaveSys_Init(s32 port, s32 slot, sceMcIconSys *icon_sys, s8 *icon_file, s32 
     } while (i < 2);
 
     save_step = 0;
-    save_request = 1;
+    save_request = SAVE_REQUEST_POLL_CARDS;
     save_sys_ready = 1;
 
     return 0;

@@ -11,6 +11,35 @@ enum {
     TOKEN_END = 0xFF
 };
 
+/* Script_OpArith's operators, after the token byte's high byte. */
+typedef enum ScriptArithOp {
+    SCR_ARITH_ADD = 0,
+    SCR_ARITH_SUB = 1,
+    SCR_ARITH_MUL = 2,
+    SCR_ARITH_DIV = 3,
+    SCR_ARITH_MOD = 4,
+    SCR_ARITH_SHL = 5,
+    SCR_ARITH_SHR = 6,
+    SCR_ARITH_AND = 7,
+    SCR_ARITH_OR = 8
+} ScriptArithOp;
+
+/* Script_OpCompare's mode byte: how the per-operand results combine. */
+typedef enum ScriptCompareMode {
+    SCR_COMPARE_ANY = 0, /* OR the results */
+    SCR_COMPARE_ALL = 1 /* AND the results */
+} ScriptCompareMode;
+
+/* Script_OpCompare's per-operand comparison operators. */
+typedef enum ScriptCompareOp {
+    SCR_CMP_EQ = 0,
+    SCR_CMP_NE = 1,
+    SCR_CMP_GT = 2,
+    SCR_CMP_LT = 3,
+    SCR_CMP_GE = 4,
+    SCR_CMP_LE = 5
+} ScriptCompareOp;
+
 /* Evaluate `dst = operand (op operand)*` left to right, without precedence.
  * The destination's type picks int or float arithmetic for the whole
  * expression; the destination word's low byte says where the result goes. */
@@ -49,31 +78,31 @@ void Script_OpArith(ScriptMgr *mgr, ScriptSlot *slot) {
                 case OP_NONE:
                     acc = operand.v.i;
                     break;
-                case 0:
+                case SCR_ARITH_ADD:
                     acc += operand.v.i;
                     break;
-                case 1:
+                case SCR_ARITH_SUB:
                     acc -= operand.v.i;
                     break;
-                case 2:
+                case SCR_ARITH_MUL:
                     acc *= operand.v.i;
                     break;
-                case 3:
+                case SCR_ARITH_DIV:
                     acc /= operand.v.i;
                     break;
-                case 4:
+                case SCR_ARITH_MOD:
                     acc %= operand.v.i;
                     break;
-                case 5:
+                case SCR_ARITH_SHL:
                     acc <<= operand.v.i;
                     break;
-                case 6:
+                case SCR_ARITH_SHR:
                     acc >>= operand.v.i;
                     break;
-                case 7:
+                case SCR_ARITH_AND:
                     acc &= operand.v.i;
                     break;
-                case 8:
+                case SCR_ARITH_OR:
                     acc |= operand.v.i;
                     break;
                 }
@@ -82,16 +111,16 @@ void Script_OpArith(ScriptMgr *mgr, ScriptSlot *slot) {
                 case OP_NONE:
                     acc_f = operand.v.f;
                     break;
-                case 0:
+                case SCR_ARITH_ADD:
                     acc_f += operand.v.f;
                     break;
-                case 1:
+                case SCR_ARITH_SUB:
                     acc_f -= operand.v.f;
                     break;
-                case 2:
+                case SCR_ARITH_MUL:
                     acc_f *= operand.v.f;
                     break;
-                case 3:
+                case SCR_ARITH_DIV:
                     acc_f /= operand.v.f;
                     break;
                 }
@@ -166,43 +195,43 @@ void Script_OpCompare(ScriptMgr *mgr, ScriptSlot *slot) {
             lhs_f = lhs.v.f;
             rhs_f = rhs.v.f;
             switch (op) {
-            case 0:
+            case SCR_CMP_EQ:
                 results[i] = lhs_f == rhs_f;
                 break;
-            case 1:
+            case SCR_CMP_NE:
                 results[i] = lhs_f != rhs_f;
                 break;
-            case 2:
+            case SCR_CMP_GT:
                 results[i] = lhs_f > rhs_f;
                 break;
-            case 3:
+            case SCR_CMP_LT:
                 results[i] = lhs_f < rhs_f;
                 break;
-            case 4:
+            case SCR_CMP_GE:
                 results[i] = lhs_f >= rhs_f;
                 break;
-            case 5:
+            case SCR_CMP_LE:
                 results[i] = lhs_f <= rhs_f;
                 break;
             }
         } else {
             switch (op) {
-            case 0:
+            case SCR_CMP_EQ:
                 results[i] = lhs.v.i == rhs.v.i;
                 break;
-            case 1:
+            case SCR_CMP_NE:
                 results[i] = lhs.v.i != rhs.v.i;
                 break;
-            case 2:
+            case SCR_CMP_GT:
                 results[i] = lhs.v.i > rhs.v.i;
                 break;
-            case 3:
+            case SCR_CMP_LT:
                 results[i] = lhs.v.i < rhs.v.i;
                 break;
-            case 4:
+            case SCR_CMP_GE:
                 results[i] = lhs.v.i >= rhs.v.i;
                 break;
-            case 5:
+            case SCR_CMP_LE:
                 results[i] = lhs.v.i <= rhs.v.i;
                 break;
             }
@@ -213,7 +242,7 @@ void Script_OpCompare(ScriptMgr *mgr, ScriptSlot *slot) {
         result = results[0];
     } else {
         result = results[0];
-        if (mode == 0) {
+        if (mode == SCR_COMPARE_ANY) {
             for (i = 1; i < count; i++) {
                 result = result || results[i];
             }

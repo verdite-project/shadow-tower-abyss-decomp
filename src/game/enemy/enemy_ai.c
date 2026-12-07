@@ -89,7 +89,8 @@ void Enemy_InitState(Actor *actor) {
     state->always_active = 0;
     state->removed = 0;
     state->one_hit_kill = 0;
-    state->air_state = (Enemy_GetMoveParams(actor)->unk_1C_0 == 2) ? 3 : 0;
+    state->air_state =
+            (Enemy_GetMoveParams(actor)->unk_1C_0 == 2) ? ENEMY_AIR_SCRIPT : ENEMY_AIR_GROUND;
     state->spawn_frames = 0;
     state->dying = 0;
     state->remove_pending = 0;
@@ -151,7 +152,7 @@ void Enemy_InitState(Actor *actor) {
     state->floor_type = -1;
     state->splatter_kind = -1;
     state->last_attack_kind = -1;
-    state->target_kind = 0;
+    state->target_kind = ENEMY_TARGET_PLAYER;
     state->move_kind = 0;
     state->unk_61 = 0;
     state->turn_speed = 2;

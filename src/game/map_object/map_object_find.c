@@ -10,7 +10,7 @@ MapObjArea *MapObj_Find(s32 area_id) {
 
     area = NULL;
     if (map_areas[0] != NULL) {
-        active = ((*map_areas[0])->flags.b & 1) != 0;
+        active = ((*map_areas[0])->flags.f.active) != 0;
     } else {
         active = 0;
     }
@@ -24,7 +24,7 @@ MapObjArea *MapObj_Find(s32 area_id) {
 
     active2 = 0;
     if (map_areas[1] != NULL) {
-        active2 = ((*map_areas[1])->flags.b & 1) != 0;
+        active2 = ((*map_areas[1])->flags.f.active) != 0;
     }
 
     if (active2 != 0) {

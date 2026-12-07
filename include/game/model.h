@@ -4,6 +4,13 @@
 #include "common.h"
 #include "game/mdl.h"
 
+/* Mdl_ClipFrustum's result: outside, untouched, or clipped to [t0, t1]. */
+typedef enum MdlClipResult {
+    MDL_CLIP_OUTSIDE = -1,
+    MDL_CLIP_INSIDE = 0,
+    MDL_CLIP_PARTIAL = 2
+} MdlClipResult;
+
 /* Mdl_ClipFrustum's near and far distances, and its result: the part [t0, t1] of the swept
  * sphere inside the view volume. */
 typedef struct {

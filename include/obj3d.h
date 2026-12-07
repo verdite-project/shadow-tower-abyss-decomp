@@ -11,6 +11,13 @@
 
 typedef struct MapObjArea MapObjArea;
 
+/* Obj3D.pool: which table the object comes from. */
+typedef enum ItemObjPool {
+    ITEM_OBJ_POOL_MAP = 0, /* item_objs_map[2][64], the map's placed items */
+    ITEM_OBJ_POOL_DROPPED = 1, /* item_objs_dropped[2][16], items dropped in the world */
+    ITEM_OBJ_POOL_MODEL = 2 /* item_mdl_objs[4], first-person and equipment models */
+} ItemObjPool;
+
 /* Obj3D.state: the model's load and animation state. */
 typedef union {
     u8 b;
@@ -66,7 +73,7 @@ typedef struct Obj3D {
     s32 tex_anim;
     u8 pad_94[8];
     s16 item_id; /* -1 = slot free */
-    s16 pool; /* set by ItemObj_ClearTables */
+    s16 pool; /* ItemObjPool */
     f32 fall_speed;
     u8 pick_delay;
     s8 unk_A5;

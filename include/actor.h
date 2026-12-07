@@ -256,7 +256,7 @@ typedef struct ActorStats {
     u16 stats[8]; /* 0-3 times the script's physical factor, 4-7 times the magic one */
     u16 bonus[8]; /* added to them while Actor.enemy.bonus_stats is set */
     u8 unk_20[4];
-    u8 status_resist[4]; /* percent against inflict[0], [2], [3], [5]; 100 or more is immune */
+    u8 status_resist[4]; /* EnemyStatusResist: percent; 100 or more is immune */
     u8 unk_28[8];
 } ActorStats;
 
@@ -401,7 +401,7 @@ typedef struct EnemyState {
             u8 removed : 1;
             u8 one_hit_kill : 1;
             u8 on_ground : 1;
-            u8 air_state : 2;
+            u8 air_state : 2; /* EnemyAirState */
             u8 spawn_frames : 2;
             u8 dying : 1;
             u8 remove_pending : 1;
@@ -458,11 +458,11 @@ typedef struct EnemyState {
     s8 floor_type;
     s8 splatter_kind;
     s8 last_attack_kind;
-    s8 target_kind;
+    s8 target_kind; /* EnemyTargetKind */
     u8 pad_5C[0x4];
-    u8 move_kind;
+    u8 move_kind; /* EnemyMoveKind */
     s8 unk_61;
-    u8 turn_speed;
+    u8 turn_speed; /* EnemyTurnSpeed */
     u8 move_interval;
     f32 move_timer;
     u8 pad_68[0x8];

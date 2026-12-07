@@ -1299,6 +1299,13 @@ void EnemyCmd_SetTargetKind(ScriptCmd *cmd) {
     Enemy_SetTargetKind(script_cur_slot->owner, cmd->args[0].v.uc);
 }
 
+/* EnemyCmd_SetCameraTarget's kind: what the camera target is copied from or built around. */
+typedef enum EnemyCameraTarget {
+    ENEMY_CAMERA_TARGET_HEAD = 0,
+    ENEMY_CAMERA_TARGET_HOME = 1, /* home position plus the offset */
+    ENEMY_CAMERA_TARGET_SELF = 2 /* self, offset by its forward/right axes */
+} EnemyCameraTarget;
+
 void EnemyCmd_SetCameraTarget(ScriptCmd *cmd) {
     Vec offset;
     Vec axis;
@@ -1312,13 +1319,13 @@ void EnemyCmd_SetCameraTarget(ScriptCmd *cmd) {
     offset.z = cmd->args[3].v.f;
     offset.w = 0;
     switch (kind) {
-    case 0:
+    case ENEMY_CAMERA_TARGET_HEAD:
         sceVu0CopyVector(Enemy_GetCameraTargetPtr(actor), Enemy_GetHeadPosPtr(actor));
         break;
-    case 1:
+    case ENEMY_CAMERA_TARGET_HOME:
         sceVu0AddVector(Enemy_GetCameraTargetPtr(actor), Enemy_GetHomePosPtr(actor), &offset);
         break;
-    case 2: {
+    case ENEMY_CAMERA_TARGET_SELF: {
         Vec v = { 0 };
 
         Enemy_GetForwardVector(actor, &axis);

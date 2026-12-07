@@ -13,8 +13,8 @@ void TextParam_Init(TextParam *t, const void *text, u64 len) {
     t->fixed_pitch = 0;
     t->text = text;
     t->len = len;
-    t->wide = 0;
-    t->align = 0;
+    t->wide = TEXT_NARROW;
+    t->align = TEXT_ALIGN_LEFT;
     t->period_break = 0;
 }
 
@@ -38,9 +38,9 @@ void Text_DrawGlyphs(s32 mode) {
     GsPkt_SetReg(0x42, 0x46);
     GsPkt_Flush();
     switch (mode) {
-    case 0:
-    case 1:
-    case 2:
+    case TEXT_GLYPHS_PLAIN:
+    case TEXT_GLYPHS_TRAIL:
+    case TEXT_GLYPHS_SPREAD:
         for (i = 0; i < text_glyph_count; i++) {
             glyph = &text_glyphs[i];
             rect.x = 1.0f + glyph->rect[0];
@@ -52,9 +52,9 @@ void Text_DrawGlyphs(s32 mode) {
             uv.z = glyph->uv[2];
             uv.w = glyph->uv[3];
             col = glyph->color;
-            if (mode == 1) {
+            if (mode == TEXT_GLYPHS_TRAIL) {
                 col.b[3] = glyph->color.b[3] / (9 - (s32)((u32)col.b[3] >> 4));
-            } else if (mode == 2) {
+            } else if (mode == TEXT_GLYPHS_SPREAD) {
                 col.b[3] = glyph->color.b[3] / (9 - (s32)((u32)col.b[3] >> 4));
             } else {
                 col.b[3] >>= 1;
@@ -76,12 +76,12 @@ void Text_DrawGlyphs(s32 mode) {
         for (k = 0; k < copies; k++) {
             trail = &((Vec *)text_trail_offsets)[k];
             spread = &((Vec *)text_spread_offsets)[k];
-            if (mode == 1) {
+            if (mode == TEXT_GLYPHS_TRAIL) {
                 rect.x = glyph->rect[0] + trail->x;
                 rect.y = glyph->rect[1] + trail->y;
                 rect.z = glyph->rect[2] + trail->z;
                 rect.w = glyph->rect[3] + trail->w;
-            } else if (mode == 2) {
+            } else if (mode == TEXT_GLYPHS_SPREAD) {
                 rect.x = glyph->rect[0] + spread->x;
                 rect.y = glyph->rect[1] + spread->y;
                 rect.z = glyph->rect[2] + spread->z;
@@ -98,16 +98,16 @@ void Text_DrawGlyphs(s32 mode) {
             uv.z = glyph->uv[2];
             uv.w = glyph->uv[3];
             col = glyph->color;
-            if (mode == 1) {
+            if (mode == TEXT_GLYPHS_TRAIL) {
                 col.b[3] = glyph->color.b[3] / ((9 - (s32)((u32)col.b[3] >> 4)) * 2);
-            } else if (mode == 2) {
+            } else if (mode == TEXT_GLYPHS_SPREAD) {
                 col.b[3] = glyph->color.b[3] / ((9 - (s32)((u32)col.b[3] >> 4)) * 2);
             } else {
                 col.b[3] >>= 1;
             }
 
             Ui_DrawSpriteRotated(glyph->tex, &rect.x, &uv.x, &col, 0.0f, 0);
-            if (mode == 0) {
+            if (mode == TEXT_GLYPHS_PLAIN) {
                 break;
             }
         }

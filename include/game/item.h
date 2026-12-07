@@ -10,6 +10,7 @@
 
 /* ItemDefinition.category: which union the record uses. */
 typedef enum ItemCategory {
+    ITEM_CATEGORY_NONE = -1, /* Item_GetCategory for an id outside the item table */
     ITEM_CATEGORY_CONSUMABLE = 0, /* consumable or key */
     ITEM_CATEGORY_ARMOUR = 1, /* armour, ring or accessory */
     ITEM_CATEGORY_WEAPON = 2 /* weapon */
@@ -26,6 +27,17 @@ typedef enum ItemUseType {
     ITEM_USE_AMMO = 5, /* arrows, bolts, cartridges: counted in rounds */
     ITEM_USE_KEY_FIRST = 6 /* 6-20: one per key item, which MapObj_UseItem handles */
 } ItemUseType;
+
+/* Item data's status order (ItemDefinition armour.resist, weapon.inflict and spell_inflict, and
+   ItemOverlay.status): the first six statuses in the item table's order, unlike StatusId's. */
+typedef enum ItemStatusId {
+    ITEM_STATUS_POISON = 0,
+    ITEM_STATUS_PARALYZE = 1,
+    ITEM_STATUS_DARK = 2,
+    ITEM_STATUS_CURSE = 3,
+    ITEM_STATUS_GRAVITY = 4,
+    ITEM_STATUS_SEAL = 5
+} ItemStatusId;
 
 /* ItemType_GetRangedKind's result: how a weapon type attacks. */
 typedef enum WeaponRangedKind {
@@ -65,6 +77,9 @@ typedef union {
 
 /* One entry of the item table (Item_GetTable), indexed by item id. Category 0 items use `use`,
  * equipment (categories 1 and 2) the effect ids and `armour` or `weapon`. */
+/* Inventory_ChangeCount clamps a count here; Inventory_CanCarry refuses one more. */
+#define INVENTORY_MAX_COUNT 99
+
 typedef struct ItemDefinition {
     u8 pad_00[4];
     u16 weight; /* in tenths */
@@ -89,18 +104,18 @@ typedef struct ItemDefinition {
             u8 max_count;
         } use;
         struct {
-            u8 effect_id[2];
+            u8 effect_id[2]; /* EquipEffect */
             u8 effect_value[2];
             union {
                 struct {
-                    u8 resist[6];
-                    u16 stat_bonus[8];
+                    u8 resist[6]; /* ItemStatusId */
+                    u16 stat_bonus[8]; /* StatId */
                 } armour;
                 struct {
                     u16 unk_26;
                     u16 unk_28;
-                    u8 inflict[6];
-                    u16 attack[6];
+                    u8 inflict[6]; /* ItemStatusId */
+                    u16 attack[6]; /* AttackDamageType */
                 } weapon;
             };
         };
@@ -122,10 +137,10 @@ typedef struct ItemDefinition {
             s16 shot_sfx;
         } weapon_ex;
         struct {
-            u16 spell; /* rings: the effect cast */
+            u16 spell; /* rings: the effect cast (EquipEffect) */
             u16 mp_cost;
-            u8 spell_inflict[6];
-            u16 defense[6];
+            u8 spell_inflict[6]; /* ItemStatusId */
+            u16 defense[6]; /* AttackDamageType */
             u8 cast_delay;
             u8 spell_damage_div; /* the spell hits for the wearer's attack / this (0 loads as 1) */
             s16 sfx[2];
@@ -141,7 +156,7 @@ typedef struct ItemDefinition {
 typedef struct {
     s16 id;
     u16 weight;
-    u8 effect_id[2];
+    u8 effect_id[2]; /* EquipEffect */
     u8 effect_value[2];
     u8 price;
     u8 max_durability;
@@ -150,12 +165,12 @@ typedef struct {
     u8 repair_cost;
     u8 cast_delay;
     u16 mp_cost;
-    u8 status[6]; /* armour resist or weapon inflict */
+    u8 status[6]; /* ItemStatusId: armour resist or weapon inflict */
     u8 pad_16[2];
-    u16 stats[8]; /* armour: stat_bonus[8]; weapon: two unread values, then attack[6] */
-    u8 spell_inflict[6];
+    u16 stats[8]; /* armour: stat_bonus[8] (StatId); weapon: two unread values, then attack[6] */
+    u8 spell_inflict[6]; /* ItemStatusId */
     u8 pad_2E[2];
-    u16 defense[6];
+    u16 defense[6]; /* AttackDamageType */
     u8 spell_damage_div;
     u8 sell_price;
     u8 pad_3E[2];
@@ -249,6 +264,7 @@ static inline ItemDefinition *Item_GetDataInline(s16 item_id) {
     if (item_defs != NULL && item_id > 0 && item_id < ITEM_MAX) {
         return &item_defs[item_id];
     }
+
     return NULL;
 }
 
@@ -271,6 +287,7 @@ static inline s32 ItemType_GetRangedKindInline(s32 type) {
     case WEAPON_CROSSBOW:
         return WEAPON_RANGED_BOW;
     }
+
     return WEAPON_RANGED_NONE;
 }
 
@@ -290,6 +307,7 @@ static inline s32 ItemType_IsTwoHandedInline(u16 type) {
     case WEAPON_CROSSBOW:
         return 1;
     }
+
     return 0;
 }
 #endif

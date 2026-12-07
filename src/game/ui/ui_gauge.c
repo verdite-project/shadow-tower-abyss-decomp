@@ -188,7 +188,7 @@ static void Ui_DrawScrollBarB(f32 *track, s32 first, s32 last, s32 row) {
         bottom[1] = thumb_h + (ui_scroll_bar_pos_b + track[1]);
         bottom[2] = track[2];
         bottom[3] = thumb_h + (4.0f + (ui_scroll_bar_pos_b + track[1]));
-        Text_DrawGlyphs(0);
+        Text_DrawGlyphs(TEXT_GLYPHS_PLAIN);
         tex = groups[13].sprites[0].tex;
         Ui_DrawSpriteRotated(tex, top, groups[13].sprites[0].uv.v, &col, 0.0f, 0);
         Ui_DrawSpriteRotated(tex, body, groups[13].sprites[1].uv.v, &col, 0.0f, 0);
@@ -593,7 +593,7 @@ void Menu_DrawItemStatsRing(s32 item_id, f32 angle) {
 
     list = MenuLayout_Get(LAYOUT_MAIN)->lists[5];
     groups = MenuLayout_GetGroups(LAYOUT_MAIN);
-    Text_DrawGlyphs(0);
+    Text_DrawGlyphs(TEXT_GLYPHS_PLAIN);
     for (i = 0; i < list->count; i++) {
         elem = list->elems[i];
         {
@@ -637,7 +637,7 @@ static inline void MenuProc_DrawStatText(
 
     TextParam_Init(param, str, strlen(str));
     param->width_scale = 1.0f;
-    param->align = 0;
+    param->align = TEXT_ALIGN_LEFT;
     param->scale = 0.9f;
     param->fade_time = 4096.0f;
     param->x = x;
@@ -701,9 +701,9 @@ static void MenuProc_DrawItemStats(UiSpriteDraw *s, s32 elem_id, u32 mode, s32 i
 
             sprintf(menu_text_buf, ("%3d"), Inventory_GetEntry(id)->durability);
             k = (s16)id;
-            if (Item_GetCategory(k) == 0) {
+            if (Item_GetCategory(k) == ITEM_CATEGORY_CONSUMABLE) {
                 strcpy(menu_text_buf, ("---"));
-            } else if (Item_GetCategory(k) == 1) {
+            } else if (Item_GetCategory(k) == ITEM_CATEGORY_ARMOUR) {
                 switch (Item_GetTable()[id].type) {
                 case ARMOUR_BRACELET:
                 case ARMOUR_AMULET:
@@ -770,7 +770,7 @@ s32 Item_GetMaxDurability(s32 id) {
         return -1;
     }
 
-    if (item->category == 1) {
+    if (item->category == ITEM_CATEGORY_ARMOUR) {
         switch (item->type) {
         case ARMOUR_BRACELET:
         case ARMOUR_AMULET:
@@ -780,7 +780,7 @@ s32 Item_GetMaxDurability(s32 id) {
             max = item->max_durability;
             break;
         }
-    } else if (item->category == 2) {
+    } else if (item->category == ITEM_CATEGORY_WEAPON) {
         max = item->max_durability;
     }
 
@@ -797,7 +797,7 @@ void Menu_DrawItemImageRing(s8 *arg_in, f32 angle) {
 
     list = MenuLayout_Get(LAYOUT_MAIN)->lists[4];
     groups = MenuLayout_GetGroups(LAYOUT_MAIN);
-    Text_DrawGlyphs(0);
+    Text_DrawGlyphs(TEXT_GLYPHS_PLAIN);
     for (i = 0; i < list->count; i++) {
         elem = list->elems[i];
         {
@@ -899,7 +899,7 @@ void Menu_DrawSlotCursorRing(s32 slot, f32 angle) {
 
     list = MenuLayout_Get(LAYOUT_MAIN)->lists[4];
     groups = MenuLayout_GetGroups(LAYOUT_MAIN);
-    Text_DrawGlyphs(0);
+    Text_DrawGlyphs(TEXT_GLYPHS_PLAIN);
     for (i = 0; i < list->count; i++) {
         elem = list->elems[i];
         {
@@ -1019,7 +1019,7 @@ void Menu_DrawFrame(f32 slide, s32 first, s32 last, s32 row) {
 
     list = MenuLayout_Get(LAYOUT_RES)->lists[7];
     groups = MenuLayout_GetGroups(LAYOUT_RES);
-    Text_DrawGlyphs(0);
+    Text_DrawGlyphs(TEXT_GLYPHS_PLAIN);
     for (i = 0; i < list->count; i++) {
         elem = list->elems[i];
         elem.x -= 40.0f * slide;
@@ -1089,7 +1089,7 @@ static inline void MenuProc_DrawSmallText(char *str, f32 x, f32 y, UiColor *col)
 
     if (str) {
         TextParam_Init(&t, str, strlen(str));
-        t.align = 0;
+        t.align = TEXT_ALIGN_LEFT;
         t.width_scale = 1.0f;
         t.scale = 0.9f;
         t.fade_time = 4096.0f;
@@ -1465,7 +1465,7 @@ static inline void MenuProc_DrawStatValueText(
     }
 
     TextParam_Init(&t, str, strlen(str));
-    t.align = 0;
+    t.align = TEXT_ALIGN_LEFT;
     t.width_scale = 1.0f;
     t.scale = scale;
     t.fade_time = 4096.0f;

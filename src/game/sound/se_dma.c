@@ -37,7 +37,7 @@ s32 Se_UploadBank(s32 bank, void *buf, u32 size) {
 
     entry = &se_state.banks[bank];
     switch (se_bank_upload_state) {
-    case 0:
+    case SE_UPLOAD_SETUP:
         size = (size + 15) & ~15;
         if (entry->iop_addr == 0) {
             entry->iop_addr = sceSifAllocIopHeap(size);
@@ -53,25 +53,25 @@ s32 Se_UploadBank(s32 bank, void *buf, u32 size) {
         }
 
         entry->iop_size = size;
-        se_bank_upload_state = 1;
-    case 1:
+        se_bank_upload_state = SE_UPLOAD_WAIT_DMA;
+    case SE_UPLOAD_WAIT_DMA:
         if (Se_DmaStep() != 0) {
-            se_bank_upload_state = 2;
+            se_bank_upload_state = SE_UPLOAD_BEGIN;
         } else {
             result = 0;
             break;
         }
 
-    case 2:
+    case SE_UPLOAD_BEGIN:
         if (Se_DmaBegin(entry->iop_addr, buf, entry->iop_size) < 0) {
-            se_bank_upload_state = 0;
+            se_bank_upload_state = SE_UPLOAD_SETUP;
             break;
         }
 
-        se_bank_upload_state = 3;
-    case 3:
+        se_bank_upload_state = SE_UPLOAD_WAIT_DONE;
+    case SE_UPLOAD_WAIT_DONE:
         if (Se_DmaStep() != 0) {
-            se_bank_upload_state = 0;
+            se_bank_upload_state = SE_UPLOAD_SETUP;
             result = 1;
         } else {
             result = 0;
@@ -229,7 +229,7 @@ s32 Se_Init(void) {
     voice = se_state.voices;
     i = 64;
     while (i--) {
-        voice->bit = voice->port = voice->state = -1;
+        voice->bit = voice->port = voice->state = SE_VOICE_FREE;
         voice++;
     }
 
@@ -256,8 +256,8 @@ s32 Se_Init(void) {
     se_upload.busy = 0;
     bzero(&se_bank_dma, 0x1C);
     se_cmd_ptr = &se_cmd_queue[1];
-    se_bank_upload_state = 0;
-    se_port_upload_state = 0;
+    se_bank_upload_state = SE_UPLOAD_SETUP;
+    se_port_upload_state = SE_UPLOAD_SETUP;
     se_cmd_queue[0] = 0;
     FlushCache(0);
 
@@ -278,10 +278,10 @@ void Se_ParseVoiceMap(u8 *data) {
         if (bit >= 0) {
             entry->port = port;
             entry->bit = bit;
-            entry->state = 1;
+            entry->state = SE_VOICE_PLAYING;
             se_state.voice_map[port][entry->bit] = voice;
         } else {
-            entry->state = -1;
+            entry->state = SE_VOICE_FREE;
             entry->port = -1;
         }
     }

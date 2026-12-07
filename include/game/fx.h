@@ -60,10 +60,22 @@ typedef struct {
     f32 v[3];
 } FxKeyVec;
 
-/* Noise modifier: f.b0.. say how it is sampled and applied (b5 times, b6 plus). */
+/* FxMod.f: how the noise is sampled and applied (Fx_EvalCurve, Fx_EvalCurveVec). */
+typedef struct {
+    u8 fbm : 1; /* Noise.fbm: fractal noise instead of one octave */
+    u8 per_component : 1; /* a different noise index per vector component */
+    u8 animated : 1; /* sample at t + one frame */
+    u8 random_seed : 1; /* the seed comes from Rand_Next, else x0 */
+    u8 absolute : 1; /* take the absolute value */
+    u8 multiply : 1; /* multiply the curve's value by the noise */
+    u8 add : 1; /* add the noise to the curve's value */
+    u8 unk_7 : 1;
+} FxModFlags;
+
+/* Noise modifier. */
 typedef struct {
     u8 x0;
-    Bits8 f;
+    FxModFlags f;
     u8 x2[2];
     f32 x4, x8, xC, x10;
 } FxMod;
@@ -553,18 +565,23 @@ static inline u8 Attack_ActorMaskInline(FxHitRule *rule) {
     if (rule->flags == 0) {
         return 0;
     }
+
     if (rule->player) {
         mask |= FX_HIT_PLAYER;
     }
+
     if (rule->enemy_1) {
         mask |= FX_HIT_ENEMY_1;
     }
+
     if (rule->enemy_2) {
         mask |= FX_HIT_ENEMY_2;
     }
+
     if (rule->enemy_3) {
         mask |= FX_HIT_ENEMY_3;
     }
+
     return mask;
 }
 #endif

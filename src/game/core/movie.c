@@ -28,6 +28,15 @@ static s32 MovieVideo_AddDma(MovieViBuf *vibuf);
 static void MovieVideo_GetSpace(
         MovieViBuf *vibuf, sptr *area1, s32 *room1, sptr *area2, s32 *room2);
 static s32 MovieVideo_Reset(MovieViBuf *vibuf);
+
+/* MovieVideoDec.state: the libmpeg decode. */
+typedef enum MovieVideoState {
+    MOVIE_VIDEO_IDLE = 0,
+    MOVIE_VIDEO_DECODING = 1,
+    MOVIE_VIDEO_ENDED = 2,
+    MOVIE_VIDEO_STOP = 3
+} MovieVideoState;
+
 static s32 MovieAudio_Send(MovieAudioDec *adec);
 
 MovieParams movie_params;
@@ -606,7 +615,7 @@ static void Movie_DecodeMain(MovieVideoDec *vdec) {
     while (vo_buf.count) {
     }
 
-    vdec->state = 3;
+    vdec->state = MOVIE_VIDEO_STOP;
 }
 
 static inline s32 Movie_CopyToRingInline(
@@ -657,8 +666,8 @@ static s32 MovieVideo_Flush(MovieVideoDec *vdec) {
     WaitSema(vdec->vibuf.sema);
     vdec->vibuf.read_bytes = (vdec->vibuf.read_bytes + 0x7FF) / 0x800 * 0x800;
     SignalSema(vdec->vibuf.sema);
-    if (vdec->state == 0) {
-        vdec->state = 2;
+    if (vdec->state == MOVIE_VIDEO_IDLE) {
+        vdec->state = MOVIE_VIDEO_ENDED;
     }
 
     return 1;
@@ -1565,7 +1574,7 @@ static void Movie_Init(const char *path) {
     sceMpegAddCallback(&video_dec.mpeg, 3, (sceMpegCallback)MovieCb_RestartDma, 0);
     sceMpegAddCallback(&video_dec.mpeg, 4, (sceMpegCallback)MovieCb_Background, 0);
     sceMpegAddCallback(&video_dec.mpeg, 5, (sceMpegCallback)MovieCb_TimeStamp, 0);
-    video_dec.state = 0;
+    video_dec.state = MOVIE_VIDEO_IDLE;
     MovieVideo_Create(
             &video_dec.vibuf, video_data, (void *)video_tags, 0x80, (void *)timestamps, 0x280);
     MovieAudio_Create(&audio_dec, movie_bufs.audio_data, 0xC000, 0x6000);
@@ -1647,7 +1656,7 @@ static s32 Movie_ReadLoop(
     cancelled = 0;
     read_left = file->size;
     demux_left = read_left;
-    while (demux_left > 4 && vdec->state != 3) {
+    while (demux_left > 4 && vdec->state != MOVIE_VIDEO_STOP) {
         if (cancel != NULL && cancelled == 0 && vdec->mpeg.frameCount > 10 && cancel() != 0) {
             cancelled = 1;
             movie_fade.start_frame = vdec->mpeg.frameCount;
@@ -1656,7 +1665,7 @@ static s32 Movie_ReadLoop(
         if (cancelled != 0 && vdec->mpeg.frameCount > 10) {
             frames_since = vdec->mpeg.frameCount - movie_fade.start_frame;
             if (movie_fade.frames == 0 || frames_since >= movie_fade.frames) {
-                video_dec.state = 1;
+                video_dec.state = MOVIE_VIDEO_DECODING;
             } else {
                 movie_fade.alpha = frames_since * 127 / movie_fade.frames;
                 if (movie_with_audio != 0) {
@@ -1751,7 +1760,7 @@ check:
         if (read_left == 0 && sceMpegIsRefBuffEmpty((sceMpeg *)vdec) != 0) {
             value = 1;
         }
-    } while (value == 0 && vdec->state != 3);
+    } while (value == 0 && vdec->state != MOVIE_VIDEO_STOP);
 
     movie_count_vblank = 0;
     movie_vblank_misses = 0;

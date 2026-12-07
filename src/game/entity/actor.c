@@ -205,7 +205,7 @@ void Actor_UpdateFog(Actor *actor, MapObjArea *area, MapPart *part, MapObjEntry 
             } else if (entry != NULL) {
                 fog_id = entry->fog_id;
             }
-        } else if (part != NULL && part->flags.f.b5) {
+        } else if (part != NULL && part->flags.f.has_fog) {
             fog_id = part->fog_id;
         } else if (entry != NULL && entry->flags.has_fog) {
             fog_id = entry->fog_id;
@@ -789,7 +789,7 @@ s32 Combat_TraceWeaponHit(
         }
 
         part = Enemy_GetPart(target, i);
-        if (part->part_flags.b & 1) {
+        if (part->part_flags.f.broken) {
             continue;
         }
 
@@ -1260,7 +1260,7 @@ void Actor_ProcessHitEvents(Actor *actor) {
         case COLL_VERTEX_FLOOR:
             Enemy_SetFloorType(actor, vertex->type);
             break;
-        case 3:
+        case COLL_VERTEX_3:
             break;
         }
     }

@@ -22,11 +22,11 @@ void Arc_LoadFileTo(s32 hash, void *dst, s32 size) {
     u32 step;
 
     file = Arc_FindByHash(hash);
-    switch (file->flags & 1) {
-    case 0:
+    switch (file->flags & FILE_HANDLE_ARCHIVE) {
+    case FILE_HANDLE_ENTRY:
         buf_size = file->entry->buf_size;
         break;
-    case 1:
+    case FILE_HANDLE_ARCHIVE:
         buf_size = file->size;
         break;
     default:
@@ -34,11 +34,11 @@ void Arc_LoadFileTo(s32 hash, void *dst, s32 size) {
         break;
     }
 
-    switch (file->flags & 1) {
-    case 0:
+    switch (file->flags & FILE_HANDLE_ARCHIVE) {
+    case FILE_HANDLE_ENTRY:
         packed_size = file->entry->packed_size;
         break;
-    case 1:
+    case FILE_HANDLE_ARCHIVE:
         packed_size = file->size;
         break;
     default:
@@ -46,11 +46,11 @@ void Arc_LoadFileTo(s32 hash, void *dst, s32 size) {
         break;
     }
 
-    switch (file->flags & 1) {
-    case 0:
+    switch (file->flags & FILE_HANDLE_ARCHIVE) {
+    case FILE_HANDLE_ENTRY:
         unpacked = file->entry->size;
         break;
-    case 1:
+    case FILE_HANDLE_ARCHIVE:
         unpacked = file->size;
         break;
     default:
@@ -115,10 +115,10 @@ void File_GetEntry(FileHandle *f, ArcEntry **out) {
 }
 
 s32 File_GetBufSize(FileHandle *f) {
-    switch (f->flags & 1) {
-    case 0:
+    switch (f->flags & FILE_HANDLE_ARCHIVE) {
+    case FILE_HANDLE_ENTRY:
         return f->entry->buf_size;
-    case 1:
+    case FILE_HANDLE_ARCHIVE:
         return f->size;
     default:
         return 0;
@@ -126,10 +126,10 @@ s32 File_GetBufSize(FileHandle *f) {
 }
 
 s32 File_GetSize(FileHandle *f) {
-    switch (f->flags & 1) {
-    case 0:
+    switch (f->flags & FILE_HANDLE_ARCHIVE) {
+    case FILE_HANDLE_ENTRY:
         return f->entry->size;
-    case 1:
+    case FILE_HANDLE_ARCHIVE:
         return f->size;
     default:
         return 0;
@@ -140,7 +140,7 @@ s32 File_WaitRead(FileHandle *f, s32 wait) {
     s32 status = 1;
 
     if (arc_on_host) {
-        if (!(f->flags & 1)) {
+        if (!(f->flags & FILE_HANDLE_ARCHIVE)) {
             f = arc_file;
         }
 
@@ -173,10 +173,10 @@ static inline void File_SeekInline(FileHandle *f) {
     case 0x101:
     case 0x201:
         break;
-    case 0:
+    case FILE_HANDLE_ENTRY:
         sceLseek(arc_file->fd, f->pos, 0);
         break;
-    case 1:
+    case FILE_HANDLE_ARCHIVE:
         sceLseek(f->fd, f->pos, 0);
         break;
     }
@@ -189,10 +189,10 @@ static inline void File_SeekInlineB(FileHandle *f) {
     case 0x101:
     case 0x201:
         break;
-    case 0:
+    case FILE_HANDLE_ENTRY:
         sceLseek(arc_file->fd, f->pos, 0);
         break;
-    case 1:
+    case FILE_HANDLE_ARCHIVE:
         sceLseek(f->fd, f->pos, 0);
         break;
     }
@@ -220,7 +220,7 @@ s32 File_Read(FileHandle *f, void *buf_in, u32 n_in, s32 mode) {
         len = left;
     }
 
-    if ((*(u16 *)&f->flags & 1) && f->fd >= 0) {
+    if ((*(u16 *)&f->flags & FILE_HANDLE_ARCHIVE) && f->fd >= 0) {
         if (mode) {
             File_SeekInline(f);
             sceRead(f->fd, buf, n);
@@ -478,7 +478,7 @@ void Arc_Mount(const char *arc_path, s32 mode, s32 entry_count) {
         arc_file->pos = 0;
         arc_file->hash = 0;
         arc_file->entry = NULL;
-        arc_file->flags = 1;
+        arc_file->flags = FILE_HANDLE_ARCHIVE;
         arc_file->fd = sceOpen((u8 *)path, 0x8001, 0x124);
         if (arc_mode != 0) {
             arc_file->size = 0x800;
@@ -493,7 +493,7 @@ void Arc_Mount(const char *arc_path, s32 mode, s32 entry_count) {
         arc_file->pos = arc_file->start;
         arc_file->hash = 0;
         arc_file->entry = NULL;
-        arc_file->flags = cd_mode | 1;
+        arc_file->flags = cd_mode | FILE_HANDLE_ARCHIVE;
         arc_file->fd = -1;
         arc_file->size = 0x800;
     }

@@ -33,6 +33,15 @@ typedef struct AttackDamage {
     };
 } AttackDamage;
 
+/* Attack.part: which armour slot Equip_WearArmor wears; ANY picks one at random. */
+typedef enum AttackPart {
+    ATTACK_PART_BODY = 0,
+    ATTACK_PART_LEGS = 1,
+    ATTACK_PART_ARMS = 2,
+    ATTACK_PART_HEAD = 3,
+    ATTACK_PART_ANY = 4
+} AttackPart;
+
 /* What a hit does: ActorDef.attacks[8], FxInstance.attack, the player's (Player_CalcAttack),
  * and the EnemyType records' damage part. */
 typedef struct Attack {
@@ -40,7 +49,7 @@ typedef struct Attack {
     union {
         u32 flags;
         struct {
-            u8 part : 4; /* the body part the armour wear goes to, 4 = any (Equip_WearArmor) */
+            u8 part : 4; /* AttackPart: the armour Equip_WearArmor wears */
             u8 kind : 3; /* AttackDamageType (Equip_GetMainDamageType for the player's weapon) */
             u8 unk_30_7 : 1;
             u8 unk_31_0 : 1;

@@ -78,6 +78,18 @@ typedef enum ScriptEvent {
     SCRIPT_EVENT_INIT = 0x7FFF
 } ScriptEvent;
 
+/* A script word's low byte when it names a value: where the value lives (Script_FetchOperand,
+   Script_ResolveOperand). The _PTR kinds resolve to an address instead of a value. */
+typedef enum ScrOperandKind {
+    SCR_OPERAND_IMMEDIATE = 0, /* the next word is the value */
+    SCR_OPERAND_TABLE = 1, /* an entry of a script table */
+    SCR_OPERAND_STACK = 2, /* the slot's stack */
+    SCR_OPERAND_GLOBAL = 3, /* the manager's globals */
+    SCR_OPERAND_TABLE_PTR = 0x11, /* Script_ResolveOperand: an address */
+    SCR_OPERAND_STACK_PTR = 0x12,
+    SCR_OPERAND_GLOBAL_PTR = 0x13
+} ScrOperandKind;
+
 /* ScrVar.type and an operand's type: which ScrVal member holds the value. */
 typedef enum ScrVarType {
     SCR_VAR_S8 = 0, /* c */

@@ -126,15 +126,15 @@ s32 Enemy_CheckOutOfRange(Actor *actor) {
         return 0;
     }
 
-    if (actor->enemy.air_state == 2) {
+    if (actor->enemy.air_state == ENEMY_AIR_HOVER) {
         return 0;
     }
 
-    if (actor->enemy.air_state == 1) {
+    if (actor->enemy.air_state == ENEMY_AIR_FALL) {
         return 0;
     }
 
-    if (actor->enemy.air_state == 0 && !actor->enemy.on_ground) {
+    if (actor->enemy.air_state == ENEMY_AIR_GROUND && !actor->enemy.on_ground) {
         return 0;
     }
 

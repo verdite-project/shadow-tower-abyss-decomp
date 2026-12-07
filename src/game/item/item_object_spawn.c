@@ -107,7 +107,7 @@ static inline void ItemObj_UpdateMatrixB(Obj3D *o) {
     ItemDefinition *defs = item_defs;
 
     if (o != NULL && o->item_id != -1) {
-        if (((u64)((s64)o->opts.b << 0x3E) >> 0x3F) != 0) {
+        if (o->opts.f.own_transform) {
             Mtx_Compose((Mtx *)o, &o->pos, &o->rot, &o->scale);
         } else {
             Mtx local;
@@ -378,7 +378,7 @@ Obj3D *ItemObj_SpawnFromSource(MapObjArea **area, MapItem *item, u16 slot, Vec *
 }
 
 void ItemObj_PickUp(Obj3D *o) {
-    if (o->pool == 0) {
+    if (o->pool == ITEM_OBJ_POOL_MAP) {
         s32 *area = (s32 *)*o->area;
 
         if (o->opts.f.spawned) {
@@ -389,7 +389,7 @@ void ItemObj_PickUp(Obj3D *o) {
     }
 
     ItemObj_Free(o);
-    if (o->pool == 1) {
+    if (o->pool == ITEM_OBJ_POOL_DROPPED) {
         ItemObj_SaveState();
     }
 }
@@ -410,7 +410,7 @@ void ItemObj_Free(Obj3D *o) {
         item_mdl_cancel = 1;
     }
 
-    if (o->state.b & 1) {
+    if (o->state.f.loaded) {
         if (o->sfx != 0) {
             Sfx_Release(o->sfx);
         }
@@ -432,15 +432,15 @@ void ItemObj_Free(Obj3D *o) {
     o->item_id = -1;
     o->flags = 0;
     switch (o->pool) {
-    case 0:
+    case ITEM_OBJ_POOL_MAP:
         memset(o, 0, sizeof(Obj3D));
         o->item_id = -1;
-        o->pool = 0;
+        o->pool = ITEM_OBJ_POOL_MAP;
         break;
-    case 1:
+    case ITEM_OBJ_POOL_DROPPED:
         memset(o, 0, sizeof(Obj3D));
         o->item_id = -1;
-        o->pool = 1;
+        o->pool = ITEM_OBJ_POOL_DROPPED;
         for (bank = 0; bank < 2; bank++) {
             for (k = 0; k < item_spawn_lists.count[bank]; k++) {
                 if (item_spawn_lists.list[bank][k] == o) {
@@ -466,10 +466,10 @@ cond:
         }
 
         break;
-    case 2:
+    case ITEM_OBJ_POOL_MODEL:
         memset(o, 0, sizeof(Obj3D));
         o->item_id = -1;
-        o->pool = 2;
+        o->pool = ITEM_OBJ_POOL_MODEL;
         break;
     }
 
@@ -585,35 +585,35 @@ static void ItemObj_ClearTables(void) {
     memset(item_objs_dropped, 0, sizeof(item_objs_dropped));
     memset(item_mdl_objs, 0, sizeof(item_mdl_objs));
     for (i = 0; i < 64; i++) {
-        ItemObj_InitSlot(&item_objs_map[0][i], 0);
-        ItemObj_InitSlot(&item_objs_map[1][i], 0);
+        ItemObj_InitSlot(&item_objs_map[0][i], ITEM_OBJ_POOL_MAP);
+        ItemObj_InitSlot(&item_objs_map[1][i], ITEM_OBJ_POOL_MAP);
     }
 
     for (i = 0; i < 16; i++) {
-        ItemObj_InitSlot(&item_objs_dropped[0][i], 1);
-        ItemObj_InitSlot(&item_objs_dropped[1][i], 1);
+        ItemObj_InitSlot(&item_objs_dropped[0][i], ITEM_OBJ_POOL_DROPPED);
+        ItemObj_InitSlot(&item_objs_dropped[1][i], ITEM_OBJ_POOL_DROPPED);
     }
 
-    ItemObj_InitSlot(&item_mdl_objs[0], 2);
-    ItemObj_InitSlot(&item_mdl_objs[1], 2);
-    ItemObj_InitSlot(&item_mdl_objs[2], 2);
-    ItemObj_InitSlot(&item_mdl_objs[3], 2);
+    ItemObj_InitSlot(&item_mdl_objs[0], ITEM_OBJ_POOL_MODEL);
+    ItemObj_InitSlot(&item_mdl_objs[1], ITEM_OBJ_POOL_MODEL);
+    ItemObj_InitSlot(&item_mdl_objs[2], ITEM_OBJ_POOL_MODEL);
+    ItemObj_InitSlot(&item_mdl_objs[3], ITEM_OBJ_POOL_MODEL);
 }
 
 s32 Item_GetCategory(s32 item_id) {
     if ((item_id >= 0) && (item_id < ITEM_ARMOUR_FIRST)) {
-        return 0;
+        return ITEM_CATEGORY_CONSUMABLE;
     }
 
     if ((item_id >= ITEM_ARMOUR_FIRST) && (item_id < ITEM_LOW_SWORD)) {
-        return 1;
+        return ITEM_CATEGORY_ARMOUR;
     }
 
     if ((item_id >= ITEM_LOW_SWORD) && (item_id < ITEM_MAX)) {
-        return 2;
+        return ITEM_CATEGORY_WEAPON;
     }
 
-    return -1;
+    return ITEM_CATEGORY_NONE;
 }
 
 ItemDefinition *Item_GetData(s16 item_id) {
@@ -655,36 +655,42 @@ void Item_LoadTables(MemPool *pool) {
                 def->effect_id[1] = rec->effect_id[1];
                 def->effect_value[0] = rec->effect_value[0];
                 def->effect_value[1] = rec->effect_value[1];
-                def->armour.resist[0] = rec->status[0];
-                def->armour.resist[1] = rec->status[1];
-                def->armour.resist[2] = rec->status[2];
-                def->armour.resist[3] = rec->status[3];
-                def->armour.resist[4] = rec->status[4];
-                def->armour.resist[5] = rec->status[5];
-                def->armour.stat_bonus[0] = rec->stats[0];
-                def->armour.stat_bonus[1] = rec->stats[1];
-                def->armour.stat_bonus[2] = rec->stats[2];
-                def->armour.stat_bonus[3] = rec->stats[3];
-                def->armour.stat_bonus[4] = rec->stats[4];
-                def->armour.stat_bonus[5] = rec->stats[5];
-                def->armour.stat_bonus[6] = rec->stats[6];
-                def->armour.stat_bonus[7] = rec->stats[7];
+                def->armour.resist[ITEM_STATUS_POISON] = rec->status[ITEM_STATUS_POISON];
+                def->armour.resist[ITEM_STATUS_PARALYZE] = rec->status[ITEM_STATUS_PARALYZE];
+                def->armour.resist[ITEM_STATUS_DARK] = rec->status[ITEM_STATUS_DARK];
+                def->armour.resist[ITEM_STATUS_CURSE] = rec->status[ITEM_STATUS_CURSE];
+                def->armour.resist[ITEM_STATUS_GRAVITY] = rec->status[ITEM_STATUS_GRAVITY];
+                def->armour.resist[ITEM_STATUS_SEAL] = rec->status[ITEM_STATUS_SEAL];
+                def->armour.stat_bonus[STAT_STAMINA] = rec->stats[STAT_STAMINA];
+                def->armour.stat_bonus[STAT_VITALITY] = rec->stats[STAT_VITALITY];
+                def->armour.stat_bonus[STAT_STRENGTH] = rec->stats[STAT_STRENGTH];
+                def->armour.stat_bonus[STAT_DEXTERITY] = rec->stats[STAT_DEXTERITY];
+                def->armour.stat_bonus[STAT_MAGIC] = rec->stats[STAT_MAGIC];
+                def->armour.stat_bonus[STAT_CONCENTRATION] = rec->stats[STAT_CONCENTRATION];
+                def->armour.stat_bonus[STAT_MENTALITY] = rec->stats[STAT_MENTALITY];
+                def->armour.stat_bonus[STAT_MIND] = rec->stats[STAT_MIND];
                 def->max_durability = rec->max_durability;
                 def->repair_cost = rec->repair_cost;
                 def->wear_divisor = rec->wear_divisor;
                 def->magazine_size = rec->magazine_size;
-                def->armour_ex.spell_inflict[0] = rec->spell_inflict[0];
-                def->armour_ex.spell_inflict[1] = rec->spell_inflict[1];
-                def->armour_ex.spell_inflict[2] = rec->spell_inflict[2];
-                def->armour_ex.spell_inflict[3] = rec->spell_inflict[3];
-                def->armour_ex.spell_inflict[4] = rec->spell_inflict[4];
-                def->armour_ex.spell_inflict[5] = rec->spell_inflict[5];
-                def->armour_ex.defense[0] = rec->defense[0];
-                def->armour_ex.defense[1] = rec->defense[1];
-                def->armour_ex.defense[2] = rec->defense[2];
-                def->armour_ex.defense[3] = rec->defense[3];
-                def->armour_ex.defense[4] = rec->defense[4];
-                def->armour_ex.defense[5] = rec->defense[5];
+                def->armour_ex.spell_inflict[ITEM_STATUS_POISON] =
+                        rec->spell_inflict[ITEM_STATUS_POISON];
+                def->armour_ex.spell_inflict[ITEM_STATUS_PARALYZE] =
+                        rec->spell_inflict[ITEM_STATUS_PARALYZE];
+                def->armour_ex.spell_inflict[ITEM_STATUS_DARK] =
+                        rec->spell_inflict[ITEM_STATUS_DARK];
+                def->armour_ex.spell_inflict[ITEM_STATUS_CURSE] =
+                        rec->spell_inflict[ITEM_STATUS_CURSE];
+                def->armour_ex.spell_inflict[ITEM_STATUS_GRAVITY] =
+                        rec->spell_inflict[ITEM_STATUS_GRAVITY];
+                def->armour_ex.spell_inflict[ITEM_STATUS_SEAL] =
+                        rec->spell_inflict[ITEM_STATUS_SEAL];
+                def->armour_ex.defense[ATTACK_DAMAGE_SLASH] = rec->defense[ATTACK_DAMAGE_SLASH];
+                def->armour_ex.defense[ATTACK_DAMAGE_BREAK] = rec->defense[ATTACK_DAMAGE_BREAK];
+                def->armour_ex.defense[ATTACK_DAMAGE_PIERCE] = rec->defense[ATTACK_DAMAGE_PIERCE];
+                def->armour_ex.defense[ATTACK_DAMAGE_ELEMENT] = rec->defense[ATTACK_DAMAGE_ELEMENT];
+                def->armour_ex.defense[ATTACK_DAMAGE_SOLVENT] = rec->defense[ATTACK_DAMAGE_SOLVENT];
+                def->armour_ex.defense[ATTACK_DAMAGE_SPIRIT] = rec->defense[ATTACK_DAMAGE_SPIRIT];
                 def->armour_ex.cast_delay = rec->cast_delay;
                 def->armour_ex.mp_cost = rec->mp_cost;
                 def->armour_ex.spell_damage_div = rec->spell_damage_div;
@@ -703,18 +709,19 @@ void Item_LoadTables(MemPool *pool) {
                 def->effect_value[1] = rec->effect_value[1];
                 def->weapon.unk_26 = rec->stats[0];
                 def->weapon.unk_28 = rec->stats[1];
-                def->weapon.inflict[0] = rec->status[0];
-                def->weapon.inflict[1] = rec->status[1];
-                def->weapon.inflict[2] = rec->status[2];
-                def->weapon.inflict[3] = rec->status[3];
-                def->weapon.inflict[4] = rec->status[4];
-                def->weapon.inflict[5] = rec->status[5];
-                def->weapon.attack[0] = rec->stats[2];
-                def->weapon.attack[1] = rec->stats[3];
-                def->weapon.attack[2] = rec->stats[4];
-                def->weapon.attack[3] = rec->stats[5];
-                def->weapon.attack[4] = rec->stats[6];
-                def->weapon.attack[5] = rec->stats[7];
+                def->weapon.inflict[ITEM_STATUS_POISON] = rec->status[ITEM_STATUS_POISON];
+                def->weapon.inflict[ITEM_STATUS_PARALYZE] = rec->status[ITEM_STATUS_PARALYZE];
+                def->weapon.inflict[ITEM_STATUS_DARK] = rec->status[ITEM_STATUS_DARK];
+                def->weapon.inflict[ITEM_STATUS_CURSE] = rec->status[ITEM_STATUS_CURSE];
+                def->weapon.inflict[ITEM_STATUS_GRAVITY] = rec->status[ITEM_STATUS_GRAVITY];
+                def->weapon.inflict[ITEM_STATUS_SEAL] = rec->status[ITEM_STATUS_SEAL];
+                /* The overlay's weapon values carry the six attacks after two unread words. */
+                def->weapon.attack[ATTACK_DAMAGE_SLASH] = rec->stats[2];
+                def->weapon.attack[ATTACK_DAMAGE_BREAK] = rec->stats[3];
+                def->weapon.attack[ATTACK_DAMAGE_PIERCE] = rec->stats[4];
+                def->weapon.attack[ATTACK_DAMAGE_ELEMENT] = rec->stats[5];
+                def->weapon.attack[ATTACK_DAMAGE_SOLVENT] = rec->stats[6];
+                def->weapon.attack[ATTACK_DAMAGE_SPIRIT] = rec->stats[7];
                 def->max_durability = rec->max_durability;
                 def->repair_cost = rec->repair_cost;
                 def->wear_divisor = rec->wear_divisor;

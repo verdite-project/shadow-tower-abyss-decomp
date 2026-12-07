@@ -111,8 +111,8 @@ void Databook_Draw(MenuEvent *ev) {
     if (!(databook_angle <= -2.99f)) {
         color.w = 0x80FFFFFF;
         if (databook_tab >= 0) {
-            Text_Draw(622.0f, 17.0f, Msg_GetTextInline(databook_tab + MSG_DATABOOK_HELP), 2, color,
-                    1.0f);
+            Text_Draw(622.0f, 17.0f, Msg_GetTextInline(databook_tab + MSG_DATABOOK_HELP),
+                    TEXT_ALIGN_RIGHT, color, 1.0f);
         }
 
         UiAnim_UpdateAll();
@@ -353,7 +353,7 @@ static void DatabookProc_PlaceTab(s32 row, UiAnimDraw *draw, UiAnimList *list) {
     draw->t = -5.0f;
 }
 
-u8 databook_tab_menus[] = { 0x19, 0x1a, 0x1b, 0 };
+u8 databook_tab_menus[] = { MENU_DB_MAP, MENU_DB_CHAR, MENU_DB_ITEM, 0 };
 f32 *databook_tab_pos = (f32 *)menu_list_pos_buf;
 char *databook_area_name = (char *)db_empty_text;
 char *databook_area_text = (char *)db_empty_text;

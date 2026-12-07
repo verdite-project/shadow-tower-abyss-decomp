@@ -275,9 +275,16 @@ typedef struct ArcDir {
     ArcEntry entries[3072];
 } ArcDir;
 
+/* FileHandle.flags bit 0: which FileHandle this is. Arc_FindByHash returns an ENTRY of the
+   archive directory; Arc_Mount's arc_file is the ARCHIVE itself (its size is the archive's). */
+typedef enum FileHandleFlag {
+    FILE_HANDLE_ENTRY = 0,
+    FILE_HANDLE_ARCHIVE = 1
+} FileHandleFlag;
+
 /* An open file (Arc_FindByHash, Arc_Mount; sixteen in file_handles, a free one has size 0).
-   start and pos are byte offsets on the disc or in the host archive file. flags bit 0: the
-   archive is read through the host file system (fd), else through sceCd; 0x300: the CD mode. */
+   start and pos are byte offsets on the disc or in the host archive file. flags bit 0: an
+   entry or the archive; 0x300: the CD mode. */
 typedef struct FileHandle {
     s32 start;
     volatile u32 pos;
@@ -305,12 +312,32 @@ typedef struct {
     u32 pos;
 } LzStream;
 
+/* ResTask.state: what Task_Schedule and Task_ReadChunk are doing with the request. */
+typedef enum ResTaskState {
+    RES_TASK_FREE = 0,
+    RES_TASK_READING = 1, /* the active reader: Task_Schedule feeds it chunks */
+    RES_TASK_WAITING = 2, /* requested or resumed, waiting for a reader */
+    RES_TASK_CLOSED = 3, /* request CLOSE after READ_DONE; callers decompress it like READ_DONE */
+    RES_TASK_READING_B = 4, /* the active reader after a non-continuous chunk */
+    RES_TASK_CHUNK_READY = 5, /* a chunk is in buf: callers copy it and Resume */
+    RES_TASK_READ_DONE = 6 /* the read finished, waiting for CLOSE */
+} ResTaskState;
+
+/* ResTask.request: what the queue is to do with the request. CLOSE has no writer in the tree. */
+typedef enum ResTaskRequest {
+    RES_REQUEST_NONE = 0,
+    RES_REQUEST_RELEASE = 1, /* Task_Release: wait for the read, then close */
+    RES_REQUEST_READ = 2, /* Task_Request and Resume: read the next chunk */
+    RES_REQUEST_STOP = 3, /* Task_StopReadsInline: stop after the current chunk */
+    RES_REQUEST_CLOSE = 4
+} ResTaskRequest;
+
 /* A request of the resource queue: one archive file streamed into buf (Res_Open, Res_Read,
-   Res_WaitRead, Res_Close through ResIo), then unpacked by lz (Res_StartRead). state and request take the values 0 (free) to 6; the waiting
+   Res_WaitRead, Res_Close through ResIo), then unpacked by lz (Res_StartRead); the waiting
    request with the lowest priority is read first (Task_Schedule). */
 typedef struct ResTask {
-    u8 state;
-    u8 request;
+    u8 state; /* ResTaskState */
+    u8 request; /* ResTaskRequest */
     u8 pad_02[2];
     s32 size;
     s32 remaining;

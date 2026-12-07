@@ -20,8 +20,8 @@ void Merchant_Draw(MenuEvent *ev) {
         merchant_frame_slide = Approachf(merchant_frame_slide, -0.02f, 3.5f);
         col.w = 0x80FFFFFF;
         if (merchant_cursor[0] >= 0) {
-            Text_Draw(622.0f, 17.0f, Msg_GetText(merchant_cursor[0] + MSG_MERCHANT_HELP), 2, col,
-                    1.0f);
+            Text_Draw(622.0f, 17.0f, Msg_GetText(merchant_cursor[0] + MSG_MERCHANT_HELP),
+                    TEXT_ALIGN_RIGHT, col, 1.0f);
         }
     } else {
         merchant_frame_slide = Approachf(merchant_frame_slide, -2.99f, 3.5f);

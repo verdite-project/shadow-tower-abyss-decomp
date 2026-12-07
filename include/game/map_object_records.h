@@ -8,6 +8,33 @@
 
 typedef struct Obj3D Obj3D;
 
+/* MapObjArea.flags. */
+typedef union MapAreaFlags {
+    u8 b;
+    struct {
+        u8 active : 1; /* Map_OnAreaLoaded set it: models, objects, items and the script exist */
+        u8 no_collision : 1; /* the casts and object checks skip the area; no writer found */
+        u8 no_draw : 1; /* Map_Draw skips the area; no writer found */
+        u8 unloading : 1; /* Map_LoadArea's latch: stop drawing, free the area on the next load */
+        u8 restored : 1; /* MapObj_UpdateAll set it after MapObj_RestoreState ran */
+        u8 unk_5 : 3;
+    } f;
+} MapAreaFlags;
+
+/* MapPart.flags. */
+typedef union MapPartFlags {
+    u8 b;
+    struct {
+        u8 hidden : 1; /* Map_DrawArea skips the part */
+        u8 unk_1 : 1;
+        u8 follow_head : 1; /* Map_DrawArea adds the player's previous head position to it */
+        u8 install_area : 1; /* Player_UpdateArea passes it to Map_LoadArea's install */
+        u8 drawn : 1; /* set while Map_DrawArea draws the part */
+        u8 has_fog : 1; /* fog_id is its MapFog */
+        u8 unk_6 : 2;
+    } f;
+} MapPartFlags;
+
 /* One part of an area's map model (MapObjArea.parts, from the PAR chunk): its placement, the
    model mesh it draws (mesh_index) and the collision mesh it is hit through (coll_mesh), -1 for none. */
 typedef struct {
@@ -23,18 +50,29 @@ typedef struct {
     s8 light_index_override; /* Player_UpdateArea prefers it over light_index; -1 none */
     u8 pad_23;
     u8 only_in_area;
-    s8 fog_id; /* its MapFog (Map_FindFog) when flags b5 is set */
+    s8 fog_id; /* its MapFog (Map_FindFog) when flags.f.has_fog is set */
     u8 pad_26[2];
-    Flags8 flags;
+    MapPartFlags flags;
     u8 pad_29[3];
     MdlDrawMode draw_mode;
 } MapPart;
+
+/* MapPartState.flags. */
+typedef union MapPartStateFlags {
+    u8 b;
+    struct {
+        u8 collidable
+                : 1; /* set at creation and by MapCmd_SetPartFlag; the casts and draws test it */
+        u8 no_collision : 1; /* the casts skip the part; no writer found */
+        u8 unk_2 : 6;
+    } f;
+} MapPartStateFlags;
 
 /* The runtime state of a part (MapObjArea.part_states, parallel to parts). The first one holds
    the instance of the whole area model. */
 typedef struct {
     MdlInst **model;
-    Flags8 flags;
+    MapPartStateFlags flags;
     u8 pad_05[3];
 } MapPartState;
 
@@ -82,6 +120,29 @@ typedef struct {
     Vec v[8];
 } MapLightDef;
 
+/* MapObjEntry.anim_flags. */
+typedef union MapObjAnimFlags {
+    u8 b;
+    struct {
+        u8 animate_always : 1; /* animate even when not visible or drawn */
+        u8 unk_1 : 7;
+    } f;
+} MapObjAnimFlags;
+
+/* MapObjEntry.flags.trigger_kind. */
+typedef enum MapObjTriggerKind {
+    MAP_OBJ_TRIGGER_NONE = 0,
+    MAP_OBJ_TRIGGER_USE = 1, /* MapObj_Interact's use button plays motion 0xB */
+    MAP_OBJ_TRIGGER_PROXIMITY = 2 /* MapObj_UpdateAll plays motion 0xB when the player is near */
+} MapObjTriggerKind;
+
+/* MapObjEntry.flags.mode: the idle animation MapObj_RestoreState starts. */
+typedef enum MapObjAnimMode {
+    MAP_OBJ_ANIM_MODE_NONE = 0, /* no idle motion */
+    MAP_OBJ_ANIM_MODE_TRIGGER = 1, /* motion 0 with the 0x80 frame flag after the trigger */
+    MAP_OBJ_ANIM_MODE_IDLE = 2 /* motion 0, looped as the object's idle */
+} MapObjAnimMode;
+
 /* One placed object of an area (MapObjArea.entries). */
 typedef struct {
     u8 pad_00[0xC];
@@ -101,39 +162,84 @@ typedef struct {
     struct {
         u8 b0 : 1;
         u8 follow_head : 1; /* MapObj_Draw adds the player's head position to its translation */
-        u8 mode : 2;
+        u8 mode : 2; /* MapObjAnimMode */
         u8 has_effect : 1; /* spawns MapObjNode.effect_id when the area's effects are made */
         u8 has_fog : 1; /* fog_id is its MapFog */
-        u8 trigger_kind
-                : 2; /* 1: the use button (MapObj_Interact); 2: proximity (MapObj_UpdateAll's case 1) */
+        u8 trigger_kind : 2; /* MapObjTriggerKind */
     } flags;
-    Flags8 anim_flags; /* bit 0: animate even when not visible or drawn; bits 1-7 unknown */
+    MapObjAnimFlags anim_flags;
     s16 area_link; /* as MapPart.area_link */
     s16 item_id;
     u16 trigger_distance;
     u8 pad_2C[4];
 } MapObjEntry;
 
+/* MapObjNode.flags. */
+typedef union MapObjNodeFlags {
+    u8 b;
+    struct {
+        u8 idle_motion : 1; /* plays motion 0 (or the entry mode's idle) when not triggered */
+        u8 unk_1 : 1; /* copied to MapObjState.b6; no reader */
+        u8 break_motion
+                : 1; /* a hit plays motion 1 forward or reverse (MapObj_Break, MapObj_Trigger) */
+        u8 has_alternate_model
+                : 1; /* alternate_node_index's model replaces this one once status is set */
+        u8 unk_4 : 1;
+        u8 unk_5 : 1; /* changes how MapObj_Draw uploads the lights */
+        u8 collidable : 1; /* MapObj_UpdateAll makes its collision sphere; the casts test it */
+        u8 fade_on_break
+                : 1; /* a hit fades the object out (status 2) instead of finishing at once */
+    } f;
+} MapObjNodeFlags;
+
+/* MapObjNode.unk_13. */
+typedef union MapObjNodeMiscFlags {
+    u8 b;
+    struct {
+        u8 material : 3; /* MapObj_GetMaterial: the surface material */
+        u8 vertical_reach : 1; /* proximity checks keep the Y delta (MapObj_CheckProximity) */
+        u8 unk_4 : 4;
+    } f;
+} MapObjNodeMiscFlags;
+
+/* MapObjNode.type: which MapObj_UpdateAll case runs it. */
+typedef enum MapObjType {
+    MAP_OBJ_STATIC = 0, /* idle animation only */
+    MAP_OBJ_TRIGGER = 1, /* one-shot motion 0xB by the use button or proximity */
+    MAP_OBJ_BREAKABLE = 2, /* a hit plays motion 1 and drops the item */
+    MAP_OBJ_CONTAINER = 3, /* the use button plays motion 0xA and drops the item */
+    MAP_OBJ_SWING_TRIGGER = 4, /* MapObj_TriggerBySwing's volume */
+    MAP_OBJ_CORPSE = 5 /* searched for an item: motion 0xA */
+} MapObjType;
+
 /* The definition a placed object refers to (MapObjArea.nodes, by MapObjEntry.node_index). */
 typedef struct {
     u16 id;
     u8 sfx_mesh;
     u8 pad_03;
-    u16 type;
+    u16 type; /* MapObjType */
     u16 alternate_node_index;
     u16 effect_id;
     u8 pad_0A[2];
     u16 view_angle;
     u16 reach;
     u8 pad_10[2];
-    Flags8 flags;
-    Flags8 unk_13;
+    MapObjNodeFlags flags;
+    MapObjNodeMiscFlags unk_13;
     u16 threshold;
     u8 resistance[6];
     MdlDrawMode draw_mode;
     Vec collision_sphere;
     u8 pad_30[0x10];
 } MapObjNode;
+
+/* MapObjState.status: what the hit or the saved state left the object doing. */
+typedef enum MapObjStatus {
+    MAP_OBJ_STATUS_IDLE = 0,
+    MAP_OBJ_STATUS_BREAKING = 1, /* a hit started the break/open motion */
+    MAP_OBJ_STATUS_FADING = 2, /* timer counts down to zero alpha */
+    MAP_OBJ_STATUS_FINISHED = 3
+} MapObjStatus;
 
 /* The runtime state of a placed object (MapObjArea.states, parallel to MapObjArea.entries). */
 typedef struct {
@@ -142,7 +248,7 @@ typedef struct {
     MdlInst **alternate_model;
     s32 create_stamp; /* Frame_IncCounter at creation; ActorBody.floor_stamp copies it */
     s32 unk_4C;
-    u32 status : 2;
+    u32 status : 2; /* MapObjStatus */
     u32 anim_playing : 1;
     u32 anim_loop : 1;
     u32 anim_done : 1;
@@ -275,6 +381,9 @@ typedef struct {
     s16 x, y, z;
 } MapAreaLink;
 
+/* MapSys.flags: Map_Draw draws the opaque parts only when set. */
+#define MAP_SYS_DRAW_OPAQUE 0x1
+
 /* An area's settings (MapObjArea.sys, from the SYS chunk). */
 typedef struct {
     Vec start_pos; /* where Player_LoadStartPos puts the player; w: the yaw */
@@ -282,7 +391,7 @@ typedef struct {
     MapAreaLink links[16]; /* by MapPart.area_link and MapObjEntry.area_link */
     u8 bg_color[4]; /* r, g, b, a: the screen clear colour the player's area fades to */
     u16 cull_far; /* Gfx_SetCullFar's distance, also the effects' range; Map_FindChunk makes 0 3000 */
-    u8 flags; /* bit 0: Map_Draw draws the opaque parts */
+    u8 flags; /* MAP_SYS_DRAW_OPAQUE */
     u8 out_of_range_horizontal;
     u16 light_pitch; /* degrees Player_UpdateArea rotates the player light direction by around X */
     u16 light_yaw; /* the same around Y */
@@ -393,7 +502,7 @@ typedef struct MapObjArea {
     MapSfxSlot *sfx_slots;
     MapObjAnimationMap *animations;
     Actor **enemies[16];
-    Flags8 flags;
+    MapAreaFlags flags;
     u8 pad_1D9[7];
 } MapObjArea;
 #endif

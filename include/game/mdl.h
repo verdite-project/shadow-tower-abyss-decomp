@@ -108,6 +108,13 @@ typedef struct MdlMaterial {
     u32 unk_3C;
 } MdlMaterial;
 
+/* MdlRes.kind: how Mdl_Animate scales the track key values. */
+typedef enum MdlKind {
+    MDL_KIND_SCALE_0 = 0, /* the key values x0 */
+    MDL_KIND_SCALE_1 = 1, /* the key values x1; allows noclip */
+    MDL_KIND_SCALE_1_16 = 2 /* the key values x1/16 */
+} MdlKind;
+
 typedef struct MdlRes {
     Vec center; /* Mdl_SetLayer depth-sorts the model at this point */
     MemPoolBlock *file; /* the STAM file the model was made from */
@@ -126,7 +133,7 @@ typedef struct MdlRes {
     union {
         u32 flags;
         struct {
-            u8 kind : 3; /* Mdl_Animate: 0 keys x0, 1 keys x1 (kind 1 allows noclip), 2 keys x1/16 */
+            u8 kind : 3; /* MdlKind */
             u8 owns_textures : 1;
             u8 has_tex_dict : 1;
             u8 shared_file : 1;
@@ -261,7 +268,7 @@ typedef struct MdlLights {
 /* One of an instance's two frames: its lights and its bones, bone 0 the root, bone i + 1 the
  * instance's mesh first_mesh + i. Mdl_GetFrameData returns the current one. */
 typedef struct {
-    s32 kind; /* MdlRes.kind, copied by Mdl_CreateInstance */
+    s32 kind; /* MdlKind, copied by Mdl_CreateInstance */
     s32 glow_count;
     u8 pad_8[8];
     MdlLights lights;
@@ -269,6 +276,15 @@ typedef struct {
     u8 pad_B4[0xC];
     MdlBone bones[1]; /* bone_count + 1 */
 } MdlFrame;
+
+/* MdlInst.blend_curve: the easing Mdl_Animate applies to the blend while frame < 0. */
+typedef enum MdlBlendCurve {
+    MDL_BLEND_LINEAR = 0,
+    MDL_BLEND_EASE_OUT_QUAD = 1, /* b * (2 - b) */
+    MDL_BLEND_EASE_IN_QUAD = 2, /* b * b */
+    MDL_BLEND_SMOOTH = 3, /* b * (3 + b * (b - 3)) */
+    MDL_BLEND_EASE_IN_CUBIC = 4 /* b * b * b */
+} MdlBlendCurve;
 
 /* An instance of a model: its motion state and two frames (MdlFrame) of bone_count + 1 bones,
  * one built while the other is drawn. */
@@ -301,7 +317,7 @@ typedef struct {
             u8 hide_frames : 2;
             u8 no_cull : 1;
             u8 blend_normalize : 1; /* Mdl_Animate: Mtx_LerpNormalizeB, else Mtx_LerpScaledB */
-            u8 blend_curve : 3; /* Mdl_Animate: the easing of the blend */
+            u8 blend_curve : 3; /* MdlBlendCurve */
             u8 c5 : 3;
         };
     };

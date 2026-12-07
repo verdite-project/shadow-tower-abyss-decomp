@@ -54,7 +54,7 @@ void DbCharProc_DrawInfo(UiSpriteDraw *spr, s32 pane, u32 mode, s32 arg) {
     if (mode == 501) {
         color.w = 0x80808080;
         sprintf(buf, "%d \201\223", dbchar_killed_percent); /* %d ％ */
-        Text_Draw(spr->left, spr->top, buf, 2, color, 0.9f);
+        Text_Draw(spr->left, spr->top, buf, TEXT_ALIGN_RIGHT, color, 0.9f);
     }
 
     if (mode == 1000) {
@@ -65,7 +65,7 @@ void DbCharProc_DrawInfo(UiSpriteDraw *spr, s32 pane, u32 mode, s32 arg) {
             sprintf(buf, "HP ----", dbchar_hp);
         }
 
-        Text_Draw(spr->left, spr->top, buf, 0, color, 0.9f);
+        Text_Draw(spr->left, spr->top, buf, TEXT_ALIGN_LEFT, color, 0.9f);
     }
 
     switch (mode) {
@@ -107,9 +107,9 @@ void DbCharProc_DrawInfo(UiSpriteDraw *spr, s32 pane, u32 mode, s32 arg) {
             color.w = 0x80808080;
             if (arg > 0) {
                 sprintf(buf, "%3d", Inventory_GetEntry(arg)->durability);
-                if (Item_GetCategory(arg) == 0) {
+                if (Item_GetCategory(arg) == ITEM_CATEGORY_CONSUMABLE) {
                     strcpy(buf, "---");
-                } else if (Item_GetCategory(arg) == 1) {
+                } else if (Item_GetCategory(arg) == ITEM_CATEGORY_ARMOUR) {
                     u16 type = Item_GetTable()[arg].type;
 
                     switch (type) {
@@ -123,7 +123,7 @@ void DbCharProc_DrawInfo(UiSpriteDraw *spr, s32 pane, u32 mode, s32 arg) {
                 strcpy(buf, "---");
             }
 
-            Text_Draw(spr->left, spr->top, buf, 2, color, 0.9f);
+            Text_Draw(spr->left, spr->top, buf, TEXT_ALIGN_RIGHT, color, 0.9f);
             break;
         }
 
@@ -136,11 +136,11 @@ void DbCharProc_DrawInfo(UiSpriteDraw *spr, s32 pane, u32 mode, s32 arg) {
                 color.w = 0x80808080;
                 /* The float to double conversion needs the fptodp state of config/game_cflags.txt. */
                 sprintf(buf, "%3.1f", def->weight / 10.0f);
-                Text_Draw(spr->left - 20.0f, spr->top - 4.0f, buf, 2, color, 0.9f);
+                Text_Draw(spr->left - 20.0f, spr->top - 4.0f, buf, TEXT_ALIGN_RIGHT, color, 0.9f);
             } else {
                 color.w = 0x80808080;
                 strcpy(buf, "---");
-                Text_Draw(spr->left - 20.0f, spr->top - 4.0f, buf, 2, color, 0.9f);
+                Text_Draw(spr->left - 20.0f, spr->top - 4.0f, buf, TEXT_ALIGN_RIGHT, color, 0.9f);
             }
 
             break;

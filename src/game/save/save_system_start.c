@@ -18,11 +18,11 @@ s32 SaveSys_GetFileStates(CardFiles *files) {
     found = &card->files;
     for (i = 0; i < 12; i++, out++) {
         if ((*empty >> i) & 1) {
-            *out = 2;
+            *out = SAVE_FILE_DAMAGED;
         } else if ((*found >> i) & 1) {
-            *out = 1;
+            *out = SAVE_FILE_PRESENT;
         } else {
-            *out = 0;
+            *out = SAVE_FILE_NONE;
         }
     }
 
@@ -42,7 +42,7 @@ static inline s32 SaveSys_CardKindInline(void) {
 }
 
 s32 SaveSys_StartScan(sceMcTblGetDir **out_dir, s32 *out_count) {
-    s32 not_scanning = save_request != 2;
+    s32 not_scanning = save_request != SAVE_REQUEST_SCAN;
     s32 ready = SaveSys_CardKindInline() == 0;
     s32 ok;
 
@@ -52,9 +52,9 @@ s32 SaveSys_StartScan(sceMcTblGetDir **out_dir, s32 *out_count) {
     }
 
     save_step = 0;
-    save_request = 2;
-    save_cards[save_port].request = 2;
-    save_cards[save_port].status = 2;
+    save_request = SAVE_REQUEST_SCAN;
+    save_cards[save_port].request = SAVE_REQUEST_SCAN;
+    save_cards[save_port].status = SAVE_STATUS_BUSY;
     if (out_dir != NULL) {
         *out_dir = save_cards[save_port].dir;
     }
@@ -119,11 +119,11 @@ s32 SaveSys_StartReadFile(s32 file_no, void *buf, s32 size) {
     s32 ready;
     s32 ok;
 
-    if (file_no < -1 || file_no > 7) {
+    if (file_no < SAVE_FILE_SYSTEM || file_no > SAVE_SLOT_LAST) {
         return -3;
     }
 
-    not_scanning = save_request != 2;
+    not_scanning = save_request != SAVE_REQUEST_SCAN;
     ready = SaveSys_CardKindInline() == 0;
     ok = save_sys_ready && (not_scanning || !ready);
     if (!ok) {
@@ -138,9 +138,9 @@ s32 SaveSys_StartReadFile(s32 file_no, void *buf, s32 size) {
     save_file_no = file_no;
     save_io_size = size;
     save_step = 0;
-    save_request = 6;
-    save_cards[save_port].request = 6;
-    save_cards[save_port].status = 2;
+    save_request = SAVE_REQUEST_READ;
+    save_cards[save_port].request = SAVE_REQUEST_READ;
+    save_cards[save_port].status = SAVE_STATUS_BUSY;
 
     return 0;
 }
@@ -152,11 +152,11 @@ s32 SaveSys_StartWriteFile(s32 file_no, void *buf, s32 size) {
     s32 need;
     s32 free_kb;
 
-    if (file_no < -1 || file_no > 7) {
+    if (file_no < SAVE_FILE_SYSTEM || file_no > SAVE_SLOT_LAST) {
         return -3;
     }
 
-    not_scanning = save_request != 2;
+    not_scanning = save_request != SAVE_REQUEST_SCAN;
     ready = SaveSys_CardKindInline() == 0;
     ok = save_sys_ready && (not_scanning || !ready);
     if (!ok) {
@@ -179,15 +179,15 @@ s32 SaveSys_StartWriteFile(s32 file_no, void *buf, s32 size) {
     save_file_no = file_no;
     save_io_size = size;
     save_step = 0;
-    save_request = 5;
-    save_cards[save_port].request = 5;
-    save_cards[save_port].status = 2;
+    save_request = SAVE_REQUEST_WRITE;
+    save_cards[save_port].request = SAVE_REQUEST_WRITE;
+    save_cards[save_port].status = SAVE_STATUS_BUSY;
 
     return 0;
 }
 
 s32 SaveSys_StartFormat(s32 unused0) {
-    s32 not_scanning = save_request != 2;
+    s32 not_scanning = save_request != SAVE_REQUEST_SCAN;
     s32 ready = SaveSys_CardKindInline() == 0;
     s32 ok;
 
@@ -197,9 +197,9 @@ s32 SaveSys_StartFormat(s32 unused0) {
     }
 
     save_step = 0;
-    save_request = 3;
-    save_cards[save_port].request = 3;
-    save_cards[save_port].status = 2;
+    save_request = SAVE_REQUEST_FORMAT;
+    save_cards[save_port].request = SAVE_REQUEST_FORMAT;
+    save_cards[save_port].status = SAVE_STATUS_BUSY;
 
     return 0;
 }

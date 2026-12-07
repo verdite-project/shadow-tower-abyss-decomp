@@ -26,7 +26,7 @@ void Vibe_StartLarge(f32 scale, f32 amp, f32 base, f32 duration, f32 rate) {
         v->duration = duration;
         v->rate = 16.0f * rate;
         v->time = 0;
-        v->motor = 1;
+        v->motor = VIBE_MOTOR_LARGE;
         v->active = 1;
     }
 }
@@ -41,13 +41,13 @@ void Vibe_StartSmall(f32 scale, f32 amp, f32 base, f32 duration, f32 rate) {
         v->duration = duration;
         v->rate = 16.0f * rate;
         v->time = 0;
-        v->motor = 0;
+        v->motor = VIBE_MOTOR_SMALL;
         v->active = 1;
     }
 }
 
 static inline s32 Vibe_IsRunning(void) {
-    return !vibe_state.flags.f.b1 && vibe_state.flags.f.b0;
+    return !vibe_state.flags.f.stopped && vibe_state.flags.f.enabled;
 }
 
 void Vibe_Update(s32 on, f32 dt) {
@@ -57,7 +57,7 @@ void Vibe_Update(s32 on, f32 dt) {
     s32 i;
     f32 level;
 
-    vibe_state.flags.f.b0 = on != 0;
+    vibe_state.flags.f.enabled = on != 0;
     noise.fbm = 1;
     noise.fade_ends = 1;
     noise.idx[0] = 0;
@@ -87,7 +87,7 @@ void Vibe_Update(s32 on, f32 dt) {
         acc[1] = 0.0f;
     }
 
-    if (!vibe_state.flags.f.b1 && vibe_state.flags.f.b0) {
+    if (!vibe_state.flags.f.stopped && vibe_state.flags.f.enabled) {
         if (Vibe_IsRunning()) {
             Pad_SetRumbleSmall(0, 0, (s32)acc[0]);
         } else {
@@ -95,7 +95,7 @@ void Vibe_Update(s32 on, f32 dt) {
         }
 
         level = (f32)(s32)acc[1] / 255.0f;
-        if (vibe_state.flags.f.b1 || !vibe_state.flags.f.b0) {
+        if (vibe_state.flags.f.stopped || !vibe_state.flags.f.enabled) {
             Pad_SetRumble(0, 0, 0);
         }
 
@@ -104,7 +104,7 @@ void Vibe_Update(s32 on, f32 dt) {
 }
 
 void Vibe_Enable(s32 on) {
-    vibe_state.flags.f.b1 = on != 0;
+    vibe_state.flags.f.stopped = on != 0;
     if (on) {
         if (Vibe_IsRunning()) {
             Pad_SetRumbleSmall(0, 0, 0);
@@ -112,7 +112,7 @@ void Vibe_Enable(s32 on) {
             Pad_SetRumbleSmall(0, 0, on - on);
         }
 
-        if (vibe_state.flags.f.b1 || !vibe_state.flags.f.b0) {
+        if (vibe_state.flags.f.stopped || !vibe_state.flags.f.enabled) {
             Pad_SetRumble(0, 0, 0);
         }
 

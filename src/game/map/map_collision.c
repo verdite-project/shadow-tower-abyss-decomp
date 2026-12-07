@@ -138,7 +138,7 @@ static void MapObj_QueryColliders(MapObjArea *area, CollHit *hit, CollSegment *r
     MdlRes *res;
 
     count = 0;
-    if (area->flags.f.b0) {
+    if (area->flags.f.active) {
         Coll_QueryMapCells(
                 hit, *area->part_states->model, ray, mask, mode, &count, max, list, area, 0);
         for (j = 0; j < max; j++) {
@@ -232,7 +232,7 @@ s32 MapColl_RayVsObjects(MapObjArea *area, CollHit *hit, CollLine *line, s32 mas
         return 0;
     }
 
-    if (!(area->flags.b & 1)) {
+    if (!(area->flags.f.active)) {
         return 0;
     }
 
@@ -312,7 +312,7 @@ s32 MapColl_RayCast(
         return 0;
     }
 
-    if (area->flags.f.b1 || !area->flags.f.b0) {
+    if (area->flags.f.no_collision || !area->flags.f.active) {
         return 0;
     }
 
@@ -323,7 +323,7 @@ s32 MapColl_RayCast(
     entry = &area->entries[entry_idx];
     state = &area->states[entry_idx];
     node = &area->nodes[entry->node_index];
-    if (!node->flags.f.b6) {
+    if (!node->flags.f.collidable) {
         return 0;
     }
 
@@ -414,7 +414,7 @@ s32 MapColl_CapsuleCast(
         return 0;
     }
 
-    if (area->flags.f.b1 || !area->flags.f.b0) {
+    if (area->flags.f.no_collision || !area->flags.f.active) {
         return 0;
     }
 
@@ -425,7 +425,7 @@ s32 MapColl_CapsuleCast(
     entry = &area->entries[entry_idx];
     state = &area->states[entry_idx];
     node = &area->nodes[entry->node_index];
-    if (!node->flags.f.b6) {
+    if (!node->flags.f.collidable) {
         return 0;
     }
 
@@ -502,7 +502,7 @@ s32 MapColl_SphereCast(
         return 0;
     }
 
-    if (area->flags.f.b1 || !area->flags.f.b0) {
+    if (area->flags.f.no_collision || !area->flags.f.active) {
         return 0;
     }
 
@@ -513,7 +513,7 @@ s32 MapColl_SphereCast(
     entry = &area->entries[entry_idx];
     state = &area->states[entry_idx];
     node = &area->nodes[entry->node_index];
-    if (!node->flags.f.b6) {
+    if (!node->flags.f.collidable) {
         return 0;
     }
 
@@ -585,7 +585,7 @@ s32 MapColl_RayCastAll(MapObjArea *area, CollHit *out, CollSegment *ray, u8 mask
         return 0;
     }
 
-    if (area->flags.f.b1 || !area->flags.f.b0) {
+    if (area->flags.f.no_collision || !area->flags.f.active) {
         return 0;
     }
 
@@ -611,7 +611,7 @@ s32 MapColl_RayCastAll(MapObjArea *area, CollHit *out, CollSegment *ray, u8 mask
     }
 
     for (i = 0; i < area->part_count; i++, part++, state++) {
-        if (part->coll_mesh != -1 && state->flags.f.b0 && !state->flags.f.b1) {
+        if (part->coll_mesh != -1 && state->flags.f.collidable && !state->flags.f.no_collision) {
             mesh_idx = (frame->bones + 1)[i].coll_mesh;
             if (mesh_idx != 0xFF && mesh_idx < res->hitg_count) {
                 mesh = meshes[mesh_idx];

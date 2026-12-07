@@ -127,6 +127,14 @@ typedef struct SaveChunk {
     u32 data_pad; /* the data starts this far (rounded up to 16) after the header */
 } SaveChunk;
 
+/* StockEntry.state: whether the shop lists the item and whether the list has shown it. */
+typedef enum StockState {
+    STOCK_STATE_UNLISTED = 0, /* not in the shop's list */
+    STOCK_STATE_LISTED = 1, /* the list has shown it */
+    STOCK_STATE_2 = 2, /* no writer: Shop_ConfirmSell and Shop_BuyQuantity charge 5 cunes for it */
+    STOCK_STATE_NEW = 3 /* just stocked; the list shows it next */
+} StockState;
+
 /* The merchant's record of one item id. */
 typedef struct StockEntry {
     u8 durability; /* the item's max_durability when it is stocked */
@@ -134,9 +142,18 @@ typedef struct StockEntry {
     u8 stock; /* what the shop sells, at most 99 (Inventory_AddItem) */
     u8 rounds; /* a ranged weapon's magazine_size when it is stocked */
     u8 deposit; /* what the player stored: the most Shop_WithdrawQuantity offers */
-    u8 state; /* 0 not listed, 3 just stocked, 1 once the shop list has shown it */
+    u8 state; /* StockState */
     u8 pad_6[2];
 } StockEntry;
+
+/* MapState.visited. */
+typedef union MapStateFlags {
+    u8 b;
+    struct {
+        u8 visited : 1; /* the player has entered the map (MapState_SetVisited) */
+        u8 unk_1 : 7;
+    } f;
+} MapStateFlags;
 
 /* One of the 42 map files' saved state (MapState_*; the slot comes from the map id). */
 typedef struct MapState {
@@ -144,7 +161,7 @@ typedef struct MapState {
     u32 kills[8]; /* 4-bit kill counters, one per spawn (MapState_IncCounter when an enemy dies) */
     u32 bits[2]; /* MapState_SetBit / MapState_TestBit */
     u8 pad_48[0x8];
-    Flags8 visited; /* bit 0, set when the player enters the map (MapState_SetVisited) */
+    MapStateFlags visited;
     u8 pad_51[0xF];
     struct {
         s16 ids[16]; /* items lying in the map, -1 for none (MapState_CountItem counts them) */
@@ -190,10 +207,49 @@ typedef enum SaveCardKind {
     SAVE_CARD_UNFORMATTED = 2
 } SaveCardKind;
 
+/* SaveCard.request and save_request: what SaveSys_Update is to run, set by the SaveSys_Start*
+   functions (1 is set by SaveSys_Update itself when the previous request ends). */
+typedef enum SaveRequest {
+    SAVE_REQUEST_NONE = 0,
+    SAVE_REQUEST_POLL_CARDS = 1, /* SaveSys_StepPollCards */
+    SAVE_REQUEST_SCAN = 2, /* SaveSys_StepScan */
+    SAVE_REQUEST_FORMAT = 3, /* SaveSys_StepFormat */
+    SAVE_REQUEST_UNFORMAT = 4, /* SaveSys_StepUnformat */
+    SAVE_REQUEST_WRITE = 5, /* SaveSys_StepSave */
+    SAVE_REQUEST_READ = 6 /* SaveSys_StepLoad */
+} SaveRequest;
+
+/* SaveCard.status: where the request is; the menus poll it through SaveSys_GetRequest. */
+typedef enum SaveStatus {
+    SAVE_STATUS_DONE = 0,
+    SAVE_STATUS_FAILED = 1, /* FAIL, and every error path in the step functions */
+    SAVE_STATUS_BUSY = 2 /* until the step function ends the request */
+} SaveStatus;
+
+/* SaveSys_GetFileStates' value for each file on the card. */
+typedef enum SaveFileState {
+    SAVE_FILE_NONE = 0,
+    SAVE_FILE_PRESENT = 1,
+    SAVE_FILE_DAMAGED = 2 /* the directory entry has no data (SaveSys_ClassifyEntry) */
+} SaveFileState;
+
+/* SaveCard.files and empty_files: one bit per directory entry SaveSys_ClassifyEntry finds, with
+   data or empty. The GAMEDATA files use bit 4 + the digit, the eight save slots behind SYSTEMDATA
+   (SaveOptions.slots). */
+#define SAVE_ENTRY_DIR 0x1
+#define SAVE_ENTRY_ICON_SYS 0x2
+#define SAVE_ENTRY_ICON 0x4
+#define SAVE_ENTRY_SYSTEM 0x8
+#define SAVE_ENTRY_GAMEDATA(n) (1 << ((n) + 4))
+
+/* SaveSys_StartReadFile and SaveSys_StartWriteFile take a save slot 0-7 or this, the SYSTEMDATA
+   options image that holds the slots' summaries. */
+#define SAVE_FILE_SYSTEM (-1)
+#define SAVE_SLOT_COUNT 8
+#define SAVE_SLOT_LAST (SAVE_SLOT_COUNT - 1)
+
 /* The memory card state of one port (save_cards[port]): what the last check, scan or request
-   found. dir is the game directory's listing; files / empty_files have a bit per file found
-   with data / empty (SaveSys_ClassifyEntry: 1 the directory, 2 icon.sys, 4 the icon, 8
-   SYSTEMDATA, 1 << (n + 4) GAMEDATAn). */
+   found. dir is the game directory's listing. */
 typedef struct {
     s32 info_valid;
     s32 present; /* 0: no card (SaveSys_GetCardKind 1) */
@@ -201,13 +257,13 @@ typedef struct {
     s32 dir_exists; /* the game directory was found */
     s32 dir_valid;
     s32 free_clusters; /* Mc_GetFreeClusters */
-    s32 request; /* the SaveSys_Start* request: 2 scan, 3 format, 5 write, 6 read */
-    s32 status; /* 2 busy, 1 failed, 0 done */
+    s32 request; /* SaveRequest */
+    s32 status; /* SaveStatus */
     s32 dir_count; /* entries read into dir */
     u8 pad_24[0x1C];
     sceMcTblGetDir dir[14];
-    s32 files;
-    s32 empty_files;
+    s32 files; /* SAVE_ENTRY_* of the entries that have data */
+    s32 empty_files; /* SAVE_ENTRY_* of the entries that have none */
     u8 pad_3C8[0x38];
 } SaveCard;
 
@@ -230,6 +286,10 @@ extern BestiaryEntry *save_bestiary;
 extern SaveCard save_cards[2];
 extern SaveData *save_data;
 extern u8 save_dir_probe[896];
+
+/* save_step's sentinel: no step running; SaveSys_Update starts the next request at step 0. */
+#define SAVE_STEP_DONE (-1)
+
 extern s32 save_file_no;
 extern s32 save_files_found;
 extern s8 *save_icon_file;
@@ -333,6 +393,7 @@ static inline StockEntry *Inventory_GetSlotInline(s16 item_id) {
     if (0 > item_id || item_id >= ITEM_MAX) {
         return NULL;
     }
+
     return &save_data->stock[item_id];
 }
 #endif

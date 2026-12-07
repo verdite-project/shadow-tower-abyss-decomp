@@ -92,9 +92,9 @@ void DbItem_BuildList(s32 category) {
     for (i = 100; i < ITEM_MAX; i++) {
         Inventory_GetEntry(ItemSort_GetItem(i));
         def = &items[ItemSort_GetItem(i)];
-        if (def->weight > 0 && (category >= 2 || def->category == 2)) {
+        if (def->weight > 0 && (category >= 2 || def->category == ITEM_CATEGORY_WEAPON)) {
             if (category < 2 || category >= 9 ||
-                    (def->category == 1 && def->type == category - 2)) {
+                    (def->category == ITEM_CATEGORY_ARMOUR && def->type == category - 2)) {
                 item = ItemSort_GetItem(i);
                 if (item < 0) {
                     found = 0;
@@ -141,7 +141,7 @@ void DbMap_Draw(MenuEvent *ev) {
         char *text = DbMap_GetText(area);
 
         color.w = 0x80FFFFFF;
-        Text_Draw(622.0f, 17.0f, text, 2, color, 1.0f);
+        Text_Draw(622.0f, 17.0f, text, TEXT_ALIGN_RIGHT, color, 1.0f);
     }
 
     UiAnim_UpdateAll();
@@ -158,7 +158,7 @@ static void DbMap_DrawRing(s32 area, f32 angle) {
 
     list = MenuLayout_Get(LAYOUT_MAIN)->lists[7];
     groups = MenuLayout_GetGroups(LAYOUT_MAIN);
-    Text_DrawGlyphs(0);
+    Text_DrawGlyphs(TEXT_GLYPHS_PLAIN);
     for (i = 0; i < list->count; i++) {
         elem = list->elems[i];
         {
@@ -249,14 +249,14 @@ static void DbMapProc_DrawInfo(UiSpriteDraw *spr, s32 elem_id, u32 mode) {
         if (mode == 501) {
             color.w = 0x80808080;
             sprintf(buf, "%d \201\223", dbmap_visited_percent); /* %d ％ */
-            Text_Draw(spr->left, spr->top, buf, 2, color, 0.9f);
+            Text_Draw(spr->left, spr->top, buf, TEXT_ALIGN_RIGHT, color, 0.9f);
         }
 
         if (elem_id == 100) {
             if (mode == 400) {
                 color.w = 0x80808080;
                 strcpy(buf, "\201@\201@\223G\237r\226\305\227\246"); /* 敵殲滅率 */
-                Text_Draw(spr->left, spr->top, buf, 0, color, 0.9f);
+                Text_Draw(spr->left, spr->top, buf, TEXT_ALIGN_LEFT, color, 0.9f);
             }
 
             if (mode == 401) {
@@ -279,7 +279,7 @@ static void DbMapProc_DrawInfo(UiSpriteDraw *spr, s32 elem_id, u32 mode) {
                     }
                 }
 
-                Text_Draw(spr->left, spr->top, buf, 0, color, 0.9f);
+                Text_Draw(spr->left, spr->top, buf, TEXT_ALIGN_LEFT, color, 0.9f);
             }
         }
 
@@ -287,7 +287,7 @@ static void DbMapProc_DrawInfo(UiSpriteDraw *spr, s32 elem_id, u32 mode) {
             if (mode == 400) {
                 color.w = 0x80808080;
                 strcpy(buf, "\201@\215\305\215\202\237r\226\305\227\246"); /* 最高殲滅率 */
-                Text_Draw(spr->left, spr->top, buf, 0, color, 0.9f);
+                Text_Draw(spr->left, spr->top, buf, TEXT_ALIGN_LEFT, color, 0.9f);
             }
 
             if (mode == 401) {
@@ -310,7 +310,7 @@ static void DbMapProc_DrawInfo(UiSpriteDraw *spr, s32 elem_id, u32 mode) {
                     }
                 }
 
-                Text_Draw(spr->left, spr->top, buf, 0, color, 0.9f);
+                Text_Draw(spr->left, spr->top, buf, TEXT_ALIGN_LEFT, color, 0.9f);
             }
         }
 
